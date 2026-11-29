@@ -2,7 +2,7 @@
 ulimit -c 0 # avoid core dumps bc pledge/unveil
 
 FFITESTLIB=$(ldconfig -r | awk '$3 ~ /libc\.so/ {print $3}')
-export FFITESTLIB 
+export FFITESTLIB
 
 . misc/xotest/setup1.inc
 . misc/xotest/setup2.inc
@@ -33,25 +33,18 @@ LDFLAGS='-shared'
 for ISO in ${LANGS[@]}; 
 do
 export ISO
-
-SERVER="server"
-if [[ $ISO == "es" ]]; then
-	SERVER="servidor"
-fi
-
 make clean
 EXTRACFLAGS="-D TEST -D EXPERIMENTS"
 export EXTRACFLAGS
 make -f makefile.obsd clean
-PACKAGE="server" NAME=${SERVER} make -f makefile.obsd plugin-clean
+PACKAGE="server" NAME="server${ISO}" make -f makefile.obsd plugin-clean
 make -f makefile.obsd
-PACKAGE="server" NAME=${SERVER} make -f makefile.obsd plugin
-cp build/OpenBSD/bin/xo build/OpenBSD/bin/xo$ISO #copy lang edition
+PACKAGE="server" NAME="server${ISO}" make -f makefile.obsd plugin
+cp build/OpenBSD/bin/xo build/OpenBSD/bin/xo${ISO}
 done
 fi
 
 printf '%s' 'c=3&e[]=1&e[]=2&xx=1' > /tmp/xotest.txt
-
 
 unittest() {
 	i=$1
@@ -73,10 +66,23 @@ unittest() {
 		print "SKIP Linux-only test"
 		return
 	fi
-	code="$(< ../../../tests/t-$i.ctr)"
+	
+	if [[ "$skipcode" == "#OBSD" ]]; then
+		if [[ $ISO != "en" ]]; then
+			print "SKIP system test"
+			return
+		fi
+	fi
+
+	if [ ! -e ../../../tests/${SUBFOLDER}t-$i.ctr ]; then
+		return
+	fi
+
+	code="$(< ../../../tests/${SUBFOLDER}t-$i.ctr)"
+	sed -i "s#tests/${ISO}/t-#tests/t-#g"  /tmp/out
 	observed="$(< /tmp/out)"
-	expected="$(< ../../../tests/exp/en/test${i}en.exp)"
-	sed '$ { /^$/d; }' ../../../tests/exp/en/test${i}en.exp > /tmp/out2
+	expected="$(< ../../../tests/exp/${EXPFOLDER}/test${i}${ISO}.exp)"
+	sed '$ { /^$/d; }' ../../../tests/exp/${EXPFOLDER}/test${i}${ISO}.exp > /tmp/out2
 	sed '$ { /^$/d; }' /tmp/out > /tmp/out3
 	
 	diff="$(diff -bw /tmp/out3 /tmp/out2)"
@@ -88,19 +94,19 @@ unittest() {
 		print "observed:"
 		print "|$observed|"
 		print "diff:"
-		diff -bw ../../../tests/exp/en/test${i}en.exp /tmp/out
+		diff -bw ../../../tests/exp/${ISO}/test${i}${ISO}.exp /tmp/out
 		print "code:"
 		print $code
 		printf "save new test result? (y/n)"
 		read answer
 		if [[ $answer == "y" ]]; then
-			cat /tmp/out > ../../../tests/exp/en/test${i}en.exp
+			cat /tmp/out > ../../../tests/exp/${EXPFOLDER}/test${i}${ISO}.exp
 			print "recorded."
 		else
 			exit 1
 		fi
 	else
-		print "[pass] test $i | $mmode"
+		print "[pass] test $i | $mmode $ISO"
 	fi
 }
 
@@ -109,11 +115,22 @@ FROM=1
 TIL=822
 
 cd build/OpenBSD/bin
+for ISO in ${LANGS[@]}; 
+do
+export ISO
+cp mods/server${ISO}/libctrserver${ISO}.so mods/server/libctrserver.so
+EXPFOLDER="$ISO"
+if [[ $ISO == "en" ]]; then
+	SUBFOLDER=""
+else
+	SUBFOLDER="${ISO}/"
+fi
 for i in $(seq -f "%04g" $FROM $TIL);
 do
 	unittest $i 1
 	unittest $i 4
 	unittest $i 0
+done
 done
 cd ../../..
 

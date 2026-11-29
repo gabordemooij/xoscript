@@ -6,5 +6,5 @@ setup1() {
 	CONTENT_LENGTH=20 \
 	QUERY_STRING="a=2&b=4&d[]=a&d[]=b&f[]=1&f[]=2" \
 	HTTP_COOKIE="xsid=abc123" \
-	./xo ../../../tests/t-$i.ctr 1>/tmp/rs 2>/tmp/err < /tmp/xotest.txt
+	./xo${ISO} ../../../tests/${SUBFOLDER}t-$i.ctr 1>/tmp/rs 2>/tmp/err < /tmp/xotest.txt
 }

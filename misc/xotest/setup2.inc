@@ -6,5 +6,5 @@ setup2() {
 	CONTENT_TYPE="multipart/form-data; boundary=$BOUNDARY" \
 	CONTENT_LENGTH=${#BODY} \
 	REQUEST_METHOD=POST \
-	./xo ../../../tests/t-$i.ctr 1>/tmp/rs 2>/tmp/err
+	./xo${ISO} ../../../tests/${SUBFOLDER}t-$i.ctr 1>/tmp/rs 2>/tmp/err
 }
