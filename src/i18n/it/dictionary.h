@@ -217,10 +217,10 @@
 
 /* Section C: Code generation, must match Dict/List messages! */
 #define CTR_DICT_CODEGEN_MAP_NEW                 "(Elenco nuovo) "
-#define CTR_DICT_CODEGEN_MAP_PUT                 "mettere:"
+#define CTR_DICT_CODEGEN_MAP_PUT                 "met:"
 #define CTR_DICT_CODEGEN_MAP_PUT_AT              " a:"
 #define CTR_DICT_CODEGEN_ARRAY_NEW               "Serie nuovo "
-#define CTR_DICT_CODEGEN_ARRAY_NEW_PUSH          "Elenco ← "
+#define CTR_DICT_CODEGEN_ARRAY_NEW_PUSH          "Serie ← "
 
 /* Section D: Symbols (recommended to not translate) */
 #define CTR_DICT_VAR                             ">>"
