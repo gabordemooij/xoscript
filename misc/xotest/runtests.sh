@@ -30,7 +30,7 @@ PACKAGE="server"
 export PACKAGE
 make plugin-clean
 NAME="server" make plugin
-
+cp build/Linux/bin/xo build/Linux/bin/xoen
 fi
 
 unittest() {
