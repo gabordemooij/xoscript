@@ -1173,17 +1173,37 @@ ctr_object* ctr_clock_second( ctr_object* myself, ctr_argument* argumentList ) {
 }
 
 /**
+ * @internal
+ *
+ * Returns the broken-down time of a Moment in the time zone
+ * of that Moment (just like ctr_clock_get_time does).
+ */
+static struct tm* ctr_clock_zoned_time( ctr_object* myself ) {
+	struct tm* date;
+	char* zone;
+	time_t timeStamp = ((ctr_clock*) myself->value.rvalue->ptr)->time;
+	zone = ctr_heap_allocate_cstring(
+		ctr_internal_cast2string(
+			ctr_internal_object_find_property( myself, ctr_build_string_from_cstring(CTR_DICT_ZONE), CTR_CATEGORY_PRIVATE_PROPERTY )
+		)
+	);
+	setenv( "TZ", zone, 1 );
+	tzset();
+	date = localtime( &timeStamp );
+	setenv( "TZ", "UTC", 1 );
+	tzset();
+	ctr_heap_free( zone );
+	return date;
+}
+
+/**
  * @def
  * [ Moment ] yearday
  *
  * @test584
  */
 ctr_object* ctr_clock_yearday( ctr_object* myself, ctr_argument* argumentList ) {
-	struct tm* date;
-	time_t timeStamp;
-	ctr_clock* cr = (ctr_clock*) myself->value.rvalue->ptr;
-	timeStamp = cr->time;
-	date = localtime( &timeStamp );
+	struct tm* date = ctr_clock_zoned_time( myself );
 	return ctr_build_number_from_float( (double_t) date->tm_yday );
 }
 
@@ -1194,11 +1214,7 @@ ctr_object* ctr_clock_yearday( ctr_object* myself, ctr_argument* argumentList ) 
  * @test585
  */
 ctr_object* ctr_clock_weekday( ctr_object* myself, ctr_argument* argumentList ) {
-	struct tm* date;
-	time_t timeStamp;
-	ctr_clock* cr = (ctr_clock*) myself->value.rvalue->ptr;
-	timeStamp = cr->time;
-	date = localtime( &timeStamp );
+	struct tm* date = ctr_clock_zoned_time( myself );
 	return ctr_build_number_from_float( (double_t) date->tm_wday + 1 );
 }
 
@@ -1277,9 +1293,8 @@ ctr_object* ctr_clock_neq( ctr_object* myself, ctr_argument* argumentList ) {
 ctr_object* ctr_clock_week( ctr_object* myself, ctr_argument* argumentList ) {
 	ctr_object* weekNumber;
 	char*  str;
-	time_t timeStamp = ((ctr_clock*)myself->value.rvalue->ptr)->time;
 	str = ctr_heap_allocate( 4 );
-	strftime( str, 3, "%W", localtime( &timeStamp ) );
+	strftime( str, 3, "%W", ctr_clock_zoned_time( myself ) );
 	weekNumber = ctr_internal_cast2number( ctr_build_string_from_cstring( str ) );
 	ctr_heap_free( str );
 	return weekNumber;
