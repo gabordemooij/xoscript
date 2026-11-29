@@ -6,7 +6,7 @@
 #define CTR_DICT_TRUE_OBJECT                     "Истина"
 #define CTR_DICT_FALSE_OBJECT                    "Ложь"
 #define CTR_DICT_NUMBER_OBJECT                   "Число"
-#define CTR_DICT_STRING_OBJECT                   "текст"
+#define CTR_DICT_STRING_OBJECT                   "Текст"
 #define CTR_DICT_FUNCTION_OBJECT                 "Код"
 #define CTR_DICT_OBJECT_OBJECT                   "Объект"
 #define CTR_DICT_ARRAY_OBJECT                    "Список"
