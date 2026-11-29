@@ -1,6 +1,12 @@
 #!/bin/ksh
 ulimit -c 0 # avoid core dumps bc pledge/unveil
 
+MAXTIL=822
+
+# read env vars
+FROM=${FROM:-1}
+TIL=${TIL:-$MAXTIL}
+
 FFITESTLIB=$(ldconfig -r | awk '$3 ~ /libc\.so/ {print $3}')
 export FFITESTLIB
 
@@ -23,7 +29,7 @@ BUILD="${1:-build}"
 MULTILANG="${2:-single}"
 
 if [[ $MULTILANG == "multi" ]]; then
-set -A LANGS es nl en
+set -A LANGS ${LANGS:-en}
 else
 set -A LANGS en
 fi
@@ -109,10 +115,6 @@ unittest() {
 		print "[pass] test $i | $mmode $ISO"
 	fi
 }
-
-# select range
-FROM=1
-TIL=822
 
 cd build/OpenBSD/bin
 for ISO in ${LANGS[@]}; 
