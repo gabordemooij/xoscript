@@ -2,6 +2,9 @@
 ulimit -S -c unlimited # allow core dumps (unlike on obsd!)
 
 FFITESTLIB=$(ldconfig -p | awk '$NF ~ /.*x86.*libc\.so/ {print $NF}') 
+MAXTIL=822
+FROM=${FROM:-1}
+TIL=${TIL:-$MAXTIL}
 export FFITESTLIB
 
 . misc/xotest/setup1.inc
@@ -16,28 +19,38 @@ PLATFORMCODE="lin64"
 export PLATFORMCODE
 
 BUILD="${1:-build}"
+MULTILANG="${2:-single}"
+
+if [[ $MULTILANG == "multi" ]]; then
+	LANGS=(${LANGS:-en})
+else
+	LANGS=(en)
+fi
 
 if [[ $BUILD == "build" ]]; then
-
 LDFLAGS='-shared'
-ISO="en" 
+for ISO in ${LANGS[@]}; 
+do
 export ISO
-
+make clean
 EXTRACFLAGS="-D TEST -D EXPERIMENTS"
 export EXTRACFLAGS
-make clean ; make
-PACKAGE="server"
-export PACKAGE
-make plugin-clean
-NAME="server" make plugin
-cp build/Linux/bin/xo build/Linux/bin/xoen
+make clean
+PACKAGE="server" NAME="server${ISO}" make plugin-clean
+make
+PACKAGE="server" NAME="server${ISO}" plugin
+cp build/Linux/bin/xo build/Linux/bin/xo${ISO}
+done
 fi
+
+printf '%s' 'c=3&e[]=1&e[]=2&xx=1' > /tmp/xotest.txt
 
 unittest() {
 	i=$1
 	mmode=$2
 	CITRINE_MEMORY_MODE=$mmode
 	export CITRINE_MEMORY_MODE
+
 	setup_mapping $i
 	cat /tmp/rs /tmp/err > /tmp/out
 
@@ -48,16 +61,30 @@ unittest() {
 	fi
 
 	skipcode=$(head -n1 ../../../tests/t-$1.ctr)
-
 	if [[ "$skipcode" == "#OBSD" ]]; then
 		echo "SKIP OBSD-only test"
 		return
 	fi
+	
+	if [[ "$skipcode" == "#inux" ]]; then
+		if [[ $ISO != "en" ]]; then
+			echo "SKIP system test"
+			return
+		fi
+	fi
 
-	code="$(< ../../../tests/t-$i.ctr)"
+	if [ ! -e ../../../tests/${SUBFOLDER}t-$i.ctr ]; then
+		return
+	fi
+
+	code="$(< ../../../tests/${SUBFOLDER}t-$i.ctr)"
+	sed -i "s#tests/${ISO}/t-#tests/t-#g"  /tmp/out
 	observed="$(< /tmp/out)"
-	expected="$(< ../../../tests/exp/en/test${i}en.exp)"
-	diff="$(diff -bBZ /tmp/out ../../../tests/exp/en/test${i}en.exp)"
+	expected="$(< ../../../tests/exp/${EXPFOLDER}/test${i}${ISO}.exp)"
+	sed '$ { /^$/d; }' ../../../tests/exp/${EXPFOLDER}/test${i}${ISO}.exp > /tmp/out2
+	sed '$ { /^$/d; }' /tmp/out > /tmp/out3
+	
+	diff="$(diff -bw /tmp/out3 /tmp/out2)"
 	if [[  $diff != "" ]]; then
 		echo "[fail] test $i"
 		echo $skipcode
@@ -66,33 +93,40 @@ unittest() {
 		echo "observed:"
 		echo "|$observed|"
 		echo "diff:"
-		diff -bBZ ../../../tests/exp/en/test${i}en.exp /tmp/out
+		diff -bw ../../../tests/exp/${ISO}/test${i}${ISO}.exp /tmp/out
 		echo "code:"
 		echo $code
-		read -p "save new test result? (y/n)" answer </dev/tty
+		echo "save new test result? (y/n)"
+		read answer
 		if [[ $answer == "y" ]]; then
-			cat /tmp/out > ../../../tests/exp/en/test${i}en.exp
+			cat /tmp/out > ../../../tests/exp/${EXPFOLDER}/test${i}${ISO}.exp
 			echo "recorded."
 		else
 			exit 1
 		fi
 	else
-		echo "[pass] test $i | $mmode"
+		echo "[pass] test $i | $mmode $ISO"
 	fi
 }
 
-# select range
-FROM=1
-TIL=822
-
 # run tests for linux
 pushd build/Linux/bin
+for ISO in ${LANGS[@]};
+do
+export ISO
+cp mods/server${ISO}/libctrserver${ISO}.so mods/server/libctrserver.so
+EXPFOLDER="$ISO"
+if [[ $ISO == "en" ]]; then
+	SUBFOLDER=""
+else
+	SUBFOLDER="${ISO}/"
+fi
 for i in $(seq -f "%04g" $FROM $TIL);
 do
 	unittest $i 1
 	unittest $i 4
 	unittest $i 0
 done
+done
 popd
-
 

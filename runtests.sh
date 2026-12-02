@@ -9,5 +9,5 @@ if [ "$OS" = "OpenBSD" ]; then
 	./misc/xotest/runtests_obsd.sh "$@"
 else
 	# Run tests on Linux
-	./misc/xotest/runtests.sh $1 "$@"
+	./misc/xotest/runtests.sh "$@"
 fi
