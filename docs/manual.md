@@ -2712,6 +2712,30 @@ containing XOScript code and a .exp file with the expected output.
 The main runner script in the root folder (runtests) switches
 based on the platform.
 
+To run tests:
+
+```
+./runtests.sh
+```
+
+Without building:
+
+```
+./runtests.sh nobuild
+```
+
+In multiple languages (for instance Dutch and Frysian):
+
+```
+LANGS="nl fy" ./runtests.sh build multi
+```
+
+With specific range:
+
+```
+FROM=10 TIL=20 LANGS="nl fy" ./runtests.sh build multi
+```
+
 ## XOCAT
 
 XOCAT is tool to run CLI programs (like xoscript files)
