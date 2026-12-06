@@ -1,0 +1,142 @@
+# Taisbeanadh Frithealaiche Uile-an-aon
+#
+# - Làimhsichear Iarrtasan HTTP
+# - Làimhsichear Sheiseanan Bunaiteach
+# - Oibseact Stòir-dàta (MariaDB)
+# - CURL
+# - JSON
+# - Crioptachadh
+#
+# Eisimpleir SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Prògram stiùireadh-cuimhne: 4.
+
+# ~ Iarrtasan HTTP ~
+Server tòisich-suas.
+>> iarrtas-http := HTTP-Iarrtas ùr.
+Às-chur sgrìobh: ['HTTP-GET a='] + ( iarrtas-http get: ['a'] ), loidhne-ùr. # GET
+Às-chur sgrìobh: ['HTTP-POST c='] + ( iarrtas-http post: ['c'] ), loidhne-ùr. # POST
+
+
+# ~ Stòr-dàta ~
+>> db := Maria-DB ùr òstair: ['localhost'],
+	ainm-cleachdaiche: ['xo'], facal-faire: ['pass123'], ainm-stòir-dàta: ['xobase'], ceangail-ris.
+
+>> ceist-sql := db ceist: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], paramadairean: ( Liosta ùr ; ['abc'] ; 12.35 ; 6 ). # ceistean le paramadairean
+
+{  ceist-sql ruith-àithne. db dearbhaich. } glac: { :e db till-air-ais.  }, tòisich. # gnothachasan
+Às-chur sgrìobh: ['AIR A CHUR A-STEACH: '] + ceist-sql insert-id, loidhne-ùr. # id a chuir a-steach
+
+>> ceist-sql :=
+db ceist: ['SELECT * FROM book order by id desc limit 2'], 
+faigh: { :sreath 
+	Às-chur sgrìobh: sreath id + [' '] + sreath description + [': '] + sreath price, loidhne-ùr.
+	#True break.
+}. # a' faighinn shreathan
+
+>> ceist-sql :=
+db ceist: ['SELECT * FROM book order by id desc limit 2'], 
+faigh: { :sreath 
+	Às-chur sgrìobh: sreath id + [' '] + sreath description + [': '] + sreath price, loidhne-ùr.
+	#True break.
+}. # a' faighinn shreathan
+
+
+# ~ CURL ~
+Às-chur sgrìobh: ( Lìonra post: Neoni gu: ['https://xoscript.com'] ) faid, loidhne-ùr. # post dad = GET
+
+# ~ JSON ~
+>> teacsa-json := (JSON jsonify: (Faclair ùr cuir: (Liosta ùr ; 1 ; 2 ; 3) aig: ['abc'])).
+Às-chur sgrìobh: teacsa-json, loidhne-ùr.
+Às-chur sgrìobh: ((JSON oibseact: teacsa-json) abc ? 1), loidhne-ùr.
+
+# ~ Crioptachadh ~
+>> ciste := Tasgaidh ùr: ['Encryptor'].
+Às-chur sgrìobh: ['crioptaich:'], loidhne-ùr.
+>> x := Tasgaidh crioptaich: ['hello'] iuchair: ['world'].
+Às-chur sgrìobh: x, loidhne-ùr.
+Às-chur sgrìobh: ['dì-chrioptaich:'], loidhne-ùr.
+Às-chur sgrìobh: (Tasgaidh dì-chrioptaich: x iuchair: ['world']), loidhne-ùr.
+
+
+# ~ Làimhsichear sheiseanan (air a stòradh ann an /tmp a ghnàth) ~
+Prògram cleachd: ['gd/webtools.xo'].
+>> duilleag := Sgrìobhainn-lìn ùr.
+>> x := duilleag tòisich-seisean.
+Às-chur sgrìobh: x, loidhne-ùr.
+x user: 123.
+duilleag sgrios-seisean.
+duilleag rach-gu: ['/'].
+
+# ~ Teamplaid ~
+Prògram cleachd: ['gd/template.xo'].
+>> teacsa-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tpl := Teamplaid ùr susbaint: teacsa-html.
+>> greeting := tpl gearr: ['greeting'], dèan-lethbhreac greeting: ['Halò a Shaoghail!'].
+tpl cuir-ann: greeting aig: ['greetings'].
+
+Às-chur sgrìobh: ['========================='], loidhne-ùr.
+>> duilleag := Sgrìobhainn-lìn ùr.
+duilleag cuir-a-mach: tpl glan-uile.
+
+# ~ Abairtean riaghailteach ~
+>> teacsa-cuspair := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> riaghailt := Pàtran ùr: ['href="([^"]+)" target="([^"]+)"'].
+>> buil  := riaghailt maids: teacsa-cuspair dèan: { :m :x
+	Às-chur sgrìobh: m, loidhne-ùr.
+	Às-chur sgrìobh: x, loidhne-ùr.
+	<- ['XXX'].
+}.
+Às-chur sgrìobh: buil, loidhne-ùr.
+
+# ~ Goireasan ~
+Às-chur sgrìobh: (Server html-còdaich: ['<&"' hello '"&>']), loidhne-ùr.
+Às-chur sgrìobh: (Server url-còdaich: ['https://example.com?a=6&b=1 2']), loidhne-ùr.
+Às-chur sgrìobh: (Fòrmat ùr: ['Number format: %06.0f \n'], cuir-an-gnìomh: 56), loidhne-ùr.
+Às-chur sgrìobh: (Tasgaidh tòcan: 20), loidhne-ùr.
+Às-chur sgrìobh: (Àm ùr fòrmat: ['%a, %d %b %Y %H:%M:%S']), loidhne-ùr.
+>> a := Server base64-còdaich: ['abc123'].
+Às-chur sgrìobh: a, loidhne-ùr.
+Às-chur sgrìobh: (Server base64-dì-chòdaich: a), loidhne-ùr.
+
+>> u := URL ùr.
+u pròtacal: ['http'], òstair: ['example.com'], slighe: ['path'], paramadairean-url: (
+	Faclair ùr
+	a: ['1+'],
+	b: 2
+).
+Às-chur sgrìobh: u, loidhne-ùr.

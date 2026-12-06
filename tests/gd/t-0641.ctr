@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# Deuchainn air glanadair utf8
 Server init.
 
->> utf8cases := Faclair ùr
-	# ASCII only
+>> cùisean-utf8 := Faclair ùr
+	# ASCII a-mhàin
 	cuir: ( Liosta ùr ; 65 ; 65 ; 65 ; 65 ; 0 ) aig: ['AAAA'],
-	# valid 2 byte sequence
+	# sreath 2 bhaidht dligheach
 	cuir: ( Liosta ùr ; 194 ; 162 ; 0 ) aig: ['¢'],
-	# Valid 3-byte UTF-8
+	# UTF-8 3-baidht dligheach
     cuir: ( Liosta ùr ; 226 ; 130 ; 172 ; 0 ) aig: ['€'],
-	# Valid 4-byte UTF-8
+	# UTF-8 4-baidht dligheach
     cuir: ( Liosta ùr ; 240 ; 144 ; 141 ; 136 ; 0 ) aig: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# Baidht leantainn mì-dhligheach san t-sreath E2 28 AC -> tòiseachadh sreath 3b + 28 cnt ceàrr + AC baidht cnt, ach buinidh e dhan aon mhearachd
     cuir: ( Liosta ùr ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) aig: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# Còdachadh ro-fhada de ASCII 'A' (bu chòir dha ? a dhèanamh),
     cuir: ( Liosta ùr ; 65 ; 193 ; 129 ; 0 ) aig: ['A?'],
-	# Invalid first byte (0xFF)
+	# Ciad bhaidht mì-dhligheach (0xFF)
     cuir: ( Liosta ùr ; 255 ; 0 ) aig: ['?'],
-	# Incomplete multi-byte sequence at end
+	# Sreath iomadh-baidht neo-choileanta aig an deireadh
     cuir: ( Liosta ùr ; 66 ; 226 ; 0 ) aig: ['B?'],
-    # Empty string
+    # Sreang fhalamh
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# Iomadh sreath measgaichte
     cuir: ( Liosta ùr ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) aig: ['A€?𐍈B'].
 	 
-utf8cases gach: { :key :value
+cùisean-utf8 gach: { :key :value
 	>> blob := Blob ùr: value cunnt, bytes: value.
 	>> str := blob sreang.
 	(str = key) fìor: {
 		Às-chur sgrìobh: ['OK'], loidhne-ùr.
 	}, eile: {
-		Às-chur sgrìobh: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, loidhne-ùr.
+		Às-chur sgrìobh: ['Dh'fhàillig glanadair UTF8 air: '] + key + [' fhuair: '] + str, loidhne-ùr.
 	}.
 	blob saor.
 }.
