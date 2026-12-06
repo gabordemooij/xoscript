@@ -1,0 +1,142 @@
+# Server Demo nga Tanan-sa-usa
+#
+# - Tigdumala sa HTTP Request
+# - Batakang Tigdumala sa Sesyon
+# - Database Object (MariaDB)
+# - CURL
+# - JSON
+# - Pag-encrypt
+#
+# Pananglitan sa SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Programa pagdumala-sa-panumduman: 4.
+
+# ~ Mga HTTP Request ~
+Server andama.
+>> hg := Hangyo-HTTP bag-o.
+Gawas isulat: ['HTTP-GET a='] + ( hg get: ['a'] ), bag-ong-linya. # GET
+Gawas isulat: ['HTTP-POST c='] + ( hg post: ['c'] ), bag-ong-linya. # POST
+
+
+# ~ Database ~
+>> db := Maria-DB bag-o host: ['localhost'],
+	ngalan-sa-user: ['xo'], password: ['pass123'], ngalan-sa-database: ['xobase'], sumpay.
+
+>> pangutana-db := db pangutana: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], mga-parametro: ( Lista bag-o ; ['abc'] ; 12.35 ; 6 ). # mga pangutana nga adunay parametro
+
+{  pangutana-db ipatuman. db kumpirmaha. } dakpon: { :e db ibalik.  }, padagana. # mga transaksyon
+Gawas isulat: ['GISULOD: '] + pangutana-db insert-id, bag-ong-linya. # insert id
+
+>> pangutana-db :=
+db pangutana: ['SELECT * FROM book order by id desc limit 2'], 
+kuhaa: { :laray 
+	Gawas isulat: laray id + [' '] + laray description + [': '] + laray price, bag-ong-linya.
+	#True break.
+}. # pagkuha sa mga laray
+
+>> pangutana-db :=
+db pangutana: ['SELECT * FROM book order by id desc limit 2'], 
+kuhaa: { :laray 
+	Gawas isulat: laray id + [' '] + laray description + [': '] + laray price, bag-ong-linya.
+	#True break.
+}. # pagkuha sa mga laray
+
+
+# ~ CURL ~
+Gawas isulat: ( Network post: Wala ngadto: ['https://xoscript.com'] ) gitas-on, bag-ong-linya. # walay post = GET
+
+# ~ JSON ~
+>> json-datos := (JSON jsonify: (Diksyonaryo bag-o ibutang: (Lista bag-o ; 1 ; 2 ; 3) sa: ['abc'])).
+Gawas isulat: json-datos, bag-ong-linya.
+Gawas isulat: ((JSON butang: json-datos) abc ? 1), bag-ong-linya.
+
+# ~ Pag-encrypt ~
+>> baul := Kaha bag-o: ['Encryptor'].
+Gawas isulat: ['i-encrypt:'], bag-ong-linya.
+>> x := Kaha i-encrypt: ['hello'] yawe: ['world'].
+Gawas isulat: x, bag-ong-linya.
+Gawas isulat: ['i-decrypt:'], bag-ong-linya.
+Gawas isulat: (Kaha i-decrypt: x yawe: ['world']), bag-ong-linya.
+
+
+# ~ Tigdumala sa sesyon (gitipigan sa /tmp sa default) ~
+Programa gamita: ['ceb/webtools.xo'].
+>> web := Dokumento-sa-Web bag-o.
+>> x := web sugdi-ang-sesyon.
+Gawas isulat: x, bag-ong-linya.
+x user: 123.
+web gubaa-ang-sesyon.
+web adto-sa: ['/'].
+
+# ~ Plantilya ~
+Programa gamita: ['ceb/template.xo'].
+>> htmlteksto := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tpl := Plantilya bag-o sulod: htmlteksto.
+>> greeting := tpl putla: ['greeting'], kopyaha greeting: ['Kumusta Kalibutan!'].
+tpl idikit: greeting sa: ['greetings'].
+
+Gawas isulat: ['========================='], bag-ong-linya.
+>> web := Dokumento-sa-Web bag-o.
+web ipagawas: tpl hapsaya-tanan.
+
+# ~ Regex ~
+>> sinulat := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> hulma := Sumbanan bag-o: ['href="([^"]+)" target="([^"]+)"'].
+>> sangputanan  := hulma tukma: sinulat buhata: { :m :x
+	Gawas isulat: m, bag-ong-linya.
+	Gawas isulat: x, bag-ong-linya.
+	<- ['XXX'].
+}.
+Gawas isulat: sangputanan, bag-ong-linya.
+
+# ~ Mga Gamit ~
+Gawas isulat: (Server html-i-encode: ['<&"' hello '"&>']), bag-ong-linya.
+Gawas isulat: (Server url-i-encode: ['https://example.com?a=6&b=1 2']), bag-ong-linya.
+Gawas isulat: (Porma bag-o: ['Number format: %06.0f \n'], ipadapat: 56), bag-ong-linya.
+Gawas isulat: (Kaha token: 20), bag-ong-linya.
+Gawas isulat: (Gutlo bag-o porma: ['%a, %d %b %Y %H:%M:%S']), bag-ong-linya.
+>> a := Server base64-i-encode: ['abc123'].
+Gawas isulat: a, bag-ong-linya.
+Gawas isulat: (Server base64-i-decode: a), bag-ong-linya.
+
+>> u := URL bag-o.
+u protokol: ['http'], host: ['example.com'], dalan-sa-payl: ['path'], mga-parameter-sa-url: (
+	Diksyonaryo bag-o
+	a: ['1+'],
+	b: 2
+).
+Gawas isulat: u, bag-ong-linya.
