@@ -1,0 +1,142 @@
+# Qauv Server Ua Ke Txhua Yam
+#
+# - Tus tswj HTTP Request
+# - Tus tswj kev sib txuas yooj yim
+# - Yam khoom chaw khaws ntaub ntawv (MariaDB)
+# - CURL
+# - JSON
+# - Kev zais ntaub ntawv
+#
+# Piv txwv SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Kev-pab-cuam-khoos-phis-tawj tswj-chaw-nco: 4.
+
+# ~ Cov HTTP Request ~
+Server npaj.
+>> kt := Kev-thov-HTTP tshiab.
+Tawm sau-ntawv: ['HTTP-GET a='] + ( kt get: ['a'] ), kab-tshiab. # GET
+Tawm sau-ntawv: ['HTTP-POST c='] + ( kt post: ['c'] ), kab-tshiab. # POST
+
+
+# ~ Chaw khaws ntaub ntawv ~
+>> db := Maria-DB tshiab tus-tswv-tsev: ['localhost'],
+	npe-neeg-siv: ['xo'], lo-lus-zais: ['pass123'], npe-chaw-khaws-ntaub-ntawv: ['xobase'], txuas-mus.
+
+>> kev-nug := db lus-nug: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], cov-nqe: ( Daim-teev tshiab ; ['abc'] ; 12.35 ; 6 ). # cov lus nug muaj cov nqe
+
+{  kev-nug ua-raws-lus-txib. db lees-paub. } txhom: { :e db thim-rov-qab.  }, pib. # cov kev lag luam (transactions)
+Tawm sau-ntawv: ['NTXIG LAWM: '] + kev-nug insert-id, kab-tshiab. # ntxig id
+
+>> kev-nug :=
+db lus-nug: ['SELECT * FROM book order by id desc limit 2'], 
+mus-nqa: { :kab-tav 
+	Tawm sau-ntawv: kab-tav id + [' '] + kab-tav description + [': '] + kab-tav price, kab-tshiab.
+	#True break.
+}. # nqa cov kab tav
+
+>> kev-nug :=
+db lus-nug: ['SELECT * FROM book order by id desc limit 2'], 
+mus-nqa: { :kab-tav 
+	Tawm sau-ntawv: kab-tav id + [' '] + kab-tav description + [': '] + kab-tav price, kab-tshiab.
+	#True break.
+}. # nqa cov kab tav
+
+
+# ~ CURL ~
+Tawm sau-ntawv: ( Network post: Tsis-muaj-dabtsi mus-rau: ['https://xoscript.com'] ) qhov-ntev, kab-tshiab. # post tsis muaj dabtsi = GET
+
+# ~ JSON ~
+>> json-ntawv := (JSON jsonify: (Phau-txhais-lus tshiab muab: (Daim-teev tshiab ; 1 ; 2 ; 3) rau: ['abc'])).
+Tawm sau-ntawv: json-ntawv, kab-tshiab.
+Tawm sau-ntawv: ((JSON yam-khoom: json-ntawv) abc ? 1), kab-tshiab.
+
+# ~ Kev zais ntaub ntawv ~
+>> lub-thawv-zais := Lub-thawv-ruaj-ntseg tshiab: ['Encryptor'].
+Tawm sau-ntawv: ['zais:'], kab-tshiab.
+>> x := Lub-thawv-ruaj-ntseg zais: ['hello'] yuam-sij: ['world'].
+Tawm sau-ntawv: x, kab-tshiab.
+Tawm sau-ntawv: ['qhib zais:'], kab-tshiab.
+Tawm sau-ntawv: (Lub-thawv-ruaj-ntseg qhib-zais: x yuam-sij: ['world']), kab-tshiab.
+
+
+# ~ Tus tswj kev sib txuas (ib txwm khaws hauv /tmp) ~
+Kev-pab-cuam-khoos-phis-tawj siv: ['hmn/webtools.xo'].
+>> web := Ntaub-ntawv-Web tshiab.
+>> x := web pib-kev-sib-txuas.
+Tawm sau-ntawv: x, kab-tshiab.
+x user: 123.
+web rhuav-kev-sib-txuas.
+web mus-rau: ['/'].
+
+# ~ Qauv nplooj ~
+Kev-pab-cuam-khoos-phis-tawj siv: ['hmn/template.xo'].
+>> html-ntawv := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tpl := Qauv-nplooj tshiab cov-ntsiab: html-ntawv.
+>> greeting := tpl txiav: ['greeting'], luam greeting: ['Nyob zoo Ntiaj Teb!'].
+tpl lo: greeting rau: ['greetings'].
+
+Tawm sau-ntawv: ['========================='], kab-tshiab.
+>> web := Ntaub-ntawv-Web tshiab.
+web tso-tawm: tpl ntxuav-tag-nrho.
+
+# ~ Regex ~
+>> ntawv-tshawb := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> qauv-sib-phim := Qauv-nrhiav tshiab: ['href="([^"]+)" target="([^"]+)"'].
+>> qhov-tau  := qauv-sib-phim sib-phim: ntawv-tshawb ua: { :m :x
+	Tawm sau-ntawv: m, kab-tshiab.
+	Tawm sau-ntawv: x, kab-tshiab.
+	<- ['XXX'].
+}.
+Tawm sau-ntawv: qhov-tau, kab-tshiab.
+
+# ~ Cov cuab yeej pab ~
+Tawm sau-ntawv: (Server html-ua-cim: ['<&"' hello '"&>']), kab-tshiab.
+Tawm sau-ntawv: (Server url-ua-cim: ['https://example.com?a=6&b=1 2']), kab-tshiab.
+Tawm sau-ntawv: (Hom-ntawv tshiab: ['Number format: %06.0f \n'], siv-rau: 56), kab-tshiab.
+Tawm sau-ntawv: (Lub-thawv-ruaj-ntseg token: 20), kab-tshiab.
+Tawm sau-ntawv: (Lub-sijhawm tshiab hom-ntawv: ['%a, %d %b %Y %H:%M:%S']), kab-tshiab.
+>> a := Server base64-ua-cim: ['abc123'].
+Tawm sau-ntawv: a, kab-tshiab.
+Tawm sau-ntawv: (Server base64-daws-cim: a), kab-tshiab.
+
+>> u := URL tshiab.
+u txheej-txheem: ['http'], tus-tswv-tsev: ['example.com'], txoj-kev-ntaub-ntawv: ['path'], cov-ntsuas-url: (
+	Phau-txhais-lus tshiab
+	a: ['1+'],
+	b: 2
+).
+Tawm sau-ntawv: u, kab-tshiab.
