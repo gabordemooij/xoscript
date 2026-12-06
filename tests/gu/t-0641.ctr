@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# utf8 sanitizer પરીક્ષણ
 Server init.
 
->> utf8cases := શબ્દકોશ નવું
-	# ASCII only
+>> utf8-કિસ્સા := શબ્દકોશ નવું
+	# ફક્ત ASCII
 	મૂકો: ( સૂચિ નવું ; 65 ; 65 ; 65 ; 65 ; 0 ) ચાવી: ['AAAA'],
-	# valid 2 byte sequence
+	# માન્ય 2 બાઇટ ક્રમ
 	મૂકો: ( સૂચિ નવું ; 194 ; 162 ; 0 ) ચાવી: ['¢'],
-	# Valid 3-byte UTF-8
+	# માન્ય 3-byte UTF-8
     મૂકો: ( સૂચિ નવું ; 226 ; 130 ; 172 ; 0 ) ચાવી: ['€'],
-	# Valid 4-byte UTF-8
+	# માન્ય 4-byte UTF-8
     મૂકો: ( સૂચિ નવું ; 240 ; 144 ; 141 ; 136 ; 0 ) ચાવી: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# ક્રમ E2 28 AC માં અમાન્ય continuation byte -> 3b ક્રમની શરૂઆત + 28 ખોટો cnt + AC cnt byte, પણ એક જ ભૂલનો ભાગ છે
     મૂકો: ( સૂચિ નવું ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) ચાવી: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# ASCII 'A' નું વધુ-લાંબું encoding (? બનવું જોઈએ),
     મૂકો: ( સૂચિ નવું ; 65 ; 193 ; 129 ; 0 ) ચાવી: ['A?'],
-	# Invalid first byte (0xFF)
+	# અમાન્ય પહેલો બાઇટ (0xFF)
     મૂકો: ( સૂચિ નવું ; 255 ; 0 ) ચાવી: ['?'],
-	# Incomplete multi-byte sequence at end
+	# અંતે અધૂરો multi-byte ક્રમ
     મૂકો: ( સૂચિ નવું ; 66 ; 226 ; 0 ) ચાવી: ['B?'],
-    # Empty string
+    # ખાલી લખાણ
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# અનેક મિશ્ર ક્રમ
     મૂકો: ( સૂચિ નવું ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) ચાવી: ['A€?𐍈B'].
 	 
-utf8cases દરેક: { :key :value
+utf8-કિસ્સા દરેક: { :key :value
 	>> blob := Blob નવું: value ગણતરી, bytes: value.
 	>> str := blob લખાણમાં.
 	(str = key) સાચું-હોય-તો: {
 		આઉટપુટ લખો: ['OK'], નવી-લીટી.
 	}, નહીંતર: {
-		આઉટપુટ લખો: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, નવી-લીટી.
+		આઉટપુટ લખો: ['UTF8 સેનિટાઇઝર નિષ્ફળ: '] + key + [' મળ્યું: '] + str, નવી-લીટી.
 	}.
 	blob મુક્ત.
 }.
