@@ -1,0 +1,142 @@
+# Nunin Sabar Duka-cikin-ɗaya
+#
+# - Mai Sarrafa Buƙatar HTTP
+# - Mai Sarrafa Zama na Asali
+# - Abin Rumbun Bayanai (MariaDB)
+# - CURL
+# - JSON
+# - Ɓoyewa
+#
+# Misalin SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Shiri sarrafa-ƙwaƙwalwa: 4.
+
+# ~ Buƙatun HTTP ~
+Server shirya.
+>> buƙata := Buƙatar-HTTP sabo.
+Fitarwa rubuta: ['HTTP-GET a='] + ( buƙata get: ['a'] ), sabon-layi. # GET
+Fitarwa rubuta: ['HTTP-POST c='] + ( buƙata post: ['c'] ), sabon-layi. # POST
+
+
+# ~ Rumbun Bayanai ~
+>> rb := Maria-DB sabo mai-masauki: ['localhost'],
+	sunan-mai-amfani: ['xo'], kalmar-sirri: ['pass123'], sunan-rumbun-bayanai: ['xobase'], haɗu.
+
+>> nema := rb tambaya: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], sigogi: ( Jeri sabo ; ['abc'] ; 12.35 ; 6 ). # tambayoyi masu sigogi
+
+{  nema zartar. rb tabbatar. } kama: { :e rb mayar-baya.  }, fara. # maʼamaloli
+Fitarwa rubuta: ['AN SAKA: '] + nema insert-id, sabon-layi. # id na sakawa
+
+>> nema :=
+rb tambaya: ['SELECT * FROM book order by id desc limit 2'], 
+ɗauko: { :jere 
+	Fitarwa rubuta: jere id + [' '] + jere description + [': '] + jere price, sabon-layi.
+	#True break.
+}. # ɗauko jeruka
+
+>> nema :=
+rb tambaya: ['SELECT * FROM book order by id desc limit 2'], 
+ɗauko: { :jere 
+	Fitarwa rubuta: jere id + [' '] + jere description + [': '] + jere price, sabon-layi.
+	#True break.
+}. # ɗauko jeruka
+
+
+# ~ CURL ~
+Fitarwa rubuta: ( Hanyar-sadarwa post: Babu zuwa: ['https://xoscript.com'] ) tsawo, sabon-layi. # post babu = GET
+
+# ~ JSON ~
+>> bayanan-json := (JSON jsonify: (Ƙamus sabo sanya: (Jeri sabo ; 1 ; 2 ; 3) a: ['abc'])).
+Fitarwa rubuta: bayanan-json, sabon-layi.
+Fitarwa rubuta: ((JSON abu: bayanan-json) abc ? 1), sabon-layi.
+
+# ~ Ɓoyewa ~
+>> taskar-sirri := Asusu sabo: ['Encryptor'].
+Fitarwa rubuta: ['ɓoye:'], sabon-layi.
+>> x := Asusu ɓoye: ['hello'] maɓalli: ['world'].
+Fitarwa rubuta: x, sabon-layi.
+Fitarwa rubuta: ['buɗe:'], sabon-layi.
+Fitarwa rubuta: (Asusu buɗe-ɓoye: x maɓalli: ['world']), sabon-layi.
+
+
+# ~ Mai sarrafa zama (ana ajiye shi a /tmp ta asali) ~
+Shiri yi-amfani: ['ha/webtools.xo'].
+>> shafi := Takardar-Yanar-Gizo sabo.
+>> x := shafi fara-zama.
+Fitarwa rubuta: x, sabon-layi.
+x user: 123.
+shafi lalata-zama.
+shafi je-zuwa: ['/'].
+
+# ~ Samfuri ~
+Shiri yi-amfani: ['ha/template.xo'].
+>> rubutun-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tsarin-shafi := Samfuri sabo abun-ciki: rubutun-html.
+>> greeting := tsarin-shafi yanke: ['greeting'], kwafi greeting: ['Sannu Duniya!'].
+tsarin-shafi liƙa: greeting a: ['greetings'].
+
+Fitarwa rubuta: ['========================='], sabon-layi.
+>> shafi := Takardar-Yanar-Gizo sabo.
+shafi fitar: tsarin-shafi gyara-duka.
+
+# ~ Regex ~
+>> abin-bincike := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> salon := Salo sabo: ['href="([^"]+)" target="([^"]+)"'].
+>> sakamakon  := salon dacewa: abin-bincike yi: { :m :x
+	Fitarwa rubuta: m, sabon-layi.
+	Fitarwa rubuta: x, sabon-layi.
+	<- ['XXX'].
+}.
+Fitarwa rubuta: sakamakon, sabon-layi.
+
+# ~ Kayan Aiki ~
+Fitarwa rubuta: (Server html-ɓoye-lamba: ['<&"' hello '"&>']), sabon-layi.
+Fitarwa rubuta: (Server url-ɓoye-lamba: ['https://example.com?a=6&b=1 2']), sabon-layi.
+Fitarwa rubuta: (Tsari sabo: ['Number format: %06.0f \n'], aiwatar: 56), sabon-layi.
+Fitarwa rubuta: (Asusu token: 20), sabon-layi.
+Fitarwa rubuta: (Lokaci sabo tsari: ['%a, %d %b %Y %H:%M:%S']), sabon-layi.
+>> a := Server base64-ɓoye-lamba: ['abc123'].
+Fitarwa rubuta: a, sabon-layi.
+Fitarwa rubuta: (Server base64-warware-lamba: a), sabon-layi.
+
+>> u := URL sabo.
+u yarjejeniya: ['http'], mai-masauki: ['example.com'], hanyar-fayil: ['path'], sigogin-url: (
+	Ƙamus sabo
+	mabudi1: ['1+'],
+	mabudi2: 2
+).
+Fitarwa rubuta: u, sabon-layi.
