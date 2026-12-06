@@ -1,0 +1,142 @@
+# Hamısı-bir-yerdə Server Nümayişi
+#
+# - HTTP Sorğu Emalçısı
+# - Sadə Sessiya Emalçısı
+# - Verilənlər Bazası Obyekti (MariaDB)
+# - CURL
+# - JSON
+# - Şifrələmə
+#
+# SQL Nümunəsi:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Proqram yaddaş-idarəsi: 4.
+
+# ~ HTTP Sorğuları ~
+Server hazırla.
+>> sorğ := HTTP-Sorğu yeni.
+Çıxış yaz: ['HTTP-GET a='] + ( sorğ get: ['a'] ), yeni-sətir. # GET
+Çıxış yaz: ['HTTP-POST c='] + ( sorğ post: ['c'] ), yeni-sətir. # POST
+
+
+# ~ Verilənlər Bazası ~
+>> vb := Maria-DB yeni host: ['localhost'],
+	istifadəçi: ['xo'], parol: ['pass123'], baza-adı: ['xobase'], qoşul.
+
+>> sorğu := vb sorğu: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], parametrlər: ( Siyahı yeni ; ['abc'] ; 12.35 ; 6 ). # parametrli sorğular
+
+{  sorğu icra-et. vb təsdiqlə. } tut: { :e vb geri-qaytar.  }, başlat. # tranzaksiyalar
+Çıxış yaz: ['ƏLAVƏ OLUNDU: '] + sorğu insert-id, yeni-sətir. # əlavə edilən id
+
+>> sorğu :=
+vb sorğu: ['SELECT * FROM book order by id desc limit 2'], 
+gətir: { :cərgə 
+	Çıxış yaz: cərgə id + [' '] + cərgə description + [': '] + cərgə price, yeni-sətir.
+	#True break.
+}. # sətirlərin gətirilməsi
+
+>> sorğu :=
+vb sorğu: ['SELECT * FROM book order by id desc limit 2'], 
+gətir: { :cərgə 
+	Çıxış yaz: cərgə id + [' '] + cərgə description + [': '] + cərgə price, yeni-sətir.
+	#True break.
+}. # sətirlərin gətirilməsi
+
+
+# ~ CURL ~
+Çıxış yaz: ( Şəbəkə post: Heç ünvan: ['https://xoscript.com'] ) uzunluq, yeni-sətir. # heç nə göndərməmək = GET
+
+# ~ JSON ~
+>> json := (JSON jsonify: (Lüğət yeni qoy: (Siyahı yeni ; 1 ; 2 ; 3) yerə: ['abc'])).
+Çıxış yaz: json, yeni-sətir.
+Çıxış yaz: ((JSON obyekt: json) abc ? 1), yeni-sətir.
+
+# ~ Şifrələmə ~
+>> seyf := Seyf yeni: ['Encryptor'].
+Çıxış yaz: ['şifrələ:'], yeni-sətir.
+>> x := Seyf şifrələ: ['hello'] açar: ['world'].
+Çıxış yaz: x, yeni-sətir.
+Çıxış yaz: ['deşifrə et:'], yeni-sətir.
+Çıxış yaz: (Seyf şifrəni-aç: x açar: ['world']), yeni-sətir.
+
+
+# ~ Sessiya emalçısı (standart olaraq /tmp-də saxlanılır) ~
+Proqram istifadə-et: ['az/webtools.xo'].
+>> səhifə := Veb-sənəd yeni.
+>> x := səhifə sessiyanı-başlat.
+Çıxış yaz: x, yeni-sətir.
+x user: 123.
+səhifə sessiyanı-məhv-et.
+səhifə keç: ['/'].
+
+# ~ Şablon ~
+Proqram istifadə-et: ['az/template.xo'].
+>> htmlMətn := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> şbl := Qəlib yeni məzmun: htmlMətn.
+>> greeting := şbl kəs: ['greeting'], surət greeting: ['Salam Dünya!'].
+şbl yapışdır: greeting yerə: ['greetings'].
+
+Çıxış yaz: ['========================='], yeni-sətir.
+>> səhifə := Veb-sənəd yeni.
+səhifə çıxar: şbl hamısını-səliqələ.
+
+# ~ Regex ~
+>> mətnMövzu := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> nümunə := Şablon yeni: ['href="([^"]+)" target="([^"]+)"'].
+>> yekun  := nümunə uyğunluq: mətnMövzu et: { :m :x
+	Çıxış yaz: m, yeni-sətir.
+	Çıxış yaz: x, yeni-sətir.
+	<- ['XXX'].
+}.
+Çıxış yaz: yekun, yeni-sətir.
+
+# ~ Köməkçi vasitələr ~
+Çıxış yaz: (Server html-kodla: ['<&"' hello '"&>']), yeni-sətir.
+Çıxış yaz: (Server url-kodla: ['https://example.com?a=6&b=1 2']), yeni-sətir.
+Çıxış yaz: (Format yeni: ['Number format: %06.0f \n'], tətbiq-et: 56), yeni-sətir.
+Çıxış yaz: (Seyf token: 20), yeni-sətir.
+Çıxış yaz: (An yeni format: ['%a, %d %b %Y %H:%M:%S']), yeni-sətir.
+>> a := Server base64-kodla: ['abc123'].
+Çıxış yaz: a, yeni-sətir.
+Çıxış yaz: (Server base64-dekodla: a), yeni-sətir.
+
+>> url := URL yeni.
+url protokol: ['http'], host: ['example.com'], yol: ['path'], url-parametrləri: (
+	Lüğət yeni
+	a: ['1+'],
+	b: 2
+).
+Çıxış yaz: url, yeni-sətir.

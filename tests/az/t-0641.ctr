@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# utf8 təmizləyicisinin sınağı
 Server init.
 
->> utf8cases := Lüğət yeni
-	# ASCII only
+>> utf8halları := Lüğət yeni
+	# Yalnız ASCII
 	qoy: ( Siyahı yeni ; 65 ; 65 ; 65 ; 65 ; 0 ) yerə: ['AAAA'],
-	# valid 2 byte sequence
+	# etibarlı 2 baytlıq ardıcıllıq
 	qoy: ( Siyahı yeni ; 194 ; 162 ; 0 ) yerə: ['¢'],
-	# Valid 3-byte UTF-8
+	# Etibarlı 3 baytlıq UTF-8
     qoy: ( Siyahı yeni ; 226 ; 130 ; 172 ; 0 ) yerə: ['€'],
-	# Valid 4-byte UTF-8
+	# Etibarlı 4 baytlıq UTF-8
     qoy: ( Siyahı yeni ; 240 ; 144 ; 141 ; 136 ; 0 ) yerə: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# E2 28 AC ardıcıllığında etibarsız davam baytı -> 3b ardıcıllığı başlayır + 28 yanlış davam + AC davam baytı, amma eyni xətaya aiddir
     qoy: ( Siyahı yeni ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) yerə: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# ASCII 'A'-nın həddən artıq uzun kodlaşdırılması (? olmalıdır),
     qoy: ( Siyahı yeni ; 65 ; 193 ; 129 ; 0 ) yerə: ['A?'],
-	# Invalid first byte (0xFF)
+	# Etibarsız birinci bayt (0xFF)
     qoy: ( Siyahı yeni ; 255 ; 0 ) yerə: ['?'],
-	# Incomplete multi-byte sequence at end
+	# Sonda natamam çoxbaytlı ardıcıllıq
     qoy: ( Siyahı yeni ; 66 ; 226 ; 0 ) yerə: ['B?'],
-    # Empty string
+    # Boş mətn
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# Bir neçə qarışıq ardıcıllıq
     qoy: ( Siyahı yeni ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) yerə: ['A€?𐍈B'].
 	 
-utf8cases hər: { :key :value
+utf8halları hər: { :key :value
 	>> blob := Blob yeni: value say, bytes: value.
 	>> str := blob mətn.
 	(str = key) doğru: {
 		Çıxış yaz: ['OK'], yeni-sətir.
 	}, əks-halda: {
-		Çıxış yaz: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, yeni-sətir.
+		Çıxış yaz: ['UTF8 təmizləyici uğursuz oldu: '] + key + [' alındı: '] + str, yeni-sətir.
 	}.
 	blob azad-et.
 }.
