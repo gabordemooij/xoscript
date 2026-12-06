@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# utf8 garbitzailearen proba
 Server init.
 
->> utf8cases := Hiztegia berria
-	# ASCII only
+>> utf8kasuak := Hiztegia berria
+	# ASCII soilik
 	jarri: ( Zerrenda berria ; 65 ; 65 ; 65 ; 65 ; 0 ) non: ['AAAA'],
-	# valid 2 byte sequence
+	# 2 byteko sekuentzia baliozkoa
 	jarri: ( Zerrenda berria ; 194 ; 162 ; 0 ) non: ['¢'],
-	# Valid 3-byte UTF-8
+	# 3 byteko UTF-8 baliozkoa
     jarri: ( Zerrenda berria ; 226 ; 130 ; 172 ; 0 ) non: ['€'],
-	# Valid 4-byte UTF-8
+	# 4 byteko UTF-8 baliozkoa
     jarri: ( Zerrenda berria ; 240 ; 144 ; 141 ; 136 ; 0 ) non: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# Jarraipen-byte baliogabea E2 28 AC sekuentzian -> 3b sek. hasiera + 28 jarraipen okerra + AC jarraipen-bytea, baina errore berekoa da
     jarri: ( Zerrenda berria ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) non: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# ASCII 'A'-ren kodeketa luzeegia (? bihurtu behar da),
     jarri: ( Zerrenda berria ; 65 ; 193 ; 129 ; 0 ) non: ['A?'],
-	# Invalid first byte (0xFF)
+	# Lehen byte baliogabea (0xFF)
     jarri: ( Zerrenda berria ; 255 ; 0 ) non: ['?'],
-	# Incomplete multi-byte sequence at end
+	# Byte anitzeko sekuentzia osatugabea amaieran
     jarri: ( Zerrenda berria ; 66 ; 226 ; 0 ) non: ['B?'],
-    # Empty string
+    # Testu hutsa
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# Sekuentzia nahasi anitz
     jarri: ( Zerrenda berria ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) non: ['A€?𐍈B'].
 	 
-utf8cases bakoitza: { :key :value
+utf8kasuak bakoitza: { :key :value
 	>> blob := Blob berria: value zenbatu, bytes: value.
 	>> str := blob testua.
 	(str = key) egia: {
 		Irteera idatzi: ['OK'], lerro-jauzia.
 	}, bestela: {
-		Irteera idatzi: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, lerro-jauzia.
+		Irteera idatzi: ['UTF8 garbitzaileak huts egin du hemen: '] + key + [' lortua: '] + str, lerro-jauzia.
 	}.
 	blob askatu.
 }.

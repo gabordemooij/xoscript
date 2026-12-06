@@ -1,0 +1,142 @@
+# Zerbitzari-demo osoa
+#
+# - HTTP eskaeren kudeatzailea
+# - Saio-kudeatzaile sinplea
+# - Datu-base objektua (MariaDB)
+# - CURL
+# - JSON
+# - Zifratzea
+#
+# SQL adibidea:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Programa memoria-kudeaketa: 4.
+
+# ~ HTTP eskaerak ~
+Server hasieratu.
+>> eskaera-http := HTTP-Eskaera berria.
+Irteera idatzi: ['HTTP-GET a='] + ( eskaera-http get: ['a'] ), lerro-jauzia. # GET
+Irteera idatzi: ['HTTP-POST c='] + ( eskaera-http post: ['c'] ), lerro-jauzia. # POST
+
+
+# ~ Datu-basea ~
+>> db := Maria-DB berria ostalaria: ['localhost'],
+	erabiltzailea: ['xo'], pasahitza: ['pass123'], datu-base-izena: ['xobase'], konektatu.
+
+>> sql-kontsulta := db kontsulta: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], parametroak: ( Zerrenda berria ; ['abc'] ; 12.35 ; 6 ). # kontsulta parametrizatuak
+
+{  sql-kontsulta exekutatu. db berretsi. } harrapatu: { :e db desegin.  }, hasi. # transakzioak
+Irteera idatzi: ['TXERTATUA: '] + sql-kontsulta insert-id, lerro-jauzia. # txertatutako id-a
+
+>> sql-kontsulta :=
+db kontsulta: ['SELECT * FROM book order by id desc limit 2'], 
+eskuratu: { :errenkada 
+	Irteera idatzi: errenkada id + [' '] + errenkada description + [': '] + errenkada price, lerro-jauzia.
+	#True break.
+}. # errenkadak eskuratzen
+
+>> sql-kontsulta :=
+db kontsulta: ['SELECT * FROM book order by id desc limit 2'], 
+eskuratu: { :errenkada 
+	Irteera idatzi: errenkada id + [' '] + errenkada description + [': '] + errenkada price, lerro-jauzia.
+	#True break.
+}. # errenkadak eskuratzen
+
+
+# ~ CURL ~
+Irteera idatzi: ( Sarea post: Ezer nora: ['https://xoscript.com'] ) luzera, lerro-jauzia. # post ezer ez = GET
+
+# ~ JSON ~
+>> json-testua := (JSON jsonify: (Hiztegia berria jarri: (Zerrenda berria ; 1 ; 2 ; 3) non: ['abc'])).
+Irteera idatzi: json-testua, lerro-jauzia.
+Irteera idatzi: ((JSON objektua: json-testua) abc ? 1), lerro-jauzia.
+
+# ~ Zifratzea ~
+>> kutxa := Kutxa-gotorra berria: ['Encryptor'].
+Irteera idatzi: ['zifratu:'], lerro-jauzia.
+>> x := Kutxa-gotorra zifratu: ['hello'] gakoa: ['world'].
+Irteera idatzi: x, lerro-jauzia.
+Irteera idatzi: ['deszifratu:'], lerro-jauzia.
+Irteera idatzi: (Kutxa-gotorra deszifratu: x gakoa: ['world']), lerro-jauzia.
+
+
+# ~ Saio-kudeatzailea (lehenespenez /tmp-n gordeta) ~
+Programa erabili: ['eu/webtools.xo'].
+>> orria := Web-dokumentua berria.
+>> x := orria hasi-saioa.
+Irteera idatzi: x, lerro-jauzia.
+x user: 123.
+orria suntsitu-saioa.
+orria joan: ['/'].
+
+# ~ Txantiloia ~
+Programa erabili: ['eu/template.xo'].
+>> html-kodea := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> txant := Txantiloia berria edukia: html-kodea.
+>> greeting := txant ebaki: ['greeting'], kopiatu greeting: ['Kaixo Mundua!'].
+txant itsatsi: greeting non: ['greetings'].
+
+Irteera idatzi: ['========================='], lerro-jauzia.
+>> orria := Web-dokumentua berria.
+orria irteera-eman: txant txukundu-dena.
+
+# ~ Adierazpen erregularrak ~
+>> jatorri-testua := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> patroia := Eredua berria: ['href="([^"]+)" target="([^"]+)"'].
+>> emaitza  := patroia bat-etortzea: jatorri-testua egin: { :m :x
+	Irteera idatzi: m, lerro-jauzia.
+	Irteera idatzi: x, lerro-jauzia.
+	<- ['XXX'].
+}.
+Irteera idatzi: emaitza, lerro-jauzia.
+
+# ~ Tresnak ~
+Irteera idatzi: (Server html-kodetu: ['<&"' hello '"&>']), lerro-jauzia.
+Irteera idatzi: (Server url-kodetu: ['https://example.com?a=6&b=1 2']), lerro-jauzia.
+Irteera idatzi: (Formatua berria: ['Number format: %06.0f \n'], aplikatu: 56), lerro-jauzia.
+Irteera idatzi: (Kutxa-gotorra token: 20), lerro-jauzia.
+Irteera idatzi: (Unea berria formatua: ['%a, %d %b %Y %H:%M:%S']), lerro-jauzia.
+>> a := Server base64-kodetu: ['abc123'].
+Irteera idatzi: a, lerro-jauzia.
+Irteera idatzi: (Server base64-deskodetu: a), lerro-jauzia.
+
+>> u := URL berria.
+u protokoloa: ['http'], ostalaria: ['example.com'], bidea: ['path'], url-parametroak: (
+	Hiztegia berria
+	a: ['1+'],
+	b: 2
+).
+Irteera idatzi: u, lerro-jauzia.
