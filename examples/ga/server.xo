@@ -1,0 +1,142 @@
+# Taispeántas Freastalaí Uile-i-gceann
+#
+# - Láimhseálaí Iarratas HTTP
+# - Láimhseálaí Seisiún Bunúsach
+# - Réad Bunachair Sonraí (MariaDB)
+# - CURL
+# - JSON
+# - Criptiú
+#
+# Sampla SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Ríomhchlár bainistíocht-cuimhne: 4.
+
+# ~ Iarratais HTTP ~
+Server túsaigh.
+>> iht := HTTP-Iarratas nua.
+Aschur scríobh: ['HTTP-GET a='] + ( iht get: ['a'] ), líne-nua. # GET
+Aschur scríobh: ['HTTP-POST c='] + ( iht post: ['c'] ), líne-nua. # POST
+
+
+# ~ Bunachar Sonraí ~
+>> bs := Maria-DB nua óstach: ['localhost'],
+	ainm-úsáideora: ['xo'], pasfhocal: ['pass123'], ainm-bunachair: ['xobase'], ceangail.
+
+>> iarratas := bs iarratas: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], paraiméadair: ( Liosta nua ; ['abc'] ; 12.35 ; 6 ). # iarratais pharaiméadaraithe
+
+{  iarratas rith-ordú. bs deimhnigh. } gabh: { :e bs cealaigh.  }, tosaigh. # idirbhearta
+Aschur scríobh: ['IONSÁITE: '] + iarratas insert-id, líne-nua. # aitheantas an ró ionsáite
+
+>> iarratas :=
+bs iarratas: ['SELECT * FROM book order by id desc limit 2'], 
+faigh-sonraí: { :ró 
+	Aschur scríobh: ró id + [' '] + ró description + [': '] + ró price, líne-nua.
+	#True break.
+}. # rónna a fháil
+
+>> iarratas :=
+bs iarratas: ['SELECT * FROM book order by id desc limit 2'], 
+faigh-sonraí: { :ró 
+	Aschur scríobh: ró id + [' '] + ró description + [': '] + ró price, líne-nua.
+	#True break.
+}. # rónna a fháil
+
+
+# ~ CURL ~
+Aschur scríobh: ( Líonra post: Neamhní chuig: ['https://xoscript.com'] ) fad, líne-nua. # post faic = GET
+
+# ~ JSON ~
+>> json := (JSON jsonify: (Foclóir nua cuir: (Liosta nua ; 1 ; 2 ; 3) ag: ['abc'])).
+Aschur scríobh: json, líne-nua.
+Aschur scríobh: ((JSON réad: json) abc ? 1), líne-nua.
+
+# ~ Criptiú ~
+>> taisce := Taisceadán nua: ['Encryptor'].
+Aschur scríobh: ['criptigh:'], líne-nua.
+>> x := Taisceadán criptigh: ['hello'] eochair: ['world'].
+Aschur scríobh: x, líne-nua.
+Aschur scríobh: ['díchriptigh:'], líne-nua.
+Aschur scríobh: (Taisceadán díchriptigh: x eochair: ['world']), líne-nua.
+
+
+# ~ Láimhseálaí seisiún (stóráilte in /tmp de réir réamhshocraithe) ~
+Ríomhchlár úsáid: ['ga/webtools.xo'].
+>> gréasán := Doiciméad-Gréasáin nua.
+>> x := gréasán tosaigh-seisiún.
+Aschur scríobh: x, líne-nua.
+x user: 123.
+gréasán scrios-seisiún.
+gréasán téigh-go: ['/'].
+
+# ~ Teimpléad ~
+Ríomhchlár úsáid: ['ga/template.xo'].
+>> téacs-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tpl := Teimpléad nua ábhar: téacs-html.
+>> greeting := tpl gearr: ['greeting'], cóipeáil greeting: ['Dia duit, a Dhomhain!'].
+tpl greamaigh: greeting ag: ['greetings'].
+
+Aschur scríobh: ['========================='], líne-nua.
+>> gréasán := Doiciméad-Gréasáin nua.
+gréasán aschuir: tpl slachtaigh-uile.
+
+# ~ Regex ~
+>> téacs-foinse := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> múnla-meaitseála := Patrún nua: ['href="([^"]+)" target="([^"]+)"'].
+>> toradh  := múnla-meaitseála meaitseáil: téacs-foinse déan: { :m :x
+	Aschur scríobh: m, líne-nua.
+	Aschur scríobh: x, líne-nua.
+	<- ['XXX'].
+}.
+Aschur scríobh: toradh, líne-nua.
+
+# ~ Áirgiúlachtaí ~
+Aschur scríobh: (Server html-ionchódaigh: ['<&"' hello '"&>']), líne-nua.
+Aschur scríobh: (Server url-ionchódaigh: ['https://example.com?a=6&b=1 2']), líne-nua.
+Aschur scríobh: (Formáid nua: ['Number format: %06.0f \n'], feidhmigh: 56), líne-nua.
+Aschur scríobh: (Taisceadán ceadchomhartha: 20), líne-nua.
+Aschur scríobh: (Tráth nua formáid: ['%a, %d %b %Y %H:%M:%S']), líne-nua.
+>> a := Server base64-ionchódaigh: ['abc123'].
+Aschur scríobh: a, líne-nua.
+Aschur scríobh: (Server base64-díchódaigh: a), líne-nua.
+
+>> u := URL nua.
+u prótacal: ['http'], óstach: ['example.com'], conair: ['path'], paraiméadair-url: (
+	Foclóir nua
+	a: ['1+'],
+	b: 2
+).
+Aschur scríobh: u, líne-nua.
