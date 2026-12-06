@@ -1,0 +1,142 @@
+# Hōʻike Server Hui-Pū
+#
+# - Mea lawelawe noi HTTP
+# - Mea lawelawe kau maʻalahi
+# - Mea waihona-ʻikepili (MariaDB)
+# - CURL
+# - JSON
+# - Hoʻohuna ʻana
+#
+# Laʻana SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Polokalamu hoʻoponopono-waihona-hoʻomanaʻo: 4.
+
+# ~ Nā noi HTTP ~
+Server hoʻomākaukau.
+>> nh := Noi-HTTP hou.
+Huapuka kākau: ['HTTP-GET a='] + ( nh get: ['a'] ), laina-hou. # GET
+Huapuka kākau: ['HTTP-POST c='] + ( nh post: ['c'] ), laina-hou. # POST
+
+
+# ~ Waihona ʻikepili ~
+>> db := Maria-DB hou hoʻokipa: ['localhost'],
+	inoa-mea-hoʻohana: ['xo'], ʻōlelo-huna: ['pass123'], inoa-waihona-ʻikepili: ['xobase'], hoʻohui-pū.
+
+>> nīnau-db := db nīnau: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], nā-koina: ( Papa hou ; ['abc'] ; 12.35 ; 6 ). # nā nīnau me nā koina
+
+{  nīnau-db hoʻokō. db hoʻopaʻa. } hopu: { :e db hoʻihoʻi-hope.  }, hoʻomaka. # nā kālepa
+Huapuka kākau: ['UA HOʻOKOMO ʻIA: '] + nīnau-db insert-id, laina-hou. # id o ka mea i hoʻokomo ʻia
+
+>> nīnau-db :=
+db nīnau: ['SELECT * FROM book order by id desc limit 2'], 
+kiʻi: { :lālani-papa 
+	Huapuka kākau: lālani-papa id + [' '] + lālani-papa description + [': '] + lālani-papa price, laina-hou.
+	#True break.
+}. # kiʻi i nā lālani
+
+>> nīnau-db :=
+db nīnau: ['SELECT * FROM book order by id desc limit 2'], 
+kiʻi: { :lālani-papa 
+	Huapuka kākau: lālani-papa id + [' '] + lālani-papa description + [': '] + lālani-papa price, laina-hou.
+	#True break.
+}. # kiʻi i nā lālani
+
+
+# ~ CURL ~
+Huapuka kākau: ( Pūnaewele post: ʻOle iā: ['https://xoscript.com'] ) lōʻihi, laina-hou. # post ʻole = GET
+
+# ~ JSON ~
+>> json := (JSON jsonify: (Puke-wehewehe hou waiho: (Papa hou ; 1 ; 2 ; 3) ma: ['abc'])).
+Huapuka kākau: json, laina-hou.
+Huapuka kākau: ((JSON mea: json) abc ? 1), laina-hou.
+
+# ~ Hoʻohuna ʻana ~
+>> pahu-paʻa := Pahu-kūʻono hou: ['Encryptor'].
+Huapuka kākau: ['hoʻohuna:'], laina-hou.
+>> x := Pahu-kūʻono hoʻohuna: ['hello'] kī: ['world'].
+Huapuka kākau: x, laina-hou.
+Huapuka kākau: ['wehe-huna:'], laina-hou.
+Huapuka kākau: (Pahu-kūʻono wehe-huna: x kī: ['world']), laina-hou.
+
+
+# ~ Mea lawelawe kau (mālama ʻia ma /tmp ma ka maʻamau) ~
+Polokalamu hoʻohana: ['haw/webtools.xo'].
+>> web := Palapala-Pūnaewele hou.
+>> x := web hoʻomaka-kau.
+Huapuka kākau: x, laina-hou.
+x user: 123.
+web luku-kau.
+web hele-i: ['/'].
+
+# ~ Kumu hoʻohālike ~
+Polokalamu hoʻohana: ['haw/template.xo'].
+>> html-kikokikona := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tpl := Kumu-hoʻohālike hou ʻike-loko: html-kikokikona.
+>> greeting := tpl ʻoki: ['greeting'], kope greeting: ['Aloha Honua!'].
+tpl kāpili: greeting ma: ['greetings'].
+
+Huapuka kākau: ['========================='], laina-hou.
+>> web := Palapala-Pūnaewele hou.
+web hoʻopuka: tpl hoʻonani-a-pau.
+
+# ~ Regex ~
+>> kumu-kikokikona := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> lauana-huli := Lauana hou: ['href="([^"]+)" target="([^"]+)"'].
+>> hualoaʻa  := lauana-huli kūlike: kumu-kikokikona hana: { :m :x
+	Huapuka kākau: m, laina-hou.
+	Huapuka kākau: x, laina-hou.
+	<- ['XXX'].
+}.
+Huapuka kākau: hualoaʻa, laina-hou.
+
+# ~ Nā mea pono ~
+Huapuka kākau: (Server html-hoʻopāʻālua: ['<&"' hello '"&>']), laina-hou.
+Huapuka kākau: (Server url-hoʻopāʻālua: ['https://example.com?a=6&b=1 2']), laina-hou.
+Huapuka kākau: (Hōʻano hou: ['Number format: %06.0f \n'], hoʻopili: 56), laina-hou.
+Huapuka kākau: (Pahu-kūʻono token: 20), laina-hou.
+Huapuka kākau: (Manawa hou hōʻano: ['%a, %d %b %Y %H:%M:%S']), laina-hou.
+>> a := Server base64-hoʻopāʻālua: ['abc123'].
+Huapuka kākau: a, laina-hou.
+Huapuka kākau: (Server base64-wehe-pāʻālua: a), laina-hou.
+
+>> u := URL hou.
+u kaʻina-kamaʻilio: ['http'], hoʻokipa: ['example.com'], ala-waihona: ['path'], nā-palena-url: (
+	Puke-wehewehe hou
+	a: ['1+'],
+	b: 2
+).
+Huapuka kākau: u, laina-hou.
