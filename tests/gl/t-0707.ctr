@@ -1,21 +1,21 @@
-# test type casts / conversions / bindings
+# probar conversións de tipo / conversións / vinculacións
 Programa xestión-memoria: 4.
 Server init.
 
->> counter := 0.
->> db := Maria-DB novo anfitrión: ['localhost'],
+>> contador := 0.
+>> bd := Maria-DB novo anfitrión: ['localhost'],
 	usuario: ['xo'], contrasinal: ['pass123'], nome-base: ['xobase'], conectar.
 
->> TwoDigitFormat := Formato novo: ['%02d'].
+>> FormatoDúasCifras := Formato novo: ['%02d'].
 
-# Datetime
+# Data e hora
 {
-	>> ano := Número entre: 1995 e: 2050, texto.
-	>> mes := TwoDigitFormat aplicar-enteiro: (Número entre: 1 e: 12), texto.
-	>> día := TwoDigitFormat aplicar-enteiro: (Número entre: 1 e: 28), texto.
-	>> hora := TwoDigitFormat aplicar-enteiro: (Número entre: 1 e: 23), texto.
-	>> minuto := TwoDigitFormat aplicar-enteiro: (Número entre: 1 e: 59), texto.
-	>> segundo := TwoDigitFormat aplicar-enteiro: (Número entre: 1 e: 59), texto.
+	>> ano     := Número entre: 1995 e: 2050, texto.
+	>> mes    := FormatoDúasCifras aplicar-enteiro: (Número entre: 1 e: 12), texto.
+	>> día      := FormatoDúasCifras aplicar-enteiro: (Número entre: 1 e: 28), texto.
+	>> hora     := FormatoDúasCifras aplicar-enteiro: (Número entre: 1 e: 23), texto.
+	>> minuto   := FormatoDúasCifras aplicar-enteiro: (Número entre: 1 e: 59), texto.
+	>> segundo   := FormatoDúasCifras aplicar-enteiro: (Número entre: 1 e: 59), texto.
 	>> datetime := ['YYYY-MM-DD HH:II:SS'].	
 	datetime
 		YYYY: ano,
@@ -25,89 +25,89 @@ Server init.
 		II: minuto,
 		SS: segundo.
 	>> parámetros-de-busca :=
-	db consulta: (['
+	bd consulta: (['
 		SELECT 
 		"extra" AS paddingA,
 		CAST("<datetime>" AS DATETIME) AS mydatetime,
 		"extra" AS paddingB
 	'] <datetime>: datetime),
-	obter: { :row
-		(row mydatetime = datetime) falso: {
+	obter: { :fila
+		(fila mydatetime = datetime) falso: {
 			esta-tarefa erro: (
-				['Expected: <expected> but got: <observation>']
+				['Esperábase: <expected> pero obtívose: <observation>']
 				<expected>: datetime,
-				<observation>: row mydatetime
+				<observation>: fila mydatetime
 			).
 		}.
 	
 	}.
-	counter sumar: 1.
+	contador sumar: 1.
 } * 100.
 
-# Date
+# Data
 {
-	>> ano := Número entre: 1995 e: 2050, texto.
-	>> mes := TwoDigitFormat aplicar-enteiro: (Número entre: 1 e: 12), texto.
-	>> día := TwoDigitFormat aplicar-enteiro: (Número entre: 1 e: 28), texto.
-	>> date := ['YYYY-MM-DD'].
+	>> ano     := Número entre: 1995 e: 2050, texto.
+	>> mes    := FormatoDúasCifras aplicar-enteiro: (Número entre: 1 e: 12), texto.
+	>> día      := FormatoDúasCifras aplicar-enteiro: (Número entre: 1 e: 28), texto.
+	>> date     := ['YYYY-MM-DD'].
 	date
 		YYYY: ano,
 		MM: mes,
 		DD: día.
 	>> parámetros-de-busca :=
-	db consulta: (['
+	bd consulta: (['
 		SELECT
 		"extra" AS paddingA,
 		CAST("<date>" AS DATE) AS mydate,
 		"extra" AS paddingB
 	'] <date>: date),
-	obter: { :row
-		(row mydate = date) falso: {
+	obter: { :fila
+		(fila mydate = date) falso: {
 			esta-tarefa erro: (
-				['Expected: <expected> but got: <observation>']
+				['Esperábase: <expected> pero obtívose: <observation>']
 				<expected>: date,
-				<observation>: row mydate
+				<observation>: fila mydate
 			).
 		}.
 	}.
-	counter sumar: 1.
+	contador sumar: 1.
 } * 100.
 
 
-# Time
+# Hora
 {
-	>> hora := TwoDigitFormat aplicar-enteiro: (Número entre: 1 e: 23), texto.
-	>> minuto := TwoDigitFormat aplicar-enteiro: (Número entre: 1 e: 59), texto.
-	>> segundo := TwoDigitFormat aplicar-enteiro: (Número entre: 1 e: 59), texto.
+	>> hora     := FormatoDúasCifras aplicar-enteiro: (Número entre: 1 e: 23), texto.
+	>> minuto   := FormatoDúasCifras aplicar-enteiro: (Número entre: 1 e: 59), texto.
+	>> segundo   := FormatoDúasCifras aplicar-enteiro: (Número entre: 1 e: 59), texto.
 	>> tempo := ['HH:II:SS'].
 	tempo
 		HH: hora,
 		II: minuto,
 		SS: segundo.
 	>> parámetros-de-busca :=
-	db consulta: (['
+	bd consulta: (['
 		SELECT CAST("<time>" AS TIME)
 		AS mytime
 	'] <time>: tempo),
-	obter: { :row
-		(row mytime = tempo) falso: {
+	obter: { :fila
+		(fila mytime = tempo) falso: {
 			esta-tarefa erro: (
-				['Expected: <expected> but got: <observation>']
+				['Esperábase: <expected> pero obtívose: <observation>']
 				<expected>: datetime,
-				<observation>: row mytime
+				<observation>: fila mytime
 			).
 		}.
 	}.
-	counter sumar: 1.
+	contador sumar: 1.
 } * 100.
 
 
-# Strings (varchar/text)
+# Textos (varchar/text)
 >> str1 := Lista novo encher: 100000 con: ['x'], unir: [''].
 {
 	>> str2 := Caixa-forte token: 40.
 	>> parámetros-de-busca :=
-	db consulta: (['
+	bd consulta: (['
 		SELECT
 		"<str1>" AS str1,
 		"<str2>" AS str2
@@ -115,30 +115,30 @@ Server init.
 	<str1>: str1,
 	<str2>: str2
 	),
-	obter: { :row
-		(row str1 = str1 e: row str2 = str2) falso: {
+	obter: { :fila
+		(fila str1 = str1 e: fila str2 = str2) falso: {
 			esta-tarefa erro: (
-				['Expected: <expected> but got: <observation>']
+				['Esperábase: <expected> pero obtívose: <observation>']
 				<expected>: datetime,
-				<observation>: row mytime
+				<observation>: fila mytime
 			).
 		}.
 	}.
-	counter sumar: 1.
+	contador sumar: 1.
 } * 100.
 
 
-# Numbers
+# Números
 {
-	>> n1 := Número entre: 1 e: 99999.
-	>> n2 := n1 / 1000.
+	>> n1  := Número entre: 1 e: 99999.
+	>> n2  := n1 / 1000.
 	>> big := (
 		( Int64 desde-texto: ['9223372036854775807'] ) -
 		( Int64 desde-texto: ['99999'] ) +
 		( Int64 desde-texto: n1 texto )
 	).
 	>> parámetros-de-busca :=
-	db consulta: (['
+	bd consulta: (['
 		SELECT
 		<n1> AS n1,
 		<n2> AS n2,
@@ -149,42 +149,42 @@ Server init.
 	<n2>: n2,
 	<big>: big
 	),
-	obter: { :row
-		(row n1 = n1) falso: {
+	obter: { :fila
+		(fila n1 = n1) falso: {
 			esta-tarefa erro: (
-				['Expected: <expected> but got: <observation>']
+				['Esperábase: <expected> pero obtívose: <observation>']
 				<expected>: n1,
-				<observation>: row n1
+				<observation>: fila n1
 			).
 		}.
-		(row n2 = n2) falso: {
+		(fila n2 = n2) falso: {
 			esta-tarefa erro: (
-				['Expected: <expected> but got: <observation>']
+				['Esperábase: <expected> pero obtívose: <observation>']
 				<expected>: n1,
-				<observation>: row n2
+				<observation>: fila n2
 			).
 		}.
-		(row n3 = n2 arredondar) falso: {
+		(fila n3 = n2 arredondar) falso: {
 			esta-tarefa erro: (
-				['Expected: <expected> but got: <observation>']
+				['Esperábase: <expected> pero obtívose: <observation>']
 				<expected>: n1,
-				<observation>: row n3
+				<observation>: fila n3
 			).
 		}.
-		(row big = big) falso: {
+		(fila big = big) falso: {
 			esta-tarefa erro: (
-				['Expected: <expected> but got: <observation>']
+				['Esperábase: <expected> pero obtívose: <observation>']
 				<expected>: big,
-				<observation>: row big
+				<observation>: fila big
 			).
 		}.
 		
 	}.
-	counter sumar: 1.
+	contador sumar: 1.
 } * 100.
 
 
 Saída escribir: (
 	['OK, <counter> fuzzy casts/conversions tested.']
-	<counter>: counter
+	<counter>: contador
 ), salto-de-liña.

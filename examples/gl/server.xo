@@ -1,0 +1,142 @@
+# Demostración de servidor todo en un
+#
+# - Xestor de peticións HTTP
+# - Xestor básico de sesións
+# - Obxecto de base de datos (MariaDB)
+# - CURL
+# - JSON
+# - Cifrado
+#
+# Exemplo SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Programa xestión-memoria: 4.
+
+# ~ Peticións HTTP ~
+Server inicializar.
+>> petición-http := Petición-HTTP novo.
+Saída escribir: ['HTTP-GET a='] + ( petición-http get: ['a'] ), salto-de-liña. # GET
+Saída escribir: ['HTTP-POST c='] + ( petición-http post: ['c'] ), salto-de-liña. # POST
+
+
+# ~ Base de datos ~
+>> bd := Maria-DB novo anfitrión: ['localhost'],
+	usuario: ['xo'], contrasinal: ['pass123'], nome-base: ['xobase'], conectar.
+
+>> consulta-sql := bd consulta: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], parámetros: ( Lista novo ; ['abc'] ; 12.35 ; 6 ). # consultas con parámetros
+
+{  consulta-sql executar. bd confirmar. } capturar: { :e bd desfacer.  }, iniciar. # transaccións
+Saída escribir: ['INSERIDO: '] + consulta-sql insert-id, salto-de-liña. # id de inserción
+
+>> consulta-sql :=
+bd consulta: ['SELECT * FROM book order by id desc limit 2'], 
+obter: { :fila 
+	Saída escribir: fila id + [' '] + fila description + [': '] + fila price, salto-de-liña.
+	#True break.
+}. # obter filas
+
+>> consulta-sql :=
+bd consulta: ['SELECT * FROM book order by id desc limit 2'], 
+obter: { :fila 
+	Saída escribir: fila id + [' '] + fila description + [': '] + fila price, salto-de-liña.
+	#True break.
+}. # obter filas
+
+
+# ~ CURL ~
+Saída escribir: ( Rede post: Nada a: ['https://xoscript.com'] ) lonxitude, salto-de-liña. # post nada = GET
+
+# ~ JSON ~
+>> texto-json := (JSON jsonify: (Dicionario novo poñer: (Lista novo ; 1 ; 2 ; 3) en: ['abc'])).
+Saída escribir: texto-json, salto-de-liña.
+Saída escribir: ((JSON obxecto: texto-json) abc ? 1), salto-de-liña.
+
+# ~ Cifrado ~
+>> cofre := Caixa-forte novo: ['Encryptor'].
+Saída escribir: ['cifrar:'], salto-de-liña.
+>> x := Caixa-forte cifrar: ['hello'] chave: ['world'].
+Saída escribir: x, salto-de-liña.
+Saída escribir: ['descifrar:'], salto-de-liña.
+Saída escribir: (Caixa-forte descifrar: x chave: ['world']), salto-de-liña.
+
+
+# ~ Xestor de sesións (por defecto gardadas en /tmp) ~
+Programa usar: ['gl/webtools.xo'].
+>> páxina := Documento-Web novo.
+>> x := páxina iniciar-sesión.
+Saída escribir: x, salto-de-liña.
+x user: 123.
+páxina destruír-sesión.
+páxina ir-a: ['/'].
+
+# ~ Modelo ~
+Programa usar: ['gl/template.xo'].
+>> código-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> mod := Modelo novo contido: código-html.
+>> greeting := mod cortar: ['greeting'], copiar greeting: ['Ola, mundo!'].
+mod pegar: greeting en: ['greetings'].
+
+Saída escribir: ['========================='], salto-de-liña.
+>> páxina := Documento-Web novo.
+páxina emitir: mod depurar-todo.
+
+# ~ Expresións regulares ~
+>> texto-orixe := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> expresión := Patrón novo: ['href="([^"]+)" target="([^"]+)"'].
+>> resultado  := expresión coincidencia: texto-orixe facer: { :m :x
+	Saída escribir: m, salto-de-liña.
+	Saída escribir: x, salto-de-liña.
+	<- ['XXX'].
+}.
+Saída escribir: resultado, salto-de-liña.
+
+# ~ Utilidades ~
+Saída escribir: (Server html-codificar: ['<&"' hello '"&>']), salto-de-liña.
+Saída escribir: (Server url-codificar: ['https://example.com?a=6&b=1 2']), salto-de-liña.
+Saída escribir: (Formato novo: ['Number format: %06.0f \n'], aplicar: 56), salto-de-liña.
+Saída escribir: (Caixa-forte token: 20), salto-de-liña.
+Saída escribir: (Momento novo formato: ['%a, %d %b %Y %H:%M:%S']), salto-de-liña.
+>> a := Server base64-codificar: ['abc123'].
+Saída escribir: a, salto-de-liña.
+Saída escribir: (Server base64-descodificar: a), salto-de-liña.
+
+>> u := URL novo.
+u protocolo: ['http'], anfitrión: ['example.com'], camiño: ['path'], parámetros-url: (
+	Dicionario novo
+	a: ['1+'],
+	b: 2
+).
+Saída escribir: u, salto-de-liña.
