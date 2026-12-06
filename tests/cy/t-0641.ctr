@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# Prawf glanhawr utf8
 Server init.
 
->> utf8cases := Geiriadur newydd
-	# ASCII only
+>> achosion-utf8 := Geiriadur newydd
+	# ASCII yn unig
 	rhoi: ( Rhestr newydd ; 65 ; 65 ; 65 ; 65 ; 0 ) yn: ['AAAA'],
-	# valid 2 byte sequence
+	# dilyniant 2 feit dilys
 	rhoi: ( Rhestr newydd ; 194 ; 162 ; 0 ) yn: ['¢'],
-	# Valid 3-byte UTF-8
+	# UTF-8 3-beit dilys
     rhoi: ( Rhestr newydd ; 226 ; 130 ; 172 ; 0 ) yn: ['€'],
-	# Valid 4-byte UTF-8
+	# UTF-8 4-beit dilys
     rhoi: ( Rhestr newydd ; 240 ; 144 ; 141 ; 136 ; 0 ) yn: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# Beit parhad annilys yn y dilyniant E2 28 AC -> dechrau dilyniant 3b + 28 parhad anghywir + beit parhad AC, ond yn perthyn i'r un gwall
     rhoi: ( Rhestr newydd ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) yn: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# Amgodiad gorhir o ASCII 'A' (dylai ddod yn ?),
     rhoi: ( Rhestr newydd ; 65 ; 193 ; 129 ; 0 ) yn: ['A?'],
-	# Invalid first byte (0xFF)
+	# Beit cyntaf annilys (0xFF)
     rhoi: ( Rhestr newydd ; 255 ; 0 ) yn: ['?'],
-	# Incomplete multi-byte sequence at end
+	# Dilyniant aml-feit anghyflawn ar y diwedd
     rhoi: ( Rhestr newydd ; 66 ; 226 ; 0 ) yn: ['B?'],
-    # Empty string
+    # Llinyn gwag
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# Sawl dilyniant cymysg
     rhoi: ( Rhestr newydd ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) yn: ['A€?𐍈B'].
 	 
-utf8cases pob: { :key :value
+achosion-utf8 pob: { :key :value
 	>> blob := Blob newydd: value cyfrif, bytes: value.
 	>> str := blob llinyn.
 	(str = key) gwir: {
 		Allbwn ysgrifennu: ['OK'], llinell-newydd.
 	}, arall: {
-		Allbwn ysgrifennu: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, llinell-newydd.
+		Allbwn ysgrifennu: ['Methodd glanhawr UTF8 ar: '] + key + [' cafwyd: '] + str, llinell-newydd.
 	}.
 	blob rhyddhau.
 }.

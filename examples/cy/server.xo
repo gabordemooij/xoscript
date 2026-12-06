@@ -1,0 +1,142 @@
+# Demo Gweinydd Popeth-mewn-un
+#
+# - Trinydd Ceisiadau HTTP
+# - Trinydd Sesiynau Sylfaenol
+# - Gwrthrych Cronfa Ddata (MariaDB)
+# - CURL
+# - JSON
+# - Amgryptio
+#
+# Enghraifft SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Rhaglen rheoli-cof: 4.
+
+# ~ Ceisiadau HTTP ~
+Server paratoi.
+>> cais-http := HTTP-Cais newydd.
+Allbwn ysgrifennu: ['HTTP-GET a='] + ( cais-http get: ['a'] ), llinell-newydd. # GET
+Allbwn ysgrifennu: ['HTTP-POST c='] + ( cais-http post: ['c'] ), llinell-newydd. # POST
+
+
+# ~ Cronfa Ddata ~
+>> db := Maria-DB newydd gwesteiwr: ['localhost'],
+	enw-defnyddiwr: ['xo'], cyfrinair: ['pass123'], enw-cronfa: ['xobase'], cysylltu.
+
+>> ymholiad := db ymholiad: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], paramedrau: ( Rhestr newydd ; ['abc'] ; 12.35 ; 6 ). # ymholiadau gyda pharamedrau
+
+{  ymholiad gweithredu. db cadarnhau. } dal: { :e db dadwneud.  }, cychwyn. # trafodion
+Allbwn ysgrifennu: ['MEWNOSODWYD: '] + ymholiad insert-id, llinell-newydd. # id mewnosod
+
+>> ymholiad :=
+db ymholiad: ['SELECT * FROM book order by id desc limit 2'], 
+nôl: { :rhes 
+	Allbwn ysgrifennu: rhes id + [' '] + rhes description + [': '] + rhes price, llinell-newydd.
+	#True break.
+}. # nôl rhesi
+
+>> ymholiad :=
+db ymholiad: ['SELECT * FROM book order by id desc limit 2'], 
+nôl: { :rhes 
+	Allbwn ysgrifennu: rhes id + [' '] + rhes description + [': '] + rhes price, llinell-newydd.
+	#True break.
+}. # nôl rhesi
+
+
+# ~ CURL ~
+Allbwn ysgrifennu: ( Rhwydwaith post: Dim at: ['https://xoscript.com'] ) hyd, llinell-newydd. # postio dim = GET
+
+# ~ JSON ~
+>> testun-json := (JSON jsonify: (Geiriadur newydd rhoi: (Rhestr newydd ; 1 ; 2 ; 3) yn: ['abc'])).
+Allbwn ysgrifennu: testun-json, llinell-newydd.
+Allbwn ysgrifennu: ((JSON gwrthrych: testun-json) abc ? 1), llinell-newydd.
+
+# ~ Amgryptio ~
+>> claddgell := Cromgell newydd: ['Encryptor'].
+Allbwn ysgrifennu: ['amgryptio:'], llinell-newydd.
+>> x := Cromgell amgryptio: ['hello'] allwedd: ['world'].
+Allbwn ysgrifennu: x, llinell-newydd.
+Allbwn ysgrifennu: ['dadgryptio:'], llinell-newydd.
+Allbwn ysgrifennu: (Cromgell dadgryptio: x allwedd: ['world']), llinell-newydd.
+
+
+# ~ Trinydd sesiynau (wedi'i storio yn /tmp yn ddiofyn) ~
+Rhaglen defnyddio: ['cy/webtools.xo'].
+>> tudalen := Dogfen-We newydd.
+>> x := tudalen dechrau-sesiwn.
+Allbwn ysgrifennu: x, llinell-newydd.
+x user: 123.
+tudalen dinistrio-sesiwn.
+tudalen mynd-i: ['/'].
+
+# ~ Templed ~
+Rhaglen defnyddio: ['cy/template.xo'].
+>> testun-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tpl := Templed newydd cynnwys: testun-html.
+>> greeting := tpl torri: ['greeting'], copïo greeting: ['Helo Byd!'].
+tpl gludo: greeting yn: ['greetings'].
+
+Allbwn ysgrifennu: ['========================='], llinell-newydd.
+>> tudalen := Dogfen-We newydd.
+tudalen allbynnu: tpl glanhau-popeth.
+
+# ~ Regex ~
+>> testun := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> mynegiad := Patrwm newydd: ['href="([^"]+)" target="([^"]+)"'].
+>> canlyniad  := mynegiad cydweddu: testun gwneud: { :m :x
+	Allbwn ysgrifennu: m, llinell-newydd.
+	Allbwn ysgrifennu: x, llinell-newydd.
+	<- ['XXX'].
+}.
+Allbwn ysgrifennu: canlyniad, llinell-newydd.
+
+# ~ Cyfleustodau ~
+Allbwn ysgrifennu: (Server html-amgodio: ['<&"' hello '"&>']), llinell-newydd.
+Allbwn ysgrifennu: (Server url-amgodio: ['https://example.com?a=6&b=1 2']), llinell-newydd.
+Allbwn ysgrifennu: (Fformat newydd: ['Number format: %06.0f \n'], cymhwyso: 56), llinell-newydd.
+Allbwn ysgrifennu: (Cromgell tocyn: 20), llinell-newydd.
+Allbwn ysgrifennu: (Ennyd newydd fformat: ['%a, %d %b %Y %H:%M:%S']), llinell-newydd.
+>> a := Server base64-amgodio: ['abc123'].
+Allbwn ysgrifennu: a, llinell-newydd.
+Allbwn ysgrifennu: (Server base64-datgodio: a), llinell-newydd.
+
+>> u := URL newydd.
+u protocol: ['http'], gwesteiwr: ['example.com'], llwybr: ['path'], paramedrau-url: (
+	Geiriadur newydd
+	a: ['1+'],
+	b: 2
+).
+Allbwn ysgrifennu: u, llinell-newydd.
