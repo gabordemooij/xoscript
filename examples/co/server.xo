@@ -1,0 +1,142 @@
+# Demo di servitore tuttu-in-unu
+#
+# - Gestore di e dumande HTTP
+# - Gestore di sessione di basa
+# - Ughjettu di basa di dati (MariaDB)
+# - CURL
+# - JSON
+# - Cifratura
+#
+# Esempiu SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Prugramma gestione-memoria: 4.
+
+# ~ Dumande HTTP ~
+Server inizializà.
+>> dum := Dumanda-HTTP novu.
+Esciuta scrive: ['HTTP-GET a='] + ( dum get: ['a'] ), linea-nova. # GET
+Esciuta scrive: ['HTTP-POST c='] + ( dum post: ['c'] ), linea-nova. # POST
+
+
+# ~ Basa di dati ~
+>> db := Maria-DB novu ospite: ['localhost'],
+	nome-di-utilizatore: ['xo'], parolla-secreta: ['pass123'], nome-di-basa: ['xobase'], cunnette.
+
+>> interrugazione := db richiesta: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], parametri: ( Lista novu ; ['abc'] ; 12.35 ; 6 ). # richieste cù parametri
+
+{  interrugazione eseguisce. db cunfirmà. } catturà: { :e db annullà.  }, lancià. # transazzioni
+Esciuta scrive: ['INSERITU: '] + interrugazione insert-id, linea-nova. # id d'inserzione
+
+>> interrugazione :=
+db richiesta: ['SELECT * FROM book order by id desc limit 2'], 
+ricuperà: { :fila 
+	Esciuta scrive: fila id + [' '] + fila description + [': '] + fila price, linea-nova.
+	#True break.
+}. # ricuperazione di e linee
+
+>> interrugazione :=
+db richiesta: ['SELECT * FROM book order by id desc limit 2'], 
+ricuperà: { :fila 
+	Esciuta scrive: fila id + [' '] + fila description + [': '] + fila price, linea-nova.
+	#True break.
+}. # ricuperazione di e linee
+
+
+# ~ CURL ~
+Esciuta scrive: ( Rete post: Nunda versu: ['https://xoscript.com'] ) lunghezza, linea-nova. # post senza nunda = GET
+
+# ~ JSON ~
+>> json := (JSON jsonify: (Dizziunariu novu mette: (Lista novu ; 1 ; 2 ; 3) à: ['abc'])).
+Esciuta scrive: json, linea-nova.
+Esciuta scrive: ((JSON ughjettu: json) abc ? 1), linea-nova.
+
+# ~ Cifratura ~
+>> cascia := Cascia-forte novu: ['Encryptor'].
+Esciuta scrive: ['cifrà:'], linea-nova.
+>> x := Cascia-forte cifrà: ['hello'] chjave: ['world'].
+Esciuta scrive: x, linea-nova.
+Esciuta scrive: ['decifrà:'], linea-nova.
+Esciuta scrive: (Cascia-forte decifrà: x chjave: ['world']), linea-nova.
+
+
+# ~ Gestore di sessione (per difettu e sessioni sò salvate in /tmp) ~
+Prugramma aduprà: ['co/webtools.xo'].
+>> web := Ducumentu-Web novu.
+>> x := web avvià-sessione.
+Esciuta scrive: x, linea-nova.
+x user: 123.
+web distrughje-sessione.
+web andà-à: ['/'].
+
+# ~ Sagoma ~
+Prugramma aduprà: ['co/template.xo'].
+>> codice-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tpl := Sagoma novu cuntenutu: codice-html.
+>> greeting := tpl taglià: ['greeting'], cupià greeting: ['Bonghjornu Mondu!'].
+tpl incullà: greeting à: ['greetings'].
+
+Esciuta scrive: ['========================='], linea-nova.
+>> web := Ducumentu-Web novu.
+web scrive-surtita: tpl purificà-tuttu.
+
+# ~ Espressioni regulare ~
+>> fonte := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> espressione := Mudellu novu: ['href="([^"]+)" target="([^"]+)"'].
+>> risultatu  := espressione currispundenza: fonte fà: { :m :x
+	Esciuta scrive: m, linea-nova.
+	Esciuta scrive: x, linea-nova.
+	<- ['XXX'].
+}.
+Esciuta scrive: risultatu, linea-nova.
+
+# ~ Utilità ~
+Esciuta scrive: (Server html-cudificà: ['<&"' hello '"&>']), linea-nova.
+Esciuta scrive: (Server url-cudificà: ['https://example.com?a=6&b=1 2']), linea-nova.
+Esciuta scrive: (Furmatu novu: ['Number format: %06.0f \n'], applicà: 56), linea-nova.
+Esciuta scrive: (Cascia-forte gettone: 20), linea-nova.
+Esciuta scrive: (Mumentu novu furmatu: ['%a, %d %b %Y %H:%M:%S']), linea-nova.
+>> a := Server base64-cudificà: ['abc123'].
+Esciuta scrive: a, linea-nova.
+Esciuta scrive: (Server base64-decudificà: a), linea-nova.
+
+>> u := URL novu.
+u protocollu: ['http'], ospite: ['example.com'], caminu-di-schedariu: ['path'], parametri-url: (
+	Dizziunariu novu
+	a: ['1+'],
+	b: 2
+).
+Esciuta scrive: u, linea-nova.
