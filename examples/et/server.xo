@@ -1,0 +1,142 @@
+# Kõik-ühes serveri demo
+#
+# - HTTP-päringute töötleja
+# - Lihtne seansihaldur
+# - Andmebaasiobjekt (MariaDB)
+# - CURL
+# - JSON
+# - Krüpteerimine
+#
+# SQL-i näide:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Programm mäluhaldus: 4.
+
+# ~ HTTP-päringud ~
+Server lähtesta.
+>> veebipäring := HTTP-Päring uus.
+Väljund kirjuta: ['HTTP-GET a='] + ( veebipäring get: ['a'] ), reavahetus. # GET
+Väljund kirjuta: ['HTTP-POST c='] + ( veebipäring post: ['c'] ), reavahetus. # POST
+
+
+# ~ Andmebaas ~
+>> baas := Maria-DB uus host: ['localhost'],
+	kasutajanimi: ['xo'], parool: ['pass123'], andmebaasi-nimi: ['xobase'], ühendu.
+
+>> sql-päring := baas päring: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], parameetrid: ( Loend uus ; ['abc'] ; 12.35 ; 6 ). # parameetritega päringud
+
+{  sql-päring täida. baas kinnita. } püüa: { :e baas tühista.  }, käivita. # tehingud
+Väljund kirjuta: ['LISATUD: '] + sql-päring insert-id, reavahetus. # lisatud id
+
+>> sql-päring :=
+baas päring: ['SELECT * FROM book order by id desc limit 2'], 
+too: { :kirje 
+	Väljund kirjuta: kirje id + [' '] + kirje description + [': '] + kirje price, reavahetus.
+	#True break.
+}. # ridade toomine
+
+>> sql-päring :=
+baas päring: ['SELECT * FROM book order by id desc limit 2'], 
+too: { :kirje 
+	Väljund kirjuta: kirje id + [' '] + kirje description + [': '] + kirje price, reavahetus.
+	#True break.
+}. # ridade toomine
+
+
+# ~ CURL ~
+Väljund kirjuta: ( Võrk post: Tühi sihtkohta: ['https://xoscript.com'] ) pikkus, reavahetus. # tühi post = GET
+
+# ~ JSON ~
+>> json-tekst := (JSON jsonify: (Sõnastik uus pane: (Loend uus ; 1 ; 2 ; 3) kohale: ['abc'])).
+Väljund kirjuta: json-tekst, reavahetus.
+Väljund kirjuta: ((JSON objekt: json-tekst) abc ? 1), reavahetus.
+
+# ~ Krüpteerimine ~
+>> hoidla := Seif uus: ['Encryptor'].
+Väljund kirjuta: ['krüpteeri:'], reavahetus.
+>> x := Seif krüpti: ['hello'] võti: ['world'].
+Väljund kirjuta: x, reavahetus.
+Väljund kirjuta: ['dekrüpteeri:'], reavahetus.
+Väljund kirjuta: (Seif dekrüpti: x võti: ['world']), reavahetus.
+
+
+# ~ Seansihaldur (vaikimisi salvestatud kausta /tmp) ~
+Programm kasuta: ['et/webtools.xo'].
+>> leht := Veebidokument uus.
+>> x := leht alusta-seanssi.
+Väljund kirjuta: x, reavahetus.
+x user: 123.
+leht hävita-seanss.
+leht mine: ['/'].
+
+# ~ Mall ~
+Programm kasuta: ['et/template.xo'].
+>> html-kood := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> lehemall := Mall uus sisu: html-kood.
+>> greeting := lehemall lõika: ['greeting'], kopeeri greeting: ['Tere, maailm!'].
+lehemall kleebi: greeting kohale: ['greetings'].
+
+Väljund kirjuta: ['========================='], reavahetus.
+>> leht := Veebidokument uus.
+leht väljasta: lehemall korrasta-kõik.
+
+# ~ Regulaaravaldised ~
+>> lähtetekst := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> otsimuster := Muster uus: ['href="([^"]+)" target="([^"]+)"'].
+>> tulemus  := otsimuster vaste: lähtetekst tee: { :m :x
+	Väljund kirjuta: m, reavahetus.
+	Väljund kirjuta: x, reavahetus.
+	<- ['XXX'].
+}.
+Väljund kirjuta: tulemus, reavahetus.
+
+# ~ Abivahendid ~
+Väljund kirjuta: (Server html-kodeeri: ['<&"' hello '"&>']), reavahetus.
+Väljund kirjuta: (Server url-kodeeri: ['https://example.com?a=6&b=1 2']), reavahetus.
+Väljund kirjuta: (Vorming uus: ['Number format: %06.0f \n'], rakenda: 56), reavahetus.
+Väljund kirjuta: (Seif tunnus: 20), reavahetus.
+Väljund kirjuta: (Hetk uus vorming: ['%a, %d %b %Y %H:%M:%S']), reavahetus.
+>> a := Server base64-kodeeri: ['abc123'].
+Väljund kirjuta: a, reavahetus.
+Väljund kirjuta: (Server base64-dekodeeri: a), reavahetus.
+
+>> veebiaadress := URL uus.
+veebiaadress protokoll: ['http'], host: ['example.com'], rada: ['path'], url-parameetrid: (
+	Sõnastik uus
+	a: ['1+'],
+	b: 2
+).
+Väljund kirjuta: veebiaadress, reavahetus.

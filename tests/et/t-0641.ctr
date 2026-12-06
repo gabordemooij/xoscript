@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# utf8-puhastaja test
 Server init.
 
->> utf8cases := Sõnastik uus
-	# ASCII only
+>> utf8juhtumid := Sõnastik uus
+	# ainult ASCII
 	pane: ( Loend uus ; 65 ; 65 ; 65 ; 65 ; 0 ) kohale: ['AAAA'],
-	# valid 2 byte sequence
+	# kehtiv 2-baidine jada
 	pane: ( Loend uus ; 194 ; 162 ; 0 ) kohale: ['¢'],
-	# Valid 3-byte UTF-8
+	# Kehtiv 3-baidine UTF-8
     pane: ( Loend uus ; 226 ; 130 ; 172 ; 0 ) kohale: ['€'],
-	# Valid 4-byte UTF-8
+	# Kehtiv 4-baidine UTF-8
     pane: ( Loend uus ; 240 ; 144 ; 141 ; 136 ; 0 ) kohale: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# Vigane jätkubait jadas E2 28 AC -> algab 3b jada + 28 vale jätk + AC jätkubait, kuid kuulub sama vea juurde
     pane: ( Loend uus ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) kohale: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# ASCII 'A' liigpikk kodeering (peaks saama ?),
     pane: ( Loend uus ; 65 ; 193 ; 129 ; 0 ) kohale: ['A?'],
-	# Invalid first byte (0xFF)
+	# Vigane esimene bait (0xFF)
     pane: ( Loend uus ; 255 ; 0 ) kohale: ['?'],
-	# Incomplete multi-byte sequence at end
+	# Lõpetamata mitmebaidine jada lõpus
     pane: ( Loend uus ; 66 ; 226 ; 0 ) kohale: ['B?'],
-    # Empty string
+    # Tühi tekst
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# Mitu segatud jada
     pane: ( Loend uus ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) kohale: ['A€?𐍈B'].
 	 
-utf8cases iga: { :key :value
+utf8juhtumid iga: { :key :value
 	>> blob := Blob uus: value arvuta, bytes: value.
 	>> str := blob tekst.
 	(str = key) tõsi: {
 		Väljund kirjuta: ['OK'], reavahetus.
 	}, muidu: {
-		Väljund kirjuta: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, reavahetus.
+		Väljund kirjuta: ['UTF8-puhastaja ebaõnnestus: '] + key + [' sai: '] + str, reavahetus.
 	}.
 	blob vabasta.
 }.

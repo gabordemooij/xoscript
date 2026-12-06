@@ -1,21 +1,21 @@
-# test type casts / conversions / bindings
+# tüübiteisenduste / teisenduste / sidumiste test
 Programm mäluhaldus: 4.
 Server init.
 
->> counter := 0.
->> db := Maria-DB uus host: ['localhost'],
+>> loendur := 0.
+>> baas := Maria-DB uus host: ['localhost'],
 	kasutajanimi: ['xo'], parool: ['pass123'], andmebaasi-nimi: ['xobase'], ühendu.
 
->> TwoDigitFormat := Vorming uus: ['%02d'].
+>> KahekohalineVorming := Vorming uus: ['%02d'].
 
-# Datetime
+# Kuupäev ja kellaaeg
 {
-	>> aasta := Arv vahel: 1995 ja: 2050, tekst.
-	>> kuu := TwoDigitFormat rakenda-täisarvule: (Arv vahel: 1 ja: 12), tekst.
-	>> päev := TwoDigitFormat rakenda-täisarvule: (Arv vahel: 1 ja: 28), tekst.
-	>> tund := TwoDigitFormat rakenda-täisarvule: (Arv vahel: 1 ja: 23), tekst.
-	>> minut := TwoDigitFormat rakenda-täisarvule: (Arv vahel: 1 ja: 59), tekst.
-	>> sekund := TwoDigitFormat rakenda-täisarvule: (Arv vahel: 1 ja: 59), tekst.
+	>> aasta     := Arv vahel: 1995 ja: 2050, tekst.
+	>> kuu    := KahekohalineVorming rakenda-täisarvule: (Arv vahel: 1 ja: 12), tekst.
+	>> päev      := KahekohalineVorming rakenda-täisarvule: (Arv vahel: 1 ja: 28), tekst.
+	>> tund     := KahekohalineVorming rakenda-täisarvule: (Arv vahel: 1 ja: 23), tekst.
+	>> minut   := KahekohalineVorming rakenda-täisarvule: (Arv vahel: 1 ja: 59), tekst.
+	>> sekund   := KahekohalineVorming rakenda-täisarvule: (Arv vahel: 1 ja: 59), tekst.
 	>> datetime := ['YYYY-MM-DD HH:II:SS'].	
 	datetime
 		YYYY: aasta,
@@ -25,89 +25,89 @@ Server init.
 		II: minut,
 		SS: sekund.
 	>> otsinguparameetrid :=
-	db päring: (['
+	baas päring: (['
 		SELECT 
 		"extra" AS paddingA,
 		CAST("<datetime>" AS DATETIME) AS mydatetime,
 		"extra" AS paddingB
 	'] <datetime>: datetime),
-	too: { :row
-		(row mydatetime = datetime) vale: {
+	too: { :tabelirida
+		(tabelirida mydatetime = datetime) vale: {
 			see-ülesanne viga: (
-				['Expected: <expected> but got: <observation>']
+				['Oodati: <expected>, kuid saadi: <observation>']
 				<expected>: datetime,
-				<observation>: row mydatetime
+				<observation>: tabelirida mydatetime
 			).
 		}.
 	
 	}.
-	counter liida: 1.
+	loendur liida: 1.
 } * 100.
 
-# Date
+# Kuupäev
 {
-	>> aasta := Arv vahel: 1995 ja: 2050, tekst.
-	>> kuu := TwoDigitFormat rakenda-täisarvule: (Arv vahel: 1 ja: 12), tekst.
-	>> päev := TwoDigitFormat rakenda-täisarvule: (Arv vahel: 1 ja: 28), tekst.
-	>> date := ['YYYY-MM-DD'].
+	>> aasta     := Arv vahel: 1995 ja: 2050, tekst.
+	>> kuu    := KahekohalineVorming rakenda-täisarvule: (Arv vahel: 1 ja: 12), tekst.
+	>> päev      := KahekohalineVorming rakenda-täisarvule: (Arv vahel: 1 ja: 28), tekst.
+	>> date     := ['YYYY-MM-DD'].
 	date
 		YYYY: aasta,
 		MM: kuu,
 		DD: päev.
 	>> otsinguparameetrid :=
-	db päring: (['
+	baas päring: (['
 		SELECT
 		"extra" AS paddingA,
 		CAST("<date>" AS DATE) AS mydate,
 		"extra" AS paddingB
 	'] <date>: date),
-	too: { :row
-		(row mydate = date) vale: {
+	too: { :tabelirida
+		(tabelirida mydate = date) vale: {
 			see-ülesanne viga: (
-				['Expected: <expected> but got: <observation>']
+				['Oodati: <expected>, kuid saadi: <observation>']
 				<expected>: date,
-				<observation>: row mydate
+				<observation>: tabelirida mydate
 			).
 		}.
 	}.
-	counter liida: 1.
+	loendur liida: 1.
 } * 100.
 
 
-# Time
+# Kellaaeg
 {
-	>> tund := TwoDigitFormat rakenda-täisarvule: (Arv vahel: 1 ja: 23), tekst.
-	>> minut := TwoDigitFormat rakenda-täisarvule: (Arv vahel: 1 ja: 59), tekst.
-	>> sekund := TwoDigitFormat rakenda-täisarvule: (Arv vahel: 1 ja: 59), tekst.
+	>> tund     := KahekohalineVorming rakenda-täisarvule: (Arv vahel: 1 ja: 23), tekst.
+	>> minut   := KahekohalineVorming rakenda-täisarvule: (Arv vahel: 1 ja: 59), tekst.
+	>> sekund   := KahekohalineVorming rakenda-täisarvule: (Arv vahel: 1 ja: 59), tekst.
 	>> aeg := ['HH:II:SS'].
 	aeg
 		HH: tund,
 		II: minut,
 		SS: sekund.
 	>> otsinguparameetrid :=
-	db päring: (['
+	baas päring: (['
 		SELECT CAST("<time>" AS TIME)
 		AS mytime
 	'] <time>: aeg),
-	too: { :row
-		(row mytime = aeg) vale: {
+	too: { :tabelirida
+		(tabelirida mytime = aeg) vale: {
 			see-ülesanne viga: (
-				['Expected: <expected> but got: <observation>']
+				['Oodati: <expected>, kuid saadi: <observation>']
 				<expected>: datetime,
-				<observation>: row mytime
+				<observation>: tabelirida mytime
 			).
 		}.
 	}.
-	counter liida: 1.
+	loendur liida: 1.
 } * 100.
 
 
-# Strings (varchar/text)
+# Tekstid (varchar/text)
 >> str1 := Loend uus täida: 100000 väärtusega: ['x'], ühenda: [''].
 {
 	>> str2 := Seif tunnus: 40.
 	>> otsinguparameetrid :=
-	db päring: (['
+	baas päring: (['
 		SELECT
 		"<str1>" AS str1,
 		"<str2>" AS str2
@@ -115,30 +115,30 @@ Server init.
 	<str1>: str1,
 	<str2>: str2
 	),
-	too: { :row
-		(row str1 = str1 ja: row str2 = str2) vale: {
+	too: { :tabelirida
+		(tabelirida str1 = str1 ja: tabelirida str2 = str2) vale: {
 			see-ülesanne viga: (
-				['Expected: <expected> but got: <observation>']
+				['Oodati: <expected>, kuid saadi: <observation>']
 				<expected>: datetime,
-				<observation>: row mytime
+				<observation>: tabelirida mytime
 			).
 		}.
 	}.
-	counter liida: 1.
+	loendur liida: 1.
 } * 100.
 
 
-# Numbers
+# Arvud
 {
-	>> n1 := Arv vahel: 1 ja: 99999.
-	>> n2 := n1 / 1000.
+	>> n1  := Arv vahel: 1 ja: 99999.
+	>> n2  := n1 / 1000.
 	>> big := (
 		( Int64 tekstist: ['9223372036854775807'] ) -
 		( Int64 tekstist: ['99999'] ) +
 		( Int64 tekstist: n1 tekst )
 	).
 	>> otsinguparameetrid :=
-	db päring: (['
+	baas päring: (['
 		SELECT
 		<n1> AS n1,
 		<n2> AS n2,
@@ -149,42 +149,42 @@ Server init.
 	<n2>: n2,
 	<big>: big
 	),
-	too: { :row
-		(row n1 = n1) vale: {
+	too: { :tabelirida
+		(tabelirida n1 = n1) vale: {
 			see-ülesanne viga: (
-				['Expected: <expected> but got: <observation>']
+				['Oodati: <expected>, kuid saadi: <observation>']
 				<expected>: n1,
-				<observation>: row n1
+				<observation>: tabelirida n1
 			).
 		}.
-		(row n2 = n2) vale: {
+		(tabelirida n2 = n2) vale: {
 			see-ülesanne viga: (
-				['Expected: <expected> but got: <observation>']
+				['Oodati: <expected>, kuid saadi: <observation>']
 				<expected>: n1,
-				<observation>: row n2
+				<observation>: tabelirida n2
 			).
 		}.
-		(row n3 = n2 ümarda) vale: {
+		(tabelirida n3 = n2 ümarda) vale: {
 			see-ülesanne viga: (
-				['Expected: <expected> but got: <observation>']
+				['Oodati: <expected>, kuid saadi: <observation>']
 				<expected>: n1,
-				<observation>: row n3
+				<observation>: tabelirida n3
 			).
 		}.
-		(row big = big) vale: {
+		(tabelirida big = big) vale: {
 			see-ülesanne viga: (
-				['Expected: <expected> but got: <observation>']
+				['Oodati: <expected>, kuid saadi: <observation>']
 				<expected>: big,
-				<observation>: row big
+				<observation>: tabelirida big
 			).
 		}.
 		
 	}.
-	counter liida: 1.
+	loendur liida: 1.
 } * 100.
 
 
 Väljund kirjuta: (
 	['OK, <counter> fuzzy casts/conversions tested.']
-	<counter>: counter
+	<counter>: loendur
 ), reavahetus.

@@ -1,32 +1,33 @@
-# database test
-# see example server.xo for required config
+# andmebaasi test
+# vajalikud seaded leiad näitest server.xo
 
 Server init.
-Väljund kirjuta: ['Database test'], reavahetus.
+Väljund kirjuta: ['Andmebaasi test'], reavahetus.
 
->> db := Maria-DB uus host: ['localhost'],
+>> baas := Maria-DB uus host: ['localhost'],
 	kasutajanimi: ['xo'], parool: ['pass123'], andmebaasi-nimi: ['xobase'], ühendu.
 
-Väljund kirjuta: ['Can we connect? '] + db ühendatud?, reavahetus.
+Väljund kirjuta: ['Kas saame ühenduda? '] + baas ühendatud?, reavahetus.
 
->> otsinguparameetrid := db päring: ['
+>> otsinguparameetrid := baas päring: ['
 	INSERT INTO book (id, description, price, rating) 
 	VALUES (NULL, ?, ?, ?)
-'], parameetrid: ( Loend uus ; ['abc'] ; 12.35 ; 6 ). # parameterized queries
+'], parameetrid: ( Loend uus ; ['abc'] ; 12.35 ; 6 ). # parameetritega päringud
 
-{  otsinguparameetrid täida. db kinnita. } püüa: { :e db tühista.  }, käivita.
+{  otsinguparameetrid täida. baas kinnita. } püüa: { :e baas tühista.  }, käivita.
 
-Väljund kirjuta: ['Can we insert? '] + ( otsinguparameetrid insert-id > 0 ), reavahetus.
+Väljund kirjuta: ['Kas saame lisada? '] + ( otsinguparameetrid insert-id > 0 ), reavahetus.
 
 >> Obj := Objekt uus.
-Obj kui: ['retrieve-rows'] tee: {
+Obj kui: ['hangi-read'] tee: {
 	oma arvuta := 0.
 	>> otsinguparameetrid :=
-	db päring: ['SELECT * FROM book order by id desc limit 2'], 
-	too: { :row 
+	baas päring: ['SELECT * FROM book order by id desc limit 2'], 
+	too: { :tabelirida 
 		oma arvuta liida: 1.
 		Tõsi katkesta.
-	}. <- oma arvuta kopeeri.
+	}. # ridade toomine
+	<- oma arvuta kopeeri.
 }.
 
-Väljund kirjuta: ['Can we query? '] + ( Obj retrieve-rows > 0 ), reavahetus.
+Väljund kirjuta: ['Kas saame päringut teha? '] + ( Obj hangi-read > 0 ), reavahetus.
