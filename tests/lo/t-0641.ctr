@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# ທົດສອບຕົວກັ່ນຕອງ utf8
 Server init.
 
->> utf8cases := ວັດຈະນານຸກົມ ໃໝ່
-	# ASCII only
+>> ກໍລະນີutf8 := ວັດຈະນານຸກົມ ໃໝ່
+	# ສະເພາະ ASCII
 	ໃສ່: ( ລິສ ໃໝ່ ; 65 ; 65 ; 65 ; 65 ; 0 ) ທີ່ກະແຈ: ['AAAA'],
-	# valid 2 byte sequence
+	# ລຳດັບ 2 ໄບຕ໌ທີ່ຖືກຕ້ອງ
 	ໃສ່: ( ລິສ ໃໝ່ ; 194 ; 162 ; 0 ) ທີ່ກະແຈ: ['¢'],
-	# Valid 3-byte UTF-8
+	# UTF-8 3 ໄບຕ໌ທີ່ຖືກຕ້ອງ
     ໃສ່: ( ລິສ ໃໝ່ ; 226 ; 130 ; 172 ; 0 ) ທີ່ກະແຈ: ['€'],
-	# Valid 4-byte UTF-8
+	# UTF-8 4 ໄບຕ໌ທີ່ຖືກຕ້ອງ
     ໃສ່: ( ລິສ ໃໝ່ ; 240 ; 144 ; 141 ; 136 ; 0 ) ທີ່ກະແຈ: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# ໄບຕ໌ຕໍ່ເນື່ອງບໍ່ຖືກຕ້ອງໃນລຳດັບ E2 28 AC -> ເລີ່ມ 3b seq + 28 wrng cnt + AC cnt byte, ແຕ່ເປັນຂໍ້ຜິດພາດດຽວກັນ
     ໃສ່: ( ລິສ ໃໝ່ ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) ທີ່ກະແຈ: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# ການເຂົ້າລະຫັດຍາວເກີນຂອງ ASCII 'A' (ຄວນກາຍເປັນ ?),
     ໃສ່: ( ລິສ ໃໝ່ ; 65 ; 193 ; 129 ; 0 ) ທີ່ກະແຈ: ['A?'],
-	# Invalid first byte (0xFF)
+	# ໄບຕ໌ທຳອິດບໍ່ຖືກຕ້ອງ (0xFF)
     ໃສ່: ( ລິສ ໃໝ່ ; 255 ; 0 ) ທີ່ກະແຈ: ['?'],
-	# Incomplete multi-byte sequence at end
+	# ລຳດັບຫຼາຍໄບຕ໌ບໍ່ຄົບຢູ່ທ້າຍ
     ໃສ່: ( ລິສ ໃໝ່ ; 66 ; 226 ; 0 ) ທີ່ກະແຈ: ['B?'],
-    # Empty string
+    # ຂໍ້ຄວາມຫວ່າງເປົ່າ
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# ຫຼາຍລຳດັບປະສົມກັນ
     ໃສ່: ( ລິສ ໃໝ່ ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) ທີ່ກະແຈ: ['A€?𐍈B'].
 	 
-utf8cases ແຕ່ລະຕົວ: { :key :value
+ກໍລະນີutf8 ແຕ່ລະຕົວ: { :key :value
 	>> blob := Blob ໃໝ່: value ຈຳນວນ, bytes: value.
 	>> str := blob ເປັນຂໍ້ຄວາມ.
 	(str = key) ຖ້າຈິງ: {
 		ຜົນອອກ ຂຽນ: ['OK'], ຂຶ້ນແຖວໃໝ່.
 	}, ຖ້າບໍ່ດັ່ງນັ້ນ: {
-		ຜົນອອກ ຂຽນ: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, ຂຶ້ນແຖວໃໝ່.
+		ຜົນອອກ ຂຽນ: ['UTF8 sanitizer ລົ້ມເຫຼວກັບ: '] + key + [' ໄດ້: '] + str, ຂຶ້ນແຖວໃໝ່.
 	}.
 	blob ປ່ອຍໜ່ວຍຄວາມຈຳ.
 }.
