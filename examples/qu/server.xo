@@ -1,0 +1,142 @@
+# Huk-llapanpi Sirwiq Rikuchiy
+#
+# - HTTP Mañakuykunata kamachiq
+# - Kallpa Tantanakuy kamachiq
+# - Willay-waqaychana Ima (MariaDB)
+# - CURL
+# - JSON
+# - Pakay
+#
+# SQL Rikuchiy:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Programa chʼuya: 4.
+
+# ~ HTTP Mañakuykuna ~
+Server wakichiy.
+>> mañakuy := Mañakuy-HTTP musuq.
+Lluqsiy qillqay: ['HTTP-GET a='] + ( mañakuy get: ['a'] ), sayay. # GET
+Lluqsiy qillqay: ['HTTP-POST c='] + ( mañakuy post: ['c'] ), sayay. # POST
+
+
+# ~ Willay-waqaychana ~
+>> db := Maria-DB musuq samachiq: ['localhost'],
+	ruraqpa-sutin: ['xo'], pakasqa-simi: ['pass123'], willay-waqaychanap-sutin: ['xobase'], tinkiy.
+
+>> tapukuy := db tapuy: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], tupukuna: ( Katiray musuq ; ['abc'] ; 12.35 ; 6 ). # parametroyuq tapuykuna
+
+{  tapukuy huntʼachiy. db takyachiy. } hapiy: { :e db kutichipuy.  }, kallpay. # transaccionkuna
+Lluqsiy qillqay: ['CHURAYKUSQA: '] + tapukuy insert-id, sayay. # churaykusqa id
+
+>> tapukuy :=
+db tapuy: ['SELECT * FROM book order by id desc limit 2'], 
+apamuy: { :wachu 
+	Lluqsiy qillqay: wachu id + [' '] + wachu description + [': '] + wachu price, sayay.
+	#True break.
+}. # wachukunata apamuy
+
+>> tapukuy :=
+db tapuy: ['SELECT * FROM book order by id desc limit 2'], 
+apamuy: { :wachu 
+	Lluqsiy qillqay: wachu id + [' '] + wachu description + [': '] + wachu price, sayay.
+	#True break.
+}. # wachukunata apamuy
+
+
+# ~ CURL ~
+Lluqsiy qillqay: ( Llika post: Mana man: ['https://xoscript.com'] ) suni, sayay. # mana imatapas post = GET
+
+# ~ JSON ~
+>> json-qillqa := (JSON jsonify: (Simi-taqi musuq churay: (Katiray musuq ; 1 ; 2 ; 3) maypi: ['abc'])).
+Lluqsiy qillqay: json-qillqa, sayay.
+Lluqsiy qillqay: ((JSON ima: json-qillqa) abc ? 1), sayay.
+
+# ~ Pakay ~
+>> waqaychaq := Waqaychana musuq: ['Encryptor'].
+Lluqsiy qillqay: ['pakay:'], sayay.
+>> x := Waqaychana pakay: ['hello'] llawi: ['world'].
+Lluqsiy qillqay: x, sayay.
+Lluqsiy qillqay: ['pakasqata qhaway:'], sayay.
+Lluqsiy qillqay: (Waqaychana pakasqata-qhaway: x llawi: ['world']), sayay.
+
+
+# ~ Tantanakuy kamachiq (/tmp-pi waqaychasqa) ~
+Programa llamkʼachiy: ['qu/webtools.xo'].
+>> llika-rapi := Llika-qillqa musuq.
+>> x := llika-rapi tantanakuyta-qallariy.
+Lluqsiy qillqay: x, sayay.
+x user: 123.
+llika-rapi tantanakuyta-chinkachiy.
+llika-rapi riy: ['/'].
+
+# ~ Rikchana ~
+Programa llamkʼachiy: ['qu/template.xo'].
+>> html-qillqa := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> rikchay := Rikchana musuq ukhunpi-kaq: html-qillqa.
+>> greeting := rikchay kuchuy: ['greeting'], kikinchasqa greeting: ['Napaykuy Pacha!'].
+rikchay satiy: greeting maypi: ['greetings'].
+
+Lluqsiy qillqay: ['========================='], sayay.
+>> llika-rapi := Llika-qillqa musuq.
+llika-rapi hurquy: rikchay llapanta-allinchay.
+
+# ~ Regex ~
+>> qhawana-qillqa := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> tupana := Rikchʼaq musuq: ['href="([^"]+)" target="([^"]+)"'].
+>> rurasqa  := tupana tinkuy: qhawana-qillqa ruway: { :m :x
+	Lluqsiy qillqay: m, sayay.
+	Lluqsiy qillqay: x, sayay.
+	<- ['XXX'].
+}.
+Lluqsiy qillqay: rurasqa, sayay.
+
+# ~ Yanapakuqkuna ~
+Lluqsiy qillqay: (Server html-kodificay: ['<&"' hello '"&>']), sayay.
+Lluqsiy qillqay: (Server url-kodificay: ['https://example.com?a=6&b=1 2']), sayay.
+Lluqsiy qillqay: (Formato musuq: ['Number format: %06.0f \n'], rurachiy: 56), sayay.
+Lluqsiy qillqay: (Waqaychana token: 20), sayay.
+Lluqsiy qillqay: (Pacha musuq formatopi: ['%a, %d %b %Y %H:%M:%S']), sayay.
+>> a := Server base64-kodificay: ['abc123'].
+Lluqsiy qillqay: a, sayay.
+Lluqsiy qillqay: (Server base64-dekodificay: a), sayay.
+
+>> u := URL musuq.
+u kamachiy-ñan: ['http'], samachiq: ['example.com'], ñan: ['path'], url-tupuykuna: (
+	Simi-taqi musuq
+	a: ['1+'],
+	b: 2
+).
+Lluqsiy qillqay: u, sayay.
