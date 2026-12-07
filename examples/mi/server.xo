@@ -1,0 +1,142 @@
+# Tūmau Whakaatu Katoa-i-te-kotahi
+#
+# - Kaiwhakahaere Tono HTTP
+# - Kaiwhakahaere Wāhanga Taketake
+# - Ahanoa Pātengi Raraunga (MariaDB)
+# - CURL
+# - JSON
+# - Whakamunatanga
+#
+# Tauira SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Papatono whakahaere-pūmahara: 4.
+
+# ~ Tono HTTP ~
+Server whakarite.
+>> th := Tono-HTTP hou.
+Huaputa tuhi: ['HTTP-GET a='] + ( th get: ['a'] ), rārangi-hou. # GET
+Huaputa tuhi: ['HTTP-POST c='] + ( th post: ['c'] ), rārangi-hou. # POST
+
+
+# ~ Pātengi Raraunga ~
+>> db := Maria-DB hou manaaki: ['localhost'],
+	ingoa-kaiwhakamahi: ['xo'], kupuhipa: ['pass123'], ingoa-pātengi-raraunga: ['xobase'], tūhono.
+
+>> uiuinga := db uiui: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], tawhā: ( Rārangi hou ; ['abc'] ; 12.35 ; 6 ). # ngā uiui whai tawhā
+
+{  uiuinga whakatutuki. db whakaū. } hopu: { :e db hoki-whakamuri.  }, tīmata. # tauwhitinga
+Huaputa tuhi: ['KUA KŌKUHUA: '] + uiuinga insert-id, rārangi-hou. # id kōkuhu
+
+>> uiuinga :=
+db uiui: ['SELECT * FROM book order by id desc limit 2'], 
+tikina: { :haupae 
+	Huaputa tuhi: haupae id + [' '] + haupae description + [': '] + haupae price, rārangi-hou.
+	#True break.
+}. # te tiki haupae
+
+>> uiuinga :=
+db uiui: ['SELECT * FROM book order by id desc limit 2'], 
+tikina: { :haupae 
+	Huaputa tuhi: haupae id + [' '] + haupae description + [': '] + haupae price, rārangi-hou.
+	#True break.
+}. # te tiki haupae
+
+
+# ~ CURL ~
+Huaputa tuhi: ( Whatunga post: Kore ki: ['https://xoscript.com'] ) roa, rārangi-hou. # kāore he post = GET
+
+# ~ JSON ~
+>> aho-json := (JSON jsonify: (Papakupu hou tuku: (Rārangi hou ; 1 ; 2 ; 3) kei: ['abc'])).
+Huaputa tuhi: aho-json, rārangi-hou.
+Huaputa tuhi: ((JSON ahanoa: aho-json) abc ? 1), rārangi-hou.
+
+# ~ Whakamunatanga ~
+>> whare-taonga := Pākoro hou: ['Encryptor'].
+Huaputa tuhi: ['whakamuna:'], rārangi-hou.
+>> x := Pākoro whakamuna: ['hello'] kī: ['world'].
+Huaputa tuhi: x, rārangi-hou.
+Huaputa tuhi: ['wetemuna:'], rārangi-hou.
+Huaputa tuhi: (Pākoro wetemuna: x kī: ['world']), rārangi-hou.
+
+
+# ~ Kaiwhakahaere wāhanga (ka penapenatia ki /tmp mā te taunoa) ~
+Papatono whakamahi: ['mi/webtools.xo'].
+>> ipurangi := Tuhinga-Ipurangi hou.
+>> x := ipurangi tīmata-wāhanga.
+Huaputa tuhi: x, rārangi-hou.
+x user: 123.
+ipurangi whakangaro-wāhanga.
+ipurangi haere-ki: ['/'].
+
+# ~ Tauira Whārangi ~
+Papatono whakamahi: ['mi/template.xo'].
+>> anga-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> ang := Tauira-whārangi hou ihirangi: anga-html.
+>> greeting := ang tapahia: ['greeting'], tārua greeting: ['Kia ora te Ao!'].
+ang whakapiri: greeting kei: ['greetings'].
+
+Huaputa tuhi: ['========================='], rārangi-hou.
+>> ipurangi := Tuhinga-Ipurangi hou.
+ipurangi whakaputa: ang whakanikoniko-katoa.
+
+# ~ Regex ~
+>> aho-take := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> tauira := Tauira-rapu hou: ['href="([^"]+)" target="([^"]+)"'].
+>> otinga  := tauira ōritenga: aho-take mahia: { :m :x
+	Huaputa tuhi: m, rārangi-hou.
+	Huaputa tuhi: x, rārangi-hou.
+	<- ['XXX'].
+}.
+Huaputa tuhi: otinga, rārangi-hou.
+
+# ~ Taputapu ~
+Huaputa tuhi: (Server html-whakawaehere: ['<&"' hello '"&>']), rārangi-hou.
+Huaputa tuhi: (Server url-whakawaehere: ['https://example.com?a=6&b=1 2']), rārangi-hou.
+Huaputa tuhi: (Hōputu hou: ['Number format: %06.0f \n'], whakahaere: 56), rārangi-hou.
+Huaputa tuhi: (Pākoro token: 20), rārangi-hou.
+Huaputa tuhi: (Wā hou hōputu: ['%a, %d %b %Y %H:%M:%S']), rārangi-hou.
+>> a := Server base64-whakawaehere: ['abc123'].
+Huaputa tuhi: a, rārangi-hou.
+Huaputa tuhi: (Server base64-wetewaehere: a), rārangi-hou.
+
+>> u := URL hou.
+u kawa: ['http'], manaaki: ['example.com'], ara-kōnae: ['path'], ngā-tawhā-url: (
+	Papakupu hou
+	a: ['1+'],
+	b: 2
+).
+Huaputa tuhi: u, rārangi-hou.
