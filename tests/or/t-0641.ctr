@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# utf8 ଶୋଧକ ପରୀକ୍ଷା
 Server init.
 
->> utf8cases := ଅଭିଧାନ ନୂତନ
-	# ASCII only
+>> utf8-କ୍ଷେତ୍ରଗୁଡ଼ିକ := ଅଭିଧାନ ନୂତନ
+	# କେବଳ ASCII
 	ରଖ: ( ସାରଣୀ ନୂତନ ; 65 ; 65 ; 65 ; 65 ; 0 ) ଚାବି: ['AAAA'],
-	# valid 2 byte sequence
+	# ବୈଧ 2 ବାଇଟ୍ କ୍ରମ
 	ରଖ: ( ସାରଣୀ ନୂତନ ; 194 ; 162 ; 0 ) ଚାବି: ['¢'],
-	# Valid 3-byte UTF-8
+	# ବୈଧ 3-ବାଇଟ୍ UTF-8
     ରଖ: ( ସାରଣୀ ନୂତନ ; 226 ; 130 ; 172 ; 0 ) ଚାବି: ['€'],
-	# Valid 4-byte UTF-8
+	# ବୈଧ 4-ବାଇଟ୍ UTF-8
     ରଖ: ( ସାରଣୀ ନୂତନ ; 240 ; 144 ; 141 ; 136 ; 0 ) ଚାବି: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# E2 28 AC କ୍ରମରେ ଅବୈଧ ଅନୁବର୍ତ୍ତୀ ବାଇଟ୍ -> 3b କ୍ରମ ଆରମ୍ଭ + 28 ଭୁଲ cnt + AC cnt ବାଇଟ୍, କିନ୍ତୁ ସେହି ଏକା ତ୍ରୁଟିର ଅଂଶ
     ରଖ: ( ସାରଣୀ ନୂତନ ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) ଚାବି: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# ASCII 'A' ର ଅତିଦୀର୍ଘ ଏନକୋଡିଂ (? ହେବା ଉଚିତ),
     ରଖ: ( ସାରଣୀ ନୂତନ ; 65 ; 193 ; 129 ; 0 ) ଚାବି: ['A?'],
-	# Invalid first byte (0xFF)
+	# ଅବୈଧ ପ୍ରଥମ ବାଇଟ୍ (0xFF)
     ରଖ: ( ସାରଣୀ ନୂତନ ; 255 ; 0 ) ଚାବି: ['?'],
-	# Incomplete multi-byte sequence at end
+	# ଶେଷରେ ଅସମ୍ପୂର୍ଣ୍ଣ ବହୁ-ବାଇଟ୍ କ୍ରମ
     ରଖ: ( ସାରଣୀ ନୂତନ ; 66 ; 226 ; 0 ) ଚାବି: ['B?'],
-    # Empty string
+    # ଖାଲି ପାଠ୍ୟ
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# ଏକାଧିକ ମିଶ୍ରିତ କ୍ରମ
     ରଖ: ( ସାରଣୀ ନୂତନ ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) ଚାବି: ['A€?𐍈B'].
 	 
-utf8cases ପ୍ରତ୍ୟେକ: { :key :value
+utf8-କ୍ଷେତ୍ରଗୁଡ଼ିକ ପ୍ରତ୍ୟେକ: { :key :value
 	>> blob := Blob ନୂତନ: value ଗଣନା, bytes: value.
 	>> str := blob ପାଠ୍ୟରେ.
 	(str = key) ସତ୍ୟ-ହେଲେ: {
 		ଆଉଟପୁଟ୍ ଲେଖ: ['OK'], ନୂଆ-ଧାଡ଼ି.
 	}, ନଚେତ୍: {
-		ଆଉଟପୁଟ୍ ଲେଖ: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, ନୂଆ-ଧାଡ଼ି.
+		ଆଉଟପୁଟ୍ ଲେଖ: ['UTF8 ଶୋଧକ ବିଫଳ ହେଲା: '] + key + [' ମିଳିଲା: '] + str, ନୂଆ-ଧାଡ଼ି.
 	}.
 	blob ମୁକ୍ତ.
 }.
