@@ -1,0 +1,142 @@
+# Chiwonetsero cha Seva Yazonse-mu-Imodzi
+#
+# - Wosamalira Mapempho a HTTP
+# - Wosamalira Magawo Wofunikira
+# - Chinthu cha Nkhokwe ya Deta (MariaDB)
+# - CURL
+# - JSON
+# - Kubisa
+#
+# Chitsanzo cha SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Pulogalamu kasamalidwe-ka-kukumbukira: 4.
+
+# ~ Mapempho a HTTP ~
+Server konzekera.
+>> pmp := Pempho-HTTP chatsopano.
+Zotuluka lembani: ['HTTP-GET a='] + ( pmp get: ['a'] ), mzere-watsopano. # GET
+Zotuluka lembani: ['HTTP-POST c='] + ( pmp post: ['c'] ), mzere-watsopano. # POST
+
+
+# ~ Nkhokwe ya Deta ~
+>> nd := Maria-DB chatsopano wolandira: ['localhost'],
+	dzina-la-wogwiritsa: ['xo'], mawu-achinsinsi: ['pass123'], dzina-la-nkhokwe-ya-deta: ['xobase'], lumikizana.
+
+>> funso-la-deta := nd funso: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], zolowetsa-za-funso: ( Mndandanda chatsopano ; ['abc'] ; 12.35 ; 6 ). # mafunso okhala ndi zolowetsa
+
+{  funso-la-deta chita-lamulo. nd tsimikizira. } gwira: { :e nd bwezera-mmbuyo.  }, yamba. # zochitika (transactions)
+Zotuluka lembani: ['ZAIKIDWA: '] + funso-la-deta insert-id, mzere-watsopano. # id ya mzere woikidwa
+
+>> funso-la-deta :=
+nd funso: ['SELECT * FROM book order by id desc limit 2'], 
+tenga: { :mzere-wa-tebulo 
+	Zotuluka lembani: mzere-wa-tebulo id + [' '] + mzere-wa-tebulo description + [': '] + mzere-wa-tebulo price, mzere-watsopano.
+	#True break.
+}. # kutenga mizere
+
+>> funso-la-deta :=
+nd funso: ['SELECT * FROM book order by id desc limit 2'], 
+tenga: { :mzere-wa-tebulo 
+	Zotuluka lembani: mzere-wa-tebulo id + [' '] + mzere-wa-tebulo description + [': '] + mzere-wa-tebulo price, mzere-watsopano.
+	#True break.
+}. # kutenga mizere
+
+
+# ~ CURL ~
+Zotuluka lembani: ( Netiweki post: Palibe kwa: ['https://xoscript.com'] ) kutalika, mzere-watsopano. # kutumiza kopanda kanthu = GET
+
+# ~ JSON ~
+>> malemba-a-json := (JSON jsonify: (Mtanthauziramawu chatsopano ikani: (Mndandanda chatsopano ; 1 ; 2 ; 3) pa: ['abc'])).
+Zotuluka lembani: malemba-a-json, mzere-watsopano.
+Zotuluka lembani: ((JSON chinthu: malemba-a-json) abc ? 1), mzere-watsopano.
+
+# ~ Kubisa ~
+>> nkhokwe := Nkhokwe-yotetezedwa chatsopano: ['Encryptor'].
+Zotuluka lembani: ['bisa:'], mzere-watsopano.
+>> x := Nkhokwe-yotetezedwa bisa: ['hello'] kiyi: ['world'].
+Zotuluka lembani: x, mzere-watsopano.
+Zotuluka lembani: ['vumbulutsa:'], mzere-watsopano.
+Zotuluka lembani: (Nkhokwe-yotetezedwa vumbulutsa: x kiyi: ['world']), mzere-watsopano.
+
+
+# ~ Wosamalira magawo (mwachisawawa amasungidwa mu /tmp) ~
+Pulogalamu gwiritsa-chida: ['ny/webtools.xo'].
+>> tsamba := Chikalata-cha-Webusayiti chatsopano.
+>> x := tsamba yamba-gawo.
+Zotuluka lembani: x, mzere-watsopano.
+x user: 123.
+tsamba wononga-gawo.
+tsamba pita-ku: ['/'].
+
+# ~ Chitsanzo ~
+Pulogalamu gwiritsa-chida: ['ny/template.xo'].
+>> khodi-ya-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> kalembedwe-ka-tsamba := Chitsanzo chatsopano zomwe-zili-mkati: khodi-ya-html.
+>> greeting := kalembedwe-ka-tsamba dula: ['greeting'], koperani greeting: ['Moni Dziko!'].
+kalembedwe-ka-tsamba matira: greeting pa: ['greetings'].
+
+Zotuluka lembani: ['========================='], mzere-watsopano.
+>> tsamba := Chikalata-cha-Webusayiti chatsopano.
+tsamba tulutsa: kalembedwe-ka-tsamba konza-zonse.
+
+# ~ Regex ~
+>> malemba-ofufuzidwa := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> pateni := Chitsanzo-chofufuzira chatsopano: ['href="([^"]+)" target="([^"]+)"'].
+>> zotulukapo  := pateni kufanana: malemba-ofufuzidwa chitani: { :m :x
+	Zotuluka lembani: m, mzere-watsopano.
+	Zotuluka lembani: x, mzere-watsopano.
+	<- ['XXX'].
+}.
+Zotuluka lembani: zotulukapo, mzere-watsopano.
+
+# ~ Zothandiza ~
+Zotuluka lembani: (Server html-ika-khodi: ['<&"' hello '"&>']), mzere-watsopano.
+Zotuluka lembani: (Server url-ika-khodi: ['https://example.com?a=6&b=1 2']), mzere-watsopano.
+Zotuluka lembani: (Kapangidwe chatsopano: ['Number format: %06.0f \n'], gwiritsa-pa: 56), mzere-watsopano.
+Zotuluka lembani: (Nkhokwe-yotetezedwa token: 20), mzere-watsopano.
+Zotuluka lembani: (Nthawi-yeniyeni chatsopano kapangidwe: ['%a, %d %b %Y %H:%M:%S']), mzere-watsopano.
+>> a := Server base64-ika-khodi: ['abc123'].
+Zotuluka lembani: a, mzere-watsopano.
+Zotuluka lembani: (Server base64-chotsa-khodi: a), mzere-watsopano.
+
+>> adilesi-ya-webu := URL chatsopano.
+adilesi-ya-webu ndondomeko: ['http'], wolandira: ['example.com'], njira-ya-fayilo: ['path'], magawo-a-url: (
+	Mtanthauziramawu chatsopano
+	a: ['1+'],
+	b: 2
+).
+Zotuluka lembani: adilesi-ya-webu, mzere-watsopano.
