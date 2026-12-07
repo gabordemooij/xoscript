@@ -1,0 +1,142 @@
+# Alles-an-engem-Serverdemo
+#
+# - HTTP-Ufroveraarbechtung
+# - Einfach Sessiounsverwaltung
+# - Datebankobjet (MariaDB)
+# - CURL
+# - JSON
+# - Verschlësselung
+#
+# SQL-Beispill:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Programm späicherverwaltung: 4.
+
+# ~ HTTP-Ufroen ~
+Server initialiséieren.
+>> webufro := HTTP-Ufro nei.
+Ausgab schreiwen: ['HTTP-GET a='] + ( webufro get: ['a'] ), nei-zeil. # GET
+Ausgab schreiwen: ['HTTP-POST c='] + ( webufro post: ['c'] ), nei-zeil. # POST
+
+
+# ~ Datebank ~
+>> db := Maria-DB nei host: ['localhost'],
+	benotzernumm: ['xo'], passwuert: ['pass123'], datebanknumm: ['xobase'], verbannen.
+
+>> sql-ufro := db ufro: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], parameter: ( Lëscht nei ; ['abc'] ; 12.35 ; 6 ). # parametriséiert Ufroen
+
+{  sql-ufro ausféieren. db bestätegen. } offänken: { :e db zréckrullen.  }, starten. # Transaktiounen
+Ausgab schreiwen: ['AGEFÜÜGT: '] + sql-ufro insert-id, nei-zeil. # agefügt ID
+
+>> sql-ufro :=
+db ufro: ['SELECT * FROM book order by id desc limit 2'], 
+ofruffen: { :rei 
+	Ausgab schreiwen: rei id + [' '] + rei description + [': '] + rei price, nei-zeil.
+	#True break.
+}. # Reien ofruffen
+
+>> sql-ufro :=
+db ufro: ['SELECT * FROM book order by id desc limit 2'], 
+ofruffen: { :rei 
+	Ausgab schreiwen: rei id + [' '] + rei description + [': '] + rei price, nei-zeil.
+	#True break.
+}. # Reien ofruffen
+
+
+# ~ CURL ~
+Ausgab schreiwen: ( Netzwierk post: Näischt un: ['https://xoscript.com'] ) längt, nei-zeil. # näischt posten = GET
+
+# ~ JSON ~
+>> json-text := (JSON jsonify: (Dictionnaire nei setzen: (Lëscht nei ; 1 ; 2 ; 3) bei: ['abc'])).
+Ausgab schreiwen: json-text, nei-zeil.
+Ausgab schreiwen: ((JSON objet: json-text) abc ? 1), nei-zeil.
+
+# ~ Verschlësselung ~
+>> geldschaf := Tresor nei: ['Encryptor'].
+Ausgab schreiwen: ['verschlësselen:'], nei-zeil.
+>> x := Tresor verschlësselen: ['hello'] schlëssel: ['world'].
+Ausgab schreiwen: x, nei-zeil.
+Ausgab schreiwen: ['entschlësselen:'], nei-zeil.
+Ausgab schreiwen: (Tresor entschlësselen: x schlëssel: ['world']), nei-zeil.
+
+
+# ~ Sessiounsverwaltung (standardméisseg an /tmp gespäichert) ~
+Programm benotzen: ['lb/webtools.xo'].
+>> websäit := Web-Dokument nei.
+>> x := websäit sessioun-starten.
+Ausgab schreiwen: x, nei-zeil.
+x user: 123.
+websäit sessioun-ofbriechen.
+websäit goen-op: ['/'].
+
+# ~ Virlag ~
+Programm benotzen: ['lb/template.xo'].
+>> html-code := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> säitevirlag := Virlag nei inhalt: html-code.
+>> greeting := säitevirlag ausschneiden: ['greeting'], kopéieren greeting: ['Moien Welt!'].
+säitevirlag apechen: greeting bei: ['greetings'].
+
+Ausgab schreiwen: ['========================='], nei-zeil.
+>> websäit := Web-Dokument nei.
+websäit ausginn: säitevirlag alles-propper-maachen.
+
+# ~ Regex ~
+>> quelltext := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> sichmuster := Muster nei: ['href="([^"]+)" target="([^"]+)"'].
+>> ergebnis  := sichmuster treffer: quelltext maachen: { :m :x
+	Ausgab schreiwen: m, nei-zeil.
+	Ausgab schreiwen: x, nei-zeil.
+	<- ['XXX'].
+}.
+Ausgab schreiwen: ergebnis, nei-zeil.
+
+# ~ Hëllefsmëttel ~
+Ausgab schreiwen: (Server html-kodéieren: ['<&"' hello '"&>']), nei-zeil.
+Ausgab schreiwen: (Server url-kodéieren: ['https://example.com?a=6&b=1 2']), nei-zeil.
+Ausgab schreiwen: (Format nei: ['Number format: %06.0f \n'], uwenden: 56), nei-zeil.
+Ausgab schreiwen: (Tresor token: 20), nei-zeil.
+Ausgab schreiwen: (Moment nei format: ['%a, %d %b %Y %H:%M:%S']), nei-zeil.
+>> a := Server base64-kodéieren: ['abc123'].
+Ausgab schreiwen: a, nei-zeil.
+Ausgab schreiwen: (Server base64-dekodéieren: a), nei-zeil.
+
+>> link := URL nei.
+link protokoll: ['http'], host: ['example.com'], wee: ['path'], url-parameter: (
+	Dictionnaire nei
+	a: ['1+'],
+	b: 2
+).
+Ausgab schreiwen: link, nei-zeil.
