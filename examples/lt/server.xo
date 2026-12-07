@@ -1,0 +1,142 @@
+# Viskas viename: serverio demonstracija
+#
+# - HTTP užklausų apdorojimas
+# - Paprastas seansų valdymas
+# - Duomenų bazės objektas (MariaDB)
+# - CURL
+# - JSON
+# - Šifravimas
+#
+# SQL pavyzdys:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Programa atminties-valdymas: 4.
+
+# ~ HTTP užklausos ~
+Server inicijuoti.
+>> užkl := HTTP-Užklausa naujas.
+Išvestis rašyti: ['HTTP-GET a='] + ( užkl get: ['a'] ), nauja-eilutė. # GET
+Išvestis rašyti: ['HTTP-POST c='] + ( užkl post: ['c'] ), nauja-eilutė. # POST
+
+
+# ~ Duomenų bazė ~
+>> db := Maria-DB naujas mazgas: ['localhost'],
+	naudotojas: ['xo'], slaptažodis: ['pass123'], duomenų-bazės-vardas: ['xobase'], prisijungti.
+
+>> sql-užklausa := db užklausa: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], parametrai: ( Sąrašas naujas ; ['abc'] ; 12.35 ; 6 ). # parametrizuotos užklausos
+
+{  sql-užklausa vykdyti. db patvirtinti. } pagauti: { :e db atšaukti.  }, paleisti. # transakcijos
+Išvestis rašyti: ['ĮTERPTA: '] + sql-užklausa insert-id, nauja-eilutė. # įterpimo id
+
+>> sql-užklausa :=
+db užklausa: ['SELECT * FROM book order by id desc limit 2'], 
+gauti: { :įrašas 
+	Išvestis rašyti: įrašas id + [' '] + įrašas description + [': '] + įrašas price, nauja-eilutė.
+	#True break.
+}. # eilučių gavimas
+
+>> sql-užklausa :=
+db užklausa: ['SELECT * FROM book order by id desc limit 2'], 
+gauti: { :įrašas 
+	Išvestis rašyti: įrašas id + [' '] + įrašas description + [': '] + įrašas price, nauja-eilutė.
+	#True break.
+}. # eilučių gavimas
+
+
+# ~ CURL ~
+Išvestis rašyti: ( Tinklas post: Niekas į: ['https://xoscript.com'] ) ilgis, nauja-eilutė. # tuščias POST = GET
+
+# ~ JSON ~
+>> json-tekstas := (JSON jsonify: (Žodynas naujas įdėti: (Sąrašas naujas ; 1 ; 2 ; 3) į: ['abc'])).
+Išvestis rašyti: json-tekstas, nauja-eilutė.
+Išvestis rašyti: ((JSON objektas: json-tekstas) abc ? 1), nauja-eilutė.
+
+# ~ Šifravimas ~
+>> seifas := Seifas naujas: ['Encryptor'].
+Išvestis rašyti: ['šifruoti:'], nauja-eilutė.
+>> x := Seifas šifruoti: ['hello'] raktas: ['world'].
+Išvestis rašyti: x, nauja-eilutė.
+Išvestis rašyti: ['iššifruoti:'], nauja-eilutė.
+Išvestis rašyti: (Seifas iššifruoti: x raktas: ['world']), nauja-eilutė.
+
+
+# ~ Seansų valdymas (pagal nutylėjimą saugoma /tmp) ~
+Programa naudoti: ['lt/webtools.xo'].
+>> puslapis := Žiniatinklio-dokumentas naujas.
+>> x := puslapis pradėti-seansą.
+Išvestis rašyti: x, nauja-eilutė.
+x user: 123.
+puslapis sunaikinti-seansą.
+puslapis eiti-į: ['/'].
+
+# ~ Maketas ~
+Programa naudoti: ['lt/template.xo'].
+>> html-tekstas := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> mkt := Maketas naujas turinys: html-tekstas.
+>> greeting := mkt iškirpti: ['greeting'], kopijuoti greeting: ['Labas, pasauli!'].
+mkt įklijuoti: greeting į: ['greetings'].
+
+Išvestis rašyti: ['========================='], nauja-eilutė.
+>> puslapis := Žiniatinklio-dokumentas naujas.
+puslapis išvesti: mkt tvarkyti-viską.
+
+# ~ Reguliarieji reiškiniai ~
+>> šaltinis := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> reg-reiškinys := Šablonas naujas: ['href="([^"]+)" target="([^"]+)"'].
+>> rezultatas  := reg-reiškinys atitikmuo: šaltinis daryti: { :m :x
+	Išvestis rašyti: m, nauja-eilutė.
+	Išvestis rašyti: x, nauja-eilutė.
+	<- ['XXX'].
+}.
+Išvestis rašyti: rezultatas, nauja-eilutė.
+
+# ~ Pagalbinės priemonės ~
+Išvestis rašyti: (Server html-koduoti: ['<&"' hello '"&>']), nauja-eilutė.
+Išvestis rašyti: (Server url-koduoti: ['https://example.com?a=6&b=1 2']), nauja-eilutė.
+Išvestis rašyti: (Formatas naujas: ['Number format: %06.0f \n'], taikyti: 56), nauja-eilutė.
+Išvestis rašyti: (Seifas žetonas: 20), nauja-eilutė.
+Išvestis rašyti: (Momentas naujas formatas: ['%a, %d %b %Y %H:%M:%S']), nauja-eilutė.
+>> a := Server base64-koduoti: ['abc123'].
+Išvestis rašyti: a, nauja-eilutė.
+Išvestis rašyti: (Server base64-dekoduoti: a), nauja-eilutė.
+
+>> u := URL naujas.
+u protokolas: ['http'], mazgas: ['example.com'], kelias: ['path'], url-parametrai: (
+	Žodynas naujas
+	a: ['1+'],
+	b: 2
+).
+Išvestis rašyti: u, nauja-eilutė.
