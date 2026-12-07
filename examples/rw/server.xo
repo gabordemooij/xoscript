@@ -1,0 +1,142 @@
+# Igerageza rya Server Ikora Byose
+#
+# - Ucunga ibyifuzo bya HTTP
+# - Ucunga ibihe by'ikoreshwa by'ibanze
+# - Ikintu cy'ububikoshingiro (MariaDB)
+# - CURL
+# - JSON
+# - Ihishwa ry'amakuru
+#
+# Urugero rwa SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Gahunda imicungire-yububiko: 4.
+
+# ~ Ibyifuzo bya HTTP ~
+Server tegura.
+>> icyifuzo := Ubusabe-HTTP gishya.
+Ibisohoka andika: ['HTTP-GET a='] + ( icyifuzo get: ['a'] ), umurongo-mushya. # GET
+Ibisohoka andika: ['HTTP-POST c='] + ( icyifuzo post: ['c'] ), umurongo-mushya. # POST
+
+
+# ~ Ububikoshingiro ~
+>> bsh := Maria-DB gishya uwakira: ['localhost'],
+	izina-ryukoresha: ['xo'], ijambobanga: ['pass123'], izina-ryububikoshingiro: ['xobase'], ihuze.
+
+>> ikibazo-sql := bsh ikibazo: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], ibipimo: ( Urutonde gishya ; ['abc'] ; 12.35 ; 6 ). # ibibazo bifite ibipimo
+
+{  ikibazo-sql shyira-mu-bikorwa. bsh emeza. } fata-ikosa: { :e bsh subiza-inyuma.  }, tangira. # ibikorwa (transactions)
+Ibisohoka andika: ['BYINJIJWE: '] + ikibazo-sql insert-id, umurongo-mushya. # id y'ibyinjijwe
+
+>> ikibazo-sql :=
+bsh ikibazo: ['SELECT * FROM book order by id desc limit 2'], 
+zana: { :umurongo-db 
+	Ibisohoka andika: umurongo-db id + [' '] + umurongo-db description + [': '] + umurongo-db price, umurongo-mushya.
+	#True break.
+}. # kuzana imirongo
+
+>> ikibazo-sql :=
+bsh ikibazo: ['SELECT * FROM book order by id desc limit 2'], 
+zana: { :umurongo-db 
+	Ibisohoka andika: umurongo-db id + [' '] + umurongo-db description + [': '] + umurongo-db price, umurongo-mushya.
+	#True break.
+}. # kuzana imirongo
+
+
+# ~ CURL ~
+Ibisohoka andika: ( Umuyoboro post: Ntacyo kuri: ['https://xoscript.com'] ) uburebure, umurongo-mushya. # post itariho = GET
+
+# ~ JSON ~
+>> umwandiko-json := (JSON jsonify: (Inkoranyamagambo gishya shyira: (Urutonde gishya ; 1 ; 2 ; 3) kuri: ['abc'])).
+Ibisohoka andika: umwandiko-json, umurongo-mushya.
+Ibisohoka andika: ((JSON ikintu: umwandiko-json) abc ? 1), umurongo-mushya.
+
+# ~ Ihishwa ry'amakuru ~
+>> isanduku := Isanduku-yumutekano gishya: ['Encryptor'].
+Ibisohoka andika: ['hisha:'], umurongo-mushya.
+>> x := Isanduku-yumutekano hisha: ['hello'] urufunguzo: ['world'].
+Ibisohoka andika: x, umurongo-mushya.
+Ibisohoka andika: ['hishura:'], umurongo-mushya.
+Ibisohoka andika: (Isanduku-yumutekano hishura: x urufunguzo: ['world']), umurongo-mushya.
+
+
+# ~ Ucunga ibihe by'ikoreshwa (ubusanzwe bibikwa muri /tmp) ~
+Gahunda koresha: ['rw/webtools.xo'].
+>> urupapuro := Inyandiko-ya-Interineti gishya.
+>> x := urupapuro tangira-igihe.
+Ibisohoka andika: x, umurongo-mushya.
+x user: 123.
+urupapuro senya-igihe.
+urupapuro jya-kuri: ['/'].
+
+# ~ Icyitegererezo ~
+Gahunda koresha: ['rw/template.xo'].
+>> inyandiko-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tpl := Icyitegererezo gishya ibikubiyemo: inyandiko-html.
+>> greeting := tpl ca: ['greeting'], koporora greeting: ['Muraho Isi!'].
+tpl komeka: greeting kuri: ['greetings'].
+
+Ibisohoka andika: ['========================='], umurongo-mushya.
+>> urupapuro := Inyandiko-ya-Interineti gishya.
+urupapuro sohora: tpl tunganya-byose.
+
+# ~ Regex ~
+>> umwandiko := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> ishusho := Icyitegererezo-cyishakisha gishya: ['href="([^"]+)" target="([^"]+)"'].
+>> umusaruro  := ishusho guhura: umwandiko kora: { :m :x
+	Ibisohoka andika: m, umurongo-mushya.
+	Ibisohoka andika: x, umurongo-mushya.
+	<- ['XXX'].
+}.
+Ibisohoka andika: umusaruro, umurongo-mushya.
+
+# ~ Ibikoresho ~
+Ibisohoka andika: (Server html-shyira-kode: ['<&"' hello '"&>']), umurongo-mushya.
+Ibisohoka andika: (Server url-shyira-kode: ['https://example.com?a=6&b=1 2']), umurongo-mushya.
+Ibisohoka andika: (Imiterere gishya: ['Number format: %06.0f \n'], shyira-kuri: 56), umurongo-mushya.
+Ibisohoka andika: (Isanduku-yumutekano token: 20), umurongo-mushya.
+Ibisohoka andika: (Akanya gishya imiterere: ['%a, %d %b %Y %H:%M:%S']), umurongo-mushya.
+>> a := Server base64-shyira-kode: ['abc123'].
+Ibisohoka andika: a, umurongo-mushya.
+Ibisohoka andika: (Server base64-kuramo-kode: a), umurongo-mushya.
+
+>> u := URL gishya.
+u porotokole: ['http'], uwakira: ['example.com'], inzira-ya-dosiye: ['path'], ibipimo-bya-url: (
+	Inkoranyamagambo gishya
+	a: ['1+'],
+	b: 2
+).
+Ibisohoka andika: u, umurongo-mushya.
