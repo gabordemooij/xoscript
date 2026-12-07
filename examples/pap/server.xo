@@ -1,0 +1,142 @@
+# Demo di Server tur-den-unu
+#
+# - Manehadó di petishon HTTP
+# - Manehadó básiko di seshon
+# - Opheto di base di dato (MariaDB)
+# - CURL
+# - JSON
+# - Enkriptashon
+#
+# Ehempel di SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Programa maneho-di-memoria: 4.
+
+# ~ Petishonnan HTTP ~
+Server prepará.
+>> petishon := Petishon-HTTP nobo.
+Salida skirbi: ['HTTP-GET a='] + ( petishon get: ['a'] ), liña-nobo. # GET
+Salida skirbi: ['HTTP-POST c='] + ( petishon post: ['c'] ), liña-nobo. # POST
+
+
+# ~ Base di dato ~
+>> bd := Maria-DB nobo anfitrion: ['localhost'],
+	nòmber-di-usuario: ['xo'], kontraseña: ['pass123'], nòmber-di-base: ['xobase'], konektá.
+
+>> konsulta-sql := bd konsulta: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], parameternan: ( Lista nobo ; ['abc'] ; 12.35 ; 6 ). # konsultanan ku parameter
+
+{  konsulta-sql ehekutá. bd konfirmá. } kapta: { :e bd bolbe-atras.  }, kuminsá. # transakshonnan
+Salida skirbi: ['INSERTÁ: '] + konsulta-sql insert-id, liña-nobo. # id di insershon
+
+>> konsulta-sql :=
+bd konsulta: ['SELECT * FROM book order by id desc limit 2'], 
+trese: { :fila 
+	Salida skirbi: fila id + [' '] + fila description + [': '] + fila price, liña-nobo.
+	#True break.
+}. # trese filanan
+
+>> konsulta-sql :=
+bd konsulta: ['SELECT * FROM book order by id desc limit 2'], 
+trese: { :fila 
+	Salida skirbi: fila id + [' '] + fila description + [': '] + fila price, liña-nobo.
+	#True break.
+}. # trese filanan
+
+
+# ~ CURL ~
+Salida skirbi: ( Ret post: Nada pa: ['https://xoscript.com'] ) largura, liña-nobo. # post nada = GET
+
+# ~ JSON ~
+>> teksto-json := (JSON jsonify: (Dikshonario nobo pone: (Lista nobo ; 1 ; 2 ; 3) na: ['abc'])).
+Salida skirbi: teksto-json, liña-nobo.
+Salida skirbi: ((JSON opheto: teksto-json) abc ? 1), liña-nobo.
+
+# ~ Enkriptashon ~
+>> boveda := Kaha-fuerte nobo: ['Encryptor'].
+Salida skirbi: ['enkriptá:'], liña-nobo.
+>> x := Kaha-fuerte enkriptá: ['hello'] yabi: ['world'].
+Salida skirbi: x, liña-nobo.
+Salida skirbi: ['dekriptá:'], liña-nobo.
+Salida skirbi: (Kaha-fuerte dekriptá: x yabi: ['world']), liña-nobo.
+
+
+# ~ Manehadó di seshon (pa default wardá den /tmp) ~
+Programa usa: ['pap/webtools.xo'].
+>> web := Dokumento-Web nobo.
+>> x := web kuminsá-seshon.
+Salida skirbi: x, liña-nobo.
+x user: 123.
+web destrui-seshon.
+web bai-na: ['/'].
+
+# ~ Plantia ~
+Programa usa: ['pap/template.xo'].
+>> kódigo-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> opheto-plantia := Plantia nobo kontenido: kódigo-html.
+>> greeting := opheto-plantia korta: ['greeting'], kopia greeting: ['Halo Mundu!'].
+opheto-plantia pega: greeting na: ['greetings'].
+
+Salida skirbi: ['========================='], liña-nobo.
+>> web := Dokumento-Web nobo.
+web saka: opheto-plantia drecha-tur.
+
+# ~ Regex ~
+>> teksto-fuente := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> patron := Patronchi nobo: ['href="([^"]+)" target="([^"]+)"'].
+>> resultá  := patron kuadra: teksto-fuente hasi: { :m :x
+	Salida skirbi: m, liña-nobo.
+	Salida skirbi: x, liña-nobo.
+	<- ['XXX'].
+}.
+Salida skirbi: resultá, liña-nobo.
+
+# ~ Utilidatnan ~
+Salida skirbi: (Server html-kodifiká: ['<&"' hello '"&>']), liña-nobo.
+Salida skirbi: (Server url-kodifiká: ['https://example.com?a=6&b=1 2']), liña-nobo.
+Salida skirbi: (Formato nobo: ['Number format: %06.0f \n'], apliká: 56), liña-nobo.
+Salida skirbi: (Kaha-fuerte token: 20), liña-nobo.
+Salida skirbi: (Momento nobo formato: ['%a, %d %b %Y %H:%M:%S']), liña-nobo.
+>> a := Server base64-kodifiká: ['abc123'].
+Salida skirbi: a, liña-nobo.
+Salida skirbi: (Server base64-dekodifiká: a), liña-nobo.
+
+>> u := URL nobo.
+u protokòl: ['http'], anfitrion: ['example.com'], ruta: ['path'], parameter-url: (
+	Dikshonario nobo
+	a: ['1+'],
+	b: 2
+).
+Salida skirbi: u, liña-nobo.
