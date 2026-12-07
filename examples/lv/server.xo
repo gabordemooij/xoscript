@@ -1,0 +1,142 @@
+# Visaptverošs servera demo
+#
+# - HTTP pieprasījumu apstrādātājs
+# - Vienkāršs sesiju apstrādātājs
+# - Datubāzes objekts (MariaDB)
+# - CURL
+# - JSON
+# - Šifrēšana
+#
+# SQL piemērs:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Programma atmiņas-pārvaldība: 4.
+
+# ~ HTTP pieprasījumi ~
+Server inicializēt.
+>> piep := HTTP-Pieprasījums jauns.
+Izvade rakstīt: ['HTTP-GET a='] + ( piep get: ['a'] ), jauna-rinda. # GET
+Izvade rakstīt: ['HTTP-POST c='] + ( piep post: ['c'] ), jauna-rinda. # POST
+
+
+# ~ Datubāze ~
+>> db := Maria-DB jauns resursdators: ['localhost'],
+	lietotājs: ['xo'], parole: ['pass123'], datubāzes-nosaukums: ['xobase'], savienot.
+
+>> sql-vaicājums := db vaicājums: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], parametri: ( Saraksts jauns ; ['abc'] ; 12.35 ; 6 ). # parametrizēti vaicājumi
+
+{  sql-vaicājums izpildīt. db apstiprināt. } tvert: { :e db atcelt.  }, palaist. # transakcijas
+Izvade rakstīt: ['IEVIETOTS: '] + sql-vaicājums insert-id, jauna-rinda. # ievietošanas id
+
+>> sql-vaicājums :=
+db vaicājums: ['SELECT * FROM book order by id desc limit 2'], 
+iegūt: { :rindiņa 
+	Izvade rakstīt: rindiņa id + [' '] + rindiņa description + [': '] + rindiņa price, jauna-rinda.
+	#True break.
+}. # rindu iegūšana
+
+>> sql-vaicājums :=
+db vaicājums: ['SELECT * FROM book order by id desc limit 2'], 
+iegūt: { :rindiņa 
+	Izvade rakstīt: rindiņa id + [' '] + rindiņa description + [': '] + rindiņa price, jauna-rinda.
+	#True break.
+}. # rindu iegūšana
+
+
+# ~ CURL ~
+Izvade rakstīt: ( Tīkls post: Nekas uz: ['https://xoscript.com'] ) garums, jauna-rinda. # nekā nesūtīt = GET
+
+# ~ JSON ~
+>> json-teksts := (JSON jsonify: (Vārdnīca jauns ielikt: (Saraksts jauns ; 1 ; 2 ; 3) pie: ['abc'])).
+Izvade rakstīt: json-teksts, jauna-rinda.
+Izvade rakstīt: ((JSON objekts: json-teksts) abc ? 1), jauna-rinda.
+
+# ~ Šifrēšana ~
+>> glabātava := Seifs jauns: ['Encryptor'].
+Izvade rakstīt: ['šifrēt:'], jauna-rinda.
+>> x := Seifs šifrēt: ['hello'] atslēga: ['world'].
+Izvade rakstīt: x, jauna-rinda.
+Izvade rakstīt: ['atšifrēt:'], jauna-rinda.
+Izvade rakstīt: (Seifs atšifrēt: x atslēga: ['world']), jauna-rinda.
+
+
+# ~ Sesiju apstrādātājs (pēc noklusējuma glabā /tmp) ~
+Programma izmantot: ['lv/webtools.xo'].
+>> lapa := Tīmekļa-dokuments jauns.
+>> x := lapa sākt-sesiju.
+Izvade rakstīt: x, jauna-rinda.
+x user: 123.
+lapa iznīcināt-sesiju.
+lapa doties-uz: ['/'].
+
+# ~ Veidne ~
+Programma izmantot: ['lv/template.xo'].
+>> html-teksts := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> sgt := Veidne jauns saturs: html-teksts.
+>> greeting := sgt izgriezt: ['greeting'], kopēt greeting: ['Sveika, pasaule!'].
+sgt ielīmēt: greeting pie: ['greetings'].
+
+Izvade rakstīt: ['========================='], jauna-rinda.
+>> lapa := Tīmekļa-dokuments jauns.
+lapa izvadīt: sgt sakopt-visu.
+
+# ~ Regulārās izteiksmes ~
+>> avota-teksts := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> paraugs := Šablons jauns: ['href="([^"]+)" target="([^"]+)"'].
+>> rezultāts  := paraugs atbilstība: avota-teksts darīt: { :m :x
+	Izvade rakstīt: m, jauna-rinda.
+	Izvade rakstīt: x, jauna-rinda.
+	<- ['XXX'].
+}.
+Izvade rakstīt: rezultāts, jauna-rinda.
+
+# ~ Palīgrīki ~
+Izvade rakstīt: (Server html-kodēt: ['<&"' hello '"&>']), jauna-rinda.
+Izvade rakstīt: (Server url-kodēt: ['https://example.com?a=6&b=1 2']), jauna-rinda.
+Izvade rakstīt: (Formāts jauns: ['Number format: %06.0f \n'], lietot: 56), jauna-rinda.
+Izvade rakstīt: (Seifs marķieris: 20), jauna-rinda.
+Izvade rakstīt: (Brīdis jauns formāts: ['%a, %d %b %Y %H:%M:%S']), jauna-rinda.
+>> a := Server base64-kodēt: ['abc123'].
+Izvade rakstīt: a, jauna-rinda.
+Izvade rakstīt: (Server base64-dekodēt: a), jauna-rinda.
+
+>> u := URL jauns.
+u protokols: ['http'], resursdators: ['example.com'], ceļš: ['path'], url-parametri: (
+	Vārdnīca jauns
+	a: ['1+'],
+	b: 2
+).
+Izvade rakstīt: u, jauna-rinda.

@@ -1,39 +1,42 @@
-# session cookie format, json content type, web protocols only, svg shown inline
+# sesijas sīkdatnes formāts, json satura tips, tikai tīmekļa protokoli, svg rāda iekļauti
 Server inicializēt.
 Programma izmantot: ['../../../src/xo/lv/webtools.xo'].
 
->> Fake-Request := Objekts jauns.
-Fake-Request kad: ['value:'] darīt: { :vērtība
+>> Viltots-Pieprasījums := Objekts jauns.
+Viltots-Pieprasījums kad: ['value:'] darīt: { :vērtība
 	savs vērtība := vērtība.
 }.
-Fake-Request kad: ['cookie:'] darīt: { :nosaukums <- savs vērtība.
+Viltots-Pieprasījums kad: ['cookie:'] darīt: { :nosaukums
+	<- savs vērtība.
 }.
 
->> Test-Session := Pagaidu-faila-sesija jauns.
-Test-Session kad: ['ielādēt'] darīt: { <- Vārdnīca jauns.
+>> Testa-Sesija := Pagaidu-faila-sesija jauns.
+Testa-Sesija kad: ['ielādēt'] darīt: {
+	<- Vārdnīca jauns.
 }.
-Test-Session kad: ['session-id'] darīt: { <- savs id.
+Testa-Sesija kad: ['sesijas-identifikators'] darīt: {
+	<- savs id.
 }.
 
->> cookies := Saraksts jauns
+>> sīkdatnes := Saraksts jauns
 	; ['abc123']
 	; ['../outside']
 	; ['']
 	; ['abc\n'].
 
-cookies katrs: { :i :cookie
-	>> pieprasījums := Fake-Request jauns.
-	pieprasījums value: cookie.
-	>> pārvaldnieks := Test-Session jauns.
-	>> web := Tīmekļa-dokuments jauns.
-	web pieprasījums: pieprasījums.
-	web sesiju-pārvaldnieks: pārvaldnieks.
-	web sākt-sesiju.
-	Izvade rakstīt: ( pārvaldnieks session-id = cookie ), jauna-rinda.
+sīkdatnes katrs: { :i :sīkdatne
+	>> pieprasījums := Viltots-Pieprasījums jauns.
+	pieprasījums value: sīkdatne.
+	>> pārvaldnieks := Testa-Sesija jauns.
+	>> lapa := Tīmekļa-dokuments jauns.
+	lapa pieprasījums: pieprasījums.
+	lapa sesiju-pārvaldnieks: pārvaldnieks.
+	lapa sākt-sesiju.
+	Izvade rakstīt: ( pārvaldnieks sesijas-identifikators = sīkdatne ), jauna-rinda.
 }.
 
->> web := Tīmekļa-dokuments jauns.
-web json: (Vārdnīca jauns ielikt: ['b'] pie: ['a']).
+>> lapa := Tīmekļa-dokuments jauns.
+lapa json: (Vārdnīca jauns ielikt: ['b'] pie: ['a']).
 Izvade rakstīt: ['\n'], jauna-rinda.
 
 { Tīkls get: ['file:///etc/hostname']. } tvert: { :e
