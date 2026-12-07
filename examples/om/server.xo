@@ -1,0 +1,142 @@
+# Sagantaa Fakkeenyaa Server Hunda-tokko-keessa
+#
+# - Qabataa Gaaffii HTTP
+# - Qabataa Marii Buʼuuraa
+# - Wanta Kuusaa-deetaa (MariaDB)
+# - CURL
+# - JSON
+# - Iccitiisuu
+#
+# Fakkeenya SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Sagantaa qulqullina: 4.
+
+# ~ Gaaffiiwwan HTTP ~
+Server qopheessi.
+>> gaaffii := Gaaffii-HTTP haaraa.
+Baʼii barreessi: ['HTTP-GET a='] + ( gaaffii get: ['a'] ), dhaabi. # GET
+Baʼii barreessi: ['HTTP-POST c='] + ( gaaffii post: ['c'] ), dhaabi. # POST
+
+
+# ~ Kuusaa-deetaa ~
+>> kd := Maria-DB haaraa keessummeessaa: ['localhost'],
+	maqaa-fayyadamaa: ['xo'], jecha-icciitii: ['pass123'], maqaa-kuusaa-deetaa: ['xobase'], walqunnami.
+
+>> iyyaafannaa := kd iyyaafannoo: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], ulaagaalee: ( Tarree-wantootaa haaraa ; ['abc'] ; 12.35 ; 6 ). # iyyaafannoowwan ulaagaa qaban
+
+{  iyyaafannaa hojiirra-oolchi. kd mirkaneessi. } qabi: { :e kd duubatti-deebisi.  }, fiigi. # tiraanzaakshinoota
+Baʼii barreessi: ['GALFAME: '] + iyyaafannaa insert-id, dhaabi. # id galchame
+
+>> iyyaafannaa :=
+kd iyyaafannoo: ['SELECT * FROM book order by id desc limit 2'], 
+fidi: { :toora 
+	Baʼii barreessi: toora id + [' '] + toora description + [': '] + toora price, dhaabi.
+	#True break.
+}. # tooraalee fiduu
+
+>> iyyaafannaa :=
+kd iyyaafannoo: ['SELECT * FROM book order by id desc limit 2'], 
+fidi: { :toora 
+	Baʼii barreessi: toora id + [' '] + toora description + [': '] + toora price, dhaabi.
+	#True break.
+}. # tooraalee fiduu
+
+
+# ~ CURL ~
+Baʼii barreessi: ( Neetworkii post: Homaa gara: ['https://xoscript.com'] ) dheerina, dhaabi. # post homaa = GET
+
+# ~ JSON ~
+>> barruu-json := (JSON jsonify: (Galmee-jechootaa haaraa kaaʼi: (Tarree-wantootaa haaraa ; 1 ; 2 ; 3) itti: ['abc'])).
+Baʼii barreessi: barruu-json, dhaabi.
+Baʼii barreessi: ((JSON wanta: barruu-json) abc ? 1), dhaabi.
+
+# ~ Iccitiisuu ~
+>> saanduqa-nageenyaa := Kuusaa-nageenyaa haaraa: ['Encryptor'].
+Baʼii barreessi: ['iccitiisi:'], dhaabi.
+>> x := Kuusaa-nageenyaa iccitiisi: ['hello'] furtuu: ['world'].
+Baʼii barreessi: x, dhaabi.
+Baʼii barreessi: ['iccitii-hiiki:'], dhaabi.
+Baʼii barreessi: (Kuusaa-nageenyaa icciitii-hiiki: x furtuu: ['world']), dhaabi.
+
+
+# ~ Qabataa marii (durtiidhaan /tmp keessatti kuufama) ~
+Sagantaa fayyadami: ['om/webtools.xo'].
+>> fuula-weebii := Sanada-Weebii haaraa.
+>> x := fuula-weebii marii-jalqabi.
+Baʼii barreessi: x, dhaabi.
+x user: 123.
+fuula-weebii marii-balleessi.
+fuula-weebii gara-deemi: ['/'].
+
+# ~ Bocaa ~
+Sagantaa fayyadami: ['om/template.xo'].
+>> barruu-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> bocaa-fuulaa := Bocaa haaraa qabiyyee: barruu-html.
+>> greeting := bocaa-fuulaa muri: ['greeting'], kopii greeting: ['Akkam Addunyaa!'].
+bocaa-fuulaa qabsiisi: greeting itti: ['greetings'].
+
+Baʼii barreessi: ['========================='], dhaabi.
+>> fuula-weebii := Sanada-Weebii haaraa.
+fuula-weebii baasi: bocaa-fuulaa hunda-qulqulleessi.
+
+# ~ Regex ~
+>> barruu-qoratamu := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> akkaataa-barbaachaa := Akkaataa haaraa: ['href="([^"]+)" target="([^"]+)"'].
+>> buʼaa  := akkaataa-barbaachaa walsimannaa: barruu-qoratamu godhi: { :m :x
+	Baʼii barreessi: m, dhaabi.
+	Baʼii barreessi: x, dhaabi.
+	<- ['XXX'].
+}.
+Baʼii barreessi: buʼaa, dhaabi.
+
+# ~ Meeshaalee Gargaaraa ~
+Baʼii barreessi: (Server html-koodessi: ['<&"' hello '"&>']), dhaabi.
+Baʼii barreessi: (Server url-koodessi: ['https://example.com?a=6&b=1 2']), dhaabi.
+Baʼii barreessi: (Bifa haaraa: ['Number format: %06.0f \n'], raawwadhu: 56), dhaabi.
+Baʼii barreessi: (Kuusaa-nageenyaa token: 20), dhaabi.
+Baʼii barreessi: (Yeroo haaraa bifaan: ['%a, %d %b %Y %H:%M:%S']), dhaabi.
+>> a := Server base64-koodessi: ['abc123'].
+Baʼii barreessi: a, dhaabi.
+Baʼii barreessi: (Server base64-koodii-hiiki: a), dhaabi.
+
+>> u := URL haaraa.
+u seera-qunnamtii: ['http'], keessummeessaa: ['example.com'], karaa: ['path'], qajeelchoota-url: (
+	Galmee-jechootaa haaraa
+	a: ['1+'],
+	b: 2
+).
+Baʼii barreessi: u, dhaabi.
