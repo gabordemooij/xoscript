@@ -1,0 +1,142 @@
+# Ngosi Server nke nwere ihe niile
+#
+# - Onye njikwa arịrịọ HTTP
+# - Onye njikwa nnọkọ dị mfe
+# - Ihe nchekwa data (MariaDB)
+# - CURL
+# - JSON
+# - Nzonye ozi
+#
+# Ihe atụ SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Mmemme njikwa-ebe-nchekwa: 4.
+
+# ~ Arịrịọ HTTP ~
+Server kwadebe.
+>> arịrịọ := Arịrịọ-HTTP ohuru.
+Mpụta dee: ['HTTP-GET a='] + ( arịrịọ get: ['a'] ), ahịrị-ọhụrụ. # GET
+Mpụta dee: ['HTTP-POST c='] + ( arịrịọ post: ['c'] ), ahịrị-ọhụrụ. # POST
+
+
+# ~ Nchekwa data ~
+>> db := Maria-DB ohuru onye-nnabata: ['localhost'],
+	aha-onye-ọrụ: ['xo'], okwuntughe: ['pass123'], aha-nchekwa-data: ['xobase'], jikọta.
+
+>> ajụjụ-sql := db ajụjụ: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], ntinye-ajụjụ: ( Ndepụta ohuru ; ['abc'] ; 12.35 ; 6 ). # ajụjụ nwere paramita
+
+{  ajụjụ-sql mezuo. db kwado. } jide: { :e db laghachi-azụ.  }, bido. # azụmahịa nchekwa data
+Mpụta dee: ['ETINYERE: '] + ajụjụ-sql insert-id, ahịrị-ọhụrụ. # id nke ahịrị etinyere
+
+>> ajụjụ-sql :=
+db ajụjụ: ['SELECT * FROM book order by id desc limit 2'], 
+weta: { :ahịrị-data 
+	Mpụta dee: ahịrị-data id + [' '] + ahịrị-data description + [': '] + ahịrị-data price, ahịrị-ọhụrụ.
+	#True break.
+}. # iweta ahịrị
+
+>> ajụjụ-sql :=
+db ajụjụ: ['SELECT * FROM book order by id desc limit 2'], 
+weta: { :ahịrị-data 
+	Mpụta dee: ahịrị-data id + [' '] + ahịrị-data description + [': '] + ahịrị-data price, ahịrị-ọhụrụ.
+	#True break.
+}. # iweta ahịrị
+
+
+# ~ CURL ~
+Mpụta dee: ( Netwọk post: Efu gaa: ['https://xoscript.com'] ) ogologo, ahịrị-ọhụrụ. # izipu ihe efu = GET
+
+# ~ JSON ~
+>> ederede-json := (JSON jsonify: (Akwụkwọ-okwu ohuru tinye: (Ndepụta ohuru ; 1 ; 2 ; 3) na: ['abc'])).
+Mpụta dee: ederede-json, ahịrị-ọhụrụ.
+Mpụta dee: ((JSON ihe: ederede-json) abc ? 1), ahịrị-ọhụrụ.
+
+# ~ Nzonye ozi ~
+>> igbe-nzuzo := Igbe-nchekwa ohuru: ['Encryptor'].
+Mpụta dee: ['zoo:'], ahịrị-ọhụrụ.
+>> x := Igbe-nchekwa zoo: ['hello'] igodo: ['world'].
+Mpụta dee: x, ahịrị-ọhụrụ.
+Mpụta dee: ['kpughee:'], ahịrị-ọhụrụ.
+Mpụta dee: (Igbe-nchekwa kpughee: x igodo: ['world']), ahịrị-ọhụrụ.
+
+
+# ~ Onye njikwa nnọkọ (a na-echekwa ya na /tmp na ndabara) ~
+Mmemme jiri: ['ig/webtools.xo'].
+>> peeji := Akwụkwọ-Weebụ ohuru.
+>> x := peeji malite-nnọkọ.
+Mpụta dee: x, ahịrị-ọhụrụ.
+x user: 123.
+peeji bibie-nnọkọ.
+peeji gaa-na: ['/'].
+
+# ~ Ndebiri ~
+Mmemme jiri: ['ig/template.xo'].
+>> koodu-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> ndebiri-peeji := Ndebiri ohuru ọdịnaya: koodu-html.
+>> greeting := ndebiri-peeji bipụ: ['greeting'], detuo greeting: ['Kedu Ụwa!'].
+ndebiri-peeji mado: greeting na: ['greetings'].
+
+Mpụta dee: ['========================='], ahịrị-ọhụrụ.
+>> peeji := Akwụkwọ-Weebụ ohuru.
+peeji wepụta: ndebiri-peeji dozie-ihe-niile.
+
+# ~ Ụkpụrụ ọchụchọ (Regex) ~
+>> ederede-nyocha := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> ụkpụrụ-nchọ := Ụkpụrụ-ọchụchọ ohuru: ['href="([^"]+)" target="([^"]+)"'].
+>> mpụtara  := ụkpụrụ-nchọ dakọtara: ederede-nyocha mee: { :m :x
+	Mpụta dee: m, ahịrị-ọhụrụ.
+	Mpụta dee: x, ahịrị-ọhụrụ.
+	<- ['XXX'].
+}.
+Mpụta dee: mpụtara, ahịrị-ọhụrụ.
+
+# ~ Ngwaọrụ enyemaka ~
+Mpụta dee: (Server html-tinye-koodu: ['<&"' hello '"&>']), ahịrị-ọhụrụ.
+Mpụta dee: (Server url-tinye-koodu: ['https://example.com?a=6&b=1 2']), ahịrị-ọhụrụ.
+Mpụta dee: (Usoro-ọdịdị ohuru: ['Number format: %06.0f \n'], tinye-nọrụ: 56), ahịrị-ọhụrụ.
+Mpụta dee: (Igbe-nchekwa token: 20), ahịrị-ọhụrụ.
+Mpụta dee: (Oge ohuru usoro-ọdịdị: ['%a, %d %b %Y %H:%M:%S']), ahịrị-ọhụrụ.
+>> a := Server base64-tinye-koodu: ['abc123'].
+Mpụta dee: a, ahịrị-ọhụrụ.
+Mpụta dee: (Server base64-wepụ-koodu: a), ahịrị-ọhụrụ.
+
+>> adreesị-weebụ := URL ohuru.
+adreesị-weebụ usoro-nzikọrịta: ['http'], onye-nnabata: ['example.com'], ụzọ-faịlụ: ['path'], paramita-url: (
+	Akwụkwọ-okwu ohuru
+	a: ['1+'],
+	b: 2
+).
+Mpụta dee: adreesị-weebụ, ahịrị-ọhụrụ.
