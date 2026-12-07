@@ -1,0 +1,142 @@
+# Fampisehoana Server Feno
+#
+# - Mpikirakira Fangatahana HTTP
+# - Mpikirakira Fivoriana Fototra
+# - Zavatra Tahirin-kevitra (MariaDB)
+# - CURL
+# - JSON
+# - Fanafenana
+#
+# Ohatra SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Fandaharana fitantanana-fahatsiarovana: 4.
+
+# ~ Fangatahana HTTP ~
+Server omano.
+>> fgt := Fangatahana-HTTP vaovao.
+Vokatra soraty: ['HTTP-GET a='] + ( fgt get: ['a'] ), andalana-vaovao. # GET
+Vokatra soraty: ['HTTP-POST c='] + ( fgt post: ['c'] ), andalana-vaovao. # POST
+
+
+# ~ Tahirin-kevitra ~
+>> thk := Maria-DB vaovao mpampiantrano: ['localhost'],
+	anaran-mpampiasa: ['xo'], tenimiafina: ['pass123'], anaran-tahirin-kevitra: ['xobase'], mifandraisa.
+
+>> fikarohana := thk fanontaniana: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], masontsivana: ( Lisitra vaovao ; ['abc'] ; 12.35 ; 6 ). # fanontaniana misy masontsivana
+
+{  fikarohana tanteraho. thk hamafiso. } sambory: { :e thk avereno.  }, atombohy. # fifanakalozana
+Vokatra soraty: ['NAMPIDIRINA: '] + fikarohana insert-id, andalana-vaovao. # id nampidirina
+
+>> fikarohana :=
+thk fanontaniana: ['SELECT * FROM book order by id desc limit 2'], 
+alaivo: { :tsipika 
+	Vokatra soraty: tsipika id + [' '] + tsipika description + [': '] + tsipika price, andalana-vaovao.
+	#True break.
+}. # maka tsipika
+
+>> fikarohana :=
+thk fanontaniana: ['SELECT * FROM book order by id desc limit 2'], 
+alaivo: { :tsipika 
+	Vokatra soraty: tsipika id + [' '] + tsipika description + [': '] + tsipika price, andalana-vaovao.
+	#True break.
+}. # maka tsipika
+
+
+# ~ CURL ~
+Vokatra soraty: ( Tambajotra post: Tsinontsinona mankany: ['https://xoscript.com'] ) halavany, andalana-vaovao. # post tsy misy = GET
+
+# ~ JSON ~
+>> json := (JSON jsonify: (Rakibolana vaovao apetraho: (Lisitra vaovao ; 1 ; 2 ; 3) eo: ['abc'])).
+Vokatra soraty: json, andalana-vaovao.
+Vokatra soraty: ((JSON zavatra: json) abc ? 1), andalana-vaovao.
+
+# ~ Fanafenana ~
+>> vata := Vata-fiarovana vaovao: ['Encryptor'].
+Vokatra soraty: ['afeno:'], andalana-vaovao.
+>> x := Vata-fiarovana afeno: ['hello'] fanalahidy: ['world'].
+Vokatra soraty: x, andalana-vaovao.
+Vokatra soraty: ['avoahy:'], andalana-vaovao.
+Vokatra soraty: (Vata-fiarovana avoahy: x fanalahidy: ['world']), andalana-vaovao.
+
+
+# ~ Mpikirakira fivoriana (voatahiry ao amin-ny /tmp raha tsy misy safidy) ~
+Fandaharana ampiasao: ['mg/webtools.xo'].
+>> tranonkala := Antontan-taratasy-Web vaovao.
+>> x := tranonkala atombohy-ny-fivoriana.
+Vokatra soraty: x, andalana-vaovao.
+x user: 123.
+tranonkala ravao-ny-fivoriana.
+tranonkala mandehana-any: ['/'].
+
+# ~ Modely ~
+Fandaharana ampiasao: ['mg/template.xo'].
+>> kaody-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> mdl := Modely-pejy vaovao votoaty: kaody-html.
+>> greeting := mdl tapaho: ['greeting'], adikao greeting: ['Salama Tontolo!'].
+mdl apetaho: greeting eo: ['greetings'].
+
+Vokatra soraty: ['========================='], andalana-vaovao.
+>> tranonkala := Antontan-taratasy-Web vaovao.
+tranonkala avoahy: mdl alamino-avokoa.
+
+# ~ Regex ~
+>> soratra-loharano := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> laminteny := Lamina vaovao: ['href="([^"]+)" target="([^"]+)"'].
+>> valiny  := laminteny fifanarahana: soratra-loharano ataovy: { :m :x
+	Vokatra soraty: m, andalana-vaovao.
+	Vokatra soraty: x, andalana-vaovao.
+	<- ['XXX'].
+}.
+Vokatra soraty: valiny, andalana-vaovao.
+
+# ~ Fitaovana ~
+Vokatra soraty: (Server html-asio-kaody: ['<&"' hello '"&>']), andalana-vaovao.
+Vokatra soraty: (Server url-asio-kaody: ['https://example.com?a=6&b=1 2']), andalana-vaovao.
+Vokatra soraty: (Endrika vaovao: ['Number format: %06.0f \n'], ampiharo: 56), andalana-vaovao.
+Vokatra soraty: (Vata-fiarovana token: 20), andalana-vaovao.
+Vokatra soraty: (Fotoana vaovao endrika: ['%a, %d %b %Y %H:%M:%S']), andalana-vaovao.
+>> a := Server base64-asio-kaody: ['abc123'].
+Vokatra soraty: a, andalana-vaovao.
+Vokatra soraty: (Server base64-esory-kaody: a), andalana-vaovao.
+
+>> u := URL vaovao.
+u protokolya: ['http'], mpampiantrano: ['example.com'], lalan-drakitra: ['path'], masontsivana-url: (
+	Rakibolana vaovao
+	a: ['1+'],
+	b: 2
+).
+Vokatra soraty: u, andalana-vaovao.

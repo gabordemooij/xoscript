@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# Fitsapana fanadiovana utf8
 Server init.
 
->> utf8cases := Rakibolana vaovao
-	# ASCII only
+>> trangaUtf8 := Rakibolana vaovao
+	# ASCII ihany
 	apetraho: ( Lisitra vaovao ; 65 ; 65 ; 65 ; 65 ; 0 ) eo: ['AAAA'],
-	# valid 2 byte sequence
+	# filaharana 2 oktety manan-kery
 	apetraho: ( Lisitra vaovao ; 194 ; 162 ; 0 ) eo: ['¢'],
-	# Valid 3-byte UTF-8
+	# UTF-8 3 oktety manan-kery
     apetraho: ( Lisitra vaovao ; 226 ; 130 ; 172 ; 0 ) eo: ['€'],
-	# Valid 4-byte UTF-8
+	# UTF-8 4 oktety manan-kery
     apetraho: ( Lisitra vaovao ; 240 ; 144 ; 141 ; 136 ; 0 ) eo: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# Oktety fanohizana tsy manan-kery ao amin'ny filaharana E2 28 AC -> fanombohan'ny filaharana 3b + 28 fanohizana diso + oktety fanohizana AC, nefa an'ny fahadisoana iray ihany
     apetraho: ( Lisitra vaovao ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) eo: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# Fanoratana lava loatra ny ASCII 'A' (tokony ho lasa ?),
     apetraho: ( Lisitra vaovao ; 65 ; 193 ; 129 ; 0 ) eo: ['A?'],
-	# Invalid first byte (0xFF)
+	# Oktety voalohany tsy manan-kery (0xFF)
     apetraho: ( Lisitra vaovao ; 255 ; 0 ) eo: ['?'],
-	# Incomplete multi-byte sequence at end
+	# Filaharana oktety maro tsy feno eo amin'ny farany
     apetraho: ( Lisitra vaovao ; 66 ; 226 ; 0 ) eo: ['B?'],
-    # Empty string
+    # Soratra foana
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# Filaharana mifangaro maro
     apetraho: ( Lisitra vaovao ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) eo: ['A€?𐍈B'].
 	 
-utf8cases tsirairay: { :key :value
+trangaUtf8 tsirairay: { :key :value
 	>> blob := Blob vaovao: value isan-javatra, bytes: value.
 	>> str := blob soratra.
 	(str = key) marina: {
 		Vokatra soraty: ['OK'], andalana-vaovao.
 	}, raha-tsy-izany: {
-		Vokatra soraty: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, andalana-vaovao.
+		Vokatra soraty: ['Tsy nahomby ny mpanadio UTF8 tamin-ny: '] + key + [' nahazo: '] + str, andalana-vaovao.
 	}.
 	blob afaho.
 }.
