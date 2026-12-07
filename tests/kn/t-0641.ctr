@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# utf8 ಶುದ್ಧೀಕಾರಕದ ಪರೀಕ್ಷೆ
 Server init.
 
->> utf8cases := ನಿಘಂಟು ಹೊಸ
-	# ASCII only
+>> utf8-ಪ್ರಕರಣಗಳು := ನಿಘಂಟು ಹೊಸ
+	# ASCII ಮಾತ್ರ
 	ಇಡು: ( ಸರಣಿ ಹೊಸ ; 65 ; 65 ; 65 ; 65 ; 0 ) ಕೀಲಿ: ['AAAA'],
-	# valid 2 byte sequence
+	# ಮಾನ್ಯ 2 ಬೈಟ್ ಅನುಕ್ರಮ
 	ಇಡು: ( ಸರಣಿ ಹೊಸ ; 194 ; 162 ; 0 ) ಕೀಲಿ: ['¢'],
-	# Valid 3-byte UTF-8
+	# ಮಾನ್ಯ 3-ಬೈಟ್ UTF-8
     ಇಡು: ( ಸರಣಿ ಹೊಸ ; 226 ; 130 ; 172 ; 0 ) ಕೀಲಿ: ['€'],
-	# Valid 4-byte UTF-8
+	# ಮಾನ್ಯ 4-ಬೈಟ್ UTF-8
     ಇಡು: ( ಸರಣಿ ಹೊಸ ; 240 ; 144 ; 141 ; 136 ; 0 ) ಕೀಲಿ: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# ಅನುಕ್ರಮ E2 28 AC ಯಲ್ಲಿ ಅಮಾನ್ಯ ಮುಂದುವರಿಕೆ ಬೈಟ್ -> 3b ಅನುಕ್ರಮದ ಆರಂಭ + 28 ತಪ್ಪು ಮುಂದುವರಿಕೆ + AC ಮುಂದುವರಿಕೆ ಬೈಟ್, ಆದರೆ ಅದೇ ದೋಷಕ್ಕೆ ಸೇರಿದೆ
     ಇಡು: ( ಸರಣಿ ಹೊಸ ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) ಕೀಲಿ: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# ASCII 'A' ಯ ಅತಿ-ಉದ್ದದ ಎನ್‌ಕೋಡಿಂಗ್ (? ಆಗಬೇಕು),
     ಇಡು: ( ಸರಣಿ ಹೊಸ ; 65 ; 193 ; 129 ; 0 ) ಕೀಲಿ: ['A?'],
-	# Invalid first byte (0xFF)
+	# ಅಮಾನ್ಯ ಮೊದಲ ಬೈಟ್ (0xFF)
     ಇಡು: ( ಸರಣಿ ಹೊಸ ; 255 ; 0 ) ಕೀಲಿ: ['?'],
-	# Incomplete multi-byte sequence at end
+	# ಕೊನೆಯಲ್ಲಿ ಅಪೂರ್ಣ ಬಹು-ಬೈಟ್ ಅನುಕ್ರಮ
     ಇಡು: ( ಸರಣಿ ಹೊಸ ; 66 ; 226 ; 0 ) ಕೀಲಿ: ['B?'],
-    # Empty string
+    # ಖಾಲಿ ಪಠ್ಯ
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# ಹಲವು ಮಿಶ್ರ ಅನುಕ್ರಮಗಳು
     ಇಡು: ( ಸರಣಿ ಹೊಸ ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) ಕೀಲಿ: ['A€?𐍈B'].
 	 
-utf8cases ಪ್ರತಿಯೊಂದು: { :key :value
+utf8-ಪ್ರಕರಣಗಳು ಪ್ರತಿಯೊಂದು: { :key :value
 	>> blob := Blob ಹೊಸ: value ಎಣಿಕೆ, bytes: value.
 	>> str := blob ಪಠ್ಯವಾಗಿ.
 	(str = key) ಸತ್ಯವಾದರೆ: {
 		ಔಟ್-ಪುಟ್ ಬರೆ: ['OK'], ಹೊಸ-ಸಾಲು.
 	}, ಇಲ್ಲದಿದ್ದರೆ: {
-		ಔಟ್-ಪುಟ್ ಬರೆ: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, ಹೊಸ-ಸಾಲು.
+		ಔಟ್-ಪುಟ್ ಬರೆ: ['UTF8 ಶುದ್ಧೀಕರಣ ವಿಫಲ: '] + key + [' ಸಿಕ್ಕಿದ್ದು: '] + str, ಹೊಸ-ಸಾಲು.
 	}.
 	blob ಬಿಡುಗಡೆ.
 }.
