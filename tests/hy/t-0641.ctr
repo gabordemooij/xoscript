@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# utf8 մաքրիչի թեստ
 Server init.
 
->> utf8cases := Բառարան նոր
-	# ASCII only
+>> utf8դեպքեր := Բառարան նոր
+	# Միայն ASCII
 	դնել: ( Ցուցակ նոր ; 65 ; 65 ; 65 ; 65 ; 0 ) բանալի: ['AAAA'],
-	# valid 2 byte sequence
+	# վավեր 2 բայթանոց հաջորդականություն
 	դնել: ( Ցուցակ նոր ; 194 ; 162 ; 0 ) բանալի: ['¢'],
-	# Valid 3-byte UTF-8
+	# Վավեր 3 բայթանոց UTF-8
     դնել: ( Ցուցակ նոր ; 226 ; 130 ; 172 ; 0 ) բանալի: ['€'],
-	# Valid 4-byte UTF-8
+	# Վավեր 4 բայթանոց UTF-8
     դնել: ( Ցուցակ նոր ; 240 ; 144 ; 141 ; 136 ; 0 ) բանալի: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# Անվավեր շարունակման բայթ E2 28 AC հաջորդականությունում -> սկիզբ 3b seq + 28 wrng cnt + AC cnt byte, բայց պատկանում է նույն սխալին
     դնել: ( Ցուցակ նոր ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) բանալի: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# ASCII 'A'-ի ավելորդ երկար կոդավորում (պետք է դառնա ?),
     դնել: ( Ցուցակ նոր ; 65 ; 193 ; 129 ; 0 ) բանալի: ['A?'],
-	# Invalid first byte (0xFF)
+	# Անվավեր առաջին բայթ (0xFF)
     դնել: ( Ցուցակ նոր ; 255 ; 0 ) բանալի: ['?'],
-	# Incomplete multi-byte sequence at end
+	# Անավարտ բազմաբայթ հաջորդականություն վերջում
     դնել: ( Ցուցակ նոր ; 66 ; 226 ; 0 ) բանալի: ['B?'],
-    # Empty string
+    # Դատարկ տող
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# Բազմաթիվ խառը հաջորդականություններ
     դնել: ( Ցուցակ նոր ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) բանալի: ['A€?𐍈B'].
 	 
-utf8cases յուրաքանչյուր: { :key :value
+utf8դեպքեր յուրաքանչյուր: { :key :value
 	>> blob := Blob նոր: value քանակ, bytes: value.
 	>> str := blob տող.
 	(str = key) եթե-ճիշտ: {
 		Ելք գրել: ['OK'], նոր-տող.
 	}, այլապես: {
-		Ելք գրել: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, նոր-տող.
+		Ելք գրել: ['UTF8 մաքրիչը ձախողվեց: '] + key + [' ստացվեց: '] + str, նոր-տող.
 	}.
 	blob ազատել.
 }.
