@@ -1,0 +1,142 @@
+# Demo tas-Server Kollox-f'Wieħed
+#
+# - Ġestur tat-Talbiet HTTP
+# - Ġestur Bażiku tas-Sessjonijiet
+# - Oġġett tad-Database (MariaDB)
+# - CURL
+# - JSON
+# - Kriptaġġ
+#
+# Eżempju SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Programm ġestjoni-memorja: 4.
+
+# ~ Talbiet HTTP ~
+Server inizjalizza.
+>> talba-http := HTTP-Talba ġdid.
+Ħruġ ikteb: ['HTTP-GET a='] + ( talba-http get: ['a'] ), linja-ġdida. # GET
+Ħruġ ikteb: ['HTTP-POST c='] + ( talba-http post: ['c'] ), linja-ġdida. # POST
+
+
+# ~ Database ~
+>> db := Maria-DB ġdid host: ['localhost'],
+	isem-utent: ['xo'], password: ['pass123'], isem-database: ['xobase'], qabbad.
+
+>> interrogazzjoni := db mistoqsija: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], parametri: ( Lista ġdid ; ['abc'] ; 12.35 ; 6 ). # mistoqsijiet b'parametri
+
+{  interrogazzjoni esegwixxi. db ikkonferma. } aqbad: { :e db reġġa-lura.  }, ibda. # tranżazzjonijiet
+Ħruġ ikteb: ['IMDAĦĦAL: '] + interrogazzjoni insert-id, linja-ġdida. # id imdaħħal
+
+>> interrogazzjoni :=
+db mistoqsija: ['SELECT * FROM book order by id desc limit 2'], 
+ġib: { :ringiela 
+	Ħruġ ikteb: ringiela id + [' '] + ringiela description + [': '] + ringiela price, linja-ġdida.
+	#True break.
+}. # nġibu r-ringieli
+
+>> interrogazzjoni :=
+db mistoqsija: ['SELECT * FROM book order by id desc limit 2'], 
+ġib: { :ringiela 
+	Ħruġ ikteb: ringiela id + [' '] + ringiela description + [': '] + ringiela price, linja-ġdida.
+	#True break.
+}. # nġibu r-ringieli
+
+
+# ~ CURL ~
+Ħruġ ikteb: ( Netwerk post: Xejn lil: ['https://xoscript.com'] ) tul, linja-ġdida. # post vojt = GET
+
+# ~ JSON ~
+>> test-json := (JSON jsonify: (Dizzjunarju ġdid poġġi: (Lista ġdid ; 1 ; 2 ; 3) fi: ['abc'])).
+Ħruġ ikteb: test-json, linja-ġdida.
+Ħruġ ikteb: ((JSON oġġett: test-json) abc ? 1), linja-ġdida.
+
+# ~ Kriptaġġ ~
+>> kaxxa-sigura := Kaxxaforti ġdid: ['Encryptor'].
+Ħruġ ikteb: ['ikkripta:'], linja-ġdida.
+>> x := Kaxxaforti ikkripta: ['hello'] ċavetta: ['world'].
+Ħruġ ikteb: x, linja-ġdida.
+Ħruġ ikteb: ['iddekripta:'], linja-ġdida.
+Ħruġ ikteb: (Kaxxaforti iddekripta: x ċavetta: ['world']), linja-ġdida.
+
+
+# ~ Ġestur tas-sessjonijiet (b'mod awtomatiku maħżuna f'/tmp) ~
+Programm uża: ['mt/webtools.xo'].
+>> paġna := Dokument-Web ġdid.
+>> x := paġna ibda-sessjoni.
+Ħruġ ikteb: x, linja-ġdida.
+x user: 123.
+paġna eqred-sessjoni.
+paġna mur-għand: ['/'].
+
+# ~ Mudell ~
+Programm uża: ['mt/template.xo'].
+>> kodiċi-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> skeletru := Forma ġdid kontenut: kodiċi-html.
+>> greeting := skeletru aqta: ['greeting'], ikkopja greeting: ['Bonġu Dinja!'].
+skeletru waħħal: greeting fi: ['greetings'].
+
+Ħruġ ikteb: ['========================='], linja-ġdida.
+>> paġna := Dokument-Web ġdid.
+paġna oħroġ: skeletru irranġa-kollox.
+
+# ~ Espressjonijiet regolari ~
+>> sors-test := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> espressjoni := Mudell ġdid: ['href="([^"]+)" target="([^"]+)"'].
+>> riżultat  := espressjoni taqbila: sors-test agħmel: { :m :x
+	Ħruġ ikteb: m, linja-ġdida.
+	Ħruġ ikteb: x, linja-ġdida.
+	<- ['XXX'].
+}.
+Ħruġ ikteb: riżultat, linja-ġdida.
+
+# ~ Utilitajiet ~
+Ħruġ ikteb: (Server html-ikkodifika: ['<&"' hello '"&>']), linja-ġdida.
+Ħruġ ikteb: (Server url-ikkodifika: ['https://example.com?a=6&b=1 2']), linja-ġdida.
+Ħruġ ikteb: (Format ġdid: ['Number format: %06.0f \n'], applika: 56), linja-ġdida.
+Ħruġ ikteb: (Kaxxaforti token: 20), linja-ġdida.
+Ħruġ ikteb: (Mument ġdid format: ['%a, %d %b %Y %H:%M:%S']), linja-ġdida.
+>> a := Server base64-ikkodifika: ['abc123'].
+Ħruġ ikteb: a, linja-ġdida.
+Ħruġ ikteb: (Server base64-iddekodifika: a), linja-ġdida.
+
+>> lokazzjoni := URL ġdid.
+lokazzjoni protokoll: ['http'], host: ['example.com'], mogħdija: ['path'], parametri-url: (
+	Dizzjunarju ġdid
+	a: ['1+'],
+	b: 2
+).
+Ħruġ ikteb: lokazzjoni, linja-ġdida.
