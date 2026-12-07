@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# utf8 පිරිසිදුකාරකය පරීක්ෂා කිරීම
 Server init.
 
->> utf8cases := ශබ්දකෝෂය නව
-	# ASCII only
+>> utf8-අවස්ථා := ශබ්දකෝෂය නව
+	# ASCII පමණි
 	තබන්න: ( ලේඛනය නව ; 65 ; 65 ; 65 ; 65 ; 0 ) යතුර: ['AAAA'],
-	# valid 2 byte sequence
+	# වලංගු බයිට් 2 අනුක්‍රමය
 	තබන්න: ( ලේඛනය නව ; 194 ; 162 ; 0 ) යතුර: ['¢'],
-	# Valid 3-byte UTF-8
+	# වලංගු බයිට් 3 UTF-8
     තබන්න: ( ලේඛනය නව ; 226 ; 130 ; 172 ; 0 ) යතුර: ['€'],
-	# Valid 4-byte UTF-8
+	# වලංගු බයිට් 4 UTF-8
     තබන්න: ( ලේඛනය නව ; 240 ; 144 ; 141 ; 136 ; 0 ) යතුර: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# E2 28 AC අනුක්‍රමයේ අවලංගු අනුගාමී බයිටය -> 3b අනුක්‍රමය අරඹයි + 28 වැරදි අනුගාමී + AC අනුගාමී බයිටය, නමුත් එකම දෝෂයට අයත් වේ
     තබන්න: ( ලේඛනය නව ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) යතුර: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# ASCII 'A' හි අධි-දිගු කේතනය (? බවට පත් විය යුතුය),
     තබන්න: ( ලේඛනය නව ; 65 ; 193 ; 129 ; 0 ) යතුර: ['A?'],
-	# Invalid first byte (0xFF)
+	# අවලංගු පළමු බයිටය (0xFF)
     තබන්න: ( ලේඛනය නව ; 255 ; 0 ) යතුර: ['?'],
-	# Incomplete multi-byte sequence at end
+	# අවසානයේ අසම්පූර්ණ බහු-බයිට් අනුක්‍රමය
     තබන්න: ( ලේඛනය නව ; 66 ; 226 ; 0 ) යතුර: ['B?'],
-    # Empty string
+    # හිස් පෙළ
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# මිශ්‍ර අනුක්‍රම කිහිපයක්
     තබන්න: ( ලේඛනය නව ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) යතුර: ['A€?𐍈B'].
 	 
-utf8cases එකිනෙක: { :key :value
+utf8-අවස්ථා එකිනෙක: { :key :value
 	>> blob := Blob නව: value ගණන, bytes: value.
 	>> str := blob පෙළට.
 	(str = key) ඇත්ත-නම්: {
 		නිමැවුම ලියන්න: ['OK'], නව-පේළිය.
 	}, නැතිනම්: {
-		නිමැවුම ලියන්න: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, නව-පේළිය.
+		නිමැවුම ලියන්න: ['UTF8 පිරිසිදු කිරීම අසාර්ථක විය: '] + key + [' ලැබුණේ: '] + str, නව-පේළිය.
 	}.
 	blob නිදහස්-කරන්න.
 }.
