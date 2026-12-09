@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# Testo pastruesin e utf8
 Server init.
 
->> utf8cases := Fjalor ri
-	# ASCII only
+>> rastetUtf8 := Fjalor ri
+	# Vetëm ASCII
 	vendos: ( Listë ri ; 65 ; 65 ; 65 ; 65 ; 0 ) në: ['AAAA'],
-	# valid 2 byte sequence
+	# sekuencë e vlefshme 2 bajtesh
 	vendos: ( Listë ri ; 194 ; 162 ; 0 ) në: ['¢'],
-	# Valid 3-byte UTF-8
+	# UTF-8 e vlefshme 3 bajtesh
     vendos: ( Listë ri ; 226 ; 130 ; 172 ; 0 ) në: ['€'],
-	# Valid 4-byte UTF-8
+	# UTF-8 e vlefshme 4 bajtesh
     vendos: ( Listë ri ; 240 ; 144 ; 141 ; 136 ; 0 ) në: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# Bajt vazhdimi i pavlefshëm në sekuencën E2 28 AC -> fillim sekuence 3b + 28 bajt vazhdimi i gabuar + AC bajt vazhdimi, por i përket të njëjtit gabim
     vendos: ( Listë ri ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) në: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# Kodim tepër i gjatë i ASCII 'A' (duhet të bëhet ?),
     vendos: ( Listë ri ; 65 ; 193 ; 129 ; 0 ) në: ['A?'],
-	# Invalid first byte (0xFF)
+	# Bajt i parë i pavlefshëm (0xFF)
     vendos: ( Listë ri ; 255 ; 0 ) në: ['?'],
-	# Incomplete multi-byte sequence at end
+	# Sekuencë shumëbajtëshe e paplotë në fund
     vendos: ( Listë ri ; 66 ; 226 ; 0 ) në: ['B?'],
-    # Empty string
+    # Tekst bosh
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# Sekuenca të shumta të përziera
     vendos: ( Listë ri ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) në: ['A€?𐍈B'].
 	 
-utf8cases secili: { :key :value
+rastetUtf8 secili: { :key :value
 	>> blob := Blob ri: value numëro, bytes: value.
 	>> str := blob tekst.
 	(str = key) vërtetë: {
 		Dalje shkruaj: ['OK'], rresht-ri.
 	}, përndryshe: {
-		Dalje shkruaj: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, rresht-ri.
+		Dalje shkruaj: ['Pastruesi UTF8 dështoi te: '] + key + [' mori: '] + str, rresht-ri.
 	}.
 	blob liro.
 }.

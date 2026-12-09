@@ -1,0 +1,142 @@
+# Demo serveri gjithçka-në-një
+#
+# - Trajtuesi i kërkesave HTTP
+# - Trajtuesi bazë i seancave
+# - Objekti i bazës së të dhënave (MariaDB)
+# - CURL
+# - JSON
+# - Enkriptimi
+#
+# Shembull SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Program menaxhim-kujtese: 4.
+
+# ~ Kërkesat HTTP ~
+Server inicializo.
+>> kërkesa := HTTP-Kërkesë ri.
+Dalje shkruaj: ['HTTP-GET a='] + ( kërkesa get: ['a'] ), rresht-ri. # GET
+Dalje shkruaj: ['HTTP-POST c='] + ( kërkesa post: ['c'] ), rresht-ri. # POST
+
+
+# ~ Baza e të dhënave ~
+>> db := Maria-DB ri pritës: ['localhost'],
+	përdorues: ['xo'], fjalëkalim: ['pass123'], emër-baze: ['xobase'], lidhu.
+
+>> pyetja := db pyetësor: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], parametra: ( Listë ri ; ['abc'] ; 12.35 ; 6 ). # pyetje me parametra
+
+{  pyetja ekzekuto. db konfirmo. } kap: { :e db zhbëj.  }, nis. # transaksione
+Dalje shkruaj: ['U FUT: '] + pyetja insert-id, rresht-ri. # id e futjes
+
+>> pyetja :=
+db pyetësor: ['SELECT * FROM book order by id desc limit 2'], 
+merr: { :rreshti 
+	Dalje shkruaj: rreshti id + [' '] + rreshti description + [': '] + rreshti price, rresht-ri.
+	#True break.
+}. # marrja e rreshtave
+
+>> pyetja :=
+db pyetësor: ['SELECT * FROM book order by id desc limit 2'], 
+merr: { :rreshti 
+	Dalje shkruaj: rreshti id + [' '] + rreshti description + [': '] + rreshti price, rresht-ri.
+	#True break.
+}. # marrja e rreshtave
+
+
+# ~ CURL ~
+Dalje shkruaj: ( Rrjet post: Asgjë te: ['https://xoscript.com'] ) gjatësi, rresht-ri. # post bosh = GET
+
+# ~ JSON ~
+>> teksti-json := (JSON jsonify: (Fjalor ri vendos: (Listë ri ; 1 ; 2 ; 3) në: ['abc'])).
+Dalje shkruaj: teksti-json, rresht-ri.
+Dalje shkruaj: ((JSON objekt: teksti-json) abc ? 1), rresht-ri.
+
+# ~ Enkriptimi ~
+>> kasaforta := Kasafortë ri: ['Encryptor'].
+Dalje shkruaj: ['enkripto:'], rresht-ri.
+>> x := Kasafortë enkripto: ['hello'] çelës: ['world'].
+Dalje shkruaj: x, rresht-ri.
+Dalje shkruaj: ['dekripto:'], rresht-ri.
+Dalje shkruaj: (Kasafortë dekripto: x çelës: ['world']), rresht-ri.
+
+
+# ~ Trajtuesi i seancave (si parazgjedhje ruhet në /tmp) ~
+Program përdor: ['sq/webtools.xo'].
+>> faqja := Dokument-Web ri.
+>> x := faqja nis-seancën.
+Dalje shkruaj: x, rresht-ri.
+x user: 123.
+faqja shkatërro-seancën.
+faqja shko-te: ['/'].
+
+# ~ Shablloni ~
+Program përdor: ['sq/template.xo'].
+>> kodi-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> shablloni := Shabllon ri përmbajtje: kodi-html.
+>> greeting := shablloni këput: ['greeting'], kopjo greeting: ['Përshëndetje Botë!'].
+shablloni ngjit: greeting në: ['greetings'].
+
+Dalje shkruaj: ['========================='], rresht-ri.
+>> faqja := Dokument-Web ri.
+faqja nxirr: shablloni rregullo-gjithçka.
+
+# ~ Shprehjet e rregullta ~
+>> burimi := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> modeli := Model ri: ['href="([^"]+)" target="([^"]+)"'].
+>> rezultati  := modeli përputhje: burimi bëj: { :m :x
+	Dalje shkruaj: m, rresht-ri.
+	Dalje shkruaj: x, rresht-ri.
+	<- ['XXX'].
+}.
+Dalje shkruaj: rezultati, rresht-ri.
+
+# ~ Mjete ndihmëse ~
+Dalje shkruaj: (Server html-kodo: ['<&"' hello '"&>']), rresht-ri.
+Dalje shkruaj: (Server url-kodo: ['https://example.com?a=6&b=1 2']), rresht-ri.
+Dalje shkruaj: (Format ri: ['Number format: %06.0f \n'], zbato: 56), rresht-ri.
+Dalje shkruaj: (Kasafortë token: 20), rresht-ri.
+Dalje shkruaj: (Moment ri format: ['%a, %d %b %Y %H:%M:%S']), rresht-ri.
+>> a := Server base64-kodo: ['abc123'].
+Dalje shkruaj: a, rresht-ri.
+Dalje shkruaj: (Server base64-dekodo: a), rresht-ri.
+
+>> u := URL ri.
+u protokoll: ['http'], pritës: ['example.com'], shteg: ['path'], parametra-url: (
+	Fjalor ri
+	a: ['1+'],
+	b: 2
+).
+Dalje shkruaj: u, rresht-ri.
