@@ -1,0 +1,142 @@
+# Bandhig Server oo dhan hal meel ku jira
+#
+# - Maareeyaha codsiyada HTTP
+# - Maareeyaha fadhiga aasaasiga ah
+# - Walaxda xog-ururinta (MariaDB)
+# - CURL
+# - JSON
+# - Sir-gelin
+#
+# Tusaale SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Barnaamij maamulka-xusuusta: 4.
+
+# ~ Codsiyada HTTP ~
+Server diyaari.
+>> cds := Codsi-HTTP cusub.
+Soo-saar qor: ['HTTP-GET a='] + ( cds get: ['a'] ), sadar-cusub. # GET
+Soo-saar qor: ['HTTP-POST c='] + ( cds post: ['c'] ), sadar-cusub. # POST
+
+
+# ~ Xog-ururin ~
+>> kx := Maria-DB cusub martigeliye: ['localhost'],
+	magaca-isticmaalaha: ['xo'], furaha-sirta: ['pass123'], magaca-xogta: ['xobase'], ku-xirmo.
+
+>> weydiinta := kx weydiin: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], xuduudo: ( Liis cusub ; ['abc'] ; 12.35 ; 6 ). # weydiimo xuduudo leh
+
+{  weydiinta fuli. kx xaqiiji. } qabo: { :e kx dib-u-celi.  }, bilow. # wax-kala-iibsiyo
+Soo-saar qor: ['LA GELIYAY: '] + weydiinta insert-id, sadar-cusub. # aqoonsiga insert
+
+>> weydiinta :=
+kx weydiin: ['SELECT * FROM book order by id desc limit 2'], 
+soo-qaad: { :saf 
+	Soo-saar qor: saf id + [' '] + saf description + [': '] + saf price, sadar-cusub.
+	#True break.
+}. # soo qaadista safafka
+
+>> weydiinta :=
+kx weydiin: ['SELECT * FROM book order by id desc limit 2'], 
+soo-qaad: { :saf 
+	Soo-saar qor: saf id + [' '] + saf description + [': '] + saf price, sadar-cusub.
+	#True break.
+}. # soo qaadista safafka
+
+
+# ~ CURL ~
+Soo-saar qor: ( Shabakad post: Waxba u: ['https://xoscript.com'] ) dherer, sadar-cusub. # post aan waxba wadan = GET
+
+# ~ JSON ~
+>> qoraal-json := (JSON jsonify: (Qaamuus cusub dhig: (Liis cusub ; 1 ; 2 ; 3) furaha: ['abc'])).
+Soo-saar qor: qoraal-json, sadar-cusub.
+Soo-saar qor: ((JSON walax: qoraal-json) abc ? 1), sadar-cusub.
+
+# ~ Sir-gelin ~
+>> khasnadda := Khasnad cusub: ['Encryptor'].
+Soo-saar qor: ['sir-geli:'], sadar-cusub.
+>> x := Khasnad sir-geli: ['hello'] fure: ['world'].
+Soo-saar qor: x, sadar-cusub.
+Soo-saar qor: ['sir-fur:'], sadar-cusub.
+Soo-saar qor: (Khasnad sir-fur: x fure: ['world']), sadar-cusub.
+
+
+# ~ Maareeyaha fadhiga (sida caadiga ah waxa lagu kaydiyaa /tmp) ~
+Barnaamij isticmaal: ['so/webtools.xo'].
+>> bog := Dukumeenti-Web cusub.
+>> x := bog bilow-fadhi.
+Soo-saar qor: x, sadar-cusub.
+x user: 123.
+bog burburi-fadhiga.
+bog u-gudub: ['/'].
+
+# ~ Qaab-dhismeed ~
+Barnaamij isticmaal: ['so/template.xo'].
+>> qaab-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> qdh := Qaab-dhismeed cusub nuxur: qaab-html.
+>> greeting := qdh jar: ['greeting'], koobiyee greeting: ['Haloo Adduun!'].
+qdh dhaji: greeting furaha: ['greetings'].
+
+Soo-saar qor: ['========================='], sadar-cusub.
+>> bog := Dukumeenti-Web cusub.
+bog soo-saar: qdh hagaaji-dhammaan.
+
+# ~ Regex ~
+>> qoraalka := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> hannaanka := Hannaan cusub: ['href="([^"]+)" target="([^"]+)"'].
+>> natiijada  := hannaanka is-waafaq: qoraalka samee: { :m :x
+	Soo-saar qor: m, sadar-cusub.
+	Soo-saar qor: x, sadar-cusub.
+	<- ['XXX'].
+}.
+Soo-saar qor: natiijada, sadar-cusub.
+
+# ~ Qalabyo caawiye ah ~
+Soo-saar qor: (Server html-koodee: ['<&"' hello '"&>']), sadar-cusub.
+Soo-saar qor: (Server url-koodee: ['https://example.com?a=6&b=1 2']), sadar-cusub.
+Soo-saar qor: (Qaab cusub: ['Number format: %06.0f \n'], ku-dabaq: 56), sadar-cusub.
+Soo-saar qor: (Khasnad token: 20), sadar-cusub.
+Soo-saar qor: (Xilli cusub qaab: ['%a, %d %b %Y %H:%M:%S']), sadar-cusub.
+>> a := Server base64-koodee: ['abc123'].
+Soo-saar qor: a, sadar-cusub.
+Soo-saar qor: (Server base64-koodh-fur: a), sadar-cusub.
+
+>> u := URL cusub.
+u nidaam-isgaarsiin: ['http'], martigeliye: ['example.com'], waddada-faylka: ['path'], halbeegyada-url: (
+	Qaamuus cusub
+	a: ['1+'],
+	b: 2
+).
+Soo-saar qor: u, sadar-cusub.
