@@ -1,0 +1,142 @@
+# Faataitaiga o le Server Tasi-mo-mea-uma
+#
+# - Taulimaina o Talosaga HTTP
+# - Taulimaina Faavae o Sauniga
+# - Mea o le Faaputuga Faamatalaga (MariaDB)
+# - CURL
+# - JSON
+# - Natia
+#
+# Faataitaiga SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Polokalama pulega-manatua: 4.
+
+# ~ Talosaga HTTP ~
+Server sauni.
+>> tl := Talosaga-HTTP fou.
+Tuuina-atu tusi: ['HTTP-GET a='] + ( tl get: ['a'] ), laina-fou. # GET
+Tuuina-atu tusi: ['HTTP-POST c='] + ( tl post: ['c'] ), laina-fou. # POST
+
+
+# ~ Faaputuga Faamatalaga ~
+>> db := Maria-DB fou talimalo: ['localhost'],
+	igoa-tagata-faaaoga: ['xo'], upu-faataga: ['pass123'], igoa-faaputuga-faamatalaga: ['xobase'], fesootai-atu.
+
+>> fesili-db := db fesili-faamatalaga: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], mea-suesue-uma: ( Lisi fou ; ['abc'] ; 12.35 ; 6 ). # fesili ma parameta
+
+{  fesili-db faatino. db faamautu. } puʻe: { :e db toe-foi-i-tua.  }, amata. # fefaatauaiga
+Tuuina-atu tusi: ['UA FAAOFI: '] + fesili-db insert-id, laina-fou. # id ua faaofi
+
+>> fesili-db :=
+db fesili-faamatalaga: ['SELECT * FROM book order by id desc limit 2'], 
+aumai: { :lalani 
+	Tuuina-atu tusi: lalani id + [' '] + lalani description + [': '] + lalani price, laina-fou.
+	#True break.
+}. # aumai lalani
+
+>> fesili-db :=
+db fesili-faamatalaga: ['SELECT * FROM book order by id desc limit 2'], 
+aumai: { :lalani 
+	Tuuina-atu tusi: lalani id + [' '] + lalani description + [': '] + lalani price, laina-fou.
+	#True break.
+}. # aumai lalani
+
+
+# ~ CURL ~
+Tuuina-atu tusi: ( Fesootaiga post: Leai-se-mea ia: ['https://xoscript.com'] ) umi, laina-fou. # post leai = GET
+
+# ~ JSON ~
+>> json := (JSON jsonify: (Lomifefiloi fou tuʻu: (Lisi fou ; 1 ; 2 ; 3) i: ['abc'])).
+Tuuina-atu tusi: json, laina-fou.
+Tuuina-atu tusi: ((JSON mea: json) abc ? 1), laina-fou.
+
+# ~ Natia ~
+>> pusa-teu-malu := Pusa-malu fou: ['Encryptor'].
+Tuuina-atu tusi: ['natia:'], laina-fou.
+>> x := Pusa-malu natia: ['hello'] ki: ['world'].
+Tuuina-atu tusi: x, laina-fou.
+Tuuina-atu tusi: ['faaali:'], laina-fou.
+Tuuina-atu tusi: (Pusa-malu faaali: x ki: ['world']), laina-fou.
+
+
+# ~ Taulimaina o sauniga (teuina i /tmp e le mea masani) ~
+Polokalama faʻaoga: ['sm/webtools.xo'].
+>> web := Pepa-Upega fou.
+>> x := web amata-sauniga.
+Tuuina-atu tusi: x, laina-fou.
+x user: 123.
+web faaumatia-sauniga.
+web alu-i: ['/'].
+
+# ~ Mamanu ~
+Polokalama faʻaoga: ['sm/template.xo'].
+>> html-tusi := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tpl := Mamanu-itulau fou anotusi: html-tusi.
+>> greeting := tpl tipi: ['greeting'], kopi-mea greeting: ['Talofa Lalolagi!'].
+tpl faapipii-i: greeting i: ['greetings'].
+
+Tuuina-atu tusi: ['========================='], laina-fou.
+>> web := Pepa-Upega fou.
+web faaali: tpl faamaopoopo-uma.
+
+# ~ Regex ~
+>> tusitusiga := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> mamanu-saili := Mamanu fou: ['href="([^"]+)" target="([^"]+)"'].
+>> faaiuga  := mamanu-saili fetaui: tusitusiga fai: { :m :x
+	Tuuina-atu tusi: m, laina-fou.
+	Tuuina-atu tusi: x, laina-fou.
+	<- ['XXX'].
+}.
+Tuuina-atu tusi: faaiuga, laina-fou.
+
+# ~ Mea Aoga ~
+Tuuina-atu tusi: (Server html-faʻailoga-numera: ['<&"' hello '"&>']), laina-fou.
+Tuuina-atu tusi: (Server url-faʻailoga-numera: ['https://example.com?a=6&b=1 2']), laina-fou.
+Tuuina-atu tusi: (Faatulagaga fou: ['Number format: %06.0f \n'], faʻaaoga: 56), laina-fou.
+Tuuina-atu tusi: (Pusa-malu token: 20), laina-fou.
+Tuuina-atu tusi: (Taimi fou faatulagaga: ['%a, %d %b %Y %H:%M:%S']), laina-fou.
+>> a := Server base64-faʻailoga-numera: ['abc123'].
+Tuuina-atu tusi: a, laina-fou.
+Tuuina-atu tusi: (Server base64-tatala-faʻailoga: a), laina-fou.
+
+>> u := URL fou.
+u tulafono-fesootai: ['http'], talimalo: ['example.com'], ala-faila: ['path'], tapulaa-url: (
+	Lomifefiloi fou
+	a: ['1+'],
+	b: 2
+).
+Tuuina-atu tusi: u, laina-fou.
