@@ -1,0 +1,142 @@
+# Muenzaniso weSevha Yezvose-Mune-Chimwe
+#
+# - Mubati weZvikumbiro zveHTTP
+# - Mubati weZvikamu Wakareruka
+# - Chinhu cheDhatabhesi (MariaDB)
+# - CURL
+# - JSON
+# - Kuviga
+#
+# Muenzaniso weSQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Chirongwa kutonga-ndangariro: 4.
+
+# ~ Zvikumbiro zveHTTP ~
+Server gadzirira.
+>> chikumbiro := Chikumbiro-HTTP nyowani.
+Zvabuda nyora: ['HTTP-GET a='] + ( chikumbiro get: ['a'] ), mutsara-mutsva. # GET
+Zvabuda nyora: ['HTTP-POST c='] + ( chikumbiro post: ['c'] ), mutsara-mutsva. # POST
+
+
+# ~ Dhatabhesi ~
+>> db := Maria-DB nyowani mugamuchiri: ['localhost'],
+	zita-remushandisi: ['xo'], pasiwedhi: ['pass123'], zita-redhatabhesi: ['xobase'], batana.
+
+>> mubvunzo-wedb := db mubvunzo: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], maparamita: ( Rondedzero nyowani ; ['abc'] ; 12.35 ; 6 ). # mibvunzo ine maparamita
+
+{  mubvunzo-wedb ita-murairo. db simbisa. } bata: { :e db dzosera-shure.  }, tanga. # kutengeserana
+Zvabuda nyora: ['ZVAISWA: '] + mubvunzo-wedb insert-id, mutsara-mutsva. # id yakaiswa
+
+>> mubvunzo-wedb :=
+db mubvunzo: ['SELECT * FROM book order by id desc limit 2'], 
+tora: { :mutsara-wedb 
+	Zvabuda nyora: mutsara-wedb id + [' '] + mutsara-wedb description + [': '] + mutsara-wedb price, mutsara-mutsva.
+	#True break.
+}. # kutora mitsetse
+
+>> mubvunzo-wedb :=
+db mubvunzo: ['SELECT * FROM book order by id desc limit 2'], 
+tora: { :mutsara-wedb 
+	Zvabuda nyora: mutsara-wedb id + [' '] + mutsara-wedb description + [': '] + mutsara-wedb price, mutsara-mutsva.
+	#True break.
+}. # kutora mitsetse
+
+
+# ~ CURL ~
+Zvabuda nyora: ( Netiweki post: Hapana kuna: ['https://xoscript.com'] ) kureba, mutsara-mutsva. # post isina chinhu = GET
+
+# ~ JSON ~
+>> json-mavara := (JSON jsonify: (Duramazwi nyowani isa: (Rondedzero nyowani ; 1 ; 2 ; 3) pa: ['abc'])).
+Zvabuda nyora: json-mavara, mutsara-mutsva.
+Zvabuda nyora: ((JSON chinhu: json-mavara) abc ? 1), mutsara-mutsva.
+
+# ~ Kuviga ~
+>> dura-rechakavanzika := Dura-rakachengeteka nyowani: ['Encryptor'].
+Zvabuda nyora: ['viga:'], mutsara-mutsva.
+>> x := Dura-rakachengeteka viga: ['hello'] kiyi: ['world'].
+Zvabuda nyora: x, mutsara-mutsva.
+Zvabuda nyora: ['vhura:'], mutsara-mutsva.
+Zvabuda nyora: (Dura-rakachengeteka vhura-chakavigwa: x kiyi: ['world']), mutsara-mutsva.
+
+
+# ~ Mubati wezvikamu (zvinochengetwa mu /tmp pasina kuchinja) ~
+Chirongwa shandisa-chishandiso: ['sn/webtools.xo'].
+>> peji-rewebhu := Gwaro-reWebhu nyowani.
+>> x := peji-rewebhu tanga-chikamu.
+Zvabuda nyora: x, mutsara-mutsva.
+x user: 123.
+peji-rewebhu paradza-chikamu.
+peji-rewebhu enda-ku: ['/'].
+
+# ~ Tembiricha ~
+Chirongwa shandisa-chishandiso: ['sn/template.xo'].
+>> html-mavara := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tembiricha-yepeji := Tembiricha nyowani zviri-mukati: html-mavara.
+>> greeting := tembiricha-yepeji cheka: ['greeting'], kopa greeting: ['Mhoro Nyika!'].
+tembiricha-yepeji namatidza: greeting pa: ['greetings'].
+
+Zvabuda nyora: ['========================='], mutsara-mutsva.
+>> peji-rewebhu := Gwaro-reWebhu nyowani.
+peji-rewebhu buditsa: tembiricha-yepeji ronga-zvese.
+
+# ~ Regex ~
+>> chinyorwa-chekutsvaga := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> pateni-yeregex := Pateni nyowani: ['href="([^"]+)" target="([^"]+)"'].
+>> mhinduro  := pateni-yeregex kuenderana: chinyorwa-chekutsvaga ita: { :m :x
+	Zvabuda nyora: m, mutsara-mutsva.
+	Zvabuda nyora: x, mutsara-mutsva.
+	<- ['XXX'].
+}.
+Zvabuda nyora: mhinduro, mutsara-mutsva.
+
+# ~ Zvishandiso ~
+Zvabuda nyora: (Server html-isa-kodhi: ['<&"' hello '"&>']), mutsara-mutsva.
+Zvabuda nyora: (Server url-isa-kodhi: ['https://example.com?a=6&b=1 2']), mutsara-mutsva.
+Zvabuda nyora: (Chimiro nyowani: ['Number format: %06.0f \n'], shandisa: 56), mutsara-mutsva.
+Zvabuda nyora: (Dura-rakachengeteka token: 20), mutsara-mutsva.
+Zvabuda nyora: (Nguva-chaiyo nyowani chimiro: ['%a, %d %b %Y %H:%M:%S']), mutsara-mutsva.
+>> a := Server base64-isa-kodhi: ['abc123'].
+Zvabuda nyora: a, mutsara-mutsva.
+Zvabuda nyora: (Server base64-bvisa-kodhi: a), mutsara-mutsva.
+
+>> u := URL nyowani.
+u purotokoru: ['http'], mugamuchiri: ['example.com'], nzira-yefaira: ['path'], maparamita-url: (
+	Duramazwi nyowani
+	a: ['1+'],
+	b: 2
+).
+Zvabuda nyora: u, mutsara-mutsva.
