@@ -1,0 +1,142 @@
+# Pontšo ea Seva e kopanyang tsohle
+#
+# - Mosebetsi oa Likopo tsa HTTP
+# - Mosebetsi o bonolo oa Liboka
+# - Ntho ea Database (MariaDB)
+# - CURL
+# - JSON
+# - Ho pata (encryption)
+#
+# Mohlala oa SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Lenaneo taolo-ea-mohopolo: 4.
+
+# ~ Likopo tsa HTTP ~
+Server lokisa.
+>> kp := Kopo-HTTP ncha.
+Sephetho ngola: ['HTTP-GET a='] + ( kp get: ['a'] ), mola-o-mocha. # GET
+Sephetho ngola: ['HTTP-POST c='] + ( kp post: ['c'] ), mola-o-mocha. # POST
+
+
+# ~ Database ~
+>> db := Maria-DB ncha moamoheli: ['localhost'],
+	lebitso-la-mosebelisi: ['xo'], phasewete: ['pass123'], lebitso-la-database: ['xobase'], hokela.
+
+>> patlisiso := db potso: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], liparamente: ( Lethathamo ncha ; ['abc'] ; 12.35 ; 6 ). # lipotso tse nang le liparamente
+
+{  patlisiso phetha. db tiisa. } tšoasa: { :e db khutlisetsa-morao.  }, qala. # litšebelisano (transactions)
+Sephetho ngola: ['E KENTSOE: '] + patlisiso insert-id, mola-o-mocha. # id ea mola o kentsoeng
+
+>> patlisiso :=
+db potso: ['SELECT * FROM book order by id desc limit 2'], 
+lata: { :lera 
+	Sephetho ngola: lera id + [' '] + lera description + [': '] + lera price, mola-o-mocha.
+	#True break.
+}. # ho lata mela
+
+>> patlisiso :=
+db potso: ['SELECT * FROM book order by id desc limit 2'], 
+lata: { :lera 
+	Sephetho ngola: lera id + [' '] + lera description + [': '] + lera price, mola-o-mocha.
+	#True break.
+}. # ho lata mela
+
+
+# ~ CURL ~
+Sephetho ngola: ( Marang-rang post: Letho ho: ['https://xoscript.com'] ) bolelele, mola-o-mocha. # post letho = GET
+
+# ~ JSON ~
+>> json := (JSON jsonify: (Bukantswe ncha beha: (Lethathamo ncha ; 1 ; 2 ; 3) sebakeng: ['abc'])).
+Sephetho ngola: json, mola-o-mocha.
+Sephetho ngola: ((JSON ntho: json) abc ? 1), mola-o-mocha.
+
+# ~ Ho pata ~
+>> letlotlo := Polokelo-e-sireletsehileng ncha: ['Encryptor'].
+Sephetho ngola: ['pata:'], mola-o-mocha.
+>> x := Polokelo-e-sireletsehileng pata: ['hello'] senotlolo: ['world'].
+Sephetho ngola: x, mola-o-mocha.
+Sephetho ngola: ['senola:'], mola-o-mocha.
+Sephetho ngola: (Polokelo-e-sireletsehileng senola: x senotlolo: ['world']), mola-o-mocha.
+
+
+# ~ Mosebetsi oa liboka (ka tloaelo li bolokoa ho /tmp) ~
+Lenaneo sebelisa: ['st/webtools.xo'].
+>> webo := Tokomane-ea-Webo ncha.
+>> x := webo qala-seboka.
+Sephetho ngola: x, mola-o-mocha.
+x user: 123.
+webo senya-seboka.
+webo eya-ho: ['/'].
+
+# ~ Thempleite ~
+Lenaneo sebelisa: ['st/template.xo'].
+>> sengoloa-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tpl := Thempleite ncha litaba: sengoloa-html.
+>> greeting := tpl khaola: ['greeting'], kopitsa greeting: ['Lumela Lefatše!'].
+tpl manehela: greeting sebakeng: ['greetings'].
+
+Sephetho ngola: ['========================='], mola-o-mocha.
+>> webo := Tokomane-ea-Webo ncha.
+webo ntša: tpl hlophisa-tsohle.
+
+# ~ Regex ~
+>> sengoloa := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> moralo := Paterone ncha: ['href="([^"]+)" target="([^"]+)"'].
+>> phello  := moralo tumellano: sengoloa etsa: { :m :x
+	Sephetho ngola: m, mola-o-mocha.
+	Sephetho ngola: x, mola-o-mocha.
+	<- ['XXX'].
+}.
+Sephetho ngola: phello, mola-o-mocha.
+
+# ~ Lisebelisoa ~
+Sephetho ngola: (Server html-kenya-khoutu: ['<&"' hello '"&>']), mola-o-mocha.
+Sephetho ngola: (Server url-kenya-khoutu: ['https://example.com?a=6&b=1 2']), mola-o-mocha.
+Sephetho ngola: (Sebopeho ncha: ['Number format: %06.0f \n'], sebelisa-ho: 56), mola-o-mocha.
+Sephetho ngola: (Polokelo-e-sireletsehileng token: 20), mola-o-mocha.
+Sephetho ngola: (Motsotso-nako ncha sebopeho: ['%a, %d %b %Y %H:%M:%S']), mola-o-mocha.
+>> a := Server base64-kenya-khoutu: ['abc123'].
+Sephetho ngola: a, mola-o-mocha.
+Sephetho ngola: (Server base64-ntsha-khoutu: a), mola-o-mocha.
+
+>> u := URL ncha.
+u protocol: ['http'], moamoheli: ['example.com'], tsela-ea-faele: ['path'], liparamente-tsa-url: (
+	Bukantswe ncha
+	a: ['1+'],
+	b: 2
+).
+Sephetho ngola: u, mola-o-mocha.
