@@ -1,0 +1,142 @@
+# Onyesho la Seva ya Yote-kwa-Moja
+#
+# - Kishughulikia Maombi ya HTTP
+# - Kishughulikia Vipindi cha Msingi
+# - Kipengee cha Hifadhidata (MariaDB)
+# - CURL
+# - JSON
+# - Usimbaji fiche
+#
+# Mfano wa SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Programu usimamizi-wa-kumbukumbu: 4.
+
+# ~ Maombi ya HTTP ~
+Server andaa.
+>> ombi := Ombi-la-HTTP mpya.
+Towe andika: ['HTTP-GET a='] + ( ombi get: ['a'] ), mstari-mpya. # GET
+Towe andika: ['HTTP-POST c='] + ( ombi post: ['c'] ), mstari-mpya. # POST
+
+
+# ~ Hifadhidata ~
+>> hd := Maria-DB mpya mwenyeji: ['localhost'],
+	jina-la-mtumiaji: ['xo'], nywila: ['pass123'], jina-la-hifadhidata: ['xobase'], unganika.
+
+>> swali-sql := hd ulizo: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], vigezo: ( Orodha mpya ; ['abc'] ; 12.35 ; 6 ). # maulizo yenye vigezo
+
+{  swali-sql endesha. hd thibitisha. } nasa: { :e hd rudisha-nyuma.  }, anza. # miamala
+Towe andika: ['IMEINGIZWA: '] + swali-sql insert-id, mstari-mpya. # insert-id
+
+>> swali-sql :=
+hd ulizo: ['SELECT * FROM book order by id desc limit 2'], 
+leta: { :safu 
+	Towe andika: safu id + [' '] + safu description + [': '] + safu price, mstari-mpya.
+	#True break.
+}. # kuleta safu mlalo
+
+>> swali-sql :=
+hd ulizo: ['SELECT * FROM book order by id desc limit 2'], 
+leta: { :safu 
+	Towe andika: safu id + [' '] + safu description + [': '] + safu price, mstari-mpya.
+	#True break.
+}. # kuleta safu mlalo
+
+
+# ~ CURL ~
+Towe andika: ( Mtandao post: Tupu kwenda: ['https://xoscript.com'] ) urefu, mstari-mpya. # kutuma bila kitu = GET
+
+# ~ JSON ~
+>> maandishi-json := (JSON jsonify: (Kamusi mpya weka: (Orodha mpya ; 1 ; 2 ; 3) kwenye: ['abc'])).
+Towe andika: maandishi-json, mstari-mpya.
+Towe andika: ((JSON kipengee: maandishi-json) abc ? 1), mstari-mpya.
+
+# ~ Usimbaji fiche ~
+>> sefu := Kasha mpya: ['Encryptor'].
+Towe andika: ['simba-fiche:'], mstari-mpya.
+>> x := Kasha simba-fiche: ['hello'] ufunguo: ['world'].
+Towe andika: x, mstari-mpya.
+Towe andika: ['simbua-fiche:'], mstari-mpya.
+Towe andika: (Kasha simbua-fiche: x ufunguo: ['world']), mstari-mpya.
+
+
+# ~ Kishughulikia vipindi (kwa chaguo-msingi huhifadhiwa katika /tmp) ~
+Programu tumia: ['sw/webtools.xo'].
+>> ukurasa := Hati-ya-Wavuti mpya.
+>> x := ukurasa anza-kipindi.
+Towe andika: x, mstari-mpya.
+x user: 123.
+ukurasa haribu-kipindi.
+ukurasa nenda-kwa: ['/'].
+
+# ~ Kiolezo ~
+Programu tumia: ['sw/template.xo'].
+>> msimbo-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> kiolezo-ukurasa := Kiolezo mpya maudhui: msimbo-html.
+>> greeting := kiolezo-ukurasa kata: ['greeting'], nakala greeting: ['Habari Dunia!'].
+kiolezo-ukurasa bandika: greeting kwenye: ['greetings'].
+
+Towe andika: ['========================='], mstari-mpya.
+>> ukurasa := Hati-ya-Wavuti mpya.
+ukurasa onyesha: kiolezo-ukurasa nadhifisha-yote.
+
+# ~ Regex ~
+>> chanzo := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> muundo := Ruwaza mpya: ['href="([^"]+)" target="([^"]+)"'].
+>> matokeo  := muundo linganifu: chanzo fanya: { :m :x
+	Towe andika: m, mstari-mpya.
+	Towe andika: x, mstari-mpya.
+	<- ['XXX'].
+}.
+Towe andika: matokeo, mstari-mpya.
+
+# ~ Huduma saidizi ~
+Towe andika: (Server html-simba: ['<&"' hello '"&>']), mstari-mpya.
+Towe andika: (Server url-simba: ['https://example.com?a=6&b=1 2']), mstari-mpya.
+Towe andika: (Umbizo mpya: ['Number format: %06.0f \n'], tekeleza: 56), mstari-mpya.
+Towe andika: (Kasha tokeni: 20), mstari-mpya.
+Towe andika: (Muda mpya umbizo: ['%a, %d %b %Y %H:%M:%S']), mstari-mpya.
+>> a := Server base64-simba: ['abc123'].
+Towe andika: a, mstari-mpya.
+Towe andika: (Server base64-simbua: a), mstari-mpya.
+
+>> anwani-wavuti := URL mpya.
+anwani-wavuti itifaki: ['http'], mwenyeji: ['example.com'], njia-ya-faili: ['path'], vigezo-vya-url: (
+	Kamusi mpya
+	a: ['1+'],
+	b: 2
+).
+Towe andika: anwani-wavuti, mstari-mpya.

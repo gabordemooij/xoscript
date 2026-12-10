@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# Jaribu kisafishaji cha utf8
 Server init.
 
->> utf8cases := Kamusi mpya
-	# ASCII only
+>> visaVyaUtf8 := Kamusi mpya
+	# ASCII tu
 	weka: ( Orodha mpya ; 65 ; 65 ; 65 ; 65 ; 0 ) kwenye: ['AAAA'],
-	# valid 2 byte sequence
+	# mfuatano halali wa baiti 2
 	weka: ( Orodha mpya ; 194 ; 162 ; 0 ) kwenye: ['¢'],
-	# Valid 3-byte UTF-8
+	# UTF-8 halali ya baiti 3
     weka: ( Orodha mpya ; 226 ; 130 ; 172 ; 0 ) kwenye: ['€'],
-	# Valid 4-byte UTF-8
+	# UTF-8 halali ya baiti 4
     weka: ( Orodha mpya ; 240 ; 144 ; 141 ; 136 ; 0 ) kwenye: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# Baiti ya mwendelezo batili katika mfuatano E2 28 AC -> anza mfuatano wa 3b + 28 mwendelezo mbaya + AC baiti ya mwendelezo, lakini ni sehemu ya kosa lilelile
     weka: ( Orodha mpya ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) kwenye: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# Usimbaji mrefu kupita kiasi wa ASCII 'A' (inapaswa kuwa ?),
     weka: ( Orodha mpya ; 65 ; 193 ; 129 ; 0 ) kwenye: ['A?'],
-	# Invalid first byte (0xFF)
+	# Baiti ya kwanza batili (0xFF)
     weka: ( Orodha mpya ; 255 ; 0 ) kwenye: ['?'],
-	# Incomplete multi-byte sequence at end
+	# Mfuatano wa baiti nyingi usiokamilika mwishoni
     weka: ( Orodha mpya ; 66 ; 226 ; 0 ) kwenye: ['B?'],
-    # Empty string
+    # Maandishi matupu
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# Mifuatano mingi iliyochanganywa
     weka: ( Orodha mpya ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) kwenye: ['A€?𐍈B'].
 	 
-utf8cases kila: { :key :value
+visaVyaUtf8 kila: { :key :value
 	>> blob := Blob mpya: value hesabu, bytes: value.
 	>> str := blob maandishi.
 	(str = key) kweli: {
 		Towe andika: ['OK'], mstari-mpya.
 	}, vinginevyo: {
-		Towe andika: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, mstari-mpya.
+		Towe andika: ['Kisafishaji cha UTF8 kimeshindwa kwenye: '] + key + [' imepata: '] + str, mstari-mpya.
 	}.
 	blob achilia.
 }.
