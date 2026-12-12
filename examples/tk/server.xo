@@ -1,0 +1,142 @@
+# Hemmesi-bir-ýerde Server Görkezilişi
+#
+# - HTTP Haýyş Işleýjisi
+# - Esasy Sessiýa Işleýjisi
+# - Maglumat Binýady Obýekti (MariaDB)
+# - CURL
+# - JSON
+# - Şifrleme
+#
+# SQL Mysaly:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Programma ýat-dolandyryş: 4.
+
+# ~ HTTP Haýyşlary ~
+Server başlat.
+>> hş := HTTP-Haýyş täze.
+Çykyş ýaz: ['HTTP-GET a='] + ( hş get: ['a'] ), täze-setir. # GET
+Çykyş ýaz: ['HTTP-POST c='] + ( hş post: ['c'] ), täze-setir. # POST
+
+
+# ~ Maglumat Binýady ~
+>> binýat := Maria-DB täze host: ['localhost'],
+	ulanyjy-ady: ['xo'], parol: ['pass123'], binýat-ady: ['xobase'], birikdir.
+
+>> sql-sorag := binýat sorag: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], parametrler: ( Sanaw täze ; ['abc'] ; 12.35 ; 6 ). # parametrli soraglar
+
+{  sql-sorag ýerine-ýetir. binýat tassykla. } tut: { :e binýat yzyna-gaýtar.  }, işlet. # tranzaksiýalar
+Çykyş ýaz: ['GOŞULDY: '] + sql-sorag insert-id, täze-setir. # goşulan id
+
+>> sql-sorag :=
+binýat sorag: ['SELECT * FROM book order by id desc limit 2'], 
+getir: { :hatar 
+	Çykyş ýaz: hatar id + [' '] + hatar description + [': '] + hatar price, täze-setir.
+	#True break.
+}. # hatarlary getirmek
+
+>> sql-sorag :=
+binýat sorag: ['SELECT * FROM book order by id desc limit 2'], 
+getir: { :hatar 
+	Çykyş ýaz: hatar id + [' '] + hatar description + [': '] + hatar price, täze-setir.
+	#True break.
+}. # hatarlary getirmek
+
+
+# ~ CURL ~
+Çykyş ýaz: ( Tor post: Boş salga: ['https://xoscript.com'] ) uzynlyk, täze-setir. # hiç zat post etmek = GET
+
+# ~ JSON ~
+>> json-tekst := (JSON jsonify: (Sözlük täze goý: (Sanaw täze ; 1 ; 2 ; 3) açar: ['abc'])).
+Çykyş ýaz: json-tekst, täze-setir.
+Çykyş ýaz: ((JSON obýekt: json-tekst) abc ? 1), täze-setir.
+
+# ~ Şifrleme ~
+>> ammar := Seýf täze: ['Encryptor'].
+Çykyş ýaz: ['şifrle:'], täze-setir.
+>> x := Seýf şifrle: ['hello'] açar: ['world'].
+Çykyş ýaz: x, täze-setir.
+Çykyş ýaz: ['şifri aç:'], täze-setir.
+Çykyş ýaz: (Seýf şifri-aç: x açar: ['world']), täze-setir.
+
+
+# ~ Sessiýa işleýjisi (adatça /tmp içinde saklanýar) ~
+Programma peýdalan: ['tk/webtools.xo'].
+>> sahypa := Web-resminama täze.
+>> x := sahypa sessiýany-başla.
+Çykyş ýaz: x, täze-setir.
+x user: 123.
+sahypa sessiýany-ýok-et.
+sahypa geç: ['/'].
+
+# ~ Şablon ~
+Programma peýdalan: ['tk/template.xo'].
+>> html-tekst := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> şbl := Şablon täze mazmun: html-tekst.
+>> greeting := şbl kes: ['greeting'], göçür greeting: ['Salam Dünýä!'].
+şbl ýapyşdyr: greeting açar: ['greetings'].
+
+Çykyş ýaz: ['========================='], täze-setir.
+>> sahypa := Web-resminama täze.
+sahypa çykar: şbl hemmesini-tertiple.
+
+# ~ Regex ~
+>> çeşme-tekst := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> regeks := Nusga täze: ['href="([^"]+)" target="([^"]+)"'].
+>> çalşylan  := regeks gabat-gelme: çeşme-tekst et: { :m :x
+	Çykyş ýaz: m, täze-setir.
+	Çykyş ýaz: x, täze-setir.
+	<- ['XXX'].
+}.
+Çykyş ýaz: çalşylan, täze-setir.
+
+# ~ Gurallar ~
+Çykyş ýaz: (Server html-kodla: ['<&"' hello '"&>']), täze-setir.
+Çykyş ýaz: (Server url-kodla: ['https://example.com?a=6&b=1 2']), täze-setir.
+Çykyş ýaz: (Format täze: ['Number format: %06.0f \n'], ulan: 56), täze-setir.
+Çykyş ýaz: (Seýf token: 20), täze-setir.
+Çykyş ýaz: (Pursat täze format: ['%a, %d %b %Y %H:%M:%S']), täze-setir.
+>> a := Server base64-kodla: ['abc123'].
+Çykyş ýaz: a, täze-setir.
+Çykyş ýaz: (Server base64-kody-aç: a), täze-setir.
+
+>> u := URL täze.
+u protokol: ['http'], host: ['example.com'], ýol: ['path'], url-parametrler: (
+	Sözlük täze
+	a: ['1+'],
+	b: 2
+).
+Çykyş ýaz: u, täze-setir.
