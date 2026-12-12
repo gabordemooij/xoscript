@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# utf8 чистарткычны сынау
 Server init.
 
->> utf8cases := Сүзлек яңа
-	# ASCII only
+>> utf8очраклары := Сүзлек яңа
+	# Бары тик ASCII
 	куй: ( Тезмә яңа ; 65 ; 65 ; 65 ; 65 ; 0 ) ачкыч: ['AAAA'],
-	# valid 2 byte sequence
+	# дөрес 2 байтлы эзлеклелек
 	куй: ( Тезмә яңа ; 194 ; 162 ; 0 ) ачкыч: ['¢'],
-	# Valid 3-byte UTF-8
+	# Дөрес 3 байтлы UTF-8
     куй: ( Тезмә яңа ; 226 ; 130 ; 172 ; 0 ) ачкыч: ['€'],
-	# Valid 4-byte UTF-8
+	# Дөрес 4 байтлы UTF-8
     куй: ( Тезмә яңа ; 240 ; 144 ; 141 ; 136 ; 0 ) ачкыч: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# E2 28 AC эзлеклелегендә ялгыш дәвам байты -> 3b эзлеклелек башы + 28 ялгыш дәвам + AC дәвам байты, ләкин бер үк хатага карый
     куй: ( Тезмә яңа ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) ачкыч: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# ASCII 'A' символының артык озын кодлавы (? булырга тиеш),
     куй: ( Тезмә яңа ; 65 ; 193 ; 129 ; 0 ) ачкыч: ['A?'],
-	# Invalid first byte (0xFF)
+	# Ялгыш беренче байт (0xFF)
     куй: ( Тезмә яңа ; 255 ; 0 ) ачкыч: ['?'],
-	# Incomplete multi-byte sequence at end
+	# Ахырда тәмамланмаган күп байтлы эзлеклелек
     куй: ( Тезмә яңа ; 66 ; 226 ; 0 ) ачкыч: ['B?'],
-    # Empty string
+    # Буш текст
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# Берничә катнаш эзлеклелек
     куй: ( Тезмә яңа ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) ачкыч: ['A€?𐍈B'].
 	 
-utf8cases һәрбер: { :key :value
+utf8очраклары һәрбер: { :key :value
 	>> blob := Blob яңа: value саны, bytes: value.
 	>> str := blob текст.
 	(str = key) дөрес: {
 		Чыгыш яз: ['OK'], яңа-юл.
 	}, югыйсә: {
-		Чыгыш яз: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, яңа-юл.
+		Чыгыш яз: ['UTF8 чистарткычы уңышсыз: '] + key + [' алынды: '] + str, яңа-юл.
 	}.
 	blob бушат.
 }.
