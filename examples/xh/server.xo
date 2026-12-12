@@ -1,0 +1,142 @@
+# Idemo yeSeva Epheleleyo
+#
+# - Isiphathi seZicelo ze-HTTP
+# - Isiphathi seSeshoni Esisiseko
+# - Into yeDatabheyisi (MariaDB)
+# - CURL
+# - JSON
+# - Ukufihla
+#
+# Umzekelo we-SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Inkqubo ulawulo-lwenkumbulo: 4.
+
+# ~ Izicelo ze-HTTP ~
+Server lungiselela.
+>> isicelo := Isicelo-HTTP entsha.
+Imveliso bhala: ['HTTP-GET a='] + ( isicelo get: ['a'] ), umgca-omtsha. # GET
+Imveliso bhala: ['HTTP-POST c='] + ( isicelo post: ['c'] ), umgca-omtsha. # POST
+
+
+# ~ Idatabheyisi ~
+>> db := Maria-DB entsha umamkeli: ['localhost'],
+	igama-lomsebenzisi: ['xo'], iphasiwedi: ['pass123'], igama-ledatabheyisi: ['xobase'], qhagamshelana.
+
+>> umbuzo-sql := db umbuzo: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], iiparamitha: ( Uluhlu entsha ; ['abc'] ; 12.35 ; 6 ). # imibuzo eneeparamitha
+
+{  umbuzo-sql phumeza. db qinisekisa. } bamba: { :e db buyisela-umva.  }, qala. # iintengiselwano
+Imveliso bhala: ['KUFAKIWE: '] + umbuzo-sql insert-id, umgca-omtsha. # i-id yokufaka
+
+>> umbuzo-sql :=
+db umbuzo: ['SELECT * FROM book order by id desc limit 2'], 
+landa: { :umqolo 
+	Imveliso bhala: umqolo id + [' '] + umqolo description + [': '] + umqolo price, umgca-omtsha.
+	#True break.
+}. # ukulanda imiqolo
+
+>> umbuzo-sql :=
+db umbuzo: ['SELECT * FROM book order by id desc limit 2'], 
+landa: { :umqolo 
+	Imveliso bhala: umqolo id + [' '] + umqolo description + [': '] + umqolo price, umgca-omtsha.
+	#True break.
+}. # ukulanda imiqolo
+
+
+# ~ CURL ~
+Imveliso bhala: ( Inethiwekhi post: Engenanto uye: ['https://xoscript.com'] ) ubude, umgca-omtsha. # ukuthumela nto = GET
+
+# ~ JSON ~
+>> umbhalo-json := (JSON jsonify: (Isichazimagama entsha beka: (Uluhlu entsha ; 1 ; 2 ; 3) kwindawo: ['abc'])).
+Imveliso bhala: umbhalo-json, umgca-omtsha.
+Imveliso bhala: ((JSON into: umbhalo-json) abc ? 1), umgca-omtsha.
+
+# ~ Ukufihla ~
+>> isisefu-sam := Isisefu entsha: ['Encryptor'].
+Imveliso bhala: ['efihliweyo:'], umgca-omtsha.
+>> x := Isisefu fihla: ['hello'] isitshixo: ['world'].
+Imveliso bhala: x, umgca-omtsha.
+Imveliso bhala: ['etyhiliweyo:'], umgca-omtsha.
+Imveliso bhala: (Isisefu tyhila: x isitshixo: ['world']), umgca-omtsha.
+
+
+# ~ Isiphathi seseshoni (ngokungagqibekanga igcinwa kwi-/tmp) ~
+Inkqubo sebenzisa: ['xh/webtools.xo'].
+>> iphepha-lewebhu := Uxwebhu-lwewebhu entsha.
+>> x := iphepha-lewebhu qala-iseshoni.
+Imveliso bhala: x, umgca-omtsha.
+x user: 123.
+iphepha-lewebhu tshabalalisa-iseshoni.
+iphepha-lewebhu yiya-ku: ['/'].
+
+# ~ Itemplethi ~
+Inkqubo sebenzisa: ['xh/template.xo'].
+>> ikhowudi-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> itemplethi-yephepha := Itemplethi entsha umxholo: ikhowudi-html.
+>> greeting := itemplethi-yephepha sika: ['greeting'], kopa greeting: ['Molo Hlabathi!'].
+itemplethi-yephepha ncamathisela: greeting kwindawo: ['greetings'].
+
+Imveliso bhala: ['========================='], umgca-omtsha.
+>> iphepha-lewebhu := Uxwebhu-lwewebhu entsha.
+iphepha-lewebhu khupha: itemplethi-yephepha lungelelanisa-konke.
+
+# ~ Regex ~
+>> umbhalo-womthombo := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> ipateni-yokukhangela := Ipateni entsha: ['href="([^"]+)" target="([^"]+)"'].
+>> umphumo-wokutshintsha  := ipateni-yokukhangela ukungqamana: umbhalo-womthombo yenza: { :m :x
+	Imveliso bhala: m, umgca-omtsha.
+	Imveliso bhala: x, umgca-omtsha.
+	<- ['XXX'].
+}.
+Imveliso bhala: umphumo-wokutshintsha, umgca-omtsha.
+
+# ~ Izixhobo ~
+Imveliso bhala: (Server html-faka-ikhowudi: ['<&"' hello '"&>']), umgca-omtsha.
+Imveliso bhala: (Server url-faka-ikhowudi: ['https://example.com?a=6&b=1 2']), umgca-omtsha.
+Imveliso bhala: (Ifomathi entsha: ['Number format: %06.0f \n'], sebenzisa-ku: 56), umgca-omtsha.
+Imveliso bhala: (Isisefu ithokheni: 20), umgca-omtsha.
+Imveliso bhala: (Ixesha entsha ifomathi: ['%a, %d %b %Y %H:%M:%S']), umgca-omtsha.
+>> a := Server base64-faka-ikhowudi: ['abc123'].
+Imveliso bhala: a, umgca-omtsha.
+Imveliso bhala: (Server base64-khupha-ikhowudi: a), umgca-omtsha.
+
+>> idilesi-yewebhu := URL entsha.
+idilesi-yewebhu iprotocol: ['http'], umamkeli: ['example.com'], indlela-yefayile: ['path'], iiparamitha-url: (
+	Isichazimagama entsha
+	a: ['1+'],
+	b: 2
+).
+Imveliso bhala: idilesi-yewebhu, umgca-omtsha.
