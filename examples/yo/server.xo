@@ -1,0 +1,142 @@
+# Ifihan Olupin Gbogbo-ni-ọkan
+#
+# - Olutọju Ibeere HTTP
+# - Olutọju Ipade Ipilẹ
+# - Nkan Ibi-ipamọ Data (MariaDB)
+# - CURL
+# - JSON
+# - Ifaroko
+#
+# Apẹẹrẹ SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Eto iṣakoso-iranti: 4.
+
+# ~ Awọn Ibeere HTTP ~
+Server múra.
+>> ibr := Ibeere-HTTP tuntun.
+Ijade kọ: ['HTTP-GET a='] + ( ibr get: ['a'] ), ila-tuntun. # GET
+Ijade kọ: ['HTTP-POST c='] + ( ibr post: ['c'] ), ila-tuntun. # POST
+
+
+# ~ Ibi-ipamọ Data ~
+>> db := Maria-DB tuntun agbalejo: ['localhost'],
+	orukọ-olumulo: ['xo'], ọrọ-igbaniwọle: ['pass123'], orukọ-ibi-ipamọ: ['xobase'], sopọ-mọ.
+
+>> ibeere-db := db ibeere: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], awọn-apa-ibeere: ( Akojọ tuntun ; ['abc'] ; 12.35 ; 6 ). # awọn ibeere pẹlu paramita
+
+{  ibeere-db ṣiṣẹ. db fidi-mulẹ. } mu: { :e db yi-pada-sẹhin.  }, bẹrẹ. # awọn iṣowo-data
+Ijade kọ: ['TI FI SII: '] + ibeere-db insert-id, ila-tuntun. # id ti a fi sii
+
+>> ibeere-db :=
+db ibeere: ['SELECT * FROM book order by id desc limit 2'], 
+mu-wa: { :ila 
+	Ijade kọ: ila id + [' '] + ila description + [': '] + ila price, ila-tuntun.
+	#True break.
+}. # mimu awọn ila wa
+
+>> ibeere-db :=
+db ibeere: ['SELECT * FROM book order by id desc limit 2'], 
+mu-wa: { :ila 
+	Ijade kọ: ila id + [' '] + ila description + [': '] + ila price, ila-tuntun.
+	#True break.
+}. # mimu awọn ila wa
+
+
+# ~ CURL ~
+Ijade kọ: ( Nẹtiwọọki post: Ofo si: ['https://xoscript.com'] ) gigun, ila-tuntun. # ko fi nkan ranṣẹ = GET
+
+# ~ JSON ~
+>> ọrọ-json := (JSON jsonify: (Atumọ-ede tuntun fi: (Akojọ tuntun ; 1 ; 2 ; 3) si: ['abc'])).
+Ijade kọ: ọrọ-json, ila-tuntun.
+Ijade kọ: ((JSON nkan: ọrọ-json) abc ? 1), ila-tuntun.
+
+# ~ Ifaroko ~
+>> ibi-aabo := Apoti-aabo tuntun: ['Encryptor'].
+Ijade kọ: ['paroko:'], ila-tuntun.
+>> x := Apoti-aabo paroko: ['hello'] kọkọrọ: ['world'].
+Ijade kọ: x, ila-tuntun.
+Ijade kọ: ['tu-paroko:'], ila-tuntun.
+Ijade kọ: (Apoti-aabo tu-paroko: x kọkọrọ: ['world']), ila-tuntun.
+
+
+# ~ Olutọju ipade (a fi pamọ sinu /tmp nipa aiyipada) ~
+Eto lo: ['yo/webtools.xo'].
+>> wẹẹbu := Ìwé-Wẹẹbu tuntun.
+>> x := wẹẹbu bẹ̀rẹ̀-ìpàdé.
+Ijade kọ: x, ila-tuntun.
+x user: 123.
+wẹẹbu parun-ìpàdé.
+wẹẹbu lọ-sí: ['/'].
+
+# ~ Awoṣe ~
+Eto lo: ['yo/template.xo'].
+>> awoṣe-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tpl := Àwòṣe tuntun àkóónú: awoṣe-html.
+>> greeting := tpl gé: ['greeting'], ṣe-ẹda greeting: ['Pẹlẹ o, Aye!'].
+tpl lẹ̀: greeting si: ['greetings'].
+
+Ijade kọ: ['========================='], ila-tuntun.
+>> wẹẹbu := Ìwé-Wẹẹbu tuntun.
+wẹẹbu gbé-jáde: tpl nu-gbogbo.
+
+# ~ Regex ~
+>> ọrọ-orisun := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> apẹrẹ-wiwa := Apẹrẹ tuntun: ['href="([^"]+)" target="([^"]+)"'].
+>> esi  := apẹrẹ-wiwa ibamu: ọrọ-orisun ṣe: { :m :x
+	Ijade kọ: m, ila-tuntun.
+	Ijade kọ: x, ila-tuntun.
+	<- ['XXX'].
+}.
+Ijade kọ: esi, ila-tuntun.
+
+# ~ Awọn irinṣẹ ~
+Ijade kọ: (Server html-ṣe-koodu: ['<&"' hello '"&>']), ila-tuntun.
+Ijade kọ: (Server url-ṣe-koodu: ['https://example.com?a=6&b=1 2']), ila-tuntun.
+Ijade kọ: (Ọna-kika tuntun: ['Number format: %06.0f \n'], mulo: 56), ila-tuntun.
+Ijade kọ: (Apoti-aabo token: 20), ila-tuntun.
+Ijade kọ: (Akoko tuntun ọna-kika: ['%a, %d %b %Y %H:%M:%S']), ila-tuntun.
+>> a := Server base64-ṣe-koodu: ['abc123'].
+Ijade kọ: a, ila-tuntun.
+Ijade kọ: (Server base64-tu-koodu: a), ila-tuntun.
+
+>> u := URL tuntun.
+u ìlànà: ['http'], agbalejo: ['example.com'], ọna-faili: ['path'], àwọn-pàrámítà-url: (
+	Atumọ-ede tuntun
+	a: ['1+'],
+	b: 2
+).
+Ijade kọ: u, ila-tuntun.
