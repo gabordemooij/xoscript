@@ -111,11 +111,13 @@ ctr_tnode* ctr_cparse_message(int mode) {
 			ctr_clex_putback();
 			return m;
 		 }
+		/* msg holds 255 bytes: reserve room for the colon before writing it */
+		if ((msgpartlen + 1) > 255) {
+			ctr_cparse_emit_error_unexpected( t, CTR_ERR_LONG );
+			return NULL;
+		}
 		*(msg + msgpartlen) = ctr_clex_param_prefix_char;
 		msgpartlen += 1;
-		if ((msgpartlen) > 255) {
-			ctr_cparse_emit_error_unexpected( t, CTR_ERR_LONG );
-		}
 		m->type = CTR_AST_NODE_KWMESSAGE;
 		t = ctr_clex_tok();
 		first = 1;
