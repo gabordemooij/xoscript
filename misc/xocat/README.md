@@ -7,7 +7,7 @@ Server:  PORT=4433 XOCAT_CERT=cert.pem XOCAT_KEY=key.pem xocat server ./xo myapp
 Client:  XOCAT_CA=cert.pem xocat client example.com 4433
 
 Environment (server):
-  PORT        port to listen on (IPv4 and IPv6)
+  XOCAT_PORT  port to listen on (IPv4 and IPv6)
   XOCAT_BIND  optional address to bind to (default: all)
   XOCAT_CERT  PEM certificate chain (EC)
   XOCAT_KEY   PEM EC private key (default: same file as XOCAT_CERT)
