@@ -216,7 +216,7 @@
 #define CTR_DICT_MATH_LOG                        "log"
 
 /* Section C: Code generation, must match Dict/List messages! */
-#define CTR_DICT_CODEGEN_MAP_NEW                 "(لۇغەت يېڭى) "
+#define CTR_DICT_CODEGEN_MAP_NEW                 "﴿لۇغەت يېڭى﴾ "
 #define CTR_DICT_CODEGEN_MAP_PUT                 "قوي:"
 #define CTR_DICT_CODEGEN_MAP_PUT_AT              " ئاچقۇچ:"
 #define CTR_DICT_CODEGEN_ARRAY_NEW               "تىزىم يېڭى "
@@ -238,16 +238,16 @@
 #define CTR_DICT_LESS_OR_EQUAL_SYMBOL            "≤"
 #define CTR_DICT_UNEQUALS_SYMBOL                 "≠"
 #define CTR_DICT_END_OF_LINE                     "."
-#define CTR_DICT_QUOT_OPEN                       "['"
-#define CTR_DICT_QUOT_CLOSE                      "']"
+#define CTR_DICT_QUOT_OPEN                       "⌝'"
+#define CTR_DICT_QUOT_CLOSE                      "'⌜"
 #define CTR_DICT_MESSAGE_CHAIN                   ","
 #define CTR_DICT_ASSIGN                          ":="
 #define CTR_DICT_RETURN                          "<-"
 #define CTR_DICT_PUSH_SYMBOL                     ";"
 
 /* Section E: Restricted (do not translate unless you know impact) */
-#define CTR_DICT_BLOCK_START                     "{"
-#define CTR_DICT_BLOCK_END                       "}"
+#define CTR_DICT_BLOCK_START                     "⎬"
+#define CTR_DICT_BLOCK_END                       "⎨"
 #define CTR_DICT_PARAMETER_PREFIX                ":"
-#define CTR_DICT_PAREN_OPEN                      "("
-#define CTR_DICT_PAREN_CLOSE                     ")"
+#define CTR_DICT_PAREN_OPEN                      "﴿"
+#define CTR_DICT_PAREN_CLOSE                     "﴾"
