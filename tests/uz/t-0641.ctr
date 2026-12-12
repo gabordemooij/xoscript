@@ -1,35 +1,35 @@
-# Test utf8 sanitizer
+# utf8 tozalagichni sinash
 Server init.
 
->> utf8cases := Lugʻat yangi
-	# ASCII only
+>> utf8-holatlar := Lugʻat yangi
+	# faqat ASCII
 	qoʻyish: ( Roʻyxat yangi ; 65 ; 65 ; 65 ; 65 ; 0 ) kalit: ['AAAA'],
-	# valid 2 byte sequence
+	# yaroqli 2 baytli ketma-ketlik
 	qoʻyish: ( Roʻyxat yangi ; 194 ; 162 ; 0 ) kalit: ['¢'],
-	# Valid 3-byte UTF-8
+	# Yaroqli 3 baytli UTF-8
     qoʻyish: ( Roʻyxat yangi ; 226 ; 130 ; 172 ; 0 ) kalit: ['€'],
-	# Valid 4-byte UTF-8
+	# Yaroqli 4 baytli UTF-8
     qoʻyish: ( Roʻyxat yangi ; 240 ; 144 ; 141 ; 136 ; 0 ) kalit: ['𐍈'],
-	# Invalid continuation byte in sequence E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, but belongs to same error
+	# Ketma-ketlikda yaroqsiz davom bayti E2 28 AC -> start 3b seq + 28 wrng cnt + AC cnt byte, lekin bitta xatoga tegishli
     qoʻyish: ( Roʻyxat yangi ; 65 ; 226 ; 40 ; 172 ; 65 ; 0 ) kalit: ['A?A'],
-	# Overlong encoding of ASCII 'A' (should become ?),
+	# ASCII 'A' ning ortiqcha uzun kodlanishi (? boʻlishi kerak),
     qoʻyish: ( Roʻyxat yangi ; 65 ; 193 ; 129 ; 0 ) kalit: ['A?'],
-	# Invalid first byte (0xFF)
+	# Yaroqsiz birinchi bayt (0xFF)
     qoʻyish: ( Roʻyxat yangi ; 255 ; 0 ) kalit: ['?'],
-	# Incomplete multi-byte sequence at end
+	# Oxirida tugallanmagan koʻp baytli ketma-ketlik
     qoʻyish: ( Roʻyxat yangi ; 66 ; 226 ; 0 ) kalit: ['B?'],
-    # Empty string
+    # Boʻsh matn
     #put: ( List new ) at: [''],
-	# Multiple mixed sequences
+	# Bir nechta aralash ketma-ketliklar
     qoʻyish: ( Roʻyxat yangi ; 65 ; 226 ; 130 ; 172 ; 192 ; 175 ; 240 ; 144 ; 141 ; 136 ; 66 ; 0 ) kalit: ['A€?𐍈B'].
 	 
-utf8cases har-bir: { :key :value
+utf8-holatlar har-bir: { :key :value
 	>> blob := Blob yangi: value soni, bytes: value.
 	>> str := blob matn.
 	(str = key) rost-boʻlsa: {
 		Chiqish yozish: ['OK'], yangi-qator.
 	}, aks-holda: {
-		Chiqish yozish: ['UTF8 sanitizer failed on: '] + key + [' got: '] + str, yangi-qator.
+		Chiqish yozish: ['UTF8 tozalagich xato berdi: '] + key + [' olindi: '] + str, yangi-qator.
 	}.
 	blob boʻshatish.
 }.
