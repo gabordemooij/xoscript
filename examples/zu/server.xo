@@ -1,0 +1,142 @@
+# Isibonelo Seseva Esiphelele
+#
+# - Isiphathi Sezicelo ze-HTTP
+# - Isiphathi Seseshini Esiyisisekelo
+# - Into Yesizindalwazi (MariaDB)
+# - CURL
+# - JSON
+# - Ukubethela
+#
+# Isibonelo se-SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Uhlelo ukuphathwa-kwenkumbulo: 4.
+
+# ~ Izicelo ze-HTTP ~
+Server lungiselela.
+>> isicelo := Isicelo-HTTP okusha.
+Okuphumayo bhala: ['HTTP-GET a='] + ( isicelo get: ['a'] ), umugqa-omusha. # GET
+Okuphumayo bhala: ['HTTP-POST c='] + ( isicelo post: ['c'] ), umugqa-omusha. # POST
+
+
+# ~ Isizindalwazi ~
+>> db := Maria-DB okusha umsingathi: ['localhost'],
+	igama-lomsebenzisi: ['xo'], iphasiwedi: ['pass123'], igama-lesizindalwazi: ['xobase'], xhumana.
+
+>> umbuzo-sql := db umbuzo: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], amapharamitha: ( Uhlu okusha ; ['abc'] ; 12.35 ; 6 ). # imibuzo enamapharamitha
+
+{  umbuzo-sql enza-umyalo. db qinisekisa. } bamba: { :e db buyisela-emuva.  }, qala. # ukuthengiselana
+Okuphumayo bhala: ['OKUFAKIWE: '] + umbuzo-sql insert-id, umugqa-omusha. # i-id efakiwe
+
+>> umbuzo-sql :=
+db umbuzo: ['SELECT * FROM book order by id desc limit 2'], 
+landa: { :umugqa-wethebula 
+	Okuphumayo bhala: umugqa-wethebula id + [' '] + umugqa-wethebula description + [': '] + umugqa-wethebula price, umugqa-omusha.
+	#True break.
+}. # ukulanda amarowu
+
+>> umbuzo-sql :=
+db umbuzo: ['SELECT * FROM book order by id desc limit 2'], 
+landa: { :umugqa-wethebula 
+	Okuphumayo bhala: umugqa-wethebula id + [' '] + umugqa-wethebula description + [': '] + umugqa-wethebula price, umugqa-omusha.
+	#True break.
+}. # ukulanda amarowu
+
+
+# ~ CURL ~
+Okuphumayo bhala: ( Inethiwekhi post: Lutho uye: ['https://xoscript.com'] ) ubude, umugqa-omusha. # ukuthumela lutho = GET
+
+# ~ JSON ~
+>> umbhalo-json := (JSON jsonify: (Isichazamazwi okusha beka: (Uhlu okusha ; 1 ; 2 ; 3) endaweni: ['abc'])).
+Okuphumayo bhala: umbhalo-json, umugqa-omusha.
+Okuphumayo bhala: ((JSON into: umbhalo-json) abc ? 1), umugqa-omusha.
+
+# ~ Ukubethela ~
+>> isiphephelo := Isisefo okusha: ['Encryptor'].
+Okuphumayo bhala: ['bethela:'], umugqa-omusha.
+>> x := Isisefo bethela: ['hello'] ukhiye: ['world'].
+Okuphumayo bhala: x, umugqa-omusha.
+Okuphumayo bhala: ['susa-ukubethela:'], umugqa-omusha.
+Okuphumayo bhala: (Isisefo susa-ukubethela: x ukhiye: ['world']), umugqa-omusha.
+
+
+# ~ Isiphathi seseshini (ngokuzenzakalelayo sigcinwa ku-/tmp) ~
+Uhlelo sebenzisa: ['zu/webtools.xo'].
+>> ikhasi-lewebhu := Idokhumenti-yewebhu okusha.
+>> x := ikhasi-lewebhu qala-iseshini.
+Okuphumayo bhala: x, umugqa-omusha.
+x user: 123.
+ikhasi-lewebhu bhubhisa-iseshini.
+ikhasi-lewebhu iya-ku: ['/'].
+
+# ~ Isifanekiso ~
+Uhlelo sebenzisa: ['zu/template.xo'].
+>> ikhodi-html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> isifanekiso-sekhasi := Isifanekiso okusha okuqukethwe: ikhodi-html.
+>> greeting := isifanekiso-sekhasi sika: ['greeting'], kopisha greeting: ['Sawubona Mhlaba!'].
+isifanekiso-sekhasi namathisela-ku: greeting endaweni: ['greetings'].
+
+Okuphumayo bhala: ['========================='], umugqa-omusha.
+>> ikhasi-lewebhu := Idokhumenti-yewebhu okusha.
+ikhasi-lewebhu veza: isifanekiso-sekhasi hlela-konke.
+
+# ~ Regex ~
+>> umbhalo-womthombo := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> iphethini-yokusesha := Iphethini okusha: ['href="([^"]+)" target="([^"]+)"'].
+>> umphumela-wokushintsha  := iphethini-yokusesha ukufana: umbhalo-womthombo yenza: { :m :x
+	Okuphumayo bhala: m, umugqa-omusha.
+	Okuphumayo bhala: x, umugqa-omusha.
+	<- ['XXX'].
+}.
+Okuphumayo bhala: umphumela-wokushintsha, umugqa-omusha.
+
+# ~ Amathuluzi ~
+Okuphumayo bhala: (Server html-faka-ikhodi: ['<&"' hello '"&>']), umugqa-omusha.
+Okuphumayo bhala: (Server url-faka-ikhodi: ['https://example.com?a=6&b=1 2']), umugqa-omusha.
+Okuphumayo bhala: (Ifomethi okusha: ['Number format: %06.0f \n'], sebenzisa-ku: 56), umugqa-omusha.
+Okuphumayo bhala: (Isisefo ithokheni: 20), umugqa-omusha.
+Okuphumayo bhala: (Isikhathi okusha ifomethi: ['%a, %d %b %Y %H:%M:%S']), umugqa-omusha.
+>> a := Server base64-faka-ikhodi: ['abc123'].
+Okuphumayo bhala: a, umugqa-omusha.
+Okuphumayo bhala: (Server base64-khipha-ikhodi: a), umugqa-omusha.
+
+>> ikheli-lewebhu := URL okusha.
+ikheli-lewebhu iphrothokholi: ['http'], umsingathi: ['example.com'], indlela-yefayela: ['path'], amapharamitha-url: (
+	Isichazamazwi okusha
+	a: ['1+'],
+	b: 2
+).
+Okuphumayo bhala: ikheli-lewebhu, umugqa-omusha.
