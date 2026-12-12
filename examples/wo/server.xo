@@ -1,0 +1,142 @@
+# Misaalu Server bu ëmb lépp
+#
+# - Saytukatu laaj HTTP
+# - Saytukatu ndaje bu yomb
+# - Denc dencukaayu njoxe (MariaDB)
+# - CURL
+# - JSON
+# - Nëbbin
+#
+# Misaal SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Prograam faraay: 4.
+
+# ~ Laaj HTTP ~
+Server waajal.
+>> rq := Laaj-HTTP xees.
+Génn bind: ['HTTP-GET a='] + ( rq get: ['a'] ), taxaw. # GET
+Génn bind: ['HTTP-POST c='] + ( rq post: ['c'] ), taxaw. # POST
+
+
+# ~ Dencukaayu njoxe ~
+>> db := Maria-DB xees dalalkat: ['localhost'],
+	turu-jëfandikukat: ['xo'], baatu-jall: ['pass123'], turu-dencukaayu-njoxe: ['xobase'], lëkkaloo.
+
+>> laajte := db laaj-njoxe: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], tànneef-yi: ( Jokkalante xees ; ['abc'] ; 12.35 ; 6 ). # laaj yu am paramet
+
+{  laajte jëfe. db dëggal. } jàpp: { :e db delloo-gannaaw.  }, dox. # transaksiyoŋ yi
+Génn bind: ['DUGAL NAÑU: '] + laajte insert-id, taxaw. # id bi ñu dugal
+
+>> laajte :=
+db laaj-njoxe: ['SELECT * FROM book order by id desc limit 2'], 
+indi: { :rang 
+	Génn bind: rang id + [' '] + rang description + [': '] + rang price, taxaw.
+	#True break.
+}. # indi rang yi
+
+>> laajte :=
+db laaj-njoxe: ['SELECT * FROM book order by id desc limit 2'], 
+indi: { :rang 
+	Génn bind: rang id + [' '] + rang description + [': '] + rang price, taxaw.
+	#True break.
+}. # indi rang yi
+
+
+# ~ CURL ~
+Génn bind: ( Lënd post: Dara jëm: ['https://xoscript.com'] ) guddaay, taxaw. # post dara = GET
+
+# ~ JSON ~
+>> json := (JSON jsonify: (Listin xees teg: (Jokkalante xees ; 1 ; 2 ; 3) ci: ['abc'])).
+Génn bind: json, taxaw.
+Génn bind: ((JSON denc: json) abc ? 1), taxaw.
+
+# ~ Nëbbin ~
+>> wàq := Wàqu-kaaraange xees: ['Encryptor'].
+Génn bind: ['nëbb:'], taxaw.
+>> x := Wàqu-kaaraange nëbb: ['hello'] caabi: ['world'].
+Génn bind: x, taxaw.
+Génn bind: ['feeñal:'], taxaw.
+Génn bind: (Wàqu-kaaraange feeñal: x caabi: ['world']), taxaw.
+
+
+# ~ Saytukatu ndaje (ci /tmp lañu koy denc ci boppam) ~
+Prograam ay-jumtukaay: ['wo/webtools.xo'].
+>> web := Wérukaay-Web xees.
+>> x := web tàmbali-ndaje.
+Génn bind: x, taxaw.
+x user: 123.
+web yàq-ndaje.
+web dem-ci: ['/'].
+
+# ~ Royukaay ~
+Prograam ay-jumtukaay: ['wo/template.xo'].
+>> html-mbind := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tpl := Royukaay xees li-ci-biir: html-mbind.
+>> greeting := tpl dog: ['greeting'], duppitu greeting: ['Salaam Àddina!'].
+tpl tapp: greeting ci: ['greetings'].
+
+Génn bind: ['========================='], taxaw.
+>> web := Wérukaay-Web xees.
+web génne: tpl setal-lépp.
+
+# ~ Regex ~
+>> mbindeef := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> nataal := Nataal-seet xees: ['href="([^"]+)" target="([^"]+)"'].
+>> njureef  := nataal méngoo: mbindeef def: { :m :x
+	Génn bind: m, taxaw.
+	Génn bind: x, taxaw.
+	<- ['XXX'].
+}.
+Génn bind: njureef, taxaw.
+
+# ~ Jumtukaay ~
+Génn bind: (Server html-koode: ['<&"' hello '"&>']), taxaw.
+Génn bind: (Server url-koode: ['https://example.com?a=6&b=1 2']), taxaw.
+Génn bind: (Melo xees: ['Number format: %06.0f \n'], jëfandikoo: 56), taxaw.
+Génn bind: (Wàqu-kaaraange token: 20), taxaw.
+Génn bind: (Waxtu xees melo: ['%a, %d %b %Y %H:%M:%S']), taxaw.
+>> a := Server base64-koode: ['abc123'].
+Génn bind: a, taxaw.
+Génn bind: (Server base64-dindi-kood: a), taxaw.
+
+>> u := URL xees.
+u pàttali: ['http'], dalalkat: ['example.com'], xoll: ['path'], paramet-url: (
+	Listin xees
+	a: ['1+'],
+	b: 2
+).
+Génn bind: u, taxaw.
