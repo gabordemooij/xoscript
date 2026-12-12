@@ -1,0 +1,142 @@
+# Demo ng Server na Lahat-sa-Isa
+#
+# - Tagahawak ng HTTP Request
+# - Batayang Tagahawak ng Sesyon
+# - Bagay ng Database (MariaDB)
+# - CURL
+# - JSON
+# - Pag-encrypt
+#
+# Halimbawa ng SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Programa pamamahala-ng-memorya: 4.
+
+# ~ Mga HTTP Request ~
+Server ihanda.
+>> kahilingan := Kahilingan-HTTP bago.
+Labas isulat: ['HTTP-GET a='] + ( kahilingan get: ['a'] ), bagong-linya. # GET
+Labas isulat: ['HTTP-POST c='] + ( kahilingan post: ['c'] ), bagong-linya. # POST
+
+
+# ~ Database ~
+>> db := Maria-DB bago host: ['localhost'],
+	pangalan-ng-user: ['xo'], password: ['pass123'], pangalan-ng-database: ['xobase'], kumonekta.
+
+>> tanong-sql := db tanong: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], mga-parametro: ( Listahan bago ; ['abc'] ; 12.35 ; 6 ). # mga query na may parametro
+
+{  tanong-sql isagawa. db pagtibayin. } saluhin: { :e db ibalik.  }, patakbuhin. # mga transaksyon
+Labas isulat: ['NAIPASOK: '] + tanong-sql insert-id, bagong-linya. # id ng ipinasok
+
+>> tanong-sql :=
+db tanong: ['SELECT * FROM book order by id desc limit 2'], 
+kunin: { :hilera 
+	Labas isulat: hilera id + [' '] + hilera description + [': '] + hilera price, bagong-linya.
+	#True break.
+}. # pagkuha ng mga hilera
+
+>> tanong-sql :=
+db tanong: ['SELECT * FROM book order by id desc limit 2'], 
+kunin: { :hilera 
+	Labas isulat: hilera id + [' '] + hilera description + [': '] + hilera price, bagong-linya.
+	#True break.
+}. # pagkuha ng mga hilera
+
+
+# ~ CURL ~
+Labas isulat: ( Network post: Wala papunta: ['https://xoscript.com'] ) haba, bagong-linya. # post ng wala = GET
+
+# ~ JSON ~
+>> json-teksto := (JSON jsonify: (Diksyunaryo bago ilagay: (Listahan bago ; 1 ; 2 ; 3) sa: ['abc'])).
+Labas isulat: json-teksto, bagong-linya.
+Labas isulat: ((JSON bagay: json-teksto) abc ? 1), bagong-linya.
+
+# ~ Pag-encrypt ~
+>> taguan := Kaha bago: ['Encryptor'].
+Labas isulat: ['i-encrypt:'], bagong-linya.
+>> x := Kaha i-encrypt: ['hello'] susi: ['world'].
+Labas isulat: x, bagong-linya.
+Labas isulat: ['i-decrypt:'], bagong-linya.
+Labas isulat: (Kaha i-decrypt: x susi: ['world']), bagong-linya.
+
+
+# ~ Tagahawak ng sesyon (karaniwang nakaimbak sa /tmp) ~
+Programa gamitin: ['tl/webtools.xo'].
+>> pahina := Dokumentong-Web bago.
+>> x := pahina simulan-ang-sesyon.
+Labas isulat: x, bagong-linya.
+x user: 123.
+pahina wasakin-ang-sesyon.
+pahina pumunta-sa: ['/'].
+
+# ~ Huwaran ~
+Programa gamitin: ['tl/template.xo'].
+>> html-teksto := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> huwaran-obj := Huwaran bago nilalaman: html-teksto.
+>> greeting := huwaran-obj gupitin: ['greeting'], kopyahin greeting: ['Kumusta Mundo!'].
+huwaran-obj idikit: greeting sa: ['greetings'].
+
+Labas isulat: ['========================='], bagong-linya.
+>> pahina := Dokumentong-Web bago.
+pahina ilabas: huwaran-obj ayusin-lahat.
+
+# ~ Regex ~
+>> paksang-teksto := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> tularan := Padron bago: ['href="([^"]+)" target="([^"]+)"'].
+>> kinalabasan  := tularan tugma: paksang-teksto gawin: { :m :x
+	Labas isulat: m, bagong-linya.
+	Labas isulat: x, bagong-linya.
+	<- ['XXX'].
+}.
+Labas isulat: kinalabasan, bagong-linya.
+
+# ~ Mga Kagamitan ~
+Labas isulat: (Server html-i-encode: ['<&"' hello '"&>']), bagong-linya.
+Labas isulat: (Server url-i-encode: ['https://example.com?a=6&b=1 2']), bagong-linya.
+Labas isulat: (Anyo bago: ['Number format: %06.0f \n'], ilapat: 56), bagong-linya.
+Labas isulat: (Kaha token: 20), bagong-linya.
+Labas isulat: (Sandali bago anyo: ['%a, %d %b %Y %H:%M:%S']), bagong-linya.
+>> a := Server base64-i-encode: ['abc123'].
+Labas isulat: a, bagong-linya.
+Labas isulat: (Server base64-i-decode: a), bagong-linya.
+
+>> u := URL bago.
+u protokol: ['http'], host: ['example.com'], landas-ng-file: ['path'], mga-parameter-ng-url: (
+	Diksyunaryo bago
+	a: ['1+'],
+	b: 2
+).
+Labas isulat: u, bagong-linya.
