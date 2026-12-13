@@ -51,6 +51,10 @@ ctr_object* ctr_network_basic_text_send(ctr_object* myself, ctr_argument* argume
 	curl = curl_easy_init();
 	curl_easy_setopt(curl, CURLOPT_URL, destination);
 	curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+	/* a slow or hanging server must not keep the process waiting forever */
+	curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
+	curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L);
+	curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 10L);
 	//restrict to http(s)
 #if LIBCURL_VERSION_NUM >= 0x075500
 	curl_easy_setopt(curl, CURLOPT_PROTOCOLS_STR, "http,https");
@@ -69,6 +73,7 @@ ctr_object* ctr_network_basic_text_send(ctr_object* myself, ctr_argument* argume
 	if(res != CURLE_OK) {
 		result = ctr_error((char*)curl_easy_strerror(res), 0);
 	} else {
+		/* read as text: a response with NUL bytes is cut off there (by choice) */
 		result = ctr_build_string_from_cstring(CtrCurlBuffer);
 	}
 	CtrCurlBytesRead = 0;

@@ -359,25 +359,26 @@ ctr_object* ctr_array_count(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_array_from_length(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_argument* pushArg;
-	ctr_argument* elnumArg;
-	ctr_object* elnum;
 	ctr_object* startElement = ctr_internal_cast2number(argumentList->object);
 	//order is important, cast2number may trigger gc, so convert early!
-	int start = (int) startElement->value.nvalue;
+	ctr_number start = startElement->value.nvalue;
 	ctr_object* count = ctr_internal_cast2number(argumentList->next->object);
-	int len = (int) count->value.nvalue;
-	int i = 0;
+	ctr_number len = count->value.nvalue;
+	ctr_size i;
 	ctr_object* newArray = ctr_array_new(CtrStdArray, NULL);
-	for(i = start; i < start + len; i++) {
-		pushArg = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
-		elnumArg = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
-		elnum = ctr_build_number_from_float((ctr_number) i);
-		elnumArg->object = elnum;
-		pushArg->object = ctr_array_get(myself, elnumArg);
+	/* limit to the list (like String from:length:): padding with None up to
+	 * any length could make the process run out of memory; NaN gives 0 */
+	ctr_number total = (ctr_number) (myself->value.avalue->head - myself->value.avalue->tail);
+	if (!(start > 0)) start = 0;
+	if (start > total) start = total;
+	if (!(len > 0)) return newArray;
+	if (len > total - start) len = total - start;
+	pushArg = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
+	for(i = (ctr_size) start; i < (ctr_size) (start + len); i++) {
+		pushArg->object = *(myself->value.avalue->elements + myself->value.avalue->tail + i);
 		ctr_array_push(newArray, pushArg);
-		ctr_heap_free( elnumArg );
-		ctr_heap_free( pushArg );
 	}
+	ctr_heap_free( pushArg );
 	return newArray;
 }
 

@@ -141,6 +141,40 @@ static size_t contentlengthcount = 0;
  */
 CGI_varlist *CGI_uploads = NULL;
 
+/*
+ * Temporary upload files are removed when the process ends, otherwise every
+ * request with a file (also to a script that does not use it) leaves a file
+ * in /tmp. A script that wants to keep an upload has to move or copy it.
+ * Plain malloc: this runs after xoscript has freed its own memory.
+ */
+static char** ccgi_upload_paths = NULL;
+static size_t ccgi_upload_count = 0;
+
+static void ccgi_remove_uploads(void) {
+	for (size_t i = 0; i < ccgi_upload_count; i++) {
+		unlink(ccgi_upload_paths[i]);
+		free(ccgi_upload_paths[i]);
+	}
+	free(ccgi_upload_paths);
+	ccgi_upload_paths = NULL;
+	ccgi_upload_count = 0;
+}
+
+static void ccgi_remember_upload(const char* path) {
+	char** grown = realloc(ccgi_upload_paths, (ccgi_upload_count + 1) * sizeof(char*));
+	char* copy = strdup(path);
+	if (grown == NULL || copy == NULL) {
+		/* cannot track it: remove the file now rather than leave it behind */
+		unlink(path);
+		free(copy);
+		if (grown) ccgi_upload_paths = grown;
+		return;
+	}
+	if (ccgi_upload_count == 0) atexit(ccgi_remove_uploads);
+	ccgi_upload_paths = grown;
+	ccgi_upload_paths[ccgi_upload_count++] = copy;
+}
+
 void CGI_set_max_postfields(size_t n) {
 	CCGI_MAX_POSTFIELDS = n;
 }
@@ -687,6 +721,7 @@ static CGI_varlist* read_multipart(CGI_varlist *v, const char *template) {
 				strcpy(localname, template);
 				fd = mkstemp(localname);
 				if (fd >= 0) {
+					ccgi_remember_upload(localname);
 					fchmod(fd, 0600);
 					out = fdopen(fd, "wb");
 					if (out == 0) {

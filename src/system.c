@@ -18,6 +18,9 @@ void ctr_internal_destructor_clock(ctr_resource* rs) {
 /**
  * GarbageCollector Marker
  */
+/* note: marking is recursive and has no depth limit (by choice), a very deeply
+ * nested structure (like 300000 nested lists) overflows the stack when the GC
+ * runs; building such data is the responsibility of the developer */
 void ctr_gc_mark(ctr_object* object) {
 	ctr_object* el;
 	ctr_mapitem* item;
@@ -335,6 +338,10 @@ ctr_object* ctr_program_shell(ctr_object* myself, ctr_argument* argumentList) {
 	newArgumentList = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
 	if ( !( stream = popen( comString, "r" ) ) ) {
 		CtrStdFlow = ctr_error( CTR_ERR_EXEC, 0 );
+		ctr_heap_free( outputBuffer );
+		ctr_heap_free( newArgumentList );
+		ctr_heap_free( comString );
+		return CtrStdNil;
 	}
 	outputString = ctr_build_empty_string();
 	while ( fgets( outputBuffer, 512, stream ) ) {
@@ -753,6 +760,7 @@ ctr_object* ctr_program_waitforpassword(ctr_object* myself, ctr_argument* argume
 	tcsetattr( STDIN_FILENO, TCSANOW, &newt);
 	buff = ctr_heap_allocate(page * sizeof(char));
 	while ((c = getchar()) != '\n') {
+		if (c == EOF) break; /* closed or empty stdin: stop, do not grow forever */
 		buff[bytes] = c;
 		bytes++;
 		if (bytes >= page) {
@@ -989,12 +997,22 @@ ctr_object* ctr_clock_set_time( ctr_object* myself, ctr_argument* argumentList, 
 			ctr_internal_object_find_property( myself, ctr_build_string_from_cstring(CTR_DICT_ZONE), CTR_CATEGORY_PRIVATE_PROPERTY )
 		)
 	);
+	/* limit the values: they go into the int fields of struct tm, a huge
+	 * number overflowed and gave a nonsense date (year 1-9999) */
+	ctr_number v = ctr_tonum(argumentList->object);
+	ctr_number lo = (part == 'Y') ? 1 : -100000;
+	ctr_number hi = (part == 'Y') ? 9999 : 100000;
+	if (!(v >= lo && v <= hi)) {
+		ctr_heap_free( zone );
+		CtrStdFlow = ctr_error( "Value out of range for Moment.", 0 );
+		return myself;
+	}
 	setenv( "TZ", zone, 1 );
 	tzset();
 	date = localtime( &timeStamp );
 	switch( part ) {
 		case 'Y':
-			date->tm_year = ctr_tonum(argumentList->object) - 1900;
+			date->tm_year = v - 1900;
 			date->tm_mon = 0;
 			date->tm_mday = 1;
 			date->tm_hour = 0;
@@ -1002,29 +1020,29 @@ ctr_object* ctr_clock_set_time( ctr_object* myself, ctr_argument* argumentList, 
 			date->tm_sec = 0;
 			break;
 		case 'm':
-			date->tm_mon = ctr_tonum(argumentList->object) - 1;
+			date->tm_mon = v - 1;
 			date->tm_mday = 1;
 			date->tm_hour = 0;
 			date->tm_min = 0;
 			date->tm_sec = 0;
 			break;
 		case 'd':
-			date->tm_mday = ctr_tonum(argumentList->object);
+			date->tm_mday = v;
 			date->tm_hour = 0;
 			date->tm_min = 0;
 			date->tm_sec = 0;
 			break;
 		case 'H':
-			date->tm_hour = ctr_tonum(argumentList->object);
+			date->tm_hour = v;
 			date->tm_min = 0;
 			date->tm_sec = 0;
 			break;
 		case 'i':
-			date->tm_min = ctr_tonum(argumentList->object);
+			date->tm_min = v;
 			date->tm_sec = 0;
 			break;
 		case 's':
-			date->tm_sec = ctr_tonum(argumentList->object);
+			date->tm_sec = v;
 			break;
 	}
 	date->tm_isdst = -1;
@@ -1510,7 +1528,8 @@ ctr_object* ctr_clock_from_iso( ctr_object* myself, ctr_argument* argumentList )
 	memset(&tm, 0, sizeof(tm));
 	int n = 0;
 	// strptime not part of standard c
-	n = sscanf(iso, "%d-%d-%d %d:%d:%d",
+	// field widths: a longer number would overflow the int (undefined)
+	n = sscanf(iso, "%5d-%5d-%5d %5d:%5d:%5d",
 		&tm.tm_year,
 		&tm.tm_mon,
 		&tm.tm_mday,
@@ -1520,6 +1539,10 @@ ctr_object* ctr_clock_from_iso( ctr_object* myself, ctr_argument* argumentList )
 	);
 	if (n != 6) {
 		ctr_error("Cannot parse date/time format", 0);
+		goto cleanup;
+	}
+	if (tm.tm_year < 1 || tm.tm_year > 9999) {
+		ctr_error("Value out of range for Moment.", 0);
 		goto cleanup;
 	}
 	// correct tm values year since 1900 and january = 0

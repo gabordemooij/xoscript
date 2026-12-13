@@ -329,6 +329,11 @@ ctr_object* ctr_blob_new_set_type(ctr_object* myself, ctr_argument* argumentList
 		buffer = ctr_heap_allocate(sizeof(ctr_resource));
 		buffer->destructor = &ctr_blob_destructor;
 		buffer->ptr = ctr_internal_ffi_convert_value(type, argumentList->object);
+		if (CtrStdFlow) {
+			ctr_heap_free(buffer->ptr);
+			ctr_heap_free(buffer);
+			return CtrStdNil;
+		}
 	} else {
 		ctr_error_text("Unable to map FFI type.");
 		return CtrStdNil;
@@ -559,14 +564,20 @@ void* ctr_internal_ffi_convert_value(ffi_type* type, ctr_object* obj) {
 			if (obj == CtrStdNil) {
 				*((void**)ptr) = NULL;
 			}
-			else if (obj->link == CtrDataBlob) {
+			else if (obj->link == CtrDataBlob && obj->info.type == CTR_OBJECT_TYPE_OTEX && obj->value.rvalue) {
 				*((void**)ptr) = (void*) obj->value.rvalue->ptr;
 			}
 			else {
 				ctr_error("FFI Pointer requires Blob.\n", 0);
 			}
 		} else {
-			memcpy(ptr, obj->value.rvalue->ptr, type->size);
+			/* a struct: only from a Blob with memory, any other object has no
+			 * resource to copy from */
+			if (obj->info.type != CTR_OBJECT_TYPE_OTEX || obj->value.rvalue == NULL || obj->value.rvalue->ptr == NULL) {
+				ctr_error_text("FFI struct requires Blob.");
+			} else {
+				memcpy(ptr, obj->value.rvalue->ptr, type->size);
+			}
 		}
 	}
 	return ptr;
@@ -656,6 +667,13 @@ ctr_object* ctr_ffi_respond_to_and_and_and(ctr_object* myself, ctr_argument* arg
 	values[0] = ctr_internal_ffi_convert_value(ff->args[0], argumentList->next->object);
 	values[1] = ctr_internal_ffi_convert_value(ff->args[1], argumentList->next->next->object);
 	values[2] = ctr_internal_ffi_convert_value(ff->args[2], argumentList->next->next->next->object);
+	/* a conversion failed (like a String for a pointer): do not call C */
+	if (CtrStdFlow) {
+		ctr_heap_free(values[0]);
+		ctr_heap_free(values[1]);
+		ctr_heap_free(values[2]);
+		return CtrStdNil;
+	}
 	return_value = ctr_internal_ffi_convert_value(ff->rtype, NULL);
 	ffi_call(ff->cif, ff->symbol, return_value, values);
 	result = ctr_internal_ffi_convert_value_back(ff->rtype, return_value);
@@ -679,6 +697,12 @@ ctr_object* ctr_ffi_respond_to_and_and(ctr_object* myself, ctr_argument* argumen
 	void* values[2];
 	values[0] = ctr_internal_ffi_convert_value(ff->args[0], argumentList->next->object);
 	values[1] = ctr_internal_ffi_convert_value(ff->args[1], argumentList->next->next->object);
+	/* a conversion failed (like a String for a pointer): do not call C */
+	if (CtrStdFlow) {
+		ctr_heap_free(values[0]);
+		ctr_heap_free(values[1]);
+		return CtrStdNil;
+	}
 	return_value = ctr_internal_ffi_convert_value(ff->rtype, NULL);
 	ffi_call(ff->cif, ff->symbol, return_value, values);
 	result = ctr_internal_ffi_convert_value_back(ff->rtype, return_value);
@@ -712,16 +736,20 @@ ctr_object* ctr_ffi_respond_to_and(ctr_object* myself, ctr_argument* argumentLis
 			return ctr_error("Wrong number of parameters for FFI.", 0);
 		}
 		values[0] = ctr_internal_ffi_convert_value(ff->args[0], argumentList->next->object);
+		n = 1;
+	}
+	/* a conversion failed (like a String for a pointer): do not call C */
+	if (CtrStdFlow) {
+		for(ctr_size i = 0; i<n; i++) {
+			ctr_heap_free(values[i]);
+		}
+		return CtrStdNil;
 	}
 	return_value = ctr_internal_ffi_convert_value(ff->rtype, NULL);
 	ffi_call(ff->cif, ff->symbol, return_value, values);
 	result = ctr_internal_ffi_convert_value_back(ff->rtype, return_value);
-	if (argumentList->next->object->info.type == CTR_OBJECT_TYPE_OTARRAY) {
-		for(ctr_size i = 0; i<n; i++) {
-			ctr_heap_free(values[i]);
-		}
-	} else {
-		ctr_heap_free(values[0]);
+	for(ctr_size i = 0; i<n; i++) {
+		ctr_heap_free(values[i]);
 	}
 	ctr_heap_free(return_value);
 	return result;

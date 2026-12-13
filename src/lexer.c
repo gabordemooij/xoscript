@@ -286,6 +286,8 @@ char* ctr_clex_readstr(void) {
 	char c;
 	int escape;
 	char* beginbuff;
+	/* 100 byte pages: grows linearly, very long string literals copy a lot, but
+	 * for realistic code (strings of a few kB at most) this is effective */
 	ctr_size page = 100; /* 100 byte pages */
 	ctr_size memblock = 100;
 	ctr_clex_tokvlen=0;

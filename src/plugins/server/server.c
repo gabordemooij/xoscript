@@ -171,12 +171,12 @@ ctr_object* ctr_server_base64encode_set(ctr_object* myself, ctr_argument* argume
 	str = ctr_internal_cast2string(argumentList->object);
 	inlen = str->value.svalue->vlen;
 	if (inlen==0) return ctr_build_empty_string();
-	in = ctr_heap_allocate_cstring(str);
+	/* the raw bytes (a C string copy would drop NUL bytes but keep the length) */
+	in = str->value.svalue->value;
 	outlen = BASE64_ENCODE_OUT_SIZE(inlen);
 	out = ctr_heap_allocate(outlen);
 	outlen = base64_encode((unsigned char*)in, inlen, out);
 	answer = ctr_build_string_from_cstring(out);
-	ctr_heap_free(in);
 	ctr_heap_free(out);
 	return answer;
 }
@@ -379,6 +379,8 @@ ctr_object* ctr_server_passthru_set(ctr_object* myself, ctr_argument* argumentLi
 			printf("Content-Type: application/pdf\r\n");
 			break;
 		case CTR_SERVER_MIMETYPE_SVG:
+			/* an SVG can contain scripts that run on this domain: serving
+			 * uploaded SVG files is a calculated risk of the user (by choice) */
 			printf("Content-Type: image/svg+xml\r\n");
 			break;
 	}
@@ -500,6 +502,9 @@ static int is_valid_ipv4(const char *ip) {
 
 static int is_valid_ipv6(const char *ip) {
 	if (!ip || *ip == '\0') return 0;
+	/* a single colon at the end is invalid (a double one, like 1::, is fine) */
+	size_t iplen = strlen(ip);
+	if (ip[iplen - 1] == ':' && (iplen < 2 || ip[iplen - 2] != ':')) return 0;
 	int blocks = 0;
 	int digits = 0;
 	int double_colon_seen = 0;

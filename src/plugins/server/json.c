@@ -15,6 +15,8 @@
  * If the character is a control character, the well known
  * C-based character substitute will be used.
  */
+/* limitation (by choice): control characters other than \n \b \r \t \f
+ * are not escaped (\u00XX), so such a string gives invalid JSON */
 ctr_object* ctr_string_escape(ctr_object* myself)  {
 	char* characters = "\"\n\b\r\t\f\\";
 	char* descriptions = "\"nbrtf\\";
@@ -76,6 +78,7 @@ ctr_object* ctr_string_escape(ctr_object* myself)  {
  *
  * 'UnEscapes' the specified ASCII character in a string.
  */
+/* limitation (by choice): \uXXXX and \/ are not decoded, they stay as text */
 ctr_object* ctr_string_unescape(ctr_object* myself )  {
 	ctr_object* newString = NULL;
 	char* characters = "\"\n\b\r\t\f\\";
@@ -131,6 +134,8 @@ ctr_object* ctr_jsmn_dump(char* data, jsmntok_t** tt, jsmntok_t* end) {
 	b = NULL;
 	int i;
 	jsmntok_t* t;
+	/* strlen for every token makes parsing quadratic: fine for normal
+	 * input, not meant for huge JSON documents (by choice) */
 	ctr_size len = strlen(data);
 	if (CtrStdFlow != NULL) {
 		return CtrStdNil;
