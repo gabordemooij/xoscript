@@ -1386,8 +1386,13 @@ void ctr_clock_init( ctr_object* clock ) {
 	ctr_clock* clock_res = ctr_heap_allocate(sizeof(ctr_clock));
 	setenv( "TZ", CTR_STDTIMEZONE, 1 );
 	tzset();
-	clock_res->time = time(NULL);
-	if (clock_res->time == -1) {
+	/* clock_gettime instead of time(): on Linux time() reads a coarse clock
+	 * that can lag ~10 ms, so a Moment made 1 second after another could
+	 * show the same second (test 79 failed now and then) */
+	struct timespec now;
+	if (clock_gettime(CLOCK_REALTIME, &now) == 0) {
+		clock_res->time = now.tv_sec;
+	} else {
 		//failure to set, results in 0
 		clock_res->time = 0;
 	}
