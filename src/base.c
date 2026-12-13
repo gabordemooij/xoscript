@@ -1499,9 +1499,11 @@ ctr_object* ctr_string_to_code(ctr_object* myself, ctr_argument* argumentList) {
 		// escape of that quote, the string would end early and the rest of
 		// the value would be read as code when the string is evaluated
 		if (v[i] == '\\') *d++ = '\\';
+		
 		// a value ending in the first part of the opening quote would form a new
 		// opening quote with the closing quote, and the string would never end
-		if (i == vlen - 1 && v[i] == q1[0] && q1[1] == q2[0]) *d++ = '\\';
+		if ((size_t)(l1 - 1) == vlen - i && memcmp(v + i, q1, (size_t)(l1 - 1)) == 0) *d++ = '\\';
+
 		if (l1 > 0 && (size_t)l1 <= vlen - i &&
 			memcmp(v + i, q1, (size_t)l1) == 0) {
 			*d++ = '\\';
