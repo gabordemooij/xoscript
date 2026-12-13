@@ -30,6 +30,16 @@ void ctr_mariadb_stm_destructor(ctr_resource* rs) {
 	}
 }
 
+/**
+ * The resource of a Maria-DB (or Maria-Query) instance, NULL for anything
+ * else (like the prototype itself or another kind of object).
+ */
+static ctr_resource* ctr_mariadb_resource(ctr_object* o, int type) {
+	if (o->info.type != CTR_OBJECT_TYPE_OTEX) return NULL;
+	if (o->value.rvalue == NULL || o->value.rvalue->type != type) return NULL;
+	return o->value.rvalue;
+}
+
 // Define classes
 CTR_DEFINE_CLASS_OTEX(ctr_mariadb_new, CTR_OBJECT_RESOURCE_MARIADB, ctr_mariadb_destructor);
 CTR_DEFINE_CLASS_OTEX(ctr_mariadb_query_new, CTR_OBJECT_RESOURCE_MARIADB_STM, ctr_mariadb_stm_destructor);
@@ -126,7 +136,7 @@ ctr_object* ctr_mariadb_tostring(ctr_object* myself, ctr_argument* argumentList)
  */
 ctr_object* ctr_mariadb_connected(ctr_object* myself, ctr_argument* argumentList) {
 	MYSQL* conn;
-	if (!myself->value.rvalue) return CtrStdBoolFalse;
+	if (!ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB)) return CtrStdBoolFalse;
 	conn = (MYSQL*) myself->value.rvalue->ptr;
 	return ctr_build_bool( conn != NULL );
 }
@@ -139,6 +149,10 @@ ctr_object* ctr_mariadb_connected(ctr_object* myself, ctr_argument* argumentList
  */
 ctr_object* ctr_mariadb_connect(ctr_object* myself, ctr_argument* argumentList) {
 	MYSQL* conn;
+	if (!ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB)) {
+		ctr_error_text("Not a Maria-DB object, use new.");
+		return CtrStdNil;
+	}
 	conn = mysql_init(NULL);
 	myself->value.rvalue->ptr = (void*) conn;
 	char* host;
@@ -230,7 +244,7 @@ ctr_object* ctr_mariadb_query_insert_id(ctr_object* myself, ctr_argument* argume
 	my_ulonglong id;
 	char* str;
 	insert_id = CtrStdNil;
-	if (myself->value.rvalue->ptr) {
+	if (ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB_STM) && myself->value.rvalue->ptr) {
 		prepared_statement = (MYSQL_STMT*) myself->value.rvalue->ptr;
 		id = mysql_stmt_insert_id(prepared_statement);
 		str = ctr_heap_allocate(32);
@@ -257,6 +271,34 @@ static int ctr_is_binary(MYSQL_FIELD f) {
 	return f.charsetnr == 63;  /* binary collation */
 }
 
+/**
+ * Supported column types. Of the small and unsigned number types only
+ * TINYINT UNSIGNED is supported, TINYINT (signed), SMALLINT, MEDIUMINT,
+ * YEAR, BIT, FLOAT and UNSIGNED INT/BIGINT are not (they used to be read
+ * with the wrong width or sign), fetching them gives an error.
+ */
+static int ctr_mariadb_supported_type(MYSQL_FIELD f) {
+	int uns = (f.flags & UNSIGNED_FLAG) != 0;
+	switch (f.type) {
+		case MYSQL_TYPE_TINY:
+			return uns;
+		case MYSQL_TYPE_LONG:
+		case MYSQL_TYPE_LONGLONG:
+			return !uns;
+		case MYSQL_TYPE_DOUBLE:
+		case MYSQL_TYPE_DECIMAL:
+		case MYSQL_TYPE_NEWDECIMAL:
+		case MYSQL_TYPE_DATE:
+		case MYSQL_TYPE_DATETIME:
+		case MYSQL_TYPE_TIMESTAMP:
+		case MYSQL_TYPE_TIME:
+		case MYSQL_TYPE_NULL:
+			return 1;
+		default:
+			return ctr_is_text_type(f.type);
+	}
+}
+
 ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argumentList, int fetch_mode) {
 	int            count;
 	MYSQL_BIND*    parambinds = NULL;
@@ -274,12 +316,12 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 	unsigned long *rlens;
 	my_bool *rnull;
 	queryobj = ctr_internal_object_property(myself, "query", NULL);
-	if (queryobj == CtrStdNil) {
+	if (queryobj == CtrStdNil || !ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB_STM)) {
 		ctr_error("No Query", 0);
 		return CtrStdNil;
 	}
 	ctr_object* database = ctr_internal_object_property(myself, "database", NULL);
-	if (database == CtrStdNil) {
+	if (database == CtrStdNil || !ctr_mariadb_resource(database, CTR_OBJECT_RESOURCE_MARIADB)) {
 		ctr_error("No Database", 0);
 		return CtrStdNil;
 	}
@@ -350,6 +392,17 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 			rlens = ctr_heap_allocate(num_fields * sizeof(unsigned long));
 			rnull = ctr_heap_allocate(num_fields * sizeof(my_bool));
 			for (unsigned int r = 0; r < num_fields; r++) {
+				if (!ctr_mariadb_supported_type(rfields[r])) {
+					char err[300];
+					snprintf(err, sizeof(err), "Unsupported column type for: %s.", rfields[r].name);
+					ctr_error_text(err);
+					/* close the statement, otherwise the pending result set
+					 * gives 'Commands out of sync' on the next query */
+					if (mysql_stmt_close(prepared_statement) == 0) {
+						myself->value.rvalue->ptr = NULL;
+					}
+					goto free_rbuffers;
+				}
 				memset(&rbindings[r], 0, sizeof(MYSQL_BIND));
 				rbindings[r].buffer_type = rfields[r].type;
 				rbindings[r].length = &rlens[r];
@@ -468,14 +521,15 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 									ctr_heap_free(req_buf);
 								}
 								break;
+							case MYSQL_TYPE_TINY: /* only UNSIGNED, see ctr_mariadb_supported_type */
+								map_entry_val->object = ctr_build_number_from_float((double)*(unsigned char*)rbuffers[i]);
+								break;
 							case MYSQL_TYPE_LONG:
-							case MYSQL_TYPE_TINY:
-							case MYSQL_TYPE_SHORT:
-								map_entry_val->object = ctr_build_number_from_float((double)*(int*)rbuffers[i]);
+								map_entry_val->object = ctr_build_number_from_float((double)*(int32_t*)rbuffers[i]);
 								break;
 							case MYSQL_TYPE_LONGLONG:
 								tmpbuf = ctr_heap_allocate(40);
-								sprintf(tmpbuf, "%lld", *((unsigned long long*)rbuffers[i]));
+								sprintf(tmpbuf, "%lld", *((long long*)rbuffers[i]));
 								ctr_argument a;
 								a.object = ctr_build_string_from_cstring(tmpbuf);
 								a.next = NULL;
@@ -483,7 +537,6 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 								ctr_heap_free(tmpbuf);
 								break;
 							case MYSQL_TYPE_DOUBLE:
-							case MYSQL_TYPE_FLOAT:
 								map_entry_val->object = ctr_build_number_from_float(*(double*)rbuffers[i]);
 								break;
 							case MYSQL_TYPE_DECIMAL:
@@ -562,7 +615,7 @@ ctr_object* ctr_mariadb_query_fetch(ctr_object* myself, ctr_argument* argumentLi
 ctr_object* ctr_mariadb_query_close(ctr_object* myself, ctr_argument* argumentList) {
 	MYSQL_STMT* prepared_statement;
 	ctr_object* ok = CtrStdBoolFalse;
-	if (myself->value.rvalue->ptr) {
+	if (ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB_STM) && myself->value.rvalue->ptr) {
 		prepared_statement = (MYSQL_STMT*) myself->value.rvalue->ptr;
 		ok = ctr_build_bool( ( ( (int) mysql_stmt_close(prepared_statement) ) == 0 ) );
 		if (ok == CtrStdBoolTrue) {
@@ -588,7 +641,7 @@ ctr_object* ctr_mariadb_query_set(ctr_object* myself, ctr_argument* argumentList
 
 ctr_object* ctr_mariadb_close(ctr_object* myself, ctr_argument* argumentList) {
 	MYSQL *conn;
-	if (myself->value.rvalue->ptr) {
+	if (ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB) && myself->value.rvalue->ptr) {
 		conn = (MYSQL*) myself->value.rvalue->ptr;
 		mysql_close(conn);
 		myself->value.rvalue->ptr = NULL;
@@ -603,7 +656,7 @@ ctr_object* ctr_mariadb_close(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_mariadb_commit(ctr_object* myself, ctr_argument* argumentList) {
 	MYSQL *conn;
-	if (myself->value.rvalue->ptr) {
+	if (ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB) && myself->value.rvalue->ptr) {
 		conn = (MYSQL*) myself->value.rvalue->ptr;
 		if (mysql_commit(conn) != 0) {
 			ctr_error("Transaction Failed", 0);
@@ -615,7 +668,7 @@ ctr_object* ctr_mariadb_commit(ctr_object* myself, ctr_argument* argumentList) {
 
 ctr_object* ctr_mariadb_rollback(ctr_object* myself, ctr_argument* argumentList) {
 	MYSQL *conn;
-	if (myself->value.rvalue->ptr) {
+	if (ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB) && myself->value.rvalue->ptr) {
 		conn = (MYSQL*) myself->value.rvalue->ptr;
 		if (mysql_rollback(conn) != 0) {
 			ctr_error("Rollback Failed", 0);

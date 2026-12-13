@@ -315,7 +315,8 @@ ctr_object* ctr_blob_new_set_type(ctr_object* myself, ctr_argument* argumentList
 		buffer->destructor = &ctr_blob_destructor;
 		buffer->ptr = ctr_internal_ffi_convert_value(type, argumentList->object);
 	} else {
-		buffer = NULL;
+		ctr_error_text("Unable to map FFI type.");
+		return CtrStdNil;
 	}
 	instance->value.rvalue = buffer;
 	instance->info.sticky = 1;
@@ -434,6 +435,9 @@ ffi_type* ctr_internal_ffi_map_type_obj(ctr_object* obj) {
 		result = ctr_internal_ffi_map_type(description);
 		ctr_heap_free(description);
 	} else {
+		/* only a struct type made by Blob struct: */
+		if (obj->info.type != CTR_OBJECT_TYPE_OTEX || obj->value.rvalue == NULL
+			|| obj->value.rvalue->type != CTR_OBJECT_RESOURCE_FFI_STRUCT) return NULL;
 		result = obj->value.rvalue->ptr;
 	}
 	return result;
@@ -450,6 +454,7 @@ ctr_object* ctr_blob_new_struct(ctr_object* myself, ctr_argument* argumentList) 
 	instance->link = myself;
 	ctr_resource* buffer = ctr_heap_allocate(sizeof(ctr_resource));
 	buffer->destructor = &ctr_blob_destructor;
+	buffer->type = CTR_OBJECT_RESOURCE_FFI_STRUCT;
 	ffi_type* cstruct = ctr_heap_allocate(sizeof(ffi_type));
 	cstruct->type = FFI_TYPE_STRUCT;
 	cstruct->alignment = 0;
@@ -461,6 +466,14 @@ ctr_object* ctr_blob_new_struct(ctr_object* myself, ctr_argument* argumentList) 
 		int i;
 		for (i = 0; i < nargs; i++) {
 			cstruct->elements[i] = ctr_internal_ffi_map_type_obj(*(arr->value.avalue->elements + arr->value.avalue->tail + i));
+			if (!cstruct->elements[i]) {
+				ctr_heap_free(cstruct->elements);
+				ctr_heap_free(cstruct);
+				ctr_heap_free(buffer);
+				instance->value.rvalue = NULL;
+				ctr_error_text("Unable to map struct field type.");
+				return CtrStdNil;
+			}
 		}
 		cstruct->elements[i] = NULL;
 	}
@@ -621,6 +634,9 @@ ctr_object* ctr_ffi_respond_to_and_and_and(ctr_object* myself, ctr_argument* arg
 	if (!ff) {
 		return ctr_error("Unable to find FFI property.", 0);
 	}
+	if (ff->nargs != 3) {
+		return ctr_error("Wrong number of parameters for FFI.", 0);
+	}
 	void* values[3];
 	values[0] = ctr_internal_ffi_convert_value(ff->args[0], argumentList->next->object);
 	values[1] = ctr_internal_ffi_convert_value(ff->args[1], argumentList->next->next->object);
@@ -642,7 +658,10 @@ ctr_object* ctr_ffi_respond_to_and_and(ctr_object* myself, ctr_argument* argumen
 	if (!ff) {
 		return ctr_error("Unable to find FFI property.", 0);
 	}
-	void* values[20];
+	if (ff->nargs != 2) {
+		return ctr_error("Wrong number of parameters for FFI.", 0);
+	}
+	void* values[2];
 	values[0] = ctr_internal_ffi_convert_value(ff->args[0], argumentList->next->object);
 	values[1] = ctr_internal_ffi_convert_value(ff->args[1], argumentList->next->next->object);
 	return_value = ctr_internal_ffi_convert_value(ff->rtype, NULL);
@@ -674,6 +693,9 @@ ctr_object* ctr_ffi_respond_to_and(ctr_object* myself, ctr_argument* argumentLis
 			values[i] = ctr_internal_ffi_convert_value(ff->args[i], *(arr->value.avalue->elements + arr->value.avalue->tail + i));
 		}
 	} else {
+		if (ff->nargs != 1) {
+			return ctr_error("Wrong number of parameters for FFI.", 0);
+		}
 		values[0] = ctr_internal_ffi_convert_value(ff->args[0], argumentList->next->object);
 	}
 	return_value = ctr_internal_ffi_convert_value(ff->rtype, NULL);
@@ -700,6 +722,9 @@ ctr_object* ctr_ffi_respond_to(ctr_object* myself, ctr_argument* argumentList) {
 	CtrFFI* ff = ctr_internal_ffi_get(myself, argumentList->object);
 	if (!ff) {
 		return ctr_error("Unable to find FFI property.", 0);
+	}
+	if (ff->nargs != 0) {
+		return ctr_error("Wrong number of parameters for FFI.", 0);
 	}
 	return_value = ctr_internal_ffi_convert_value(ff->rtype, NULL);
 	ffi_call(ff->cif, ff->symbol, return_value, NULL);
@@ -761,7 +786,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 			ff->handle = CtrPreviousFFIEntry->handle;
 		} else {
 			ctr_error("No FFI handle", 0);
-			return;
+			goto fail;
 		}
 	} else {
 		library_path = ctr_heap_allocate_cstring(ctr_internal_cast2string(arg1));
@@ -770,7 +795,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 		ctr_heap_free(library_path);
 		if ( !ff->handle ) {
 			ctr_error(dlerror(),0);
-			return;
+			goto fail;
 		}
 		} else {
 			ctr_heap_free(library_path);
@@ -782,7 +807,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 			ff->symbol = CtrPreviousFFIEntry->symbol;
 		} else {
 			ctr_error("No FFI symbol", 0);
-			return;
+			goto fail;
 		}
 	} else {
 		symbol_name = ctr_heap_allocate_cstring(ctr_internal_cast2string(arg2));
@@ -794,27 +819,27 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 			ctr_heap_free(symbol_name);
 			if (!ff->symbol) {
 				ctr_error(dlerror(),0);
-				return;
+				goto fail;
 			}
 		}
 	}
 	// Build the argument list
 	if (arg3->link != CtrStdArray) {
 		ctr_error("No FFI arguments", 0);
-		return;
+		goto fail;
 	}
 	// Load the number of arguments
 	ff->nargs = arg3->value.avalue->head - arg3->value.avalue->tail;
 	//No more than 20 arguments are supported for an FFI binding
 	if (ff->nargs > 20) {
 		ctr_error("FFI: up to 20 arguments supported per call.", 0);
-		return;
+		goto fail;
 	}
 	for(int i = 0; i<ff->nargs; i++) {
 		ff->args[i] = ctr_internal_ffi_map_type_obj(*(arg3->value.avalue->elements + arg3->value.avalue->tail + i));
 		if (!ff->args[i]) {
 			ctr_error("Unable to map argument type.", 0);
-			return;
+			goto fail;
 		}
 		
 	}
@@ -826,7 +851,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 	
 	if (!ff->rtype) {
 		ctr_error("Invalid FFI return type.",0);
-		return;
+		goto fail;
 	}
 	ffi_status ok;
 	if (arg7) {
@@ -836,7 +861,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 	}
 	if (ok != FFI_OK) {
 		ctr_error("Invalid FFI function signature",0);
-		return;
+		goto fail;
 	}
 	// Create the owner object in the world
 	if (arg5 == CtrStdNil) {
@@ -844,7 +869,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 			ff->owner = CtrPreviousFFIEntry->owner;
 		} else {
 			ctr_error("No FFI bridge object",0);
-			return;
+			goto fail;
 		}
 	} else {
 		ff->owner = ctr_internal_create_object(CTR_OBJECT_TYPE_OTOBJECT);
@@ -859,7 +884,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 	// Create the message bridge
 	if (arg6 == CtrStdNil) {
 		ctr_error("FFI: no message mapping",0);
-		return;
+		goto fail;
 	}
 	resource = ctr_heap_allocate(sizeof(ctr_resource));
 	resource->ptr = ff;
@@ -878,6 +903,13 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 	ctr_heap_free(ffi_property_name);
 	// Succesfully created FFI bridge, store this bridge in cache
 	CtrPreviousFFIEntry = ff;
+	return;
+	fail:
+	/* a failed binding: free what was allocated, close the library if it
+	 * was opened for this binding (not when shared with the previous one) */
+	if (ff->handle && arg1 != CtrStdNil) dlclose(ff->handle);
+	ctr_heap_free(ff->cif);
+	ctr_heap_free(ff);
 }
 
 /**
@@ -894,19 +926,33 @@ ctr_object* ctr_blob_frombase64_set(ctr_object* myself, ctr_argument* argumentLi
 	ctr_object* str;
 	ctr_object* answer;
 	ctr_resource* rbuffer;
+	char* exact;
 	str = ctr_internal_cast2string(argumentList->object);
 	inlen = str->value.svalue->vlen;
-	if (inlen==0) return ctr_build_empty_string();
-	in = ctr_heap_allocate_cstring(str);
-	outlen = BASE64_DECODE_OUT_SIZE(inlen);
-	out = ctr_heap_allocate(outlen);
-	outlen = base64_decode(in, inlen, (unsigned char*) out);
+	if (inlen==0) {
+		exact = ctr_heap_allocate(0); /* empty input: empty blob (like Blob new: 0) */
+	} else {
+		in = ctr_heap_allocate_cstring(str);
+		outlen = BASE64_DECODE_OUT_SIZE(inlen);
+		out = ctr_heap_allocate(outlen);
+		outlen = base64_decode(in, inlen, (unsigned char*) out);
+		ctr_heap_free(in);
+		if (outlen == 0) {
+			ctr_heap_free(out);
+			ctr_error_text("Invalid base64 input.");
+			return CtrStdNil;
+		}
+		// the blob length is the size of its memory block: allocate the
+		// decoded size exactly (the estimate above can be 1 or 2 bytes larger)
+		exact = ctr_heap_allocate(outlen);
+		memcpy(exact, out, outlen);
+		ctr_heap_free(out);
+	}
 	answer = ctr_blob_new(CtrDataBlob, NULL);
 	rbuffer = answer->value.rvalue;
-	rbuffer->ptr = out;
+	rbuffer->ptr = exact;
 	rbuffer->destructor = &ctr_blob_destructor;
 	answer->info.sticky = 1; //@todo check if this is really needed
-	ctr_heap_free(in);
 	return answer;
 }
 

@@ -70,6 +70,8 @@ ctr_object* ctr_file_read(ctr_object* myself, ctr_argument* argumentList) {
 	fseek(f, 0, SEEK_END);
 	fileLen=ftell(f);
 	if (fileLen == -1) {
+		error_code = errno;
+		fclose(f);
 		ctr_error( CTR_ERR_OPEN, error_code );
 		return CtrStdNil;
 	}
@@ -101,14 +103,10 @@ ctr_object* ctr_file_write(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* str = ctr_internal_cast2string(argumentList->object);
 	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0 );
 	FILE* f;
-	ctr_size vlen;
 	char* pathString;
 	int error_code;
 	if (path == NULL) return CtrStdNil;
-	vlen = path->value.svalue->vlen;
-	pathString = ctr_heap_allocate(vlen + 1);
-	memcpy(pathString, path->value.svalue->value, vlen);
-	memcpy(pathString+vlen,"\0",1);
+	pathString = ctr_heap_allocate_cstring( path );
 	f = fopen(pathString, "wb+");
 	error_code = errno;
 	ctr_heap_free( pathString );
@@ -116,8 +114,19 @@ ctr_object* ctr_file_write(ctr_object* myself, ctr_argument* argumentList) {
 		CtrStdFlow = ctr_error( CTR_ERR_OPEN, error_code );
 		return CtrStdNil;
 	}
-	fwrite(str->value.svalue->value, sizeof(char), str->value.svalue->vlen, f);
-	fclose(f);
+	// a short write (like a full disk) would silently give a truncated file;
+	// fwrite buffers, so the error may only show up in fclose
+	size_t n = fwrite(str->value.svalue->value, sizeof(char), str->value.svalue->vlen, f);
+	int failed = (n != str->value.svalue->vlen);
+	error_code = errno;
+	if (fclose(f) != 0 && !failed) {
+		failed = 1;
+		error_code = errno;
+	}
+	if (failed) {
+		CtrStdFlow = ctr_error( "Unable to write: %s.", error_code );
+		return CtrStdNil;
+	}
 	return myself;
 }
 
@@ -170,8 +179,19 @@ ctr_object* ctr_file_append(ctr_object* myself, ctr_argument* argumentList) {
 		CtrStdFlow = ctr_error( CTR_ERR_OPEN, error_code );
 		return CtrStdNil;
 	}
-	fwrite(str->value.svalue->value, sizeof(char), str->value.svalue->vlen, f);
-	fclose(f);
+	// a short write (like a full disk) would silently give a truncated file;
+	// fwrite buffers, so the error may only show up in fclose
+	size_t n = fwrite(str->value.svalue->value, sizeof(char), str->value.svalue->vlen, f);
+	int failed = (n != str->value.svalue->vlen);
+	error_code = errno;
+	if (fclose(f) != 0 && !failed) {
+		failed = 1;
+		error_code = errno;
+	}
+	if (failed) {
+		CtrStdFlow = ctr_error( "Unable to write: %s.", error_code );
+		return CtrStdNil;
+	}
 	return myself;
 }
 
@@ -184,16 +204,12 @@ ctr_object* ctr_file_append(ctr_object* myself, ctr_argument* argumentList) {
 ctr_object* ctr_file_exists(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
 	char* pathString;
-	FILE* f;
+	struct stat st;
 	int exists;
 	if (path == NULL) return CtrStdBoolFalse;
 	pathString = ctr_heap_allocate_cstring( path );
-	f = fopen(pathString, "r");
+	exists = (stat(pathString, &st) == 0);
 	ctr_heap_free( pathString );
-	exists = (f != NULL );
-	if (f) {
-		fclose(f);
-	}
 	return ctr_build_bool(exists);
 }
 
@@ -227,22 +243,14 @@ ctr_object* ctr_file_delete(ctr_object* myself, ctr_argument* argumentList) {
 ctr_object* ctr_file_size(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
 	char* pathString;
-	FILE* f;
-	int prev, sz;
+	struct stat st;
+	int r;
 	if (path == NULL) return ctr_build_number_from_float(0);
 	pathString = ctr_heap_allocate_cstring( path );
-	f = fopen(pathString, "r");
+	r = stat(pathString, &st);
 	ctr_heap_free( pathString );
-	if (f == NULL) return ctr_build_number_from_float(0);
-	prev = ftell(f);
-	fseek(f, 0L, SEEK_END);
-	sz=ftell(f);
-	if (sz == -1) return CtrStdNil;
-	fseek(f,prev,SEEK_SET);
-	if (f) {
-		fclose(f);
-	}
-	return ctr_build_number_from_float( (ctr_number) sz );
+	if (r != 0) return ctr_build_number_from_float(0);
+	return ctr_build_number_from_float( (ctr_number) st.st_size );
 }
 
 /**
@@ -265,7 +273,6 @@ ctr_object* ctr_file_list(ctr_object* myself, ctr_argument* argumentList) {
 	DIR* d;
 	struct dirent* entry;
 	char* pathValue;
-	char  pathBuf[PATH_MAX + 1];
 	char* fullPath;
 	ctr_object* fileList;
 	ctr_object* fileListItem;
@@ -302,9 +309,9 @@ ctr_object* ctr_file_list(ctr_object* myself, ctr_argument* argumentList) {
 		if (snprintf(fullPath, pathSizeNeeded + 1, "%s%s%s", pathValue, CTR_DIRSEP, entry->d_name) != pathSizeNeeded ) {
 			ctr_print_error("Assert failed: fullPath has invalid length.", 1);
 		}
-		if (realpath( fullPath, pathBuf )) {
+		/* lstat on the entry itself (not realpath), so symlinks, also broken ones, are reported as links */
 		/* lstat is slow, but we have no choice, there is no other way to keep this portable */
-		lstat(pathBuf, &st);
+		if (lstat(fullPath, &st) == 0) {
 		if (S_ISREG(st.st_mode))
 			putArgumentList->object = ctr_build_string_from_cstring( CTR_MSG_DSC_FILE );
 		else if (S_ISDIR(st.st_mode))
@@ -600,6 +607,7 @@ ctr_object* ctr_file_lock_generic(ctr_object* myself, ctr_argument* argumentList
 	ctr_object* fdObj;
 	ctr_object* fdObjKey;
 	pathObj = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
+	if (pathObj == NULL) return CtrStdBoolFalse;
 	path = ctr_heap_allocate_cstring( pathObj );
 	fdObjKey = ctr_build_string_from_cstring("fileDescriptor");
 	fdObj = ctr_internal_object_find_property(
@@ -609,6 +617,10 @@ ctr_object* ctr_file_lock_generic(ctr_object* myself, ctr_argument* argumentList
 	);
 	if (fdObj == NULL) {
 		fd = open( path, O_CREAT, 0600 );
+		if (fd == -1) {
+			ctr_heap_free( path );
+			return CtrStdBoolFalse;
+		}
 		fdObj = ctr_build_number_from_float( (ctr_size) fd );
 		ctr_internal_object_set_property(
 			myself, fdObjKey, fdObj, CTR_CATEGORY_PRIVATE_PROPERTY
@@ -617,13 +629,11 @@ ctr_object* ctr_file_lock_generic(ctr_object* myself, ctr_argument* argumentList
 		fd = (int) fdObj->value.nvalue;
 	}
 	b = flock( fd, lock );
-	if (b != 0) {
+	if (b != 0 || (lock & LOCK_UN)) {
 		close(fd);
-		answer = ctr_build_bool(0);
 		ctr_internal_object_delete_property( myself, fdObjKey, CTR_CATEGORY_PRIVATE_PROPERTY );
-	} else {
-		answer = ctr_build_bool(1);
 	}
+	answer = ctr_build_bool(b == 0);
 	ctr_heap_free( path );
 	return answer;
 }

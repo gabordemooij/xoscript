@@ -51,6 +51,19 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 			NULL
 		);
 		if (rc < 0) {
+			// only "no match" ends the loop normally, any other code (like the
+			// match limit) is an error, not a silently half-processed result
+			if (rc != PCRE2_ERROR_NOMATCH) {
+				PCRE2_UCHAR msg[120];
+				char err[200];
+				pcre2_get_error_message(rc, msg, sizeof(msg));
+				snprintf(err, sizeof(err), "PCRE2 match failed: %s.", (char*) msg);
+				ctr_error(err, 0);
+				ctr_heap_free(output);
+				pcre2_match_data_free(match);
+				pcre2_code_free(re);
+				return NULL;
+			}
 			size_t rest = subject_len - offset;
 			if (outlen + rest + 1 > outcap) {
 				outcap = outlen + rest + 1;
@@ -72,7 +85,21 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 			memcpy(output + outlen, subject + offset, chunk);
 			outlen += chunk;
 		}
-		if (start == end) break; // otherwise infinite loop with things like (.*)
+		// empty match (like x* or (.*) at the end): no callback, copy one (UTF-8)
+		// character and continue after it (otherwise infinite loop with (.*))
+		if (start == end) {
+			if (start >= subject_len) break;
+			size_t cl = ctr_utf8size(subject[start]);
+			if (start + cl > subject_len) cl = subject_len - start;
+			if (outlen + cl >= outcap) {
+				outcap = outlen + cl + 128;
+				output = ctr_heap_reallocate(output, outcap);
+			}
+			memcpy(output + outlen, subject + start, cl);
+			outlen += cl;
+			offset = start + cl;
+			continue;
+		}
 		const char *mstr = subject + start;
 		size_t mlen = end - start;
 		char *replacement;
@@ -85,7 +112,7 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 		uint32_t cnt;
 		pcre2_pattern_info(re, PCRE2_INFO_CAPTURECOUNT, (void*) &cnt);
 		ctr_object** subgroups_to_clean;
-		subgroups_to_clean = ctr_heap_allocate((cnt + 1) * sizeof(ctr_object));
+		subgroups_to_clean = ctr_heap_allocate((cnt + 1) * sizeof(ctr_object*));
 		for (int j = 0; j<=cnt; j++) {
 			PCRE2_SIZE l;
 			int q = pcre2_substring_length_bynumber(match, j, &l);
@@ -121,6 +148,7 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 		}
 		ctr_heap_free(subgroups_to_clean);
 		matchobj->info.sticky = 0;
+		matches->info.sticky = 0;
 		if (result->info.type != CTR_OBJECT_TYPE_OTSTRING) {
 			result = ctr_build_empty_string();
 		}

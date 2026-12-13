@@ -1,4 +1,4 @@
-#ifdef NetBSD
+#if defined(NetBSD) || defined(__OpenBSD__)
 #include <mysql/mysql.h>
 #else
 #include <mariadb/mysql.h>

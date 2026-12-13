@@ -89,14 +89,19 @@ int main(int argc, char* argv[]) {
 	ctr_init();
 	//Command line options
 	ctr_cli_read_args(argc, argv);
-	prg = ctr_internal_readf(ctr_mode_input_file, &program_text_size);
 	//Advanced parameters - environment
 	char* env_param_citrine_memory_limit_mb   = getenv("CITRINE_MEMORY_LIMIT_MB");   // - memory limit in MB
 	char* env_param_citrine_memory_mode       = getenv("CITRINE_MEMORY_MODE");       // - GC mode
 	char* env_param_citrine_memory_profile    = getenv("CITRINE_MEMORY_PROFILE");    // - for memtesting
 	if (env_param_citrine_memory_profile) ctr_mode_memory_profiler = atoi(env_param_citrine_memory_profile);
-	if (env_param_citrine_memory_limit_mb)   ctr_gc_memlimit = atoi(env_param_citrine_memory_limit_mb) * 1000000;
+	if (env_param_citrine_memory_limit_mb) {
+		// 64-bit multiplication: atoi(...) * 1000000 overflows int from 2148 MB on
+		long mb = atol(env_param_citrine_memory_limit_mb);
+		if (mb > 0) ctr_gc_memlimit = (uint64_t) mb * 1000000ULL;
+	}
 	if (env_param_citrine_memory_mode)       ctr_gc_mode = atoi(env_param_citrine_memory_mode);
+	// read the program after the memory limit has been set, so a larger limit also applies to big programs
+	prg = ctr_internal_readf(ctr_mode_input_file, &program_text_size);
 	ctr_heap_init();
 	program = ctr_cparse_parse(prg, ctr_mode_input_file);
 	if (program == NULL) {

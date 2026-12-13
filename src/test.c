@@ -132,6 +132,19 @@ void ctr_coretest_memory(void) {
 }
 
 /**
+ * UTF-8 tests
+ */
+void ctr_coretest_utf8(void) {
+	/* utf8 must take over the new length after sanitizing; strings are always
+	 * sanitized when built, so put invalid bytes in directly: a E2 ( b */
+	ctr_object* s = ctr_build_string("xxxx", 4);
+	memcpy(s->value.svalue->value, "a\xE2(b", 4);
+	ctr_string_utf8san(s, NULL);
+	ctr_test(s->value.svalue->vlen == 3);
+	ctr_test(memcmp(s->value.svalue->value, "a?b", 3) == 0);
+}
+
+/**
  * Run Core tests.
  */
 void ctr_coretest(void) {
@@ -139,6 +152,7 @@ void ctr_coretest(void) {
 	ctr_coretest_tokens();
 	ctr_coretest_parser();
 	ctr_coretest_memory();
+	ctr_coretest_utf8();
 	exit(0);
 }
 

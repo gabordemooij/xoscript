@@ -79,6 +79,8 @@ unsigned int base64_decode(const char *in, unsigned int inlen, unsigned char *ou
 		unsigned char sextet[4];
 		for (int k = 0; k < 4; ++k) {
 			if (in[i + k] == BASE64_PAD) {
+				// padding only at the end: in the last group, position 3 and 4
+				if (i + 4 != inlen || k < 2) return 0;
 				sextet[k] = 0;
 			} else {
 				unsigned char v = base64de[(unsigned char)in[i + k]];
@@ -86,6 +88,7 @@ unsigned int base64_decode(const char *in, unsigned int inlen, unsigned char *ou
 				sextet[k] = v;
 			}
 		}
+		if (in[i + 2] == BASE64_PAD && in[i + 3] != BASE64_PAD) return 0; // "x=" followed by data
 		out[j++] = (sextet[0] << 2) | (sextet[1] >> 4);
 		if (in[i + 2] != BASE64_PAD) {
 			out[j++] = ((sextet[1] & 0xF) << 4) | (sextet[2] >> 2);

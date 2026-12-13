@@ -20,6 +20,11 @@ size_t     maxNumberOfMemBlocks = 0;
 
 /**
  * Wrapper for calloc to allow byte-wise alignment.
+ *
+ * Note: ALLOCALIGN aligns the block itself, the pointer handed out by
+ * ctr_heap_allocate lies sizeof(size_t) bytes further (after the size
+ * header), so it is only aligned to sizeof(size_t). On x86 this does not
+ * matter (malloc already gives 16 byte alignment).
  */
 static inline void* aligned_calloc( size_t i, size_t s ) {
 	#ifndef ALLOCALIGN
@@ -72,6 +77,11 @@ void* ctr_heap_allocate( size_t size ) {
 	void* slice_of_memory;
 	size_t* block_width;
 	size_t q = sizeof( size_t );
+	/* size + q would wrap around and give a tiny block */
+	if (size > SIZE_MAX - q) {
+		printf( CTR_MERR_OOM, (unsigned long) size );
+		exit(1);
+	}
 	size += q;
 	/* Check whether we can afford to allocate this much */
 	ctr_gc_alloc += size;
@@ -215,11 +225,12 @@ void ctr_heap_free_rest(void) {
 	memBlocks = NULL;
 	numberOfMemBlocks = 0;
 	maxNumberOfMemBlocks = 0;
-	for(int i=0; i<ctr_recycled_object_index; i++) {
+	for(size_t i=0; i<ctr_recycled_object_index; i++) {
 		ctr_heap_free(ctr_recycled_objects[i]->methods);
 		ctr_heap_free(ctr_recycled_objects[i]->properties);
 		ctr_heap_free(ctr_recycled_objects[i]);
 	}
+	ctr_recycled_object_index = 0;
 }
 
 /**
@@ -234,7 +245,7 @@ int ctr_heap_is_tracked(void* ptr) {
 	if (ptr == NULL) return 0;
 	if (!tracked_objects) return 0;
 	for ( int i = 0; i < numberOfMemBlocks; i ++) {
-		if (ptr >= memBlocks[i].space && (char*) ptr <= (char*) memBlocks[i].space + memBlocks[i].size ) {
+		if (ptr >= memBlocks[i].space && (char*) ptr < (char*) memBlocks[i].space + memBlocks[i].size ) {
 			return 1;
 		}
 	}
@@ -283,9 +294,6 @@ size_t ctr_heap_size( void* ptr ) {
 	size_t q = sizeof( size_t );
 	/* find the correct size of this memory block and move pointer back */
 	ptr = (void*) ((char*) ptr - q);
-	if (ptr == NULL) {
-		ctr_print_error("[Error] Unable to access memory block.", 1);
-	}
 	block_width = (size_t*) ptr;
 	return *(block_width) - sizeof(size_t);
 }
@@ -305,6 +313,11 @@ void* ctr_heap_reallocate(void* oldptr, size_t size ) {
 	if (oldptr == NULL) return NULL;
 	/* correct the required size new block to include block width */
 	size_t q = sizeof( size_t );
+	/* size + q would wrap around and give a tiny block */
+	if (size > SIZE_MAX - q) {
+		printf( CTR_MERR_OOM, (unsigned long) size );
+		exit(1);
+	}
 	size += q;
 	/* move the pointer back to begin of block */
 	oldptr = (void*) ((char*) oldptr - q);
@@ -333,6 +346,7 @@ void* ctr_heap_reallocate(void* oldptr, size_t size ) {
 		exit(1);
 	}
 	memcpy( nptr, oldptr, old_size );
+	if (ctr_gc_clean_free) memset(oldptr, 0, old_size); /* like ctr_heap_free */
 	if (oldptr != NULL) free(oldptr);
 	
 	/* store the size of the new block at the beginning */

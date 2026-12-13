@@ -201,8 +201,13 @@ ctr_object* ctr_server_base64decode_set(ctr_object* myself, ctr_argument* argume
 	outlen = BASE64_DECODE_OUT_SIZE(inlen);
 	out = ctr_heap_allocate(outlen);
 	outlen = base64_decode(in, inlen, (unsigned char*) out);
-	answer = ctr_build_string(out, outlen);
 	ctr_heap_free(in);
+	if (outlen == 0) {
+		ctr_heap_free(out);
+		ctr_error_text("Invalid base64 input.");
+		return CtrStdNil;
+	}
+	answer = ctr_build_string(out, outlen);
 	ctr_heap_free(out);
 	return answer;
 }

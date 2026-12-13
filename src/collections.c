@@ -171,6 +171,7 @@ ctr_object* ctr_array_join(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_size i;
 	char* result = NULL;
 	ctr_size len = 0;
+	ctr_size cap = 0;
 	ctr_size pos;
 	ctr_object* o;
 	ctr_object* str;
@@ -185,10 +186,15 @@ ctr_object* ctr_array_join(ctr_object* myself, ctr_argument* argumentList) {
 		pos = len;
 		if (i == myself->value.avalue->tail) {
 			len = str->value.svalue->vlen;
-			result = ctr_heap_allocate(sizeof(char)*len);
+			cap = len < 64 ? 64 : len;
+			result = ctr_heap_allocate(cap);
 		} else {
 			len += str->value.svalue->vlen + glen;
-			result = ctr_heap_reallocate(result, sizeof(char)*len );
+			if (len > cap) {
+				/* grow geometrically, an exact realloc per element is O(n^2) */
+				cap = (len > cap * 2) ? len : cap * 2;
+				result = ctr_heap_reallocate(result, cap);
+			}
 			memcpy(result+pos, glue->value.svalue->value, glen);
 			pos += glen;
 		}
@@ -521,12 +527,19 @@ int ctr_sort_cmp(const void * a, const void * b) {
 	numResult = ctr_internal_cast2number(result);
 	ctr_heap_free( arg1 );
 	ctr_heap_free( arg2 );
-	return (int) numResult->value.nvalue;
+	/* normalise to -1/0/1, a cast to int would turn differences below 1 into 0 (equal) */
+	double v = numResult->value.nvalue;
+	return (v > 0) - (v < 0);
 }
 
 /**
  * @def
  * [ List ] sort: [ Block ]
+ *
+ * The block receives two elements a and b and must return a number:
+ * negative if a comes before b, 0 if equal, positive if a comes after b,
+ * for instance { :a :b <- a - b. }. A block that returns a boolean
+ * (like a > b) does not meet this contract, the order is then undefined.
  *
  * @test520
  */
@@ -536,9 +549,16 @@ ctr_object* ctr_array_sort(ctr_object* myself, ctr_argument* argumentList) {
 		CtrStdFlow = ctr_error( CTR_ERR_EXP_BLK, 0 );
 		return myself;
 	}
+	/* @todo replace qsort by an embedded sort (bubble sort), so the outcome
+	 * (and the number of block calls) is the same on every platform */
+	/* save the globals, a sort: inside the sort block would overwrite them */
+	ctr_object* prev_sorter = temp_sorter;
+	ctr_object* prev_self = temp_self;
 	temp_sorter = sorter;
 	temp_self = myself;
 	qsort((myself->value.avalue->elements+myself->value.avalue->tail), myself->value.avalue->head-myself->value.avalue->tail, sizeof(ctr_object*), ctr_sort_cmp);
+	temp_sorter = prev_sorter;
+	temp_self = prev_self;
 	return myself;
 }
 
@@ -555,6 +575,7 @@ ctr_object* ctr_array_to_string( ctr_object* myself, ctr_argument* argumentList 
 	static uint8_t call_depth = 0;
 	call_depth++;
 	if (call_depth>99) {
+		call_depth--;
 		CtrStdFlow = ctr_error( CTR_ERR_NESTING, 0 );
 		return ctr_build_empty_string();
 	}
@@ -885,6 +906,7 @@ ctr_object* ctr_map_to_string( ctr_object* myself, ctr_argument* argumentList) {
 	static uint8_t call_depth = 0;
 	call_depth++;
 	if (call_depth>99) {
+		call_depth--;
 		CtrStdFlow = ctr_error( CTR_ERR_NESTING, 0 );
 		return ctr_build_empty_string();
 	}

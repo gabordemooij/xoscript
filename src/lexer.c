@@ -259,11 +259,9 @@ int ctr_clex_tok(void) {
 		return CTR_TOKEN_NUMBER;
 	}
 	while( !ctr_clex_is_delimiter( ctr_code ) && ctr_code!=ctr_eofcode ) {
+		/* # always starts a comment, also directly after a name (abc#note) */
+		if (c == '#') break;
 		ctr_clex_buffer[i] = c;
-		if (c == '#' && i > 0) {
-			i = 0;
-			ctr_clex_tokvlen = 0;
-		}
 		ctr_clex_tokvlen++;
 		i++;
 		if (i >= ctr_clex_bflmt) {
