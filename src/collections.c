@@ -284,7 +284,7 @@ ctr_object* ctr_array_put(ctr_object* myself, ctr_argument* argumentList) {
 	}
 	head = (ctr_size) myself->value.avalue->head;
 	tail = (ctr_size) myself->value.avalue->tail;
-	putIndexNumber = (ctr_size) putIndex->value.nvalue;
+	putIndexNumber = (ctr_size) putIndex->value.nvalue + tail;
 	if (head <= putIndexNumber) {
 		ctr_size j;
 		for(j = head; j <= putIndexNumber; j++) {
@@ -295,13 +295,6 @@ ctr_object* ctr_array_put(ctr_object* myself, ctr_argument* argumentList) {
 			ctr_heap_free( argument );
 		}
 		myself->value.avalue->head = putIndexNumber + 1;
-	}
-	if (putIndexNumber < tail) {
-		ctr_size j;
-		for(j = tail; j > putIndexNumber; j--) {
-			*(myself->value.avalue->elements + j) = CtrStdNil;
-		}
-		myself->value.avalue->tail = putIndexNumber;
 	}
 	*(myself->value.avalue->elements + putIndexNumber) = putValue;
 	return myself;
@@ -440,23 +433,15 @@ ctr_object* ctr_array_add(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_size i;
 	for(i = myself->value.avalue->tail; i<myself->value.avalue->head; i++) {
 		ctr_argument* pushArg = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
-		ctr_argument* elnumArg = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
-		ctr_object* elnum = ctr_build_number_from_float((ctr_number) i);
-		elnumArg->object = elnum;
-		pushArg->object = ctr_array_get(myself, elnumArg);
+		pushArg->object = *(myself->value.avalue->elements + i);
 		ctr_array_push(newArray, pushArg);
-		ctr_heap_free( elnumArg );
 		ctr_heap_free( pushArg );
 	}
 	if (otherArray->info.type == CTR_OBJECT_TYPE_OTARRAY) {
 		for(i = otherArray->value.avalue->tail; i<otherArray->value.avalue->head; i++) {
 			ctr_argument* pushArg = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
-			ctr_argument* elnumArg = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
-			ctr_object* elnum = ctr_build_number_from_float((ctr_number) i);
-			elnumArg->object = elnum;
-			pushArg->object = ctr_array_get(otherArray, elnumArg);
+			pushArg->object = *(otherArray->value.avalue->elements + i);
 			ctr_array_push(newArray, pushArg);
-			ctr_heap_free( elnumArg );
 			ctr_heap_free( pushArg );
 		}
 	}
@@ -479,7 +464,7 @@ ctr_object* ctr_array_combine(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_argument* value = ctr_heap_allocate( sizeof( ctr_argument ) );
 	ctr_argument* index = ctr_heap_allocate( sizeof( ctr_argument ) );
 	for(i = myself->value.avalue->tail; i<myself->value.avalue->head; i++) {
-			index->object = ctr_build_number_from_float((ctr_number) i + 0);
+			index->object = ctr_build_number_from_float((ctr_number) (i - myself->value.avalue->tail));
 			key->object = ctr_array_get( myself, index );
 			value->object = ctr_array_get( argumentList->object, index );
 			if (value->object == CtrStdNil) continue;
@@ -502,14 +487,11 @@ ctr_object* ctr_array_copy(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_size i = 0;
 	ctr_object* copy = ctr_array_new( CtrStdArray, argumentList );
 	ctr_argument* arg = ctr_heap_allocate(sizeof(ctr_argument));
-	ctr_argument* index   = ctr_heap_allocate( sizeof( ctr_argument ) );
 	for(i = myself->value.avalue->tail; i<myself->value.avalue->head; i++) {
-		index->object = ctr_build_number_from_float((ctr_number) i + 0 );
-		arg->object = ctr_array_get( myself, index );
+		arg->object = *(myself->value.avalue->elements + i);
 		ctr_array_push( copy, arg );
 	}
 	ctr_heap_free( arg );
-	ctr_heap_free( index );
 	return copy;
 }
 

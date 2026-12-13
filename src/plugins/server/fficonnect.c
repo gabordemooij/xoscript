@@ -45,8 +45,8 @@ ctr_object* ctr_blob_deref(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_blob_fill(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* arr = argumentList->object;
-	for(int i = 0; i < arr->value.avalue->head; i++) {
-		*((char*)myself->value.rvalue->ptr + i) = (char) ctr_tonum(*(arr->value.avalue->elements + i));
+	for(ctr_size i = 0; i < arr->value.avalue->head - arr->value.avalue->tail; i++) {
+		*((char*)myself->value.rvalue->ptr + i) = (char) ctr_tonum(*(arr->value.avalue->elements + arr->value.avalue->tail + i));
 	}
 	return myself;
 }
@@ -456,11 +456,11 @@ ctr_object* ctr_blob_new_struct(ctr_object* myself, ctr_argument* argumentList) 
 	cstruct->size = 0;
 	if (argumentList->object->info.type == CTR_OBJECT_TYPE_OTARRAY) {
 		ctr_object* arr = argumentList->object;
-		int nargs = arr->value.avalue->head;
+		int nargs = arr->value.avalue->head - arr->value.avalue->tail;
 		cstruct->elements = (ffi_type**) ctr_heap_allocate(sizeof(ffi_type*) * (nargs+1));
 		int i;
 		for (i = 0; i < nargs; i++) {
-			cstruct->elements[i] = ctr_internal_ffi_map_type_obj(*(arr->value.avalue->elements + i));
+			cstruct->elements[i] = ctr_internal_ffi_map_type_obj(*(arr->value.avalue->elements + arr->value.avalue->tail + i));
 		}
 		cstruct->elements[i] = NULL;
 	}
@@ -663,14 +663,15 @@ ctr_object* ctr_ffi_respond_to_and(ctr_object* myself, ctr_argument* argumentLis
 		return ctr_error("Unable to find FFI property.", 0);
 	}
 	void* values[20];
+	ctr_size n = 0;
 	if (argumentList->next->object->info.type == CTR_OBJECT_TYPE_OTARRAY) {
 		arr = argumentList->next->object;
-		if (arr->value.avalue->head>20) {
-			return ctr_error("Too many parameters for FFI.", 0);
+		n = arr->value.avalue->head - arr->value.avalue->tail;
+		if (n != (ctr_size) ff->nargs) {
+			return ctr_error("Wrong number of parameters for FFI.", 0);
 		}
-		for(int i = 0; i<arr->value.avalue->head; i++) {
-			if (i > ff->nargs) break;
-			values[i] = ctr_internal_ffi_convert_value(ff->args[i], *(arr->value.avalue->elements+i));
+		for(ctr_size i = 0; i<n; i++) {
+			values[i] = ctr_internal_ffi_convert_value(ff->args[i], *(arr->value.avalue->elements + arr->value.avalue->tail + i));
 		}
 	} else {
 		values[0] = ctr_internal_ffi_convert_value(ff->args[0], argumentList->next->object);
@@ -679,9 +680,7 @@ ctr_object* ctr_ffi_respond_to_and(ctr_object* myself, ctr_argument* argumentLis
 	ffi_call(ff->cif, ff->symbol, return_value, values);
 	result = ctr_internal_ffi_convert_value_back(ff->rtype, return_value);
 	if (argumentList->next->object->info.type == CTR_OBJECT_TYPE_OTARRAY) {
-		arr = argumentList->next->object;
-		for(int i = 0; i<arr->value.avalue->head; i++) {
-			if (i > ff->nargs) break;
+		for(ctr_size i = 0; i<n; i++) {
 			ctr_heap_free(values[i]);
 		}
 	} else {
@@ -732,19 +731,21 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 	ctr_object* cif_resource_holder;
 	ctr_resource* resource;
 	// Check number of required arguments for FFI-binding
-	if (ffispec->value.avalue->head < 6) {
+	ctr_object** spec = ffispec->value.avalue->elements + ffispec->value.avalue->tail;
+	ctr_size nspec = ffispec->value.avalue->head - ffispec->value.avalue->tail;
+	if (nspec < 6) {
 		ctr_error("Too few arguments to create FFI binding",0);
 		return;
 	}
 	// Load arguments	
-	arg1 = *(ffispec->value.avalue->elements + 0);
-	arg2 = *(ffispec->value.avalue->elements + 1);
-	arg3 = *(ffispec->value.avalue->elements + 2);
-	arg4 = *(ffispec->value.avalue->elements + 3);
-	arg5 = *(ffispec->value.avalue->elements + 4);
-	arg6 = *(ffispec->value.avalue->elements + 5);
-	if (ffispec->value.avalue->head == 7) {
-		arg7 = *(ffispec->value.avalue->elements + 6);	
+	arg1 = spec[0];
+	arg2 = spec[1];
+	arg3 = spec[2];
+	arg4 = spec[3];
+	arg5 = spec[4];
+	arg6 = spec[5];
+	if (nspec == 7) {
+		arg7 = spec[6];
 	}
 	// Create FFI entry
 	ff = ctr_heap_allocate(sizeof(CtrFFI));
@@ -803,14 +804,14 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 		return;
 	}
 	// Load the number of arguments
-	ff->nargs = arg3->value.avalue->head;
+	ff->nargs = arg3->value.avalue->head - arg3->value.avalue->tail;
 	//No more than 20 arguments are supported for an FFI binding
 	if (ff->nargs > 20) {
 		ctr_error("FFI: up to 20 arguments supported per call.", 0);
 		return;
 	}
 	for(int i = 0; i<ff->nargs; i++) {
-		ff->args[i] = ctr_internal_ffi_map_type_obj(*(arg3->value.avalue->elements + i));
+		ff->args[i] = ctr_internal_ffi_map_type_obj(*(arg3->value.avalue->elements + arg3->value.avalue->tail + i));
 		if (!ff->args[i]) {
 			ctr_error("Unable to map argument type.", 0);
 			return;

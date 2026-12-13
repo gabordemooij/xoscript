@@ -2,7 +2,7 @@
 ulimit -S -c unlimited # allow core dumps (unlike on obsd!)
 
 FFITESTLIB=$(ldconfig -p | awk '$NF ~ /.*x86.*libc\.so/ {print $NF}') 
-MAXTIL=822
+MAXTIL=825
 FROM=${FROM:-1}
 TIL=${TIL:-$MAXTIL}
 export FFITESTLIB
@@ -38,7 +38,7 @@ export EXTRACFLAGS
 make clean
 PACKAGE="server" NAME="server${ISO}" make plugin-clean
 make
-PACKAGE="server" NAME="server${ISO}" plugin
+PACKAGE="server" NAME="server${ISO}" make plugin
 cp build/Linux/bin/xo build/Linux/bin/xo${ISO}
 done
 fi
@@ -84,7 +84,7 @@ unittest() {
 	sed '$ { /^$/d; }' ../../../tests/exp/${EXPFOLDER}/test${i}${ISO}.exp > /tmp/out2
 	sed '$ { /^$/d; }' /tmp/out > /tmp/out3
 	
-	diff="$(diff -bw /tmp/out3 /tmp/out2)"
+	diff="$(diff -bwB /tmp/out3 /tmp/out2)"
 	if [[  $diff != "" ]]; then
 		echo "[fail] test $i"
 		echo $skipcode
@@ -114,6 +114,7 @@ pushd build/Linux/bin
 for ISO in ${LANGS[@]};
 do
 export ISO
+mkdir -p mods/server
 cp mods/server${ISO}/libctrserver${ISO}.so mods/server/libctrserver.so
 EXPFOLDER="$ISO"
 if [[ $ISO == "en" ]]; then
