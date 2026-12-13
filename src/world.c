@@ -795,6 +795,11 @@ void ctr_initialize_world(void) {
 	ctr_internal_create_func(CtrStdINT64, CTR_STRINGOBJ("!=:"), &ctr_int64_unequal );
 	ctr_internal_create_func(CtrStdINT64, CTR_STRINGOBJ("<=:"), &ctr_int64_lowerEqThan );
 	ctr_internal_create_func(CtrStdINT64, CTR_STRINGOBJ(">=:"), &ctr_int64_higherEqThan );
+	/* the symbols like Number and String: without them a ≠ b compared object
+	 * identity and a ≤ b / a ≥ b returned the receiver instead of a boolean */
+	ctr_internal_create_func(CtrStdINT64, CTR_STRINGOBJ( CTR_DICT_UNEQUALS_SYMBOL ), &ctr_int64_unequal );
+	ctr_internal_create_func(CtrStdINT64, CTR_STRINGOBJ( CTR_DICT_LESS_OR_EQUAL_SYMBOL ), &ctr_int64_lowerEqThan );
+	ctr_internal_create_func(CtrStdINT64, CTR_STRINGOBJ( CTR_DICT_GREATER_OR_EQUAL_SYMBOL ), &ctr_int64_higherEqThan );
 	ctr_internal_create_func(CtrStdINT64, CTR_STRINGOBJ(">"), &ctr_int64_higherThan );
 	ctr_internal_create_func(CtrStdINT64, CTR_STRINGOBJ("<"), &ctr_int64_lowerThan );
 	ctr_internal_create_func(CtrStdINT64, CTR_STRINGOBJ(CTR_DICT_STRING), &ctr_int64_to_string );
@@ -1076,6 +1081,8 @@ void ctr_initialize_world(void) {
 
 	/* Other objects */
 	CtrStdSlurp = ctr_internal_create_object( CTR_OBJECT_TYPE_OTOBJECT );
+	/* not localized on purpose: obtain is internal (the base of Path and Command,
+	 * string is the localized way to get the result) */
 	ctr_internal_create_func(CtrStdSlurp, CTR_STRINGOBJ( "obtain" ), &ctr_slurp_obtain );
 	ctr_internal_create_func(CtrStdSlurp, CTR_STRINGOBJ( CTR_DICT_STRING ), &ctr_slurp_to_string );
 	ctr_internal_create_func(CtrStdSlurp, CTR_STRINGOBJ( CTR_DICT_RESPOND_TO ), &ctr_slurp_respond_to );

@@ -845,6 +845,12 @@ ctr_object* ctr_program_err(ctr_object* myself, ctr_argument* argumentList) {
  * @test633
  */
 ctr_object* ctr_program_version_set(ctr_object* myself, ctr_argument* argumentList) {
+	/* only a Moment: anything else was read as a Moment and crashed */
+	ctr_object* other = argumentList->object;
+	if (other->info.type != CTR_OBJECT_TYPE_OTEX || !other->value.rvalue || other->value.rvalue->type != CTR_OBJECT_RESOURCE_TIME) {
+		ctr_error_text("Version must be a Moment.");
+		return CtrStdNil;
+	}
 	time_t stamp = ctr_tonum( ctr_clock_time( argumentList->object, NULL ) );
 	CtrVersionTime = stamp;
 	// Select features based upon timestamp
@@ -885,7 +891,9 @@ ctr_object* ctr_program_feature_set(ctr_object* myself, ctr_argument* argumentLi
 	feature->info.sticky = sticky;
 	char* value = feature->value.svalue->value;
 	size_t vlen = feature->value.svalue->vlen;
-	if (memcmp("RECURSIVE_STRINTPOL", value, vlen)==0) {
+	/* compare the length too: a prefix (or an empty name) matched, and a longer
+	 * name made memcmp read past the end of the literal */
+	if (vlen == strlen("RECURSIVE_STRINTPOL") && memcmp("RECURSIVE_STRINTPOL", value, vlen)==0) {
 		CtrFeatureFlagRecursiveStrIntPol = (enabled == CtrStdBoolTrue);
 		return myself;
 	}
@@ -903,7 +911,9 @@ ctr_object* ctr_program_feature(ctr_object* myself, ctr_argument* argumentList) 
 	ctr_object* feature = ctr_internal_cast2string(argumentList->object);
 	char* value = feature->value.svalue->value;
 	size_t vlen = feature->value.svalue->vlen;
-	if (memcmp("RECURSIVE_STRINTPOL", value, vlen)==0) {
+	/* compare the length too: a prefix (or an empty name) matched, and a longer
+	 * name made memcmp read past the end of the literal */
+	if (vlen == strlen("RECURSIVE_STRINTPOL") && memcmp("RECURSIVE_STRINTPOL", value, vlen)==0) {
 		return ctr_build_bool(CtrFeatureFlagRecursiveStrIntPol);
 	}
 	ctr_error("Unknown feature.", 0);
@@ -1279,6 +1289,11 @@ ctr_object* ctr_clock_copy( ctr_object* myself, ctr_argument* argumentList ) {
  * @test588
  */
 ctr_object* ctr_clock_equals( ctr_object* myself, ctr_argument* argumentList ) {
+	/* only another Moment can be equal: anything else was read as a Moment */
+	ctr_object* other = argumentList->object;
+	if (other->info.type != CTR_OBJECT_TYPE_OTEX || !other->value.rvalue || other->value.rvalue->type != CTR_OBJECT_RESOURCE_TIME) {
+		return CtrStdBoolFalse;
+	}
 	ctr_object* mytime = ctr_clock_time( myself, NULL );
 	ctr_object* myzone = ctr_clock_get_zone( myself, NULL );
 	ctr_object* othertime = ctr_clock_time( argumentList->object, NULL );
@@ -1394,7 +1409,8 @@ ctr_object* ctr_clock_to_iso_string( ctr_object* myself, ctr_argument* argumentL
  * @test592
  */
 ctr_object* ctr_clock_to_number( ctr_object* myself, ctr_argument* argumentList ) {
-	return ctr_send_message( myself, "time", strlen("time"), argumentList );
+	/* the localized message name: a hardcoded "time" only worked in English */
+	return ctr_send_message( myself, CTR_DICT_TIME, strlen(CTR_DICT_TIME), argumentList );
 }
 
 /**
@@ -1449,6 +1465,8 @@ ctr_object* ctr_clock_change( ctr_object* myself, ctr_argument* argumentList, ui
 	);
 	setenv( "TZ", zone, 1 );
 	date = localtime( &time );
+	/* limitation: the number is added to an int field of struct tm, a huge
+	 * number overflows and gives a nonsense date */
 	if ( CTR_STRINGOBJ_CSTRING_EQUAL( qual, CTR_DICT_HOUR )) {
 		date->tm_hour += number;
 	} else if ( CTR_STRINGOBJ_CSTRING_EQUAL( qual, CTR_DICT_MINUTE )) {

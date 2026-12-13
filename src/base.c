@@ -549,7 +549,7 @@ ctr_object* ctr_bool_if_true(ctr_object* myself, ctr_argument* argumentList) {
 	if (myself->value.bvalue) {
 		ctr_object* codeBlock = argumentList->object;
 		if (codeBlock->info.type != CTR_OBJECT_TYPE_OTBLOCK) {
-			CtrStdFlow = ctr_error( CTR_ERR_DIVZERO, 0 );
+			CtrStdFlow = ctr_error( CTR_ERR_EXP_BLK, 0 ); /* was DIVZERO: a wrong message */
 			return myself;
 		}
 		ctr_argument* arguments = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
@@ -575,7 +575,7 @@ ctr_object* ctr_bool_if_false(ctr_object* myself, ctr_argument* argumentList) {
 	if (!myself->value.bvalue) {
 		ctr_object* codeBlock = argumentList->object;
 		if (codeBlock->info.type != CTR_OBJECT_TYPE_OTBLOCK) {
-			CtrStdFlow = ctr_error( CTR_ERR_DIVZERO, 0 );
+			CtrStdFlow = ctr_error( CTR_ERR_EXP_BLK, 0 ); /* was DIVZERO: a wrong message */
 			return myself;
 		}
 		ctr_argument* arguments = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
@@ -1380,9 +1380,13 @@ ctr_object* ctr_build_empty_string(void) {
  *
  * @test460
  */
-/* note: the parser is recursive and has no depth limit (by choice), very deeply
- * nested input (like 100000 parentheses) overflows the stack and crashes the
- * process; evaluating untrusted input is the responsibility of the developer */
+/* note: evaluating untrusted input is the responsibility of the developer (by
+ * choice). The deserialization mode only blocks native methods (except a few
+ * like push and put:at:), it does not block:
+ * - assignments: input like  x := 1  overwrites variables and objects;
+ * - methods defined in the script (blocks): input like  Bank transfer  runs them;
+ * - very deeply nested input (like 100000 parentheses): the parser is recursive
+ *   without a depth limit, the stack overflows and the process crashes. */
 ctr_object* ctr_string_eval(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_tnode* parsedCode;
 	ctr_object* result;
@@ -2497,6 +2501,9 @@ ctr_object* ctr_int64_to_string(ctr_object* myself, ctr_argument* argumentList) 
 	return answer;
 }
 
+/* Int64 is a restricted type (by choice): every operation, also = and the
+ * comparisons, only accepts another Int64 and gives an error for anything
+ * else (also None), to avoid inexact mixing with floating point numbers */
 #define CTR_TYPECHECK_INT64() \
 	ctr_object* other;\
 	other = argumentList->object;\
