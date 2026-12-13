@@ -81,6 +81,9 @@ ctr_object* ctr_blob_free(ctr_object* myself, ctr_argument* argumentList) {
 
 
 ctr_object* ctr_blob_tostring(ctr_object* myself, ctr_argument* argumentList) {
+	/* reads the blob as a C string, up to the first NUL byte; a blob without
+	 * NUL byte is read past its end, it has no length of its own (by choice,
+	 * see length), use from:length: for raw bytes */
 	return ctr_build_string_from_cstring(myself->value.rvalue->ptr);
 }
 
