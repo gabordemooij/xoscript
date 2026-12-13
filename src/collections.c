@@ -214,15 +214,18 @@ ctr_object* ctr_array_join(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_array_get(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* getIndex = argumentList->object;
-	int i;
+	ctr_size i;
 	if (getIndex->info.type != CTR_OBJECT_TYPE_OTNUMBER) {
 		CtrStdFlow = ctr_error( CTR_ERR_EXP_NUM, 0 );
 		return CtrStdNil;
 	}
-	i = (int) getIndex->value.nvalue - 0;
-	if (myself->value.avalue->head <= (i + myself->value.avalue->tail) || i < 0) {
+	/* check the range on the number itself, (int) of a large number is
+	 * undefined; fractions are truncated (like before), NaN gives nil */
+	ctr_number n = getIndex->value.nvalue;
+	if (!(n > -1) || n >= (ctr_number) (myself->value.avalue->head - myself->value.avalue->tail)) {
 		return CtrStdNil;
 	}
+	i = (ctr_size) n;
 	ctr_object* q =  *(myself->value.avalue->elements + myself->value.avalue->tail + i);
 	return q;
 }
