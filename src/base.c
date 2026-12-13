@@ -1651,7 +1651,7 @@ ctr_object* ctr_string_to_upper(ctr_object* myself, ctr_argument* argumentList) 
 	char* tstr = ctr_heap_allocate( len * sizeof( char ) );
 	ctr_size i=0;
 	for(i =0; i < len; i++) {
-		tstr[i] = toupper(str[i]);
+		tstr[i] = toupper((unsigned char)str[i]);
 	}
 	ctr_heap_free( myself->value.svalue->value );
 	myself->value.svalue->value = tstr;
@@ -1672,7 +1672,7 @@ ctr_object* ctr_string_to_lower(ctr_object* myself, ctr_argument* argumentList) 
 	char* tstr = ctr_heap_allocate( len * sizeof( char ) );
 	ctr_size i=0;
 	for(i =0; i < len; i++) {
-		tstr[i] = tolower(str[i]);
+		tstr[i] = tolower((unsigned char)str[i]);
 	}
 	ctr_heap_free( myself->value.svalue->value );
 	myself->value.svalue->value = tstr;
@@ -1914,11 +1914,11 @@ ctr_object* ctr_string_trim(ctr_object* myself, ctr_argument* argumentList) {
 	char* tstr;
 	if (len == 0) return ctr_build_empty_string();
 	i = 0;
-	while(i < len && isspace(*(str+i))) i++;
+	while(i < len && isspace((unsigned char)*(str+i))) i++;
 	if (i == len) return ctr_build_empty_string();
 	begin = i;
 	i = len - 1;
-	while(i > begin && isspace(*(str+i))) i--;
+	while(i > begin && isspace((unsigned char)*(str+i))) i--;
 	end = i + 1;
 	tlen = (end - begin);
 	tstr = ctr_heap_allocate( tlen * sizeof( char ) );
@@ -2660,7 +2660,7 @@ int ctr_internal_parsenum(char *str, int base, double_t* ret) {
 		if (isdigit((unsigned char)*str)) {
 			digit = *str - '0';
 		} else if (isalpha((unsigned char)*str)) {
-			digit = tolower(*str) - 'a' + 10;
+			digit = tolower((unsigned char)*str) - 'a' + 10;
 		} else {
 			break;
 		}
@@ -2677,7 +2677,7 @@ int ctr_internal_parsenum(char *str, int base, double_t* ret) {
 			if (isdigit((unsigned char)*str)) {
 				digit = *str - '0';
 			} else if (isalpha((unsigned char)*str)) {
-				digit = tolower(*str) - 'a' + 10;
+				digit = tolower((unsigned char)*str) - 'a' + 10;
 			} else {
 				break;
 			}

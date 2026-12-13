@@ -60,7 +60,7 @@ void* ctr_internal_plugin_find(ctr_object* key) {
 	char* realPathModName = NULL;
 	modName = ctr_heap_allocate_cstring( modNameObject );
 	modNameLow = modName;
-	for ( ; *modNameLow; ++modNameLow) *modNameLow = tolower(*modNameLow);
+	for ( ; *modNameLow; ++modNameLow) *modNameLow = tolower((unsigned char)*modNameLow);
 	snprintf(pathNameMod, 1024, "mods/%s/libctr%s.so", modName, modName);
 	ctr_heap_free( modName );
 	realPathModName = realpath(pathNameMod, NULL);

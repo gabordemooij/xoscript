@@ -470,10 +470,10 @@ static int is_valid_ipv4(const char *ip) {
 	int num, dots = 0;
 	const char *ptr = ip;
 	while (*ptr) {
-		if (!isdigit(*ptr)) return 0;
+		if (!isdigit((unsigned char)*ptr)) return 0;
 		num = 0;
 		int digits = 0;
-		while (*ptr && isdigit(*ptr)) {
+		while (*ptr && isdigit((unsigned char)*ptr)) {
 			num = num * 10 + (*ptr - '0');
 			digits++;
 			if (digits > 3) return 0;
@@ -528,7 +528,7 @@ static int is_valid_mac(const char* mac) {
 		if ((i + 1) % 3 == 0) {
 			if (mac[i] != ':') return 0;
 		} else {
-			if (!isxdigit(mac[i])) return 0;
+			if (!isxdigit((unsigned char)mac[i])) return 0;
 		}
 	}
 	return mac[17] == '\0';

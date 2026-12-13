@@ -163,7 +163,7 @@ int ctr_clex_tok(void) {
 	i = 0;
 	c = *ctr_code;
 	for(;;) {
-		while(ctr_code != ctr_eofcode && (isspace(c))) {
+		while(ctr_code != ctr_eofcode && (isspace((unsigned char)c))) {
 			if (c == '\n') ctr_clex_line_number++;
 			ctr_code ++;
 			c = *ctr_code;
@@ -200,7 +200,7 @@ int ctr_clex_tok(void) {
 	}
 	if (c == ctr_clex_param_prefix_char) { ctr_code++; return CTR_TOKEN_COLON; }
 	if (strncmp(ctr_code, CTR_DICT_RETURN, ctr_clex_keyword_return_len)==0
-	&& ( isspace(*(ctr_code+ctr_clex_keyword_return_len)) )
+	&& ( isspace((unsigned char)*(ctr_code+ctr_clex_keyword_return_len)) )
 	) {
 		ctr_code += ctr_clex_keyword_return_len;
 		return CTR_TOKEN_RET;
@@ -210,7 +210,7 @@ int ctr_clex_tok(void) {
 		return CTR_TOKEN_QUOTE;
 	}
 	eol = ( strncmp(ctr_code,CTR_DICT_END_OF_LINE,ctr_clex_keyword_eol_len)==0 );
-	if ((c == '-' && (ctr_code+1)<ctr_eofcode && isdigit(*(ctr_code+1))) || isdigit(c)) {
+	if ((c == '-' && (ctr_code+1)<ctr_eofcode && isdigit((unsigned char)*(ctr_code+1))) || isdigit((unsigned char)c)) {
 		if (c == '-') {
 			ctr_clex_buffer[i] = c; ctr_clex_tokvlen++;
 			i++;
@@ -220,7 +220,7 @@ int ctr_clex_tok(void) {
 			ctr_code++;
 			c = *ctr_code;
 		}
-		while(isdigit(c)){
+		while(isdigit((unsigned char)c)){
 			ctr_clex_buffer[i++] = c;
 			ctr_clex_tokvlen++;
 			ctr_code++;
@@ -230,13 +230,13 @@ int ctr_clex_tok(void) {
 			}
 		}
 		eol = ( strncmp(ctr_code,CTR_DICT_END_OF_LINE,ctr_clex_keyword_eol_len)==0 );
-		if (eol && (ctr_code+ctr_clex_keyword_eol_len <= ctr_eofcode) && !isdigit(*(ctr_code+ctr_clex_keyword_eol_len))) {
+		if (eol && (ctr_code+ctr_clex_keyword_eol_len <= ctr_eofcode) && !isdigit((unsigned char)*(ctr_code+ctr_clex_keyword_eol_len))) {
 			return CTR_TOKEN_NUMBER;
 		}
 		//Parse decimal separator (turn into international symbol .)
 		if (
 		((ctr_code+1+1) <= ctr_eofcode) &&
-		isdigit(*(ctr_code+1)) &&
+		isdigit((unsigned char)*(ctr_code+1)) &&
 		*ctr_code=='.') {
 			ctr_clex_buffer[i] = '.'; ctr_clex_tokvlen++;
 			i++;
@@ -247,7 +247,7 @@ int ctr_clex_tok(void) {
 			c = *ctr_code;
 		}
 		
-		while((isdigit(c))) {
+		while((isdigit((unsigned char)c))) {
 			ctr_clex_buffer[i] = c; ctr_clex_tokvlen++;
 			i++;
 			if (i >= ctr_clex_bflmt) {
