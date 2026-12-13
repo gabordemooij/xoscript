@@ -29,10 +29,23 @@ void ctr_blob_destructor(ctr_resource* resource_value) {
 
 
 ffi_type* ctr_internal_ffi_map_type(char* description);
+
+/**
+ * The memory of a Blob, or NULL with an error for the Blob prototype itself or
+ * a blob after free (reading it crashed or ended the process).
+ */
+static void* ctr_blob_memory(ctr_object* myself) {
+	if (myself->info.type != CTR_OBJECT_TYPE_OTEX || !myself->value.rvalue || !myself->value.rvalue->ptr) {
+		ctr_error_text("Blob has no memory.");
+		return NULL;
+	}
+	return myself->value.rvalue->ptr;
+}
 void* ctr_internal_ffi_convert_value(ffi_type* type, ctr_object* obj);
 
 
 ctr_object* ctr_blob_deref(ctr_object* myself, ctr_argument* argumentList) {
+	if (!ctr_blob_memory(myself)) return CtrStdNil;
 	myself->value.rvalue->ptr = (void*) *((void**)myself->value.rvalue->ptr);
 	return myself;
 }
@@ -49,11 +62,7 @@ ctr_object* ctr_blob_fill(ctr_object* myself, ctr_argument* argumentList) {
 		CtrStdFlow = ctr_error( CTR_ERR_EXP_ARR, 0 );
 		return myself;
 	}
-	/* the Blob prototype itself or a freed blob has no memory */
-	if (myself->info.type != CTR_OBJECT_TYPE_OTEX || !myself->value.rvalue || !myself->value.rvalue->ptr) {
-		ctr_error_text("Blob has no memory.");
-		return myself;
-	}
+	if (!ctr_blob_memory(myself)) return myself;
 	for(ctr_size i = 0; i < arr->value.avalue->head - arr->value.avalue->tail; i++) {
 		*((char*)myself->value.rvalue->ptr + i) = (char) ctr_tonum(*(arr->value.avalue->elements + arr->value.avalue->tail + i));
 	}
@@ -68,6 +77,7 @@ ctr_object* ctr_blob_fill(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_blob_wipe(ctr_object* myself, ctr_argument* argumentList) {
 	size_t s = 0;
+	if (!ctr_blob_memory(myself)) return CtrStdNil;
 	s = ctr_heap_size(myself->value.rvalue->ptr);
 	crypto_wipe(myself->value.rvalue->ptr, s);
 	return myself;
@@ -81,6 +91,7 @@ ctr_object* ctr_blob_free(ctr_object* myself, ctr_argument* argumentList) {
 
 
 ctr_object* ctr_blob_tostring(ctr_object* myself, ctr_argument* argumentList) {
+	if (!ctr_blob_memory(myself)) return CtrStdNil;
 	/* reads the blob as a C string, up to the first NUL byte; a blob without
 	 * NUL byte is read past its end, it has no length of its own (by choice,
 	 * see length), use from:length: for raw bytes */
@@ -98,6 +109,7 @@ CTR_DEFINE_CLASS_OTEX(ctr_blob_new, CTR_OBJECT_RESOURCE_BLOB, ctr_blob_destructo
  */
 ctr_object* ctr_blob_new_set(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* instance = ctr_blob_new(myself, argumentList);
+	/* limitation: a negative, NaN or huge size ends the process (out of memory) */
 	size_t size = (size_t) ctr_tonum(argumentList->object);
 	instance->value.rvalue->ptr = ctr_heap_allocate(size);
 	instance->value.rvalue->destructor = &ctr_blob_destructor;
@@ -116,6 +128,7 @@ ctr_object* ctr_blob_size(ctr_object* myself, ctr_argument* argumentList) {
 	 * own (by choice); so length (and wipe, base64-encode etc.) is only right
 	 * for blobs created by xoscript, not for a pointer that came from C */
 	size_t size;
+	if (!ctr_blob_memory(myself)) return CtrStdNil;
 	size = ctr_heap_size(myself->value.rvalue->ptr);
 	return ctr_build_number_from_float((double_t) size);
 }
@@ -224,7 +237,8 @@ static int ctr_internal_utf32_to_utf8(const uint32_t* in, size_t in_len, uint8_t
  */
 ctr_object* ctr_blob_decode(ctr_object* myself, ctr_argument* argumentList) {
 	char* out;
-	void* in = myself->value.rvalue->ptr;
+	void* in = ctr_blob_memory(myself);
+	if (!in) return CtrStdNil;
 	char* encoding = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->object));
 	size_t inlen, outlen;
 	int valid_encoding = 0;
@@ -288,6 +302,7 @@ ctr_object* ctr_blob_randombuf(ctr_object* myself, ctr_argument* argumentList) {
 	size_t len;
 	char* buf;
 	ctr_object* randomBlob;
+	/* limitation: a negative, NaN or huge length ends the process (out of memory) */
 	len = (int) ctr_tonum(argumentList->object);
 	buf = ctr_heap_allocate(len);
 	random_buf(buf, len);
@@ -303,10 +318,12 @@ ctr_object* ctr_blob_randombuf(ctr_object* myself, ctr_argument* argumentList) {
  * @test569
  */
 ctr_object* ctr_blob_utf8_set(ctr_object* myself, ctr_argument* argumentList) {
+	/* cast first (a non-string crashed): a cast can run code and trigger the GC */
+	ctr_object* str = ctr_internal_cast2string(argumentList->object);
 	ctr_object* instance = ctr_internal_create_object(CTR_OBJECT_TYPE_OTEX);
 	instance->link = myself;
 	ctr_resource* buffer = ctr_heap_allocate(sizeof(ctr_resource));
-	buffer->ptr = ctr_heap_allocate_cstring(argumentList->object);
+	buffer->ptr = ctr_heap_allocate_cstring(str);
 	buffer->destructor = &ctr_blob_destructor;
 	instance->value.rvalue = buffer;
 	instance->info.sticky = 1;
@@ -359,6 +376,7 @@ ctr_object* ctr_blob_read(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* count = ctr_internal_cast2number(argumentList->next->object);
 	int len = (int) count->value.nvalue;
 	int i = 0;
+	if (!ctr_blob_memory(myself)) return CtrStdNil;
 	ctr_object* newArray = ctr_array_new(CtrStdArray, NULL);
 	for(i = start; i < start + len; i++) {
 		pushArg = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
@@ -1087,7 +1105,8 @@ ctr_object* ctr_file_blob_write(ctr_object* myself, ctr_argument* argumentList) 
 ctr_object* ctr_blob_base64(ctr_object* myself, ctr_argument* argumentList) {
 	size_t s;
 	ctr_object* answer;
-	char* buf = myself->value.rvalue->ptr;
+	char* buf = ctr_blob_memory(myself);
+	if (!buf) return CtrStdNil;
 	s = ctr_heap_size(buf);
 	size_t outlen = BASE64_ENCODE_OUT_SIZE(s);
 	char* out = (char*) ctr_heap_allocate(outlen);

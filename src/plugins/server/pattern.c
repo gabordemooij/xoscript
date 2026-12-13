@@ -79,7 +79,7 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 		if (start > offset) {
 			size_t chunk = start - offset;
 			if (outlen + chunk >= outcap) {
-				outcap = outlen + chunk + 128;
+				outcap = (outlen + chunk + 128 > outcap * 2) ? outlen + chunk + 128 : outcap * 2; /* geometric, +128 per match is O(n^2) */
 				output = ctr_heap_reallocate(output, outcap);
 			}
 			memcpy(output + outlen, subject + offset, chunk);
@@ -92,7 +92,7 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 			size_t cl = ctr_utf8size(subject[start]);
 			if (start + cl > subject_len) cl = subject_len - start;
 			if (outlen + cl >= outcap) {
-				outcap = outlen + cl + 128;
+				outcap = (outlen + cl + 128 > outcap * 2) ? outlen + cl + 128 : outcap * 2; /* geometric, +128 per match is O(n^2) */
 				output = ctr_heap_reallocate(output, outcap);
 			}
 			memcpy(output + outlen, subject + start, cl);
@@ -157,7 +157,7 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 		replacement = ctr_heap_allocate_cstring(result);
 		size_t replen = strlen(replacement);
 		if (outlen + replen >= outcap) {
-			outcap = outlen + replen + 128;
+			outcap = (outlen + replen + 128 > outcap * 2) ? outlen + replen + 128 : outcap * 2; /* geometric, +128 per match is O(n^2) */
 			output = ctr_heap_reallocate(output, outcap);
 		}
 		memcpy(output + outlen, replacement, replen);

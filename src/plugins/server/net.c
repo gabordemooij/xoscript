@@ -22,6 +22,9 @@ size_t ctr_curl_write_callback(char* ptr, size_t size, size_t nmemb, void *userd
 	size_t len = (size * nmemb);
 	size_t required_size = len + CtrCurlBytesRead;
 	if (required_size > CtrCurlBufferSize) {
+		/* grow geometrically: growing to exactly the required size per chunk
+		 * is O(n^2) for large responses */
+		if (required_size < CtrCurlBufferSize * 2) required_size = CtrCurlBufferSize * 2;
 		CtrCurlBuffer = ctr_heap_reallocate(CtrCurlBuffer, required_size + 1); //extra room for NUL-byte
 		CtrCurlBufferSize = required_size;
 	}

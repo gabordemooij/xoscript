@@ -853,7 +853,8 @@ ctr_object* ctr_number_between(ctr_object* myself, ctr_argument* argumentList) {
  * @test425
  */
 ctr_object* ctr_number_odd(ctr_object* myself, ctr_argument* argumentList) {
-	return ctr_build_bool((int)myself->value.nvalue % 2);
+	/* fmod: (int) of a number beyond 2^31 is undefined (5000000001 was even) */
+	return ctr_build_bool(fabs(fmod(trunc(myself->value.nvalue), 2)) == 1); /* fractions truncated like before: 3.5 is odd */
 }
 
 /**
@@ -863,7 +864,7 @@ ctr_object* ctr_number_odd(ctr_object* myself, ctr_argument* argumentList) {
  * @test426
  */
 ctr_object* ctr_number_even(ctr_object* myself, ctr_argument* argumentList) {
-	return ctr_build_bool(!((int)myself->value.nvalue % 2));
+	return ctr_build_bool(fmod(trunc(myself->value.nvalue), 2) == 0);
 }
 
 /**
@@ -1227,13 +1228,32 @@ ctr_object* ctr_number_log(ctr_object* myself, ctr_argument* argumentList) {
 }
 
 /**
+ * @internal
+ * Bit operations work on whole numbers within +/- 2^53 (exact in a double),
+ * as 64-bit integers; returns 0 and sets an error for anything else.
+ */
+static int ctr_internal_bit_operands(ctr_object* myself, ctr_argument* argumentList, int64_t* a, int64_t* b) {
+	ctr_number x = myself->value.nvalue;
+	ctr_number y = ctr_tonum(argumentList->object);
+	if (!(fabs(x) <= 9007199254740992.0) || !(fabs(y) <= 9007199254740992.0)) {
+		CtrStdFlow = ctr_error( "Number too large for bit operation.", 0 );
+		return 0;
+	}
+	*a = (int64_t) x;
+	*b = (int64_t) y;
+	return 1;
+}
+
+/**
  * @def
  * [ Number ] & [ Number ]
  *
  * @test453
  */
 ctr_object* ctr_number_bit_and(ctr_object* myself, ctr_argument* argumentList) {
-	return ctr_build_number_from_float((int)myself->value.nvalue & (int)ctr_tonum(argumentList->object));
+	int64_t a, b;
+	if (!ctr_internal_bit_operands(myself, argumentList, &a, &b)) return CtrStdNil;
+	return ctr_build_number_from_float((ctr_number) (a & b));
 }
 
 /**
@@ -1243,7 +1263,9 @@ ctr_object* ctr_number_bit_and(ctr_object* myself, ctr_argument* argumentList) {
  * @test454
  */
 ctr_object* ctr_number_bit_or(ctr_object* myself, ctr_argument* argumentList) {
-	return ctr_build_number_from_float((int)myself->value.nvalue | (int)ctr_tonum(argumentList->object));
+	int64_t a, b;
+	if (!ctr_internal_bit_operands(myself, argumentList, &a, &b)) return CtrStdNil;
+	return ctr_build_number_from_float((ctr_number) (a | b));
 }
 
 /**
@@ -1253,7 +1275,9 @@ ctr_object* ctr_number_bit_or(ctr_object* myself, ctr_argument* argumentList) {
  * @test455
  */
 ctr_object* ctr_number_bit_xor(ctr_object* myself, ctr_argument* argumentList) {
-	return ctr_build_number_from_float((int)myself->value.nvalue ^ (int)ctr_tonum(argumentList->object));
+	int64_t a, b;
+	if (!ctr_internal_bit_operands(myself, argumentList, &a, &b)) return CtrStdNil;
+	return ctr_build_number_from_float((ctr_number) (a ^ b));
 }
 
 ctr_object* ctr_internal_number_to_string(ctr_object* myself, ctr_argument* argumentList, char flat) {
@@ -1476,14 +1500,27 @@ ctr_object* ctr_string_append(ctr_object* myself, ctr_argument* argumentList) {
 	strObject = ctr_internal_cast2string(argumentList->object);
 	n1 = myself->value.svalue->vlen;
 	n2 = strObject->value.svalue->vlen;
-	if ( ( n1 + n2 ) == 0 ) return myself;
-	dest = ctr_heap_allocate( sizeof( char ) * ( n1 + n2 ) );
-	memcpy(dest, myself->value.svalue->value, n1);
-	memcpy(dest+n1, strObject->value.svalue->value, n2);
-	if ( n1 > 0 ) {
-		ctr_heap_free( myself->value.svalue->value );
+	if ( n2 == 0 ) return myself;
+	/* the size of the memory block is the capacity: append in place when it
+	 * fits, otherwise grow geometrically (an exact new block for every append
+	 * made building a string piece by piece O(n^2), like jsonify: or List string);
+	 * an empty string can have a static "" or NULL value, it gets a new block */
+	ctr_size cap = ( n1 > 0 ) ? ctr_heap_size( myself->value.svalue->value ) : 0;
+	if ( n1 + n2 <= cap ) {
+		memcpy(myself->value.svalue->value + n1, strObject->value.svalue->value, n2);
+	} else {
+		/* small strings (most of them, often temporary) stay exact, only from
+		 * 16 kB on grow geometrically: doubling every string used too much memory */
+		ctr_size newcap = n1 + n2;
+		if ( newcap >= 16384 && newcap < cap * 2 ) newcap = cap * 2;
+		dest = ctr_heap_allocate( sizeof( char ) * newcap );
+		memcpy(dest, myself->value.svalue->value, n1);
+		memcpy(dest+n1, strObject->value.svalue->value, n2);
+		if ( n1 > 0 ) {
+			ctr_heap_free( myself->value.svalue->value );
+		}
+		myself->value.svalue->value = dest;
 	}
-	myself->value.svalue->value = dest;
 	myself->value.svalue->vlen  = (n1 + n2);
 	return myself;
 }
@@ -1869,14 +1906,19 @@ ctr_object* ctr_string_replace_with(ctr_object* myself, ctr_argument* argumentLi
 	}
 	dest = (char*) ctr_heap_allocate( dlen * sizeof( char ) );
 	odest = dest;
+	long cap = dlen;
 	while(1) {
 		p = ctr_internal_memmem(src, hlen, ndl, nlen, 0);
 		if (p == NULL) break;
 		d = (dest - odest);
 		if ((dlen - nlen + rlen)>dlen) {
 			dlen = (dlen - nlen + rlen);
-			odest = (char*) ctr_heap_reallocate(odest, dlen * sizeof(char) );
-			dest = (odest + d);
+			/* grow geometrically: a realloc for every replacement is O(n^2) */
+			if (dlen > cap) {
+				cap = (dlen > cap * 2) ? dlen : cap * 2;
+				odest = (char*) ctr_heap_reallocate(odest, cap * sizeof(char) );
+				dest = (odest + d);
+			}
 		} else {
 			dlen = (dlen - nlen + rlen);
 		}
@@ -2900,6 +2942,7 @@ ctr_object* ctr_format_apply_to_general(ctr_object* myself, ctr_argument* argume
 	} else if (value->info.type == CTR_OBJECT_TYPE_OTNUMBER)  {
 		if (cast == 1) {
 			// cast to int (to print octals or decimals for instance %o/%d etc..)
+			/* limitation: a number outside the int range gives a wrong result */
 			n = asprintf(&result, format_str, (int) value->value.nvalue);
 		} else {
 			n = asprintf(&result, format_str, (double) value->value.nvalue);

@@ -58,10 +58,11 @@ ctr_object* ctr_array_min(ctr_object* myself, ctr_argument* argumentList) {
 	double v = 0;
 	ctr_object* el;
 	size_t i = 0;
-	for(i = 0; i < myself->value.avalue->head; i++) {
+	/* from tail: after shift the elements before tail are no longer in the list */
+	for(i = myself->value.avalue->tail; i < myself->value.avalue->head; i++) {
 		el = *(myself->value.avalue->elements + i);
 		v = ctr_internal_cast2number(el)->value.nvalue;
-		if (i == 0 || v < min) {
+		if (i == myself->value.avalue->tail || v < min) {
 			min = v;
 		}
 	}
@@ -79,10 +80,10 @@ ctr_object* ctr_array_max(ctr_object* myself, ctr_argument* argumentList) {
 	double v = 0;
 	ctr_object* el;
 	size_t i = 0;
-	for(i = 0; i < myself->value.avalue->head; i++) {
+	for(i = myself->value.avalue->tail; i < myself->value.avalue->head; i++) {
 		el = *(myself->value.avalue->elements + i);
 		v = ctr_internal_cast2number(el)->value.nvalue;
-		if (i == 0 || max < v) {
+		if (i == myself->value.avalue->tail || max < v) {
 			max = v;
 		}
 	}
@@ -649,7 +650,7 @@ ctr_object* ctr_array_index_of( ctr_object* myself, ctr_argument* argumentList )
 	for(i = myself->value.avalue->tail; i < myself->value.avalue->head; i++) {
 		element = ctr_internal_cast2string( (ctr_object*) *(myself->value.avalue->elements + i) );
 		if (CTR_STRINGOBJ_EQUAL(element, needle)) {
-			found = i;
+			found = i - myself->value.avalue->tail; /* position relative to tail, like position: */
 			break;
 		}
 	}

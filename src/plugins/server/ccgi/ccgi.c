@@ -320,6 +320,11 @@ strbuf;
 
 static strbuf* sb_get(strbuf *sb, int len) {
 	size_t size = (len < 128) ? 128 : (size_t)len;
+	/* grow geometrically: growing to exactly len made savechar reallocate (and
+	 * copy) for every byte, a long multipart header line cost seconds of CPU */
+	if (sb != 0 && size < (size_t) sb->size * 2) {
+		size = (size_t) sb->size * 2;
+	}
 	if (size > INT_MAX - (int)sizeof(*sb)) {
 		exit(-1);
 	}
