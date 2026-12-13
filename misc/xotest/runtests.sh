@@ -61,12 +61,13 @@ unittest() {
 	fi
 
 	skipcode=$(head -n1 ../../../tests/t-$1.ctr)
-	if [[ "$skipcode" == "#OBSD" ]]; then
-		echo "SKIP OBSD-only test"
+	# tests for another platform are skipped
+	if [[ "$skipcode" == "#OBSD" || "$skipcode" == "#NBSD" ]]; then
+		echo "SKIP test for another platform"
 		return
 	fi
-	
-	if [[ "$skipcode" == "#inux" ]]; then
+	# tests for this platform (system tests) only run in English
+	if [[ "$skipcode" == "#Linux" ]]; then
 		if [[ $ISO != "en" ]]; then
 			echo "SKIP system test"
 			return

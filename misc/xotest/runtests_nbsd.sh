@@ -1,5 +1,5 @@
 #!/bin/ksh
-ulimit -c 0
+ulimit -c 0 # avoid core dumps
 
 MAXTIL=845
 
@@ -64,16 +64,13 @@ unittest() {
 	fi
 
 	skipcode=$(head -n1 ../../../tests/t-$1.ctr)
-	if [[ "$skipcode" == "#Linux" ]]; then
-		print "SKIP Linux-only test"
+	# tests for another platform are skipped
+	if [[ "$skipcode" == "#Linux" || "$skipcode" == "#OBSD" ]]; then
+		print "SKIP test for another platform"
 		return
 	fi
-	if [[ "$skipcode" == "#OBSD" ]]; then
-		print "SKIP OpenBSD-only test"
-		return
-	fi
-	
-	if [[ "$skipcode" == "#OBSD" ]]; then
+	# tests for this platform (system tests) only run in English
+	if [[ "$skipcode" == "#NBSD" ]]; then
 		if [[ $ISO != "en" ]]; then
 			print "SKIP system test"
 			return
