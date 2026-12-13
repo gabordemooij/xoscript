@@ -1,7 +1,7 @@
 #!/bin/ksh
 ulimit -c 0
 
-MAXTIL=842
+MAXTIL=845
 
 # read env vars
 FROM=${FROM:-1}

@@ -1,0 +1,17 @@
+# Maria-DB: failed connect, reconnect and executing a query twice
+Server init.
+>> bad := Maria-DB new username: ['xo'], password: ['pass123'], dbname: ['xobase'].
+{ bad connect. } except: { :e Out write: e, stop. }, start.
+Out write: bad connected?, stop.
+>> db := Maria-DB new host: ['localhost'],
+	username: ['xo'], password: ['pass123'], dbname: ['xobase'], connect.
+db connect.
+Out write: db connected?, stop.
+(db query: ['CREATE TEMPORARY TABLE t843 (id INT AUTO_INCREMENT PRIMARY KEY, v INT)']) execute.
+>> q := db query: ['INSERT INTO t843 (v) VALUES (?)'], parameters: (List new ; 1).
+q execute.
+Out write: q insert-id, stop.
+q execute.
+Out write: q insert-id, stop.
+(db query: ['SELECT COUNT(*) AS n FROM t843']) fetch: { :row Out write: row, stop. }.
+db close.

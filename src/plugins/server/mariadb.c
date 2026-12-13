@@ -153,8 +153,6 @@ ctr_object* ctr_mariadb_connect(ctr_object* myself, ctr_argument* argumentList) 
 		ctr_error_text("Not a Maria-DB object, use new.");
 		return CtrStdNil;
 	}
-	conn = mysql_init(NULL);
-	myself->value.rvalue->ptr = (void*) conn;
 	char* host;
 	char* user;
 	char* pass;
@@ -162,7 +160,7 @@ ctr_object* ctr_mariadb_connect(ctr_object* myself, ctr_argument* argumentList) 
 	ctr_object* prop;
 	prop = ctr_internal_object_property(myself, "host", NULL);
 	if (prop == CtrStdNil) {
-		ctr_error("Cannot connect to MariaDB: no hostname, use hostname: to specify hostname.", 0);
+		ctr_error("Cannot connect to MariaDB: no host, use host: to specify the host.", 0);
 		return CtrStdNil;
 	}
 	host = ctr_heap_allocate_cstring(prop);
@@ -191,6 +189,15 @@ ctr_object* ctr_mariadb_connect(ctr_object* myself, ctr_argument* argumentList) 
 	}
 	name = ctr_heap_allocate_cstring(prop);
 	unsigned int port = ctr_tonum(ctr_internal_object_property(myself, "port", NULL));
+	/* reconnect: close the previous connection first (init only after the
+	 * checks above, otherwise a failed check leaves an unconnected handle) */
+	if (myself->value.rvalue->ptr) {
+		mysql_close((MYSQL*) myself->value.rvalue->ptr);
+		myself->value.rvalue->ptr = NULL;
+	}
+	conn = mysql_init(NULL);
+	/* no TLS options (by choice): the connection to the database is meant to
+	 * run within a trusted, secure network (like localhost or a private LAN) */
 	if (mysql_real_connect(conn,
 						   host,
 						   user,
@@ -333,7 +340,8 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 	}
 	positionArgument = ctr_heap_allocate(sizeof(ctr_argument));
 	char* query = ctr_heap_allocate_cstring(ctr_internal_copy2string(queryobj));
-	unsigned long query_length = (unsigned long) queryobj->value.svalue->vlen;
+	/* the C string has the NUL bytes removed, use its own length */
+	unsigned long query_length = (unsigned long) strlen(query);
 	ctr_object* params = ctr_internal_object_property(myself,"parameters",NULL);
 	count = 0;
 	if (params->info.type == CTR_OBJECT_TYPE_OTARRAY) {
@@ -354,6 +362,11 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 			plens[i] = strlen(pval);
 			binding->length = &plens[i];
 		}
+	}
+	/* a query object can be executed again: close the previous statement */
+	if (myself->value.rvalue->ptr) {
+		mysql_stmt_close((MYSQL_STMT*) myself->value.rvalue->ptr);
+		myself->value.rvalue->ptr = NULL;
 	}
 	MYSQL_STMT* prepared_statement = mysql_stmt_init(conn);
 	if (!prepared_statement) {
@@ -396,12 +409,7 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 					char err[300];
 					snprintf(err, sizeof(err), "Unsupported column type for: %s.", rfields[r].name);
 					ctr_error_text(err);
-					/* close the statement, otherwise the pending result set
-					 * gives 'Commands out of sync' on the next query */
-					if (mysql_stmt_close(prepared_statement) == 0) {
-						myself->value.rvalue->ptr = NULL;
-					}
-					goto free_rbuffers;
+					goto free_rbuffers; /* closes the statement */
 				}
 				memset(&rbindings[r], 0, sizeof(MYSQL_BIND));
 				rbindings[r].buffer_type = rfields[r].type;
@@ -441,7 +449,7 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 				if (s == MYSQL_NO_DATA) break;
 				if (s == 1) {
 					ctr_error_text(mysql_stmt_error(prepared_statement));
-					goto free_rbuffers;
+					break; /* normal clean-up below: close statement, free helpers */
 				}
 				ctr_object* map = ctr_map_new(CtrStdMap, none);
 				for (unsigned int i = 0; i < num_fields; i++) {
@@ -570,6 +578,12 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 			ctr_heap_free(none);
 			
 			free_rbuffers:
+			/* error paths (like bind_result) jump here with the statement still
+			 * open and its result pending: close it, or the next query fails
+			 * with 'Commands out of sync' */
+			if (myself->value.rvalue->ptr) {
+				if (mysql_stmt_close(prepared_statement) == 0) myself->value.rvalue->ptr = NULL;
+			}
 			for (unsigned int r = 0; r < num_fields; r++) {
 				if (rbuffers[r]) ctr_heap_free(rbuffers[r]);
 			}

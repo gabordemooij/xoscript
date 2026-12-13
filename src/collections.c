@@ -550,7 +550,9 @@ ctr_object* ctr_array_sort(ctr_object* myself, ctr_argument* argumentList) {
 		return myself;
 	}
 	/* @todo replace qsort by an embedded sort (bubble sort), so the outcome
-	 * (and the number of block calls) is the same on every platform */
+	 * (and the number of block calls) is the same on every platform; then
+	 * also describe the block contract (return a number, like a - b) in the
+	 * manual, it is not documented there yet */
 	/* save the globals, a sort: inside the sort block would overwrite them */
 	ctr_object* prev_sorter = temp_sorter;
 	ctr_object* prev_self = temp_self;

@@ -45,6 +45,15 @@ ctr_object* ctr_blob_deref(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_blob_fill(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* arr = argumentList->object;
+	if (arr->info.type != CTR_OBJECT_TYPE_OTARRAY) {
+		CtrStdFlow = ctr_error( CTR_ERR_EXP_ARR, 0 );
+		return myself;
+	}
+	/* the Blob prototype itself or a freed blob has no memory */
+	if (myself->info.type != CTR_OBJECT_TYPE_OTEX || !myself->value.rvalue || !myself->value.rvalue->ptr) {
+		ctr_error_text("Blob has no memory.");
+		return myself;
+	}
 	for(ctr_size i = 0; i < arr->value.avalue->head - arr->value.avalue->tail; i++) {
 		*((char*)myself->value.rvalue->ptr + i) = (char) ctr_tonum(*(arr->value.avalue->elements + arr->value.avalue->tail + i));
 	}
@@ -100,6 +109,9 @@ ctr_object* ctr_blob_new_set(ctr_object* myself, ctr_argument* argumentList) {
  * @test642
  */
 ctr_object* ctr_blob_size(ctr_object* myself, ctr_argument* argumentList) {
+	/* the length is the size of the memory block, a blob has no length of its
+	 * own (by choice); so length (and wipe, base64-encode etc.) is only right
+	 * for blobs created by xoscript, not for a pointer that came from C */
 	size_t size;
 	size = ctr_heap_size(myself->value.rvalue->ptr);
 	return ctr_build_number_from_float((double_t) size);
@@ -794,7 +806,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 		ff->handle = dlopen(library_path, RTLD_NOW);
 		ctr_heap_free(library_path);
 		if ( !ff->handle ) {
-			ctr_error(dlerror(),0);
+			ctr_error_text(dlerror());
 			goto fail;
 		}
 		} else {
@@ -818,7 +830,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 			ff->symbol = dlsym( ff->handle, symbol_name );
 			ctr_heap_free(symbol_name);
 			if (!ff->symbol) {
-				ctr_error(dlerror(),0);
+				ctr_error_text(dlerror());
 				goto fail;
 			}
 		}
@@ -952,7 +964,7 @@ ctr_object* ctr_blob_frombase64_set(ctr_object* myself, ctr_argument* argumentLi
 	rbuffer = answer->value.rvalue;
 	rbuffer->ptr = exact;
 	rbuffer->destructor = &ctr_blob_destructor;
-	answer->info.sticky = 1; //@todo check if this is really needed
+	answer->info.sticky = 1; // like all blobs: memory is released with free
 	return answer;
 }
 
