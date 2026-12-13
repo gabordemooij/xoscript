@@ -555,6 +555,10 @@ ctr_object* ctr_program_platform(ctr_object* myself, ctr_argument* argumentList)
 	#define PLATFORM_NAME "obsd"
 	#endif
 
+	#ifdef NetBSD
+	#define PLATFORM_NAME "nbsd"
+	#endif
+
 	return ctr_build_string_from_cstring(PLATFORM_NAME);
 }
 

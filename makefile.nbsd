@@ -1,0 +1,31 @@
+BUILD_DIR         = ./build
+BUILD_OBJ_DIR     = ${BUILD_DIR}/NetBSD/obj
+BUILD_BIN_DIR     = ${BUILD_DIR}/NetBSD/bin
+BIN               = xo
+CFLAGS            = -O2 -std=c99 -g -mtune=native -Wpedantic -D CTRLANG=${ISO} -D NetBSD -D ALLOCALIGN=16 -I src/i18n/${ISO}  -D INCLUDETESTS
+LDFLAGS           = -g -rdynamic -lm -lpthread
+CSRCS             != find ./src -maxdepth 1 -type f -name '*.c'
+COBJS             = ${CSRCS:S,^./src/,${BUILD_OBJ_DIR}/,:S,.c$,.o,}
+TARGET            = ${COBJS}
+
+all: xo
+
+xo: ${TARGET}
+	${CC} ${TARGET} ${LDFLAGS} -o ${BUILD_BIN_DIR}/${BIN}
+
+.for s in ${CSRCS}
+o = ${s:S,^./src/,${BUILD_OBJ_DIR}/,:S,.c$,.o,}
+${o}: ${s}
+	@mkdir -p ${.TARGET:H}
+	${CC} ${CFLAGS} ${EXTRACFLAGS} -c ${s} -o ${.TARGET}
+.endfor
+
+clean:
+	rm -rf $(BUILD_OBJ_DIR)/* $(BUILD_BIN_DIR)/$(BIN)
+
+plugin:
+	cd src/plugins/${PACKAGE} ; make -f makefile.nbsd all
+
+plugin-clean:
+	cd src/plugins/${PACKAGE} ; make -f makefile.nbsd clean
+

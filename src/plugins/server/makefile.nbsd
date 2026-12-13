@@ -1,0 +1,35 @@
+CC ?= gcc
+PLUGIN_DIR ?= .
+WARNINGS ?= -Wall -Wshadow -Wundef -Wextra -Wno-unused-function -Wno-error=strict-prototypes -Wpointer-arith \
+					-fno-strict-aliasing -Wno-error=cpp -Wuninitialized -Wno-unused-parameter -Wno-missing-field-initializers -Wtype-limits \
+					-Wsizeof-pointer-memaccess -Wno-format-nonliteral -Wno-cast-qual -Wunreachable-code -Wno-switch-default -Wreturn-type -Wmultichar -Wformat-security \
+					 -Wno-error=pedantic -Wno-sign-compare -Wno-error=missing-prototypes -Wdouble-promotion  -Wdeprecated -Wempty-body \
+					-Wshift-negative-value -Wno-unused-value -std=gnu99
+CFLAGS2 			?= ${EXTRACFLAGS} -D NetBSD -D PCRE2 -D ARC4RANDOM -D FFI -D LIBCURL -O3 -g0 -I/usr/pkg/include/mysql -I/usr/pkg/include -I ./i18n/${ISO}/ -I ../../i18n/${ISO} -I$(PLUGIN_DIR)/ $(WARNINGS) -fPIC
+LDFLAGS2 		=  -L/usr/pkg/lib -Wl,-R/usr/pkg/lib  -lpcre2-8 -lmariadb -lcurl -lffi -lm -shared
+BIN 			= libctr${NAME}.so
+BUILD_DIR2 		= ../../../build/NetBSD
+BUILD_OBJ_DIR2 	= $(BUILD_DIR2)/obj/mods/${NAME}
+BUILD_BIN_DIR2 	= $(BUILD_DIR2)/bin/mods/${NAME}
+
+CSRCS += pattern.c net.c mariadb.c json.c vault.c http.c fficonnect.c ccgi/ccgi.c jsmn/jsmn.c monocypher/src/monocypher.c server.c
+COBJS = ${CSRCS:S,^,${BUILD_OBJ_DIR2}/,:S,.c$,.o,}
+
+TARGET = ${COBJS}
+
+all: default
+
+.for s in ${CSRCS}
+o = ${s:S,^,${BUILD_OBJ_DIR2}/,:S,.c$,.o,}
+${o}: ${s}
+	@mkdir -p ${.TARGET:H}
+	${CC} ${CFLAGS2} ${EXTRACFLAGS} -c ${s} -o ${.TARGET}
+.endfor
+
+default: $(TARGET)
+	@mkdir -p ${BUILD_BIN_DIR2}
+	$(CC) -o ${BUILD_BIN_DIR2}/${BIN} ${TARGET} ${LDFLAGS2}
+
+clean: 
+	rm -rf ${BUILD_OBJ_DIR2}/*
+	rm -rf ${BUILD_BIN_DIR2}/*
