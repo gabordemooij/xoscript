@@ -363,7 +363,11 @@ ctr_object* ctr_file_lines(ctr_object* myself, ctr_argument* argumentList) {
 	}
 	lineArg = ctr_heap_allocate(sizeof(ctr_argument));
 	while ((linelen = getline(&line, &linesize, f)) != -1) {
-		lineObj = ctr_build_string(line, (ctr_size) linelen - 1);
+		/* strip the line ending only if present (the last line may lack one), also accept \r\n */
+		ctr_size len = (ctr_size) linelen;
+		if (len > 0 && line[len - 1] == '\n') len--;
+		if (len > 0 && line[len - 1] == '\r') len--;
+		lineObj = ctr_build_string(line, len);
 		lineObj->info.sticky = 1;
 		lineArg->object = lineObj;
 		lineArg->next = NULL;
@@ -450,6 +454,8 @@ ctr_object* ctr_file_csvlines( ctr_object* myself, ctr_argument* argumentList ) 
 			ctr_error(error_message, 0);
 			goto cleanup;
 		}
+		// end of file right after a line ending (or an empty file): no extra row
+		if (eof && p == 0 && columns == 0 && (st == 0 || st == 3)) break;
 		c = (char) o;
 		if (c == '\n') { col = 0; line++; }
 		if (st == 3) {
@@ -481,7 +487,7 @@ ctr_object* ctr_file_csvlines( ctr_object* myself, ctr_argument* argumentList ) 
 				if (row == 0) {
 					headers = columns;
 				} else if (headers != columns) {
-					snprintf(error_message, 200, "Invalid column number on line %ld (expected: %ld got: %ld) \n", row, headers,columns);
+					snprintf(error_message, 200, "Invalid column number on line %zu (expected: %zu got: %zu) \n", row, headers,columns);
 					ctr_error(error_message, 0);
 					goto cleanup;
 				}
@@ -501,7 +507,7 @@ ctr_object* ctr_file_csvlines( ctr_object* myself, ctr_argument* argumentList ) 
 			continue;
 		}
 		if (st == 2) {
-			snprintf(error_message, 200, "Unexpected 0x0%x at line: %ld character: %ld", c, line, col);
+			snprintf(error_message, 200, "Unexpected 0x0%x at line: %zu character: %zu", c, line, col);
 			ctr_error(error_message, 0);
 			goto cleanup;
 		}
