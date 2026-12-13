@@ -1,7 +1,7 @@
 ulimit -S -c unlimited
 
 if [ "$#" -eq 0 ]; then
-    echo "Usage: example.sh <example> [Linux|OBSD] [clean] [en]"
+    echo "Usage: example.sh <example> [Linux|OBSD|NBSD] [clean] [en]"
     exit 0
 fi
 
@@ -20,6 +20,8 @@ if [[ $OS = "Uname" ]]; then
 		OS="Linux"
 	elif [[ $UNAME = "OpenBSD" ]]; then
 		OS="OBSD"
+	elif [[ $UNAME = "NetBSD" ]]; then
+		OS="NBSD"
 	else
 		echo "OS not supported yet."
 		exit 1
@@ -94,6 +96,29 @@ if [[ $OS = "OBSD" ]]; then
 	QUERY_STRING="a=2&b=4" \
 	HTTP_COOKIE="xsid=abc123" \
 	../../build/OpenBSD/bin/xo ${EXAMPLE}.xo < /tmp/xo_fxt_stdin
+fi
+
+if [[ $OS = "NBSD" ]]; then
+	mkdir -p build/NetBSD/obj build/NetBSD/bin
+	if [[ $CLEAN = "clean" ]]; then
+		make -f makefile.nbsd clean
+		PACKAGE="server" NAME="${server_plugin_name[$ISOKEY]}" make -f makefile.nbsd plugin-clean
+	fi
+	make -f makefile.nbsd
+	PACKAGE="server" NAME="${server_plugin_name[$ISOKEY]}" make -f makefile.nbsd plugin
+	cd examples/${ISO}
+	rm mods
+	ln -s ../../build/NetBSD/bin/mods mods
+	ln -s ../../src/xo/${ISO} .
+	ln -s ../../misc/shared/* .
+	printf 'c=3' > /tmp/xo_fxt_stdin
+	CITRINE_MEMORY_MODE=4 \
+	REQUEST_METHOD="POST" \
+	CONTENT_TYPE="application/x-www-form-urlencoded" \
+	CONTENT_LENGTH=3 \
+	QUERY_STRING="a=2&b=4" \
+	HTTP_COOKIE="xsid=abc123" \
+	../../build/NetBSD/bin/xo ${EXAMPLE}.xo < /tmp/xo_fxt_stdin
 fi
 
 
