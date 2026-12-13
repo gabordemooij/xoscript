@@ -1,7 +1,7 @@
 #!/bin/ksh
 ulimit -c 0 # avoid core dumps bc pledge/unveil
 
-MAXTIL=845
+MAXTIL=846
 
 # read env vars
 FROM=${FROM:-1}
@@ -58,9 +58,6 @@ unittest() {
 	CITRINE_MEMORY_MODE=$mmode
 	export CITRINE_MEMORY_MODE
 
-	setup_mapping $i
-	cat /tmp/rs /tmp/err > /tmp/out
-
 	if ! test -f ../../../tests/exp/en/test${i}en.exp; then
 		if ! touch ../../../tests/exp/en/test${i}en.exp; then
 			exit 1
@@ -84,6 +81,11 @@ unittest() {
 	if [ ! -e ../../../tests/${SUBFOLDER}t-$i.ctr ]; then
 		return
 	fi
+
+	# run the test only now, after the checks above (a test for another
+	# platform is not run at all)
+	setup_mapping $i
+	cat /tmp/rs /tmp/err > /tmp/out
 
 	code="$(< ../../../tests/${SUBFOLDER}t-$i.ctr)"
 	sed -i "s#tests/${ISO}/t-#tests/t-#g"  /tmp/out
