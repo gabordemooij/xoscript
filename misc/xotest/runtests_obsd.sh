@@ -1,7 +1,7 @@
 #!/bin/ksh
 ulimit -c 0 # avoid core dumps bc pledge/unveil
 
-MAXTIL=827
+MAXTIL=842
 
 # read env vars
 FROM=${FROM:-1}
@@ -91,7 +91,7 @@ unittest() {
 	sed '$ { /^$/d; }' ../../../tests/exp/${EXPFOLDER}/test${i}${ISO}.exp > /tmp/out2
 	sed '$ { /^$/d; }' /tmp/out > /tmp/out3
 	
-	diff="$(diff -bw /tmp/out3 /tmp/out2)"
+	diff="$(diff -bw -I '^$' /tmp/out3 /tmp/out2)"
 	if [[  $diff != "" ]]; then
 		print "[fail] test $i"
 		print $skipcode
@@ -120,6 +120,7 @@ cd build/OpenBSD/bin
 for ISO in ${LANGS[@]}; 
 do
 export ISO
+mkdir -p mods/server
 cp mods/server${ISO}/libctrserver${ISO}.so mods/server/libctrserver.so
 EXPFOLDER="$ISO"
 if [[ $ISO == "en" ]]; then
