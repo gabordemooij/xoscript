@@ -1,0 +1,13 @@
+# a non-block where a block is run: lines:, CSV lines:, fetch:, an except: catch block
+Server init.
+>> f := File new: ['/tmp/t0864.csv'].
+f write: ['a,b\n'].
+{ f lines: 3. } except: { :e Out write: ['lines: '] + e, stop. }, start.
+{ f delimiter: [','] quote: ['"'] lines: ['abc']. } except: { :e Out write: ['csv: '] + e, stop. }, start.
+f lines: { :l Out write: ['line: '] + l, stop. }.
+f delete.
+>> db := Maria-DB new host: ['localhost'], username: ['xo'], password: ['pass123'], dbname: ['xobase'], connect.
+{ (db query: ['SELECT 1']) fetch: 3. } except: { :e Out write: ['fetch: '] + e, stop. }, start.
+db close.
+{ { 1 / 0. } except: 3, start. } except: { :e Out write: ['except: '] + e, stop. }, start.
+Out write: ['done'], stop.

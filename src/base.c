@@ -2273,6 +2273,12 @@ ctr_object* ctr_build_block(ctr_tnode* node) {
  */
 ctr_object* ctr_block_run(ctr_object* myself, ctr_argument* argList, ctr_object* my) {
 	ctr_object* result;
+	/* callers pass arguments from scripts (lines:, fetch:, an except: catch
+	 * block...): anything that is not a block was run as one and crashed */
+	if (myself->info.type != CTR_OBJECT_TYPE_OTBLOCK) {
+		CtrStdFlow = ctr_error( CTR_ERR_EXP_BLK, 0 );
+		return CtrStdNil;
+	}
 	ctr_tnode* node = myself->value.block;
 	if (node == NULL) return CtrStdNil;
 	ctr_tlistitem* codeBlockParts = node->nodes;

@@ -294,6 +294,9 @@ ctr_object* ctr_array_put(ctr_object* myself, ctr_argument* argumentList) {
 	}
 	head = (ctr_size) myself->value.avalue->head;
 	tail = (ctr_size) myself->value.avalue->tail;
+	/* note: a list is filled up with None up to the index (by design); a huge
+	 * index (or NaN/infinity) runs out of memory and ends the process, checking
+	 * an index from outside is the responsibility of the developer */
 	putIndexNumber = (ctr_size) putIndex->value.nvalue + tail;
 	if (head <= putIndexNumber) {
 		ctr_size j;
