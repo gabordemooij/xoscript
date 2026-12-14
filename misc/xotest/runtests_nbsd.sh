@@ -1,7 +1,7 @@
 #!/bin/ksh
 ulimit -c 0 # avoid core dumps
 
-MAXTIL=865
+MAXTIL=867
 
 # read env vars
 FROM=${FROM:-1}

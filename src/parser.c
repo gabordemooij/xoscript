@@ -32,7 +32,8 @@ void ctr_cparse_emit_error_unexpected( int t, char* hint )
 		snprintf(hintMessage, 250, "%s", "");
 	}
 	snprintf(flowMessage, 500, "%s%s", errorMessage, hintMessage);
-	CtrStdFlow = ctr_error(flowMessage, 0);
+	/* literal: the message contains the program path, a % in it is no format */
+	CtrStdFlow = ctr_error_text(flowMessage);
 	ctr_heap_free(errorMessage);
 	ctr_heap_free(hintMessage);
 	ctr_heap_free(flowMessage);

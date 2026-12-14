@@ -1392,6 +1392,9 @@ ctr_object* ctr_string_eval(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* result;
 	char* prg;
 	int ctr_callstack_index_old = ctr_callstack_index;
+	/* errstack too: frames inside the eval count on their way out of an error,
+	 * left behind the catch subtracted too much and the callstack index wrapped */
+	int errstack_old = errstack;
 	prg = ctr_heap_allocate_cstring(myself);
 	ctr_program_length = strlen(prg);
 	size_t memblock = ctr_heap_tracker_memoryblocknumber();
@@ -1400,6 +1403,7 @@ ctr_object* ctr_string_eval(ctr_object* myself, ctr_argument* argumentList) {
 	parsedCode = ctr_cparse_expr(0);
 	if (parsedCode == NULL) {
 		ctr_heap_free( prg );
+		ctr_source_mapping = 1; /* otherwise later parsed code has no line numbers */
 		return CtrStdNil;
 	}
 	ctr_heap_free( prg );
@@ -1410,6 +1414,7 @@ ctr_object* ctr_string_eval(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_deserialize_mode = 0;
 	ctr_source_mapping = 1;
 	ctr_callstack_index = ctr_callstack_index_old;
+	errstack = errstack_old;
 	ctr_cwlk_subprogram--;
 	ctr_heap_tracker_rewind(memblock);
 	if (result == NULL) {
