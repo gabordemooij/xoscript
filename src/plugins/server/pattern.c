@@ -244,7 +244,9 @@ ctr_object* ctr_server_pcre2_match_count(ctr_object* myself, ctr_argument* argum
  */
 
 void begin_pcre2() {
-	CtrServerPCRE2 = ctr_server_pcre2_new(CtrStdString, NULL);
+	/* from Object, not String: a Pattern keeps its text in the _pattern property
+	 * and has no string value, every inherited String method crashed on it */
+	CtrServerPCRE2 = ctr_server_pcre2_new(CtrStdObject, NULL);
 	ctr_internal_create_func(CtrServerPCRE2, CTR_STRINGOBJ( CTR_DICT_NEW_SET ), &ctr_server_pcre2_new_set );
 	ctr_internal_create_func(CtrServerPCRE2, CTR_STRINGOBJ( CTR_DICT_MATCH_DO_SET ), &ctr_server_pcre2_match_do );
 	// alias for match/do but intended for capturing matches only
