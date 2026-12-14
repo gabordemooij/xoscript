@@ -522,12 +522,16 @@ ctr_object* ctr_blob_new_struct(ctr_object* myself, ctr_argument* argumentList) 
 
 
 ctr_object* ctr_blob_free_struct(ctr_object* myself, ctr_argument* argumentList) {
-	if (myself->info.type == CTR_OBJECT_TYPE_OTEX) {
-		ctr_resource* buffer = (ctr_resource*) myself->value.rvalue;
-		ffi_type* cstruct = (ffi_type*) buffer->ptr;
-		if (cstruct->elements) {
-			ctr_heap_free(cstruct->elements);
-		}
+	/* only a struct type made by Blob struct: (any other blob was read as a struct) */
+	if (myself->info.type != CTR_OBJECT_TYPE_OTEX || !myself->value.rvalue
+		|| myself->value.rvalue->type != CTR_OBJECT_RESOURCE_FFI_STRUCT || !myself->value.rvalue->ptr) {
+		ctr_error_text("Not a struct.");
+		return CtrStdNil;
+	}
+	ffi_type* cstruct = (ffi_type*) myself->value.rvalue->ptr;
+	if (cstruct->elements) {
+		ctr_heap_free(cstruct->elements);
+		cstruct->elements = NULL; /* a second structfree freed them again */
 	}
 	return CtrStdNil;
 }
@@ -1074,14 +1078,13 @@ ctr_object* ctr_file_blob_write(ctr_object* myself, ctr_argument* argumentList) 
 	ctr_object* blob = argumentList->object;
 	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0 );
 	FILE* f;
-	ctr_size vlen;
 	char* pathString;
 	int error_code;
 	if (path == NULL) return CtrStdNil;
-	vlen = path->value.svalue->vlen;
-	pathString = ctr_heap_allocate(vlen + 1);
-	memcpy(pathString, path->value.svalue->value, vlen);
-	memcpy(pathString+vlen,"\0",1);
+	/* check the blob before opening (and truncating) the file: anything else
+	 * than a blob with memory was read as a resource and crashed */
+	if (!ctr_blob_memory(blob)) return CtrStdNil;
+	pathString = ctr_heap_allocate_cstring( path ); /* like the other methods: no NUL bytes */
 	f = fopen(pathString, "wb+");
 	error_code = errno;
 	ctr_heap_free( pathString );
@@ -1089,10 +1092,19 @@ ctr_object* ctr_file_blob_write(ctr_object* myself, ctr_argument* argumentList) 
 		CtrStdFlow = ctr_error( CTR_ERR_OPEN, error_code );
 		return CtrStdNil;
 	}
-	size_t s;
-	s = ctr_heap_size(blob->value.rvalue->ptr);
-	fwrite(blob->value.rvalue->ptr, sizeof(char), s, f);
-	fclose(f);
+	size_t s = ctr_heap_size(blob->value.rvalue->ptr);
+	/* like write: a short write or an fclose error (full disk) is an error */
+	size_t n = fwrite(blob->value.rvalue->ptr, sizeof(char), s, f);
+	int failed = (n != s);
+	error_code = errno;
+	if (fclose(f) != 0 && !failed) {
+		failed = 1;
+		error_code = errno;
+	}
+	if (failed) {
+		CtrStdFlow = ctr_error( "Unable to write: %s.", error_code );
+		return CtrStdNil;
+	}
 	return myself;
 }
 

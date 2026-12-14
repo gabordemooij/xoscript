@@ -1786,6 +1786,7 @@ ctr_object* ctr_feature_string_fill_in(ctr_object* myself, ctr_argument* argumen
 	ctr_object* message = ctr_internal_cast2string( argumentList->object );
 	ctr_object* slot;
 
+	if ( message->value.svalue->vlen == 0 ) return myself; /* empty name: value[-1] on NULL */
 	if ( message->value.svalue->value[message->value.svalue->vlen - 1] == ctr_clex_param_prefix_char ) {
 		slot = ctr_build_string( message->value.svalue->value, message->value.svalue->vlen - 1);
 		slot->info.sticky = 1;
@@ -1820,6 +1821,11 @@ ctr_object* ctr_string_fill_in(ctr_object* myself, ctr_argument* argumentList) {
 	repl->info.sticky = 1;
 	ctr_object* slot;
 	// Clean the slot if needed
+	/* an empty name has nothing to fill in (it read value[-1] on a NULL value) */
+	if ( needle->value.svalue->vlen == 0 ) {
+		repl->info.sticky = sticky_repl;
+		return myself;
+	}
 	if ( needle->value.svalue->value[needle->value.svalue->vlen - 1] == ctr_clex_param_prefix_char ) {
 		slot = ctr_build_string( needle->value.svalue->value, needle->value.svalue->vlen - 1);
 	} else {

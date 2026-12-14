@@ -194,6 +194,11 @@ ctr_object* ctr_server_pcre2_new(ctr_object* myself, ctr_argument* argumentList)
  * @test630
  */
 ctr_object* ctr_server_pcre2_match_do(ctr_object* myself, ctr_argument* argumentList) {
+	/* the callback must be a block: anything else was run as a block (heap overflow) */
+	if (argumentList->next->object->info.type != CTR_OBJECT_TYPE_OTBLOCK) {
+		CtrStdFlow = ctr_error( CTR_ERR_EXP_BLK, 0 );
+		return CtrStdNil;
+	}
 	ctr_object* prop = ctr_internal_object_property(myself, "_pattern",NULL);
 	size_t match_count = 0;
 	if (prop == CtrStdNil) return CtrStdNil;
