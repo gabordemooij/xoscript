@@ -190,6 +190,29 @@ ctr_object* ctr_gc_internal_pin( ctr_object* object ) {
 	ctr_internal_object_add_property( ctr_contexts[ctr_context_id], key, object, CTR_CATEGORY_PRIVATE_PROPERTY );
 	return key;
 }
+
+/**
+ * @internal
+ *
+ * Removes exactly the pin with this key (returned by ctr_gc_internal_pin)
+ * from the current context. All pin keys are empty strings, deleting by
+ * value removes the newest pin, which may be another one (like the result
+ * pin of ctr_block_run) and leaves this one until the context closes.
+ */
+void ctr_gc_internal_unpin( ctr_object* key ) {
+	ctr_object* context = ctr_contexts[ctr_context_id];
+	ctr_mapitem* m = context->properties->head;
+	while( m ) {
+		if ( m->key == key ) {
+			if ( m->prev ) m->prev->next = m->next; else context->properties->head = m->next;
+			if ( m->next ) m->next->prev = m->prev;
+			context->properties->size--;
+			ctr_heap_free( m );
+			return;
+		}
+		m = m->next;
+	}
+}
  
 
 ctr_object* ctr_gc_collect (ctr_object* myself, ctr_argument* argumentList) {

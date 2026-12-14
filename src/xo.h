@@ -903,6 +903,7 @@ extern ctr_object* ctr_build_nil(void);
 extern ctr_object* ctr_build_string_from_cstring( char* str );
 extern void ctr_gc_internal_collect(void);
 extern ctr_object* ctr_gc_internal_pin( ctr_object* object );
+extern void ctr_gc_internal_unpin( ctr_object* key );
 extern ctr_object* ctr_gc_memory(ctr_object* myself, ctr_argument* argumentList);
 
 extern void* ctr_heap_allocate( size_t size );

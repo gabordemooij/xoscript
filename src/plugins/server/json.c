@@ -311,7 +311,14 @@ void ctr_json_jsonify_array(ctr_object* myself, ctr_object* array, ctr_object*  
  */
 ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object*  string;
-	ctr_mapitem* mapItem;
+	ctr_object*  keys;
+	ctr_object*  values;
+	ctr_object*  pin_keys;
+	ctr_object*  pin_values;
+	ctr_object*  k;
+	ctr_object*  v;
+	ctr_size     i;
+	ctr_size     count;
 	ctr_argument* newArgumentList;
 	newArgumentList = ctr_heap_allocate( sizeof( ctr_argument ) );
 	if ( argumentList->object->info.type == CTR_OBJECT_TYPE_OTARRAY ) {
@@ -321,72 +328,82 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 		return string;
 	}
 	string  = ctr_build_string_from_cstring( "{" );
-	mapItem = argumentList->object->properties->head;
-	while( mapItem ) {
-		if ( mapItem->key->info.type == CTR_OBJECT_TYPE_OTBOOL && mapItem->key->value.bvalue == 1) {
+	/* snapshot (same order): appending a number casts it to a string, that can
+	 * run code (Number on: string do:) that changes the dict, walking the dict
+	 * itself then read freed items */
+	keys = ctr_map_keys( argumentList->object, argumentList );
+	pin_keys = ctr_gc_internal_pin( keys );
+	values = ctr_map_values( argumentList->object, argumentList );
+	pin_values = ctr_gc_internal_pin( values );
+	count = values->value.avalue->head - values->value.avalue->tail;
+	for( i = 0; i < count; i++ ) {
+		k = keys->value.avalue->elements[keys->value.avalue->tail + i];
+		v = values->value.avalue->elements[values->value.avalue->tail + i];
+		if ( k->info.type == CTR_OBJECT_TYPE_OTBOOL && k->value.bvalue == 1) {
 			newArgumentList->object = ctr_build_string_from_cstring( "true" );
 			ctr_string_append( string, newArgumentList );
 		}
-		else if ( mapItem->key->info.type == CTR_OBJECT_TYPE_OTBOOL && mapItem->key->value.bvalue == 0) {
+		else if ( k->info.type == CTR_OBJECT_TYPE_OTBOOL && k->value.bvalue == 0) {
 			newArgumentList->object = ctr_build_string_from_cstring( "false" );
 			ctr_string_append( string, newArgumentList );
 		}
-		else if ( mapItem->key->info.type == CTR_OBJECT_TYPE_OTNIL ) {
+		else if ( k->info.type == CTR_OBJECT_TYPE_OTNIL ) {
 			newArgumentList->object = ctr_build_string_from_cstring( "null" );
 			ctr_string_append( string, newArgumentList );
 		}
-		else if ( mapItem->key->info.type == CTR_OBJECT_TYPE_OTNUMBER ) {
-			newArgumentList->object = mapItem->value;
+		else if ( k->info.type == CTR_OBJECT_TYPE_OTNUMBER ) {
+			newArgumentList->object = v;
 			ctr_string_append( string, newArgumentList );
 		}
-		else if ( mapItem->key->info.type == CTR_OBJECT_TYPE_OTSTRING ) {
+		else if ( k->info.type == CTR_OBJECT_TYPE_OTSTRING ) {
 			newArgumentList->object = ctr_build_string_from_cstring( "\"" );
 			ctr_string_append( string, newArgumentList );
-			newArgumentList->object = ctr_string_escape( mapItem->key );
+			newArgumentList->object = ctr_string_escape( k );
 			ctr_string_append( string, newArgumentList );
 			newArgumentList->object = ctr_build_string_from_cstring( "\"" );
 			ctr_string_append( string, newArgumentList );
 		}
 		newArgumentList->object = ctr_build_string_from_cstring( ":" );
 		ctr_string_append( string, newArgumentList );
-		if ( mapItem->value->info.type == CTR_OBJECT_TYPE_OTBOOL && mapItem->value->value.bvalue == 1) {
+		if ( v->info.type == CTR_OBJECT_TYPE_OTBOOL && v->value.bvalue == 1) {
 			newArgumentList->object = ctr_build_string_from_cstring( "true" );
 			ctr_string_append( string, newArgumentList );
 		}
-		else if ( mapItem->value->info.type == CTR_OBJECT_TYPE_OTBOOL && mapItem->value->value.bvalue == 0) {
+		else if ( v->info.type == CTR_OBJECT_TYPE_OTBOOL && v->value.bvalue == 0) {
 			newArgumentList->object = ctr_build_string_from_cstring( "false" );
 			ctr_string_append( string, newArgumentList );
 		}
-		else if ( mapItem->value->info.type == CTR_OBJECT_TYPE_OTNIL ) {
+		else if ( v->info.type == CTR_OBJECT_TYPE_OTNIL ) {
 			newArgumentList->object = ctr_build_string_from_cstring( "null" );
 			ctr_string_append( string, newArgumentList );
 		}
-		else if ( mapItem->value->info.type == CTR_OBJECT_TYPE_OTNUMBER ) {
-			newArgumentList->object = mapItem->value;
+		else if ( v->info.type == CTR_OBJECT_TYPE_OTNUMBER ) {
+			newArgumentList->object = v;
 			ctr_string_append( string, newArgumentList );
 		}
-		else if ( mapItem->value->info.type == CTR_OBJECT_TYPE_OTSTRING ) {
+		else if ( v->info.type == CTR_OBJECT_TYPE_OTSTRING ) {
 			newArgumentList->object = ctr_build_string_from_cstring( "\"" );
 			ctr_string_append( string, newArgumentList );
-			newArgumentList->object = ctr_string_escape( mapItem->value );
+			newArgumentList->object = ctr_string_escape( v );
 			ctr_string_append( string, newArgumentList );
 			newArgumentList->object = ctr_build_string_from_cstring( "\"" );
 			ctr_string_append( string, newArgumentList );
 		}
-		else if ( mapItem->value->info.type == CTR_OBJECT_TYPE_OTARRAY ) {
-			ctr_json_jsonify_array(myself, mapItem->value, string, newArgumentList);
+		else if ( v->info.type == CTR_OBJECT_TYPE_OTARRAY ) {
+			ctr_json_jsonify_array(myself, v, string, newArgumentList);
 		}
 		else {
-			newArgumentList->object = mapItem->value;
+			newArgumentList->object = v;
 			newArgumentList->object = ctr_json_jsonify( myself, newArgumentList );
 			ctr_string_append( string, newArgumentList );
 		}
-		mapItem = mapItem->next;
-		if ( mapItem ) {
+		if ( i + 1 < count ) {
 			newArgumentList->object = ctr_build_string_from_cstring( ", " );
 			ctr_string_append( string, newArgumentList );
 		}
 	}
+	ctr_gc_internal_unpin( pin_keys );
+	ctr_gc_internal_unpin( pin_values );
 	newArgumentList->object = ctr_build_string_from_cstring( "}" );
 	ctr_string_append( string, newArgumentList );
 	ctr_heap_free( newArgumentList );

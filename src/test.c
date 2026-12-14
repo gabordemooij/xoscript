@@ -145,6 +145,42 @@ void ctr_coretest_utf8(void) {
 }
 
 /**
+ * Pin tests: unpin removes exactly its own pin, also when newer pins
+ * (with the same empty key) were added after it, and in nested (recursive) use
+ */
+void ctr_coretest_pin(void) {
+	ctr_object* context = ctr_contexts[ctr_context_id];
+	ctr_size before = context->properties->size;
+	ctr_object* a = ctr_build_empty_string();
+	ctr_object* b = ctr_build_empty_string();
+	ctr_object* c = ctr_build_empty_string();
+	ctr_object* pa = ctr_gc_internal_pin(a);
+	ctr_object* pb = ctr_gc_internal_pin(b);
+	ctr_object* pc = ctr_gc_internal_pin(c); /* newer pin, like the result pin of ctr_block_run */
+	ctr_gc_internal_unpin(pa);
+	ctr_test(context->properties->size == before + 2);
+	ctr_test(context->properties->head->value == c); /* newest stays */
+	ctr_gc_internal_unpin(pb);
+	ctr_test(context->properties->size == before + 1);
+	ctr_test(context->properties->head->value == c);
+	ctr_test(context->properties->head->key == pc);
+	/* nested: inner pins/unpins between outer pin and unpin */
+	ctr_object* po = ctr_gc_internal_pin(a);
+	ctr_object* pi1 = ctr_gc_internal_pin(b);
+	ctr_object* pi2 = ctr_gc_internal_pin(b);
+	ctr_gc_internal_unpin(pi1);
+	ctr_gc_internal_unpin(pi2);
+	ctr_test(context->properties->size == before + 2);
+	ctr_test(context->properties->head->key == po);
+	ctr_gc_internal_unpin(po);
+	ctr_gc_internal_unpin(pc);
+	ctr_test(context->properties->size == before);
+	/* unknown key: nothing changes */
+	ctr_gc_internal_unpin(a);
+	ctr_test(context->properties->size == before);
+}
+
+/**
  * Run Core tests.
  */
 void ctr_coretest(void) {
@@ -153,6 +189,7 @@ void ctr_coretest(void) {
 	ctr_coretest_parser();
 	ctr_coretest_memory();
 	ctr_coretest_utf8();
+	ctr_coretest_pin();
 	exit(0);
 }
 

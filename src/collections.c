@@ -887,18 +887,21 @@ ctr_object* ctr_map_each(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_map_has(ctr_object* myself, ctr_argument* argumentList) {
 	int found = 0;
-	ctr_mapitem* m;
+	ctr_size i;
 	ctr_object* candidate;
 	ctr_object* needle = ctr_internal_cast2string(argumentList->object);
 	int sticky = needle->info.sticky;
 	needle->info.sticky = 1;
-	m = myself->properties->head;
-	while(m) {
-		candidate = ctr_internal_cast2string(m->value);
+	/* snapshot: string can run code that changes the dict, walking the dict
+	 * itself then read freed items */
+	ctr_object* values = ctr_map_values(myself, argumentList);
+	ctr_object* pin = ctr_gc_internal_pin(values);
+	for(i = values->value.avalue->tail; i < values->value.avalue->head; i++) {
+		candidate = ctr_internal_cast2string(values->value.avalue->elements[i]);
 		found = CTR_STRINGOBJ_EQUAL(needle, candidate);
 		if (found) break;
-		m = m->next;
 	}
+	ctr_gc_internal_unpin( pin );
 	needle->info.sticky = sticky;
 	return ctr_build_bool(found);
 }
@@ -911,7 +914,11 @@ ctr_object* ctr_map_has(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_map_to_string( ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object*  string;
-	ctr_mapitem* mapItem;
+	ctr_object*  keys;
+	ctr_object*  values;
+	ctr_object*  pin_keys;
+	ctr_object*  pin_values;
+	ctr_size     i;
 	ctr_argument* newArgumentList;
 	static uint8_t call_depth = 0;
 	call_depth++;
@@ -921,23 +928,29 @@ ctr_object* ctr_map_to_string( ctr_object* myself, ctr_argument* argumentList) {
 		return ctr_build_empty_string();
 	}
 	string  = ctr_build_string_from_cstring( CTR_DICT_CODEGEN_MAP_NEW );
-	mapItem = myself->properties->head;
+	/* snapshot (same order): code can run code that changes the dict, walking
+	 * the dict itself then read freed items */
+	keys = ctr_map_keys( myself, argumentList );
+	pin_keys = ctr_gc_internal_pin( keys );
+	values = ctr_map_values( myself, argumentList );
+	pin_values = ctr_gc_internal_pin( values );
 	newArgumentList = ctr_heap_allocate( sizeof( ctr_argument ) );
-	while( mapItem ) {
+	for( i = 0; i < values->value.avalue->head - values->value.avalue->tail; i++ ) {
 		newArgumentList->object = ctr_build_string_from_cstring( CTR_DICT_CODEGEN_MAP_PUT );
 		ctr_string_append( string, newArgumentList );
-		newArgumentList->object = ctr_send_message( mapItem->value, CTR_DICT_CODE, strlen(CTR_DICT_CODE), newArgumentList );
+		newArgumentList->object = ctr_send_message( values->value.avalue->elements[values->value.avalue->tail + i], CTR_DICT_CODE, strlen(CTR_DICT_CODE), newArgumentList );
 		ctr_string_append( string, newArgumentList );
 		newArgumentList->object = ctr_build_string_from_cstring( CTR_DICT_CODEGEN_MAP_PUT_AT );
 		ctr_string_append( string, newArgumentList );
-		newArgumentList->object = ctr_send_message( mapItem->key, CTR_DICT_CODE, strlen(CTR_DICT_CODE), newArgumentList );
+		newArgumentList->object = ctr_send_message( keys->value.avalue->elements[keys->value.avalue->tail + i], CTR_DICT_CODE, strlen(CTR_DICT_CODE), newArgumentList );
 		ctr_string_append( string, newArgumentList );
-		mapItem = mapItem->next;
-		if ( mapItem ) {
+		if ( i + 1 < values->value.avalue->head - values->value.avalue->tail ) {
 			newArgumentList->object = ctr_build_string_from_cstring( ", " );
 			ctr_string_append( string, newArgumentList );
 		}
 	}
+	ctr_gc_internal_unpin( pin_keys );
+	ctr_gc_internal_unpin( pin_values );
 	ctr_heap_free( newArgumentList );
 	call_depth--;
 	return string;
