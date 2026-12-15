@@ -40,6 +40,19 @@ static ctr_resource* ctr_mariadb_resource(ctr_object* o, int type) {
 	return o->value.rvalue;
 }
 
+/*
+ * A connection is busy during execute and fetch:. Code that runs meanwhile
+ * (the fetch: block, a string method of a parameter) can not run another query
+ * on it, close it or reconnect: that closed the statement or the connection
+ * still in use (crash). MariaDB itself does not allow another statement on a
+ * connection with pending rows either (Commands out of sync).
+ */
+#define CTR_MARIADB_BUSY "Database is busy: no queries, close or connect during a query."
+static int ctr_mariadb_busy(ctr_object* database) {
+	return ctr_internal_object_property(database, "_busy", NULL) == CtrStdBoolTrue;
+}
+
+
 // Define classes
 CTR_DEFINE_CLASS_OTEX(ctr_mariadb_new, CTR_OBJECT_RESOURCE_MARIADB, ctr_mariadb_destructor);
 CTR_DEFINE_CLASS_OTEX(ctr_mariadb_query_new, CTR_OBJECT_RESOURCE_MARIADB_STM, ctr_mariadb_stm_destructor);
@@ -151,6 +164,10 @@ ctr_object* ctr_mariadb_connect(ctr_object* myself, ctr_argument* argumentList) 
 	MYSQL* conn;
 	if (!ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB)) {
 		ctr_error_text("Not a Maria-DB object, use new.");
+		return CtrStdNil;
+	}
+	if (ctr_mariadb_busy(myself)) {
+		ctr_error(CTR_MARIADB_BUSY, 0);
 		return CtrStdNil;
 	}
 	char* host;
@@ -338,6 +355,13 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 		ctr_error("No active connection", 0);
 		return CtrStdNil;
 	}
+	if (ctr_mariadb_busy(database)) {
+		ctr_error(CTR_MARIADB_BUSY, 0);
+		return CtrStdNil;
+	}
+	/* pinned: code in between could replace the database of this query */
+	ctr_object* database_pin = ctr_gc_internal_pin(database);
+	ctr_internal_object_property(database, "_busy", CtrStdBoolTrue);
 	positionArgument = ctr_heap_allocate(sizeof(ctr_argument));
 	char* query = ctr_heap_allocate_cstring(ctr_internal_copy2string(queryobj));
 	/* the C string has the NUL bytes removed, use its own length */
@@ -604,6 +628,8 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 	}
 	ctr_heap_free(positionArgument);
 	ctr_heap_free(query);
+	ctr_internal_object_property(database, "_busy", CtrStdBoolFalse);
+	ctr_gc_internal_unpin(database_pin);
 	return myself;
 }
 
@@ -613,6 +639,9 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
  * @test801
  */
 ctr_object* ctr_mariadb_query_execute(ctr_object* myself, ctr_argument* argumentList) {
+	/* own responsibility: execute is for queries without rows (INSERT, UPDATE...),
+	 * a SELECT always needs fetch:; execute on a SELECT leaves its rows pending
+	 * and the next query on the connection fails with 'Commands out of sync' */
 	return ctr_internal_mariadb_execute(myself, argumentList, 0);
 }
 
@@ -655,6 +684,10 @@ ctr_object* ctr_mariadb_query_set(ctr_object* myself, ctr_argument* argumentList
 
 ctr_object* ctr_mariadb_close(ctr_object* myself, ctr_argument* argumentList) {
 	MYSQL *conn;
+	if (ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB) && ctr_mariadb_busy(myself)) {
+		ctr_error(CTR_MARIADB_BUSY, 0);
+		return CtrStdNil;
+	}
 	if (ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB) && myself->value.rvalue->ptr) {
 		conn = (MYSQL*) myself->value.rvalue->ptr;
 		mysql_close(conn);

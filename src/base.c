@@ -2040,9 +2040,11 @@ ctr_object* ctr_string_to_boolean(ctr_object* myself, ctr_argument* argumentList
  * @test482
  */
 ctr_object* ctr_string_split(ctr_object* myself, ctr_argument* argumentList) {
+	/* cast first: the cast can run code that changes this string in place
+	 * (append: reallocates), the pointer read before it was then freed */
+	ctr_object* delimObject  = ctr_internal_cast2string(argumentList->object);
 	char* str = myself->value.svalue->value;
 	size_t len = myself->value.svalue->vlen;
-	ctr_object* delimObject  = ctr_internal_cast2string(argumentList->object);
 	char* dstr = delimObject->value.svalue->value;
 	size_t dlen = delimObject->value.svalue->vlen;
 	ctr_argument arg;

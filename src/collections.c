@@ -184,6 +184,7 @@ ctr_object* ctr_array_join(ctr_object* myself, ctr_argument* argumentList) {
 	for(i=myself->value.avalue->tail; i<myself->value.avalue->head; i++) {
 		o = *( myself->value.avalue->elements + i );
 		str = ctr_internal_cast2string(o);
+		glen = glue->value.svalue->vlen; /* the cast can run code that changes the glue */
 		pos = len;
 		if (i == myself->value.avalue->tail) {
 			len = str->value.svalue->vlen;
