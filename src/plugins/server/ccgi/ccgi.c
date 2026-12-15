@@ -216,16 +216,10 @@ void ccgi_log_stderr(const char *msg) {
 }
 
 void ccgi_tgetc_setup(int fd) {
-	int flags = fcntl(fd, F_GETFL, 0);
-	if (flags < 0) {
-		ccgi_log_stderr("fcntl F_GETFL failed");
-		exit(-1);
-	}
-	if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) < 0) {
-		ccgi_log_stderr("fcntl F_SETFL failed");
-		exit(-1);
-	}
-	ccgi_tgetc_lim = ccgi_now_ms() + CCGI_MAX_TIME;
+	/* no O_NONBLOCK: poll() already enforces the deadline before every read
+	 * (read only runs when data or EOF is ready), and the flag (on the shared
+	 * file description of stdin) made Program ask and input return at once in
+	 * every script that loads this plugin (like an xocat app) */
 	ccgi_tgetc_fd = fd;
 }
 
@@ -235,6 +229,9 @@ int ccgi_tgetc(FILE* unused) {
 		return ccgi_tgetc_buf[ccgi_tgetc_pos++];
 	}
 	int64_t remain;
+	/* the deadline starts at the first read of the request, not when the
+	 * plugin is loaded: a script that read the request later got nothing */
+	if (ccgi_tgetc_lim == 0) ccgi_tgetc_lim = ccgi_now_ms() + CCGI_MAX_TIME;
 	remain = ccgi_tgetc_lim - ccgi_now_ms();
 	if (remain <= 0) return EOF;
 	struct pollfd pfd = {
@@ -546,10 +543,13 @@ static strbuf* readline(strbuf *line, FILE *in) {
  * Otherwise we copy the bytes to "value".
  */
 
-static strbuf* copyvalue(const char *boundary, FILE *in, const int wantfile, strbuf *value, FILE *out) {
+static strbuf* copyvalue(const char *boundary, FILE *in, const int wantfile, strbuf *value, FILE *out, int *complete) {
 	int c, i, k, matched;
 
 	matched = k = 0;
+	/* complete only when the boundary is found: the loop also ends on EOF
+	 * (timeout, client abort), a cut-off part looked complete */
+	*complete = 0;
 
 	while ((c = ccgi_tgetc(in)) != EOF) {
 		contentlengthcount++;
@@ -584,6 +584,7 @@ static strbuf* copyvalue(const char *boundary, FILE *in, const int wantfile, str
 
 		if (c == boundary[matched]) {
 			if (boundary[++matched] == 0) {
+				*complete = 1;
 				break;   /* full match */
 			}
 			continue;    /* partial match */
@@ -734,17 +735,27 @@ static CGI_varlist* read_multipart(CGI_varlist *v, const char *template) {
 					}
 				}
 			}
-			copyvalue(boundary, stdin, 1, 0, out);
+			int complete;
+			copyvalue(boundary, stdin, 1, 0, out, &complete);
 			if (out != 0) {
-				fclose(out);
-				v = CGI_add_var(v, name, filename);
-				v = CGI_add_var(v, name, localname);
-				CGI_uploads = CGI_add_var(CGI_uploads, name, filename);
-				CGI_uploads = CGI_add_var(CGI_uploads, name, localname);
+				/* fclose can fail on a full disk: the file is then incomplete too */
+				if (fclose(out) != 0) complete = 0;
+				if (complete) {
+					v = CGI_add_var(v, name, filename);
+					v = CGI_add_var(v, name, localname);
+					CGI_uploads = CGI_add_var(CGI_uploads, name, filename);
+					CGI_uploads = CGI_add_var(CGI_uploads, name, localname);
+				} else {
+					/* a cut-off upload is not offered to the script */
+					unlink(localname);
+				}
 			}
+			if (!complete) break; /* the rest of the body is missing */
 		}
 		else {
-			value = copyvalue(boundary, stdin, 0, value, 0);
+			int complete;
+			value = copyvalue(boundary, stdin, 0, value, 0, &complete);
+			if (!complete) break; /* a cut-off field is not accepted */
 			v = CGI_add_var(v, name, value->str);
 		}
 

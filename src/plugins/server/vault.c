@@ -170,6 +170,11 @@ int ctr_vault_internal_derive_key(unsigned char* password, uint8_t* hash, uint8_
 	return 0;
 }
 
+/* by design: NUL bytes are not a valid part of a string and are filtered
+ * (ctr_heap_allocate_cstring), so in encrypt:key:, sign:with:,
+ * check:signature:with: and hash:type: messages that differ only in NUL bytes
+ * get the same result, and encrypt drops them (decrypt therefore never
+ * returns them either) */
 // This function is not Endiann-safe.
 /**
  * @def

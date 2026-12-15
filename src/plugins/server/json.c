@@ -125,7 +125,11 @@ ctr_object* ctr_json_new(ctr_object* myself, ctr_argument* argumentList) {
 /**
  * @internal
  */
-ctr_object* ctr_jsmn_dump(char* data, jsmntok_t** tt, jsmntok_t* end) {
+/* deeper nesting gives an error: the parser and jsonify recurse once per level,
+ * deeply nested input (from a client) overflowed the C stack */
+#define CTR_JSON_MAX_DEPTH 100
+
+ctr_object* ctr_jsmn_dump(char* data, ctr_size len, int depth, jsmntok_t** tt, jsmntok_t* end) {
 	ctr_object* answer;
 	ctr_argument* a;
 	ctr_argument* b;
@@ -134,9 +138,8 @@ ctr_object* ctr_jsmn_dump(char* data, jsmntok_t** tt, jsmntok_t* end) {
 	b = NULL;
 	int i;
 	jsmntok_t* t;
-	/* strlen for every token makes parsing quadratic: fine for normal
-	 * input, not meant for huge JSON documents (by choice) */
-	ctr_size len = strlen(data);
+	/* len is computed once by the caller: strlen for every token made parsing
+	 * quadratic (a 2 MB request took about half a minute) */
 	if (CtrStdFlow != NULL) {
 		return CtrStdNil;
 	}
@@ -171,12 +174,16 @@ ctr_object* ctr_jsmn_dump(char* data, jsmntok_t** tt, jsmntok_t* end) {
 		(*tt)++;
 	}
 	else if (t->type == JSMN_ARRAY) {
+		if (depth >= CTR_JSON_MAX_DEPTH) {
+			CtrStdFlow = ctr_error_text("JSON nested too deeply.");
+			return CtrStdNil;
+		}
 		a = ctr_heap_allocate( sizeof(ctr_argument) );
 		a->next = NULL;
 		answer = ctr_array_new( CtrStdArray, NULL );
 		*(tt)+=1;
 		for(i = 0; i<t->size; i++ ) {
-			ctr_object* element = ctr_jsmn_dump(data, tt, end);
+			ctr_object* element = ctr_jsmn_dump(data, len, depth + 1, tt, end);
 			if (CtrStdFlow != NULL) break;
 			a->object = element;
 			ctr_array_push( answer, a );
@@ -184,6 +191,10 @@ ctr_object* ctr_jsmn_dump(char* data, jsmntok_t** tt, jsmntok_t* end) {
 		ctr_heap_free(a);
 	}
 	else if (t->type == JSMN_OBJECT ) {
+		if (depth >= CTR_JSON_MAX_DEPTH) {
+			CtrStdFlow = ctr_error_text("JSON nested too deeply.");
+			return CtrStdNil;
+		}
 		a = ctr_heap_allocate( sizeof(ctr_argument) );
 		b = ctr_heap_allocate( sizeof(ctr_argument) );
 		a->next = b;
@@ -191,9 +202,9 @@ ctr_object* ctr_jsmn_dump(char* data, jsmntok_t** tt, jsmntok_t* end) {
 		answer = ctr_map_new( CtrStdMap, NULL );
 		(*tt)++;
 		for (i = 0; i<(t->size); i+=1) {
-			ctr_object* property = ctr_jsmn_dump(data, tt, end);
+			ctr_object* property = ctr_jsmn_dump(data, len, depth + 1, tt, end);
 			if (CtrStdFlow != NULL) break;
-			ctr_object* value = ctr_jsmn_dump(data, tt, end);
+			ctr_object* value = ctr_jsmn_dump(data, len, depth + 1, tt, end);
 			if (CtrStdFlow != NULL) break;
 			a->object = value;
 			b->object = property;
@@ -247,7 +258,7 @@ ctr_object* ctr_json_parse(ctr_object* myself, ctr_argument* argumentList) {
 		CtrStdFlow = ctr_error(CTR_SRV_JSON_ERR_INVALID, 0);
 		return CtrStdNil;
 	}
-	answer = ctr_jsmn_dump(jsonString, &t, ot + size);
+	answer = ctr_jsmn_dump(jsonString, (ctr_size) strlen(jsonString), 0, &t, ot + size);
 	ctr_heap_free( ot );
 	ctr_heap_free( jsonString );
 	return answer;
@@ -255,12 +266,21 @@ ctr_object* ctr_json_parse(ctr_object* myself, ctr_argument* argumentList) {
 
 ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList);
 
+/* nesting depth of jsonify: a list or dict that contains itself recursed forever */
+static int ctr_json_depth = 0;
+
 void ctr_json_jsonify_array(ctr_object* myself, ctr_object* array, ctr_object*  string, ctr_argument* newArgumentList) {
 	int i;
 	ctr_object* arrayElement;
+	if (ctr_json_depth >= CTR_JSON_MAX_DEPTH) {
+		if (!CtrStdFlow) CtrStdFlow = ctr_error_text("JSON nested too deeply.");
+		return;
+	}
+	ctr_json_depth++;
 	newArgumentList->object = ctr_build_string_from_cstring( "[" );
 	ctr_string_append( string, newArgumentList );
 	for(i=array->value.avalue->tail; i<array->value.avalue->head; i++) {
+		if (CtrStdFlow) break;
 		if ( i > array->value.avalue->tail ) {
 			newArgumentList->object = ctr_build_string_from_cstring( "," );
 			ctr_string_append( string, newArgumentList );
@@ -296,11 +316,13 @@ void ctr_json_jsonify_array(ctr_object* myself, ctr_object* array, ctr_object*  
 		else {
 			newArgumentList->object = arrayElement;
 			newArgumentList->object = ctr_json_jsonify( myself, newArgumentList );
+			if (CtrStdFlow) break; /* appending the None would replace the error */
 			ctr_string_append( string, newArgumentList );
 		}
 	}
 	newArgumentList->object = ctr_build_string_from_cstring( "]" );
 	ctr_string_append( string, newArgumentList );
+	ctr_json_depth--;
 }
 
 /**
@@ -320,13 +342,19 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_size     i;
 	ctr_size     count;
 	ctr_argument* newArgumentList;
-	newArgumentList = ctr_heap_allocate( sizeof( ctr_argument ) );
 	if ( argumentList->object->info.type == CTR_OBJECT_TYPE_OTARRAY ) {
+		newArgumentList = ctr_heap_allocate( sizeof( ctr_argument ) );
 		string = ctr_build_string_from_cstring( "" );
 		ctr_json_jsonify_array(myself, argumentList->object, string, newArgumentList);
 		ctr_heap_free( newArgumentList );
 		return string;
 	}
+	if (ctr_json_depth >= CTR_JSON_MAX_DEPTH) {
+		if (!CtrStdFlow) CtrStdFlow = ctr_error_text("JSON nested too deeply.");
+		return CtrStdNil;
+	}
+	ctr_json_depth++;
+	newArgumentList = ctr_heap_allocate( sizeof( ctr_argument ) );
 	string  = ctr_build_string_from_cstring( "{" );
 	/* snapshot (same order): appending a number casts it to a string, that can
 	 * run code (Number on: string do:) that changes the dict, walking the dict
@@ -339,30 +367,15 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 	for( i = 0; i < count; i++ ) {
 		k = keys->value.avalue->elements[keys->value.avalue->tail + i];
 		v = values->value.avalue->elements[values->value.avalue->tail + i];
-		if ( k->info.type == CTR_OBJECT_TYPE_OTBOOL && k->value.bvalue == 1) {
-			newArgumentList->object = ctr_build_string_from_cstring( "true" );
-			ctr_string_append( string, newArgumentList );
-		}
-		else if ( k->info.type == CTR_OBJECT_TYPE_OTBOOL && k->value.bvalue == 0) {
-			newArgumentList->object = ctr_build_string_from_cstring( "false" );
-			ctr_string_append( string, newArgumentList );
-		}
-		else if ( k->info.type == CTR_OBJECT_TYPE_OTNIL ) {
-			newArgumentList->object = ctr_build_string_from_cstring( "null" );
-			ctr_string_append( string, newArgumentList );
-		}
-		else if ( k->info.type == CTR_OBJECT_TYPE_OTNUMBER ) {
-			newArgumentList->object = v;
-			ctr_string_append( string, newArgumentList );
-		}
-		else if ( k->info.type == CTR_OBJECT_TYPE_OTSTRING ) {
-			newArgumentList->object = ctr_build_string_from_cstring( "\"" );
-			ctr_string_append( string, newArgumentList );
-			newArgumentList->object = ctr_string_escape( k );
-			ctr_string_append( string, newArgumentList );
-			newArgumentList->object = ctr_build_string_from_cstring( "\"" );
-			ctr_string_append( string, newArgumentList );
-		}
+		if (CtrStdFlow) break;
+		/* the key always as a quoted string: dict keys are strings, the old
+		 * branches for other key types wrote the value or an unquoted key */
+		newArgumentList->object = ctr_build_string_from_cstring( "\"" );
+		ctr_string_append( string, newArgumentList );
+		newArgumentList->object = ctr_string_escape( ctr_internal_cast2string( k ) );
+		ctr_string_append( string, newArgumentList );
+		newArgumentList->object = ctr_build_string_from_cstring( "\"" );
+		ctr_string_append( string, newArgumentList );
 		newArgumentList->object = ctr_build_string_from_cstring( ":" );
 		ctr_string_append( string, newArgumentList );
 		if ( v->info.type == CTR_OBJECT_TYPE_OTBOOL && v->value.bvalue == 1) {
@@ -395,6 +408,7 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 		else {
 			newArgumentList->object = v;
 			newArgumentList->object = ctr_json_jsonify( myself, newArgumentList );
+			if (CtrStdFlow) break; /* appending the None would replace the error */
 			ctr_string_append( string, newArgumentList );
 		}
 		if ( i + 1 < count ) {
@@ -407,6 +421,7 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 	newArgumentList->object = ctr_build_string_from_cstring( "}" );
 	ctr_string_append( string, newArgumentList );
 	ctr_heap_free( newArgumentList );
+	ctr_json_depth--;
 	return string;
 }
 

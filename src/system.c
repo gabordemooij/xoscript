@@ -622,23 +622,39 @@ ctr_object* ctr_program_alarm(ctr_object* myself, ctr_argument* argumentList) {
 	if (locked != 0) return myself;
 	locked = 1;
 	unsigned int s = (unsigned int) ctr_tonum(argumentList->object);
+	/* flush first: the watchdog gets a copy of the stdio buffers and wrote
+	 * buffered output a second time when it exits */
+	fflush(NULL);
 	pid_t pid = fork();
 	if (pid < 0) {
 		ctr_error("Unable to set alarm", 0);
 		return CtrStdNil;
 	}
-	if (pid > 0) { // parent
-		double elapsed = 0.0;
-		while (elapsed < s) {
-			if (waitpid(pid, NULL, WNOHANG) > 0) {
-				exit(0); // early
+	/* limitations (by choice):
+	 * - only the script process is killed, programs it started with os: keep
+	 *   running; a process group of its own would fix that, but then the script
+	 *   is no longer in the foreground group of the terminal (reading from it
+	 *   stops the script, Ctrl-C and the SIGHUP of xocat only reach the watchdog);
+	 * - a script that can run shell commands can signal the watchdog (its
+	 *   parent) and so disable the alarm, unless restricted (like pledge) */
+	if (pid > 0) { // parent: watchdog
+		int status = 0;
+		struct timespec now;
+		clock_gettime(CLOCK_MONOTONIC, &now);
+		/* a deadline on the monotonic clock: adding up sleeps drifts */
+		double deadline = now.tv_sec + now.tv_nsec / 1e9 + s;
+		for (;;) {
+			if (waitpid(pid, &status, WNOHANG) == pid) {
+				/* early: pass the exit status of the script on (it was always 0) */
+				exit(WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status));
 			}
-			usleep(100000);
-			elapsed += 0.1;
+			clock_gettime(CLOCK_MONOTONIC, &now);
+			if (now.tv_sec + now.tv_nsec / 1e9 >= deadline) break;
+			usleep(50000);
 		}
 		kill(pid, SIGKILL);
 		waitpid(pid, NULL, 0); // reap (no zombie) even if kill fails
-		exit(0);
+		exit(124); /* timeout: the conventional exit status (like timeout(1)) */
 	}
 	return myself;
 }
@@ -822,12 +838,19 @@ ctr_object* ctr_program_input(ctr_object* myself, ctr_argument* argumentList) {
 	char *content = ctr_heap_allocate(0);
 	clearerr(stdin);
 	int reading = 1;
+	size_t cap = 0;
 	while(reading) {
 		bytes = fread(buffer, sizeof(char), page, stdin);
 		content_size += bytes;
-		content = ctr_heap_reallocate(content, content_size);
+		/* grow geometrically: an exact realloc per 64 bytes is O(n^2) */
+		if (content_size > cap) {
+			cap = (content_size > cap * 2) ? content_size : cap * 2;
+			content = ctr_heap_reallocate(content, cap);
+		}
 		memcpy(content + (content_size - bytes),buffer,bytes);
-		reading = !(bytes != page && feof(stdin));
+		/* a short read is the end or an error: waiting for feof looped forever
+		 * on an error (like a closed stdin) */
+		reading = (bytes == page);
 	}
 	/* strip the last newline */
 	if ( content_size > 0 && *(content+(content_size-1))=='\n' ) {
@@ -882,12 +905,13 @@ ctr_object* ctr_program_version_set(ctr_object* myself, ctr_argument* argumentLi
 		return CtrStdNil;
 	}
 	time_t stamp = ctr_tonum( ctr_clock_time( argumentList->object, NULL ) );
-	CtrVersionTime = stamp;
 	// Select features based upon timestamp
-	if (CtrVersionTime < CTR_VERSION_19930101) {
+	if (stamp < CTR_VERSION_19930101) {
 		ctr_error("That would require a time machine!", 0);
 		return CtrStdNil;
 	}
+	/* only after the check: an invalid version stayed in effect */
+	CtrVersionTime = stamp;
 	if (CtrVersionTime < CTR_VERSION_20260216) {
 		CtrFeatureFlagRecursiveStrIntPol = 1;
 	}
