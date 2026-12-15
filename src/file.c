@@ -7,12 +7,12 @@
  * @test536
  */
 ctr_object* ctr_file_new(ctr_object* myself, ctr_argument* argumentList) {
+	/* cast first: the cast can run code (GC) that freed the new, unprotected object */
+	ctr_object* pathObject = ctr_internal_cast2string( argumentList->object );
 	ctr_object* s = ctr_object_make(myself, argumentList);
-	ctr_object* pathObject;
 	s->info.type = CTR_OBJECT_TYPE_OTEX; /* indicates resource for GC */
 	s->link = myself;
 	s->value.rvalue = NULL;
-	pathObject = ctr_internal_cast2string( argumentList->object );
 	ctr_internal_object_add_property( s, ctr_build_string_from_cstring( "path" ), pathObject, 0 );
 	return s;
 }
@@ -379,6 +379,9 @@ ctr_object* ctr_file_lines(ctr_object* myself, ctr_argument* argumentList) {
 		lineArg->object = lineObj;
 		lineArg->next = NULL;
 		ctr_block_run(argumentList->object, lineArg, NULL);
+		/* release the line again: kept sticky, every line stayed in memory (and
+		 * every collection walked all of them) until the end of the program */
+		lineObj->info.sticky = 0;
 		if (CtrStdFlow == CtrStdContinue) CtrStdFlow = NULL; /* consume continue */
 		if (CtrStdFlow) break;
 	}

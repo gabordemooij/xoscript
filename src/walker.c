@@ -89,7 +89,9 @@ ctr_object* ctr_cwlk_message(ctr_tnode* paramNode) {
 			r = ctr_cwlk_expr(receiverNode, &wasReturn);
 			break;
 		case CTR_AST_NODE_CODEBLOCK:
-			r = ctr_build_block(receiverNode);
+			/* no blocks from String object: its syntax tree is freed after the
+			 * eval, a block from it pointed to freed memory (crash on start) */
+			r = ctr_deserialize_mode ? CtrStdNil : ctr_build_block(receiverNode);
 			break;
 		default:
 			fprintf(stderr, CTR_ERR_SEND, receiverNode->type);
@@ -237,7 +239,9 @@ ctr_object* ctr_cwlk_expr(ctr_tnode* node, char* wasReturn) {
 			result = ctr_build_number_from_string(node->value, node->vlen);
 			break;
 		case CTR_AST_NODE_CODEBLOCK:
-			result = ctr_build_block(node);
+			/* no blocks from String object: its syntax tree is freed after the
+			 * eval, a block from it pointed to freed memory (crash on start) */
+			result = ctr_deserialize_mode ? CtrStdNil : ctr_build_block(node);
 			break;
 		case CTR_AST_NODE_REFERENCE:
 			if (CtrStdFlow == NULL || CtrStdFlow == CtrStdContinue || CtrStdFlow == CtrStdBreak) {
@@ -322,6 +326,10 @@ ctr_object* ctr_cwlk_run(ctr_tnode* program) {
 		wasReturn = 0;
 		result = ctr_cwlk_expr(node, &wasReturn);
 		if ( wasReturn ) {
+			/* limitation (by choice): no collection after a return, the result is
+			 * not protected yet; a block with only a return ({ :x <- x + 1. }) in a
+			 * long loop (map:, each:, sort:, x) therefore never collects and can run
+			 * out of memory: add a statement to the block or run Program clean-up */
 			break;
 		}
 		ctr_gc_cycle();

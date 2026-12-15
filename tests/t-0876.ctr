@@ -1,0 +1,16 @@
+# Constructors whose setter or conversion runs script code (a method with more than a return) keep their new object
+Server init.
+>> ev := Object new.
+ev on: ['string'] do: { >> g := ['abc'] + ['def']. <- g. }.
+ev on: ['number'] do: { >> g := 3 + 4. <- g. }.
+>> ev2 := Object new.
+ev2 on: ['string'] do: { >> g := ['k'] + ['2']. <- g. }.
+>> show := { :label :block
+	{ Out write: label + [': '] + block start, stop. } except: { :e Out write: label + [': error'], stop. }, start.
+}.
+show apply: ['Maria-Query new:'] and: { <- (Maria-Query new: ev) type. }.
+show apply: ['Format new:'] and: { <- (Format new: ev) apply: ['x']. }.
+show apply: ['File new:'] and: { <- (File new: ev) path. }.
+show apply: ['by:'] and: { <- ((List ← 1 ; 2) by: (List ← ev ; ev2)) at: ['k2']. }.
+show apply: ['by: count'] and: { <- ((List ← 1 ; 2 ; 3) by: (List ← ev ; ev2 ; ev)) count. }.
+show apply: ['Blob new:type:'] and: { >> b := Blob new: ev type: ['int']. >> t := b type. b free. <- t. }.

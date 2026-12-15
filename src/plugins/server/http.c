@@ -65,9 +65,10 @@ ctr_object* ctr_request_array(ctr_object* myself, ctr_argument* argumentList, CG
 	char* val;
 	ctr_argument* arg;
 	int i = 0;
-	list = ctr_array_new(CtrStdArray, NULL);	
 	cgiVarObject = ctr_internal_cast2string(argumentList->object);
 	cgiVar = ctr_heap_allocate_cstring( cgiVarObject );
+	/* after the cast: the cast can run code (GC) that freed the new, unprotected list */
+	list = ctr_array_new(CtrStdArray, NULL);
 	value = CGI_lookup_all(varlist, (const char*)cgiVar);
 	ctr_heap_free( cgiVar );
 	if (value == NULL) {

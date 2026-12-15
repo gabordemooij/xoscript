@@ -1,0 +1,21 @@
+# Casts that run script code (a method with more than a return) can collect garbage: earlier native casts and new objects stay valid
+Server init.
+>> ev := Object new.
+ev on: ['string'] do: { >> g := ['abc'] + ['def']. <- g. }.
+ev on: ['number'] do: { >> g := 3 + 4. <- g. }.
+>> show := { :label :block
+	{ Out write: label + [': '] + block start, stop. } except: { :e Out write: label + [': error'], stop. }, start.
+}.
+show apply: ['replace:with:'] and: { <- ['hello world'] replace: 5 with: ev. }.
+show apply: ['replace:with: 2'] and: { <- ['ab5cd'] replace: 5 with: ev. }.
+show apply: ['from:length:'] and: { <- ['hello world'] from: ['1'] length: ev. }.
+show apply: ['Pattern new:'] and: { <- (Pattern new: ev) type. }.
+show apply: ['Vault new:'] and: { <- (Vault new: ev) type. }.
+show apply: ['decrypt:key:'] and: { <- Vault decrypt: 5 key: ev. }.
+show apply: ['password-hash:verify:'] and: { <- Vault password-hash: 5 verify: ev. }.
+show apply: ['sign:with:'] and: { <- Vault sign: ev with: 5. }.
+show apply: ['check:signature:with:'] and: { <- Vault check: 5 signature: 6 with: ev. }.
+show apply: ['Blob new:'] and: { >> b := Blob new: ev. >> n := b length. b free. <- n. }.
+show apply: ['get-list:'] and: { <- (HTTP-Request get-list: ev) count. }.
+show apply: ['post-list:'] and: { <- (HTTP-Request post-list: ev) count. }.
+show apply: ['cookie-list:'] and: { <- (HTTP-Request cookie-list: ev) count. }.

@@ -1594,16 +1594,15 @@ ctr_object* ctr_string_to_code(ctr_object* myself, ctr_argument* argumentList) {
  * @test468
  */
 ctr_object* ctr_string_from_length(ctr_object* myself, ctr_argument* argumentList) {
-	ctr_object* fromPos = ctr_internal_cast2number(argumentList->object);
-	ctr_object* length = ctr_internal_cast2number(argumentList->next->object);
+	/* read each number right after its cast: the next cast can run code (GC): an unprotected object of an earlier native cast was freed */
+	double fa = ctr_internal_cast2number(argumentList->object)->value.nvalue;
+	double fb = ctr_internal_cast2number(argumentList->next->object)->value.nvalue;
 	// positions count characters, so the bounds must too: with a limit in
 	// bytes, multibyte text makes getBytesUtf8 read past the end of the string
 	long len = ctr_getutf8len(myself->value.svalue->value, myself->value.svalue->vlen);
 	// limit the numbers before casting: huge values and NaN do not fit in a
 	// long and would overflow the calculations below
 	double lim = (double) LONG_MAX / 4;
-	double fa = fromPos->value.nvalue;
-	double fb = length->value.nvalue;
 	long a = (fa != fa) ? 0 : (long) fmax(-lim, fmin(fa, lim));
 	long b = (fb != fb) ? 0 : (long) fmax(-lim, fmin(fb, lim));
 	long ua, ub;
@@ -1902,7 +1901,10 @@ ctr_object* ctr_string_fill_in(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_string_replace_with(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* needle = ctr_internal_cast2string(argumentList->object);
+	int sticky_needle = needle->info.sticky;
+	needle->info.sticky = 1; /* the next cast can run code (GC): an unprotected object of an earlier native cast was freed */
 	ctr_object* replacement = ctr_internal_cast2string(argumentList->next->object);
+	needle->info.sticky = sticky_needle;
 	char* dest;
 	char* odest;
 	char* src = myself->value.svalue->value;
@@ -2906,7 +2908,9 @@ ctr_object* ctr_format_format_set(ctr_object* myself, ctr_argument* argumentList
  */
 ctr_object* ctr_format_new_set(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* instance = ctr_format_new(myself, argumentList);
+	instance->info.sticky = 1; /* the setter casts (can run code, GC) */
 	ctr_format_format_set(instance, argumentList);
+	instance->info.sticky = 0;
 	return instance;
 }
 

@@ -36,6 +36,13 @@ void ctr_gc_mark(ctr_object* object) {
 			}
 		}
 	}
+	/* the parent (link) of an object derived from an instance (x new) is often
+	 * only reachable through this link: unmarked, it was freed with its methods
+	 * and a method lookup on the child read freed memory (crash) */
+	if (object->link && !object->link->info.mark) {
+		object->link->info.mark = 1;
+		ctr_gc_mark(object->link);
+	}
 	item = object->properties->head;
 	while(item) {
 		k = item->key;

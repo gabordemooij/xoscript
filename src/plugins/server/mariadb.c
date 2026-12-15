@@ -244,7 +244,9 @@ ctr_object* ctr_mariadb_connect(ctr_object* myself, ctr_argument* argumentList) 
  */
 ctr_object* ctr_mariadb_query_new_set(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* query = ctr_mariadb_query_new(myself, argumentList);
+	query->info.sticky = 1; /* the setter casts (can run code, GC) */
 	ctr_mariadb_query_query_set(query, argumentList);
+	query->info.sticky = 0;
 	return query;
 }
 

@@ -115,11 +115,13 @@ char* ctr_internal_vault_name(ctr_object* myself) {
 }
 
 ctr_object* ctr_vault_new_set(ctr_object* myself, ctr_argument* argumentList) {
+	/* cast first: the cast can run code (GC) that freed the new, unprotected instance */
+	ctr_object* name = ctr_internal_copy2string(argumentList->object);
 	ctr_object* inst = ctr_internal_create_object(CTR_OBJECT_TYPE_OTOBJECT);
 	ctr_internal_object_property(
 		inst,
 		"name",
-		ctr_internal_copy2string(argumentList->object)
+		name
 	);
 	inst->link = myself;
 	return inst;
@@ -249,7 +251,6 @@ ctr_object* ctr_vault_encrypt(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_vault_decrypt(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* result;
-	ctr_object* encrypted_message;
 	char* password;
 	char* in64;
 	char* in;
@@ -263,18 +264,18 @@ ctr_object* ctr_vault_decrypt(ctr_object* myself, ctr_argument* argumentList) {
 	uint8_t salt[16];
 	uint8_t mac[16];
 	uint8_t nonce[24];
-	encrypted_message = ctr_internal_cast2string( argumentList->object );
-	ctr_object* password_obj = ctr_internal_cast2string(argumentList->next->object);
+	/* copy each argument right after its cast: the next cast can run code (GC)
+	 * that freed an unprotected object of an earlier native cast */
 	password = ctr_heap_allocate_cstring( ctr_internal_cast2string(argumentList->next->object) );
 	in64 = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->object));
 	inlen64 = strlen(in64);
-	if (encrypted_message->value.svalue->vlen < 1) {
+	if (inlen64 < 1) {
 		ctr_error("Empty message string.", 0);
 		ctr_heap_free(password);
 		ctr_heap_free(in64);
 		return myself;
 	}
-	if (password_obj->value.svalue->vlen < 1) {
+	if (strlen(password) < 1) {
 		ctr_error("Empty password string.", 0);
 		ctr_heap_free(password);
 		ctr_heap_free(in64);
@@ -405,7 +406,9 @@ ctr_object* ctr_server_vault_password_verify(ctr_object* myself, ctr_argument* a
 	char* pxphash64 = ctr_heap_allocate_cstring(hashObject);
 	char* verify = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->next->object));
 	uint8_t* phash = ctr_heap_allocate(48);
-	if (BASE64_DECODE_OUT_SIZE(hashObject->value.svalue->vlen - 7) > BASE64_DECODE_OUT_SIZE(BASE64_ENCODE_OUT_SIZE(48))) goto cleanup;
+	/* strlen of the copy: the cast of the second argument can run code (GC)
+	 * that freed hashObject (an unprotected object of a native cast) */
+	if (strlen(pxphash64) < 7 || BASE64_DECODE_OUT_SIZE(strlen(pxphash64) - 7) > BASE64_DECODE_OUT_SIZE(BASE64_ENCODE_OUT_SIZE(48))) goto cleanup;
 	if (strncmp(pxphash64,SERVER_VAULT_CRYPTO_ID_20262,7)!=0){
 		ctr_error("Unknown password type", 0);
 		goto cleanup;
@@ -491,7 +494,9 @@ ctr_object* ctr_server_vault_pki_sign(ctr_object* myself, ctr_argument* argument
 	/* 66, not 64: the length check above allows input that decodes to 66
 	 * bytes, and base64_decode writes them before the result is checked */
 	uint8_t sk[66];
-	if (BASE64_DECODE_OUT_SIZE(signKey->value.svalue->vlen) > BASE64_DECODE_OUT_SIZE(BASE64_ENCODE_OUT_SIZE(64))) {
+	/* strlen of the copy: the cast of the message can run code (GC) that freed
+	 * signKey (an unprotected object of a native cast) */
+	if (BASE64_DECODE_OUT_SIZE(strlen(sk64)) > BASE64_DECODE_OUT_SIZE(BASE64_ENCODE_OUT_SIZE(64))) {
 		 goto cleanup;
 	}
 	if (base64_decode(sk64, strlen(sk64), sk)!=64) {
@@ -521,19 +526,17 @@ ctr_object* ctr_server_vault_pki_sign(ctr_object* myself, ctr_argument* argument
  * @test671
  */
 ctr_object* ctr_server_vault_pki_check(ctr_object* myself, ctr_argument* argumentList) {
-	ctr_object* sig64Object;
-	ctr_object* pk64Object;
 	ctr_object* check = CtrStdBoolFalse;
-	sig64Object = ctr_internal_cast2string(argumentList->next->object);
-	pk64Object = ctr_internal_cast2string(argumentList->next->next->object);
+	/* copy each argument right after its cast: the next cast can run code (GC)
+	 * that freed an unprotected object of an earlier native cast */
+	char* sig64 = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->next->object));
+	char* pk64  = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->next->next->object));
 	char* msg   = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->object));
-	char* sig64  = ctr_heap_allocate_cstring(sig64Object);
-	char* pk64 = ctr_heap_allocate_cstring(pk64Object);
 	/* 33 and 66, not 32 and 64: the length check below allows input that decodes
 	 * to these sizes, and base64_decode writes them before the result is checked */
 	uint8_t pk[33];
 	uint8_t signature[66];
-	if ( BASE64_DECODE_OUT_SIZE(pk64Object->value.svalue->vlen) > BASE64_DECODE_OUT_SIZE(BASE64_ENCODE_OUT_SIZE(32)) ||  BASE64_DECODE_OUT_SIZE(sig64Object->value.svalue->vlen) > BASE64_DECODE_OUT_SIZE(BASE64_ENCODE_OUT_SIZE(64))) goto cleanup;
+	if ( BASE64_DECODE_OUT_SIZE(strlen(pk64)) > BASE64_DECODE_OUT_SIZE(BASE64_ENCODE_OUT_SIZE(32)) ||  BASE64_DECODE_OUT_SIZE(strlen(sig64)) > BASE64_DECODE_OUT_SIZE(BASE64_ENCODE_OUT_SIZE(64))) goto cleanup;
 	if (base64_decode(pk64, strlen(pk64), pk)!=32) {
 		ctr_error("base64 decoding failed", 0);
 		goto cleanup;

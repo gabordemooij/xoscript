@@ -108,9 +108,17 @@ CTR_DEFINE_CLASS_OTEX(ctr_blob_new, CTR_OBJECT_RESOURCE_BLOB, ctr_blob_destructo
  * @test375
  */
 ctr_object* ctr_blob_new_set(ctr_object* myself, ctr_argument* argumentList) {
+	/* size first: the cast can run code (GC) that freed the new, unprotected instance */
+	double dsize = ctr_tonum(argumentList->object);
+	/* a blob of 0 or a negative size does not exist (and the cast of a negative
+	 * number to size_t is undefined); limitation: a huge size ends the process
+	 * (out of memory) */
+	if (isnan(dsize) || dsize < 1) { /* < 1: 0.5 would become 0 */
+		ctr_error("Invalid blob size.", 0);
+		return CtrStdNil;
+	}
+	size_t size = (size_t) dsize;
 	ctr_object* instance = ctr_blob_new(myself, argumentList);
-	/* limitation: a negative, NaN or huge size ends the process (out of memory) */
-	size_t size = (size_t) ctr_tonum(argumentList->object);
 	instance->value.rvalue->ptr = ctr_heap_allocate(size);
 	instance->value.rvalue->destructor = &ctr_blob_destructor;
 	instance->info.sticky = 1;
@@ -302,8 +310,14 @@ ctr_object* ctr_blob_randombuf(ctr_object* myself, ctr_argument* argumentList) {
 	size_t len;
 	char* buf;
 	ctr_object* randomBlob;
-	/* limitation: a negative, NaN or huge length ends the process (out of memory) */
-	len = (int) ctr_tonum(argumentList->object);
+	double dlen = ctr_tonum(argumentList->object);
+	/* a length of 0 or a negative length does not exist; limitation: a huge
+	 * length ends the process (out of memory) */
+	if (isnan(dlen) || dlen < 1) { /* < 1: 0.5 would become 0 */
+		ctr_error("Invalid blob size.", 0);
+		return CtrStdNil;
+	}
+	len = (size_t) dlen;
 	buf = ctr_heap_allocate(len);
 	random_buf(buf, len);
 	randomBlob = ctr_build_blob(buf,len); //bit slow due to overhead, but simpler
@@ -338,8 +352,7 @@ ctr_object* ctr_blob_utf8_set(ctr_object* myself, ctr_argument* argumentList) {
  */
 ffi_type* ctr_internal_ffi_map_type_obj(ctr_object* obj);
 ctr_object* ctr_blob_new_set_type(ctr_object* myself, ctr_argument* argumentList) {
-	ctr_object* instance = ctr_internal_create_object(CTR_OBJECT_TYPE_OTEX);
-	instance->link = myself;
+	ctr_object* instance;
 	ctr_resource* buffer;
 	ffi_type* type = ctr_internal_ffi_map_type_obj(argumentList->next->object);
 	if (type) {
@@ -355,6 +368,10 @@ ctr_object* ctr_blob_new_set_type(ctr_object* myself, ctr_argument* argumentList
 		ctr_error_text("Unable to map FFI type.");
 		return CtrStdNil;
 	}
+	/* created after the conversions above: they cast (can run code, GC) and
+	 * freed the new, unprotected instance */
+	instance = ctr_internal_create_object(CTR_OBJECT_TYPE_OTEX);
+	instance->link = myself;
 	instance->value.rvalue = buffer;
 	instance->info.sticky = 1;
 	return instance;

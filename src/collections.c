@@ -478,6 +478,9 @@ ctr_object* ctr_array_combine(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_argument* key   = ctr_heap_allocate( sizeof( ctr_argument ) );
 	ctr_argument* value = ctr_heap_allocate( sizeof( ctr_argument ) );
 	ctr_argument* index = ctr_heap_allocate( sizeof( ctr_argument ) );
+	/* pinned, not sticky: map_put casts the keys (can run code, GC), and sticky
+	 * only keeps the dict itself, not the keys and values already in it */
+	ctr_object* pin = ctr_gc_internal_pin( map );
 	for(i = myself->value.avalue->tail; i<myself->value.avalue->head; i++) {
 			index->object = ctr_build_number_from_float((ctr_number) (i - myself->value.avalue->tail));
 			key->object = ctr_array_get( myself, index );
@@ -486,6 +489,7 @@ ctr_object* ctr_array_combine(ctr_object* myself, ctr_argument* argumentList) {
 			key->next = value;
 			ctr_map_put( map, key );
 	}
+	ctr_gc_internal_unpin( pin );
 	ctr_heap_free(key);
 	ctr_heap_free(value);
 	ctr_heap_free(index);
@@ -562,6 +566,9 @@ ctr_object* ctr_array_sort(ctr_object* myself, ctr_argument* argumentList) {
 	 * (and the number of block calls) is the same on every platform; then
 	 * also describe the block contract (return a number, like a - b) in the
 	 * manual, it is not documented there yet */
+	/* own responsibility: the sort block must not change the list (append:,
+	 * pop etc.) while it is sorted, qsort keeps working on the old memory of
+	 * the list (crash) */
 	/* save the globals, a sort: inside the sort block would overwrite them */
 	ctr_object* prev_sorter = temp_sorter;
 	ctr_object* prev_self = temp_self;

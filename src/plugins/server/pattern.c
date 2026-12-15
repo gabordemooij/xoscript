@@ -174,9 +174,11 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 }
 
 ctr_object* ctr_server_pcre2_new_set(ctr_object* myself, ctr_argument* argumentList) {
+	/* cast first: the cast can run code (GC) that freed the new, unprotected instance */
+	ctr_object* pattern = ctr_internal_copy2string(argumentList->object);
 	ctr_object* pcre2Instance = ctr_internal_create_object(CTR_OBJECT_TYPE_OTOBJECT);
 	pcre2Instance->link = myself;
-	ctr_internal_object_property(pcre2Instance, "_pattern", ctr_internal_copy2string(argumentList->object));
+	ctr_internal_object_property(pcre2Instance, "_pattern", pattern);
 	return pcre2Instance;
 }
 
