@@ -224,7 +224,8 @@ ctr_object* ctr_array_get(ctr_object* myself, ctr_argument* argumentList) {
 	/* check the range on the number itself, (int) of a large number is
 	 * undefined; fractions are truncated (like before), NaN gives nil */
 	ctr_number n = getIndex->value.nvalue;
-	if (!(n > -1) || n >= (ctr_number) (myself->value.avalue->head - myself->value.avalue->tail)) {
+	/* also on an empty list: -0.5 passes the range check and truncates to 0 */
+	if (!(n > -1) || n >= (ctr_number) (myself->value.avalue->head - myself->value.avalue->tail) || myself->value.avalue->head == myself->value.avalue->tail) {
 		return CtrStdNil;
 	}
 	i = (ctr_size) n;
