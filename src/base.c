@@ -697,10 +697,10 @@ ctr_object* ctr_build_number_from_string(char* str, ctr_size length) {
 	char* old_number;
 	ctr_object* numberObject = ctr_internal_create_object(CTR_OBJECT_TYPE_OTNUMBER);
 	/* turn string into a C-string before feeding it to atof */
-	int stringNumberLength = ( length <= 40 ) ? length : 40;
-	/* max length is 40 (and that's probably even too long... ) */
-	old_number = (char*) ctr_heap_allocate( 41 * sizeof( char ) );
-	memcpy( old_number, str, stringNumberLength );
+	/* the whole string: cut off at 40 characters a longer number became a much
+	 * smaller one (60 digits gave a 40 digit number) */
+	old_number = (char*) ctr_heap_allocate( length + 1 );
+	memcpy( old_number, str, length );
 	numberObject->value.nvalue = atof(old_number);
 	numberObject->link = CtrStdNumber;
 	ctr_heap_free( old_number );
@@ -1677,7 +1677,8 @@ ctr_object* ctr_string_at(ctr_object* myself, ctr_argument* argumentList) {
 	/* check the range on the number itself (a negative, huge or NaN number does
 	 * not fit in ctr_size); fractions are truncated like before */
 	ctr_number n = fromPos->value.nvalue;
-	if (!(n > -1) || n >= (ctr_number) textLength) return CtrStdNil;
+	/* also on an empty string: -0.5 passes the range check and truncates to 0 */
+	if (!(n > -1) || n >= (ctr_number) textLength || textLength == 0) return CtrStdNil;
 	ctr_size a = (ctr_size) n;
 	long ua = getBytesUtf8(myself->value.svalue->value, 0, a);
 	long ub = getBytesUtf8(myself->value.svalue->value, ua, 1);
