@@ -134,8 +134,9 @@ static int ctr_json_is_number(const char* p, int len) {
 	char* copy = ctr_heap_allocate(len + 1);
 	char* end;
 	memcpy(copy, p, len);
-	strtod(copy, &end);
-	int ok = (end == copy + len);
+	double d = strtod(copy, &end);
+	/* out of range (like 1e309) became infinity: not a number JSON can hold */
+	int ok = (end == copy + len) && isfinite(d);
 	ctr_heap_free(copy);
 	return ok;
 }
@@ -320,6 +321,11 @@ void ctr_json_jsonify_array(ctr_object* myself, ctr_object* array, ctr_object*  
 			ctr_string_append( string, newArgumentList );
 		}
 		else if ( arrayElement->info.type == CTR_OBJECT_TYPE_OTNUMBER ) {
+			/* JSON has no infinity or NaN: inf or nan was written, invalid JSON */
+			if (!isfinite(arrayElement->value.nvalue)) {
+				CtrStdFlow = ctr_error_text("Number cannot be represented in JSON.");
+				break;
+			}
 			newArgumentList->object = arrayElement;
 			ctr_string_append( string, newArgumentList );
 		}
@@ -412,6 +418,11 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 			ctr_string_append( string, newArgumentList );
 		}
 		else if ( v->info.type == CTR_OBJECT_TYPE_OTNUMBER ) {
+			/* JSON has no infinity or NaN: inf or nan was written, invalid JSON */
+			if (!isfinite(v->value.nvalue)) {
+				CtrStdFlow = ctr_error_text("Number cannot be represented in JSON.");
+				break;
+			}
 			newArgumentList->object = v;
 			ctr_string_append( string, newArgumentList );
 		}
