@@ -1,7 +1,7 @@
 #!/bin/ksh
 ulimit -c 0 # avoid core dumps bc pledge/unveil
 
-MAXTIL=886
+MAXTIL=887
 
 # read env vars
 FROM=${FROM:-1}
@@ -44,8 +44,10 @@ EXTRACFLAGS="-D TEST -D EXPERIMENTS"
 export EXTRACFLAGS
 make -f makefile.obsd clean
 PACKAGE="server" NAME="server${ISO}" make -f makefile.obsd plugin-clean
-make -f makefile.obsd
-PACKAGE="server" NAME="server${ISO}" make -f makefile.obsd plugin
+# stop on a build error: otherwise the tests silently ran with the binaries
+# of an earlier build
+make -f makefile.obsd || { echo "build of xo failed (${ISO})"; exit 1; }
+PACKAGE="server" NAME="server${ISO}" make -f makefile.obsd plugin || { echo "build of the server plugin failed (${ISO})"; exit 1; }
 cp build/OpenBSD/bin/xo build/OpenBSD/bin/xo${ISO}
 done
 fi

@@ -2,7 +2,7 @@
 ulimit -S -c unlimited # allow core dumps (unlike on obsd!)
 
 FFITESTLIB=$(ldconfig -p | awk '$NF ~ /.*x86.*libc\.so/ {print $NF}') 
-MAXTIL=886
+MAXTIL=887
 FROM=${FROM:-1}
 TIL=${TIL:-$MAXTIL}
 export FFITESTLIB
@@ -37,8 +37,10 @@ EXTRACFLAGS="-D TEST -D EXPERIMENTS"
 export EXTRACFLAGS
 make clean
 PACKAGE="server" NAME="server${ISO}" make plugin-clean
-make
-PACKAGE="server" NAME="server${ISO}" make plugin
+# stop on a build error: otherwise the tests silently ran with the binaries
+# of an earlier build
+make || { echo "build of xo failed (${ISO})"; exit 1; }
+PACKAGE="server" NAME="server${ISO}" make plugin || { echo "build of the server plugin failed (${ISO})"; exit 1; }
 cp build/Linux/bin/xo build/Linux/bin/xo${ISO}
 done
 fi

@@ -1,7 +1,7 @@
 #!/bin/ksh
 ulimit -c 0 # avoid core dumps
 
-MAXTIL=886
+MAXTIL=887
 
 # read env vars
 FROM=${FROM:-1}
@@ -40,8 +40,10 @@ EXTRACFLAGS="-D TEST -D EXPERIMENTS"
 export EXTRACFLAGS
 make -f makefile.nbsd clean
 PACKAGE="server" NAME="server${ISO}" make -f makefile.nbsd plugin-clean
-make -f makefile.nbsd
-PACKAGE="server" NAME="server${ISO}" make -f makefile.nbsd plugin
+# stop on a build error: otherwise the tests silently ran with the binaries
+# of an earlier build
+make -f makefile.nbsd || { echo "build of xo failed (${ISO})"; exit 1; }
+PACKAGE="server" NAME="server${ISO}" make -f makefile.nbsd plugin || { echo "build of the server plugin failed (${ISO})"; exit 1; }
 cp build/NetBSD/bin/xo build/NetBSD/bin/xo${ISO}
 done
 fi
