@@ -182,7 +182,9 @@ void* ctr_heap_allocate_tracked( size_t size ) {
 			memBlocks = ctr_heap_allocate( sizeof( memBlock ) );
 			maxNumberOfMemBlocks = 1;
 		} else {
-			maxNumberOfMemBlocks += 10;
+			/* grow geometrically: growing by 10 copied the whole table every
+			 * 10 parser nodes, which made parsing quadratic in the program size */
+			maxNumberOfMemBlocks *= 2;
 			memBlocks = ctr_heap_reallocate( memBlocks, ( sizeof( memBlock ) * ( maxNumberOfMemBlocks ) ) );
 		}
 	}
