@@ -516,68 +516,81 @@ ctr_object* ctr_array_copy(ctr_object* myself, ctr_argument* argumentList) {
 }
 
 /**
- * @internal
- *
- * Internal sort function, for use with ArraySort.
- * Interfaces with qsort-compatible function.
- */
-ctr_object* temp_sorter;
-ctr_object* temp_self;
-int ctr_sort_cmp(const void * a, const void * b) {
-	//@todo check this function
-	ctr_argument* arg1 = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
-	ctr_argument* arg2 = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
-	ctr_object* result;
-	ctr_object* numResult;
-	arg1->next = arg2;
-	arg1->object = *((ctr_object**) a);
-	arg2->object = *((ctr_object**) b);
-	//@todo these are set every step and overwrite, not really needed?
-	ctr_gc_internal_pin(temp_sorter);
-	ctr_gc_internal_pin(temp_self);
-	ctr_gc_internal_pin(arg1->object);
-	ctr_gc_internal_pin(temp_self);
-	result = ctr_block_run(temp_sorter, arg1, NULL);
-	numResult = ctr_internal_cast2number(result);
-	ctr_heap_free( arg1 );
-	ctr_heap_free( arg2 );
-	/* normalise to -1/0/1, a cast to int would turn differences below 1 into 0 (equal) */
-	double v = numResult->value.nvalue;
-	return (v > 0) - (v < 0);
-}
-
-/**
  * @def
  * [ List ] sort: [ Block ]
  *
  * The block receives two elements a and b and must return a number:
  * negative if a comes before b, 0 if equal, positive if a comes after b,
  * for instance { :a :b <- a - b. }. A block that returns a boolean
- * (like a > b) does not meet this contract, the order is then undefined.
+ * (like a > b) also sorts ascending: True counts as 1 (swap), False as 0.
  *
  * @test520
  */
 ctr_object* ctr_array_sort(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* sorter = argumentList->object;
+	ctr_object* pin_self;
+	ctr_object* pin_sorter;
+	ctr_object* pin_a;
+	ctr_object* pin_b;
+	ctr_object* result;
+	ctr_object** e;
+	ctr_object* swap;
+	ctr_argument* arg1;
+	ctr_argument* arg2;
+	ctr_size n, pass, j;
+	double v = 0;
+	int swapped;
 	if (sorter->info.type != CTR_OBJECT_TYPE_OTBLOCK) {
 		CtrStdFlow = ctr_error( CTR_ERR_EXP_BLK, 0 );
 		return myself;
 	}
-	/* @todo replace qsort by an embedded sort (bubble sort), so the outcome
-	 * (and the number of block calls) is the same on every platform; then
-	 * also describe the block contract (return a number, like a - b) in the
+	/* bubble sort on the list itself, by choice: it is meant to be easy to
+	 * inspect, gives the same outcome on every platform (stable) and does not
+	 * work with raw pointers into the list. The sort block may change the list
+	 * (append:, pop etc.): the length is checked again after every call and
+	 * the number of comparisons is limited by the original length, so it
+	 * always ends (qsort kept working on the old memory of the list and
+	 * crashed). It is slow for long lists (n*n comparisons): for large sorts
+	 * use another tool, for instance a database. */
+	/* @todo describe the block contract (return a number, like a - b) in the
 	 * manual, it is not documented there yet */
-	/* own responsibility: the sort block must not change the list (append:,
-	 * pop etc.) while it is sorted, qsort keeps working on the old memory of
-	 * the list (crash) */
-	/* save the globals, a sort: inside the sort block would overwrite them */
-	ctr_object* prev_sorter = temp_sorter;
-	ctr_object* prev_self = temp_self;
-	temp_sorter = sorter;
-	temp_self = myself;
-	qsort((myself->value.avalue->elements+myself->value.avalue->tail), myself->value.avalue->head-myself->value.avalue->tail, sizeof(ctr_object*), ctr_sort_cmp);
-	temp_sorter = prev_sorter;
-	temp_self = prev_self;
+	pin_self = ctr_gc_internal_pin( myself );
+	pin_sorter = ctr_gc_internal_pin( sorter );
+	arg1 = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
+	arg2 = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
+	arg1->next = arg2;
+	n = myself->value.avalue->head - myself->value.avalue->tail;
+	for(pass = 0; pass + 1 < n; pass++) {
+		swapped = 0;
+		for(j = 0; j + 1 < n - pass; j++) {
+			if (j + 1 >= myself->value.avalue->head - myself->value.avalue->tail) break;
+			e = myself->value.avalue->elements + myself->value.avalue->tail;
+			arg1->object = e[j];
+			arg2->object = e[j + 1];
+			pin_a = ctr_gc_internal_pin( arg1->object );
+			pin_b = ctr_gc_internal_pin( arg2->object );
+			result = ctr_block_run( sorter, arg1, NULL );
+			/* check for an error first, the cast would replace it */
+			if (CtrStdFlow == NULL) v = ctr_internal_cast2number( result )->value.nvalue;
+			ctr_gc_internal_unpin( pin_b );
+			ctr_gc_internal_unpin( pin_a );
+			if (CtrStdFlow != NULL) goto done;
+			if (j + 1 >= myself->value.avalue->head - myself->value.avalue->tail) break;
+			if (v > 0) {
+				e = myself->value.avalue->elements + myself->value.avalue->tail;
+				swap = e[j];
+				e[j] = e[j + 1];
+				e[j + 1] = swap;
+				swapped = 1;
+			}
+		}
+		if (!swapped) break;
+	}
+done:
+	ctr_heap_free( arg1 );
+	ctr_heap_free( arg2 );
+	ctr_gc_internal_unpin( pin_sorter );
+	ctr_gc_internal_unpin( pin_self );
 	return myself;
 }
 
