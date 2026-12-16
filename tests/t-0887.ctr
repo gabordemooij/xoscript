@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Program memory: -1. } except: { :e Out write: e, stop. }, start.
+{ Program memory: 0. } except: { :e Out write: e, stop. }, start.
+{ Program memory: 99999999999999999999 MB. } except: { :e Out write: e, stop. }, start.
+Program memory: 100 MB.
+Out write: ['memory ok'], stop.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(File new: ['/tmp/t0887.ctr']) write: ['Program use: [\'/tmp/t0887.ctr\'].\n'].
+{ Program use: ['/tmp/t0887.ctr']. } except: { :e Out write: e, stop. }, start.
+(File new: ['/tmp/t0887.ctr']) delete.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> try := { :j { Out write: j + [' => '] + (JSON jsonify: (JSON object: j)), stop. } except: { :e Out write: j + [' => '] + e, stop. }, start. }.
+try apply: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+try apply: ['{"a": tomato}'].
+try apply: ['{"a": nulx}'].
+try apply: ['{"a": 12abc}'].
+try apply: ['{"a": 1} tomato'].
+try apply: ['{a: 1}'].
+# ipv6?
+(List ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) each: { :i :a
+	Out write: a + [': '] + a ipv6?, stop.
+}.

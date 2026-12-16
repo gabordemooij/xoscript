@@ -2,6 +2,10 @@
 
 #include <unistd.h>
 #include <pthread.h>
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netinet/in.h>  /* struct in6_addr (OpenBSD needs it explicitly) */
+#include <arpa/inet.h>
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -332,7 +336,7 @@ ctr_object* ctr_server_passthru_set(ctr_object* myself, ctr_argument* argumentLi
 		ctr_error("Unable to get filesize or too big", 0);
 		return CtrStdNil;
 	}
-	size_t r = pread(fd, peekbuf, 12, 0);
+	ssize_t r = pread(fd, peekbuf, 12, 0); /* signed: -1 (error) became a huge size_t */
 	if (r < 12) {
 		close(fd);
 		ctr_error("Unable to scan mimetype", 0);
@@ -500,35 +504,12 @@ static int is_valid_ipv4(const char *ip) {
 	return dots == 3;
 }
 
+/* inet_pton instead of an own parser: that accepted 8 groups plus :: and
+ * rejected IPv4-mapped addresses like ::ffff:1.2.3.4 */
 static int is_valid_ipv6(const char *ip) {
+	struct in6_addr addr;
 	if (!ip || *ip == '\0') return 0;
-	/* a single colon at the end is invalid (a double one, like 1::, is fine) */
-	size_t iplen = strlen(ip);
-	if (ip[iplen - 1] == ':' && (iplen < 2 || ip[iplen - 2] != ':')) return 0;
-	int blocks = 0;
-	int digits = 0;
-	int double_colon_seen = 0;
-	while (*ip) {
-		if (isxdigit((unsigned char)*ip)) {
-		digits++;
-		if (digits > 4) return 0;
-		} else if (*ip == ':') {
-			if (*(ip + 1) == ':' && !double_colon_seen) {
-				double_colon_seen = 1;
-				ip++;
-			} else if (digits == 0) {
-				return 0;
-			}
-			blocks++;
-			digits = 0;
-			} else {
-			return 0;
-		}
-		ip++;
-	}
-	if (digits > 0) blocks++;
-	if (double_colon_seen) return blocks <= 8;
-	return blocks == 8;
+	return inet_pton(AF_INET6, ip, &addr) == 1;
 }
 
 static int is_valid_mac(const char* mac) {
@@ -586,6 +567,11 @@ ctr_object* ctr_string_mac(ctr_object* myself, ctr_argument* argumentList) {
 /**
  * @def
  * [ String ] html
+ *
+ * Note (by design): a tiny markup helper, not a Markdown parser: * and _
+ * toggle bold and italics, an odd number leaves a tag open and an
+ * underscore inside a word (snake_case) toggles italics as well.
+ * Run it after html-encode.
  *
  * @test687
  */

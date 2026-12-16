@@ -22,7 +22,11 @@
 #define SERVER_VAULT_TOKENCHARS "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 #define SERVER_VAULT_TOKENCHARS_NUM 62
 
-// Set crypto version = Argon2i 100mb 3lanes 16byte salt
+// Set crypto version = Argon2id, 100 MB, 3 passes, 1 lane, 16 byte salt
+/* by design: the 100 MB work area of Argon2 is plain malloc, outside the
+ * memory limit of xoscript, and every encrypt, decrypt and verify pays for
+ * it (also before authentication); encrypted text has no version or KDF
+ * header of its own, the format is fixed by this version */
 #define SERVER_VAULT_CRYPTO_ID_20262 "C20262$"
 
 // either provided by libsecret or bsd
@@ -242,8 +246,12 @@ ctr_object* ctr_vault_encrypt(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_heap_free(out);
 	ctr_heap_free(out64);
 	clean:
+	/* wipe the key and the plain text on every path */
+	crypto_wipe(key, 32);
+	crypto_wipe((unsigned char*)in, len);
 	ctr_heap_free(in);
 	ctr_heap_free(encrypted);
+	crypto_wipe(password, strlen((char*)password));
 	ctr_heap_free(password);
 	return result;
 }
@@ -339,6 +347,7 @@ ctr_object* ctr_vault_decrypt(ctr_object* myself, ctr_argument* argumentList) {
 	crypto_wipe(out, mlen);
 	ctr_heap_free(out);
 	clean:
+	crypto_wipe(key, 32); /* also on the failure paths */
 	ctr_heap_free(in64);
 	ctr_heap_free(in);
 	crypto_wipe((unsigned char*)password, strlen(password)); // cast away unsignedness for strlen

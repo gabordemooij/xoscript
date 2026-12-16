@@ -64,7 +64,13 @@ void* ctr_internal_plugin_find(ctr_object* key) {
 	snprintf(pathNameMod, 1024, "mods/%s/libctr%s.so", modName, modName);
 	ctr_heap_free( modName );
 	realPathModName = realpath(pathNameMod, NULL);
-	if (access(realPathModName, F_OK) == -1) return NULL;
+	/* realpath gives NULL for a missing plugin: access(NULL) is undefined;
+	 * free the result on every path (it leaked when access failed) */
+	if (realPathModName == NULL) return NULL;
+	if (access(realPathModName, F_OK) == -1) {
+		free(realPathModName);
+		return NULL;
+	}
 	handle =  dlopen(realPathModName, RTLD_NOW);
 	free(realPathModName);
 	if ( !handle ) {

@@ -170,6 +170,8 @@ static void ccgi_remember_upload(const char* path) {
 		if (grown) ccgi_upload_paths = grown;
 		return;
 	}
+	/* limitation: atexit, so after SIGKILL (like the alarm watchdog or the web
+	 * server) or a crash temporary uploads stay behind (clean /tmp regularly) */
 	if (ccgi_upload_count == 0) atexit(ccgi_remove_uploads);
 	ccgi_upload_paths = grown;
 	ccgi_upload_paths[ccgi_upload_count++] = copy;

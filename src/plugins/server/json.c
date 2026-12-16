@@ -129,6 +129,17 @@ ctr_object* ctr_json_new(ctr_object* myself, ctr_argument* argumentList) {
  * deeply nested input (from a client) overflowed the C stack */
 #define CTR_JSON_MAX_DEPTH 100
 
+/* a JSON number: strtod has to consume the whole token */
+static int ctr_json_is_number(const char* p, int len) {
+	char* copy = ctr_heap_allocate(len + 1);
+	char* end;
+	memcpy(copy, p, len);
+	strtod(copy, &end);
+	int ok = (end == copy + len);
+	ctr_heap_free(copy);
+	return ok;
+}
+
 ctr_object* ctr_jsmn_dump(char* data, ctr_size len, int depth, jsmntok_t** tt, jsmntok_t* end) {
 	ctr_object* answer;
 	ctr_argument* a;
@@ -158,15 +169,19 @@ ctr_object* ctr_jsmn_dump(char* data, ctr_size len, int depth, jsmntok_t** tt, j
 		(*tt)++;
 	}
 	else if (t->type == JSMN_PRIMITIVE ) {
-		c = *(data + t->start);
-		if ( c == 't' ) {
+		/* the whole token must match: checking only the first character
+		 * accepted {"a": tomato} as true and nulx as null */
+		char* p = data + t->start;
+		int tl = t->end - t->start;
+		c = *p;
+		if ( tl == 4 && memcmp(p, "true", 4) == 0 ) {
 			answer = ctr_build_bool( 1 );
-		} else if ( c == 'f' ) {
+		} else if ( tl == 5 && memcmp(p, "false", 5) == 0 ) {
 			answer = ctr_build_bool( 0 );
-		} else if ( c == 'n' ) {
+		} else if ( tl == 4 && memcmp(p, "null", 4) == 0 ) {
 			answer = ctr_build_nil();
-		} else if ( c == '-' || ( c >= '0' && c <= '9' ) ) {
-			answer = ctr_string_to_number(ctr_build_string(data + t->start, t->end - t->start), NULL);
+		} else if ( ( c == '-' || ( c >= '0' && c <= '9' ) ) && ctr_json_is_number(p, tl) ) {
+			answer = ctr_string_to_number(ctr_build_string(p, tl), NULL);
 		} else {
 			CtrStdFlow = ctr_error(CTR_SRV_JSON_ERR_INVALID, 0);
 			return CtrStdNil;
@@ -252,13 +267,19 @@ ctr_object* ctr_json_parse(ctr_object* myself, ctr_argument* argumentList) {
 	ot = t;
 	jsmn_init(&jsmn2);
 	r = jsmn_parse(&jsmn2, jsonString, strlen(jsonString), t, size);
-	if (r < size || t[0].type != JSMN_OBJECT) {
+	/* r < 0 first: compared with the unsigned size a negative error code passed */
+	if (r < 0 || (ctr_size) r < size || t[0].type != JSMN_OBJECT) {
 		ctr_heap_free( t );
 		ctr_heap_free( jsonString );
 		CtrStdFlow = ctr_error(CTR_SRV_JSON_ERR_INVALID, 0);
 		return CtrStdNil;
 	}
 	answer = ctr_jsmn_dump(jsonString, (ctr_size) strlen(jsonString), 0, &t, ot + size);
+	/* everything must belong to the object: trailing garbage was ignored */
+	if (CtrStdFlow == NULL && t != ot + size) {
+		CtrStdFlow = ctr_error(CTR_SRV_JSON_ERR_INVALID, 0);
+		answer = CtrStdNil;
+	}
 	ctr_heap_free( ot );
 	ctr_heap_free( jsonString );
 	return answer;

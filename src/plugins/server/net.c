@@ -50,6 +50,7 @@ ctr_object* ctr_network_basic_text_send(ctr_object* myself, ctr_argument* argume
 	CtrCurlBytesRead = 0;
 	if (!CtrNetworkConnectedFlag) {
 		curl_global_init(CURL_GLOBAL_DEFAULT);
+		CtrNetworkConnectedFlag = 1; /* once: the flag was never set */
 	}
 	curl = curl_easy_init();
 	curl_easy_setopt(curl, CURLOPT_URL, destination);
@@ -74,9 +75,14 @@ ctr_object* ctr_network_basic_text_send(ctr_object* myself, ctr_argument* argume
 	res = curl_easy_perform(curl);
 	curl_easy_cleanup(curl);
 	if(res != CURLE_OK) {
-		result = ctr_error((char*)curl_easy_strerror(res), 0);
+		/* literal text: the curl message is no format string */
+		result = ctr_error_text(curl_easy_strerror(res));
 	} else {
-		/* read as text: a response with NUL bytes is cut off there (by choice) */
+		/* read as text: a response with NUL bytes is cut off there (by choice);
+		 * limitations (by choice): the HTTP status is not available (an error
+		 * page returns its body like a success) and there is no size limit of
+		 * its own besides the memory limit */
+		CtrCurlBuffer[CtrCurlBytesRead] = '\0'; /* explicit end, the buffer has room for it */
 		result = ctr_build_string_from_cstring(CtrCurlBuffer);
 	}
 	CtrCurlBytesRead = 0;

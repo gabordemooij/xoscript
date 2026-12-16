@@ -265,8 +265,10 @@ ctr_object* ctr_gc_setmemlimit(ctr_object* myself, ctr_argument* argumentList) {
 		ctr_build_string_from_cstring( CTR_DICT_QUALIFIER ),
 		CTR_CATEGORY_PRIVATE_PROPERTY
 	);
-	uint64_t memlimit = (uint64_t) ctr_internal_cast2number( argumentList->object )->value.nvalue;
-	if (unit && unit->value.svalue->vlen == 2) {
+	/* calculate as a double and check: a negative, NaN or huge number cast
+	 * to uint64 is undefined and the multiplication wrapped around */
+	double memlimit = ctr_internal_cast2number( argumentList->object )->value.nvalue;
+	if (unit && unit->info.type == CTR_OBJECT_TYPE_OTSTRING && unit->value.svalue->vlen == 2) {
 		if (CTR_STRINGOBJ_CSTRING_EQUAL(unit, "KB")) {
 			memlimit *= 1000;
 		}
@@ -274,7 +276,11 @@ ctr_object* ctr_gc_setmemlimit(ctr_object* myself, ctr_argument* argumentList) {
 			memlimit *= 1000000;
 		}
 	}
-	ctr_gc_memlimit = memlimit;
+	if (!(memlimit >= 1 && memlimit < 1e18)) {
+		ctr_error_text("Invalid memory limit.");
+		return CtrStdNil;
+	}
+	ctr_gc_memlimit = (uint64_t) memlimit;
 	return myself;
 }
 
@@ -350,6 +356,10 @@ ctr_object* ctr_program_shell_escape(ctr_object* myself, ctr_argument* argumentL
 /**
  * @def
  * [ Program ] os: [ String ]
+ *
+ * Note (by design): the output is text, NUL bytes are not part of a string
+ * and the command is cut at a NUL; the exit status of the command is not
+ * available.
  *
  * @test551
  */
@@ -484,18 +494,25 @@ ctr_object* ctr_program_include(ctr_object* myself, ctr_argument* argumentList) 
 	ctr_tnode* parsedCode;
 	char* prg;
 	uint64_t program_size;
+	/* a file that includes itself (or a cycle of files) recursed until the
+	 * C stack overflowed */
+	static int depth = 0;
+	if (depth >= 100) {
+		ctr_error_text("Too many nested use:.");
+		return CtrStdNil;
+	}
 	path = ctr_internal_cast2string(argumentList->object);
 	vlen = path->value.svalue->vlen;
 	pathString = ctr_heap_allocate_tracked(sizeof(char)*(vlen+1)); //needed until end, pathString appears in stracktrace
 	pathStringCopy = ctr_heap_allocate(sizeof(char)*(vlen+1)); //Because dirname() might modify param
-	if (path == NULL) return myself;
 	program_size = 0;
 	memcpy(pathString, path->value.svalue->value, vlen);
 	memcpy(pathString+vlen,"\0",1);
 	memcpy(pathStringCopy, path->value.svalue->value, vlen);
 	memcpy(pathStringCopy+vlen,"\0",1);
-	char* current_working_dir = ctr_heap_allocate(1000);
-	if (getcwd(current_working_dir, 1000) == NULL) {
+	/* PATH_MAX, not 1000: in a deeper directory getcwd failed and use: did nothing */
+	char* current_working_dir = ctr_heap_allocate(PATH_MAX + 1);
+	if (getcwd(current_working_dir, PATH_MAX) == NULL) {
 		ctr_heap_free(current_working_dir);
 		ctr_heap_free(pathStringCopy);
 		return CtrStdNil;
@@ -510,7 +527,9 @@ ctr_object* ctr_program_include(ctr_object* myself, ctr_argument* argumentList) 
 	}
 	ctr_heap_free( prg );
 	ctr_cwlk_subprogram++;
+	depth++;
 	ctr_cwlk_run(parsedCode);
+	depth--;
 	ctr_cwlk_subprogram--;
 	if (chdir(current_working_dir)==-1) {
 		ctr_heap_free(current_working_dir);
@@ -583,6 +602,8 @@ ctr_object* ctr_program_num_of_args(ctr_object* myself, ctr_argument* argumentLi
 }
 
 ctr_object* ctr_program_platform(ctr_object* myself, ctr_argument* argumentList) {
+	/* only the supported platforms (Linux, OpenBSD, NetBSD) have a name:
+	 * on other systems this does not compile (by choice) */
 
 	#ifdef Linux
 	#define PLATFORM_NAME "lin64"
@@ -819,7 +840,12 @@ ctr_object* ctr_program_waitforpassword(ctr_object* myself, ctr_argument* argume
 		}
 	}
 	userInput = ctr_build_string(buff, bytes);
+	/* wipe the secret before the memory is freed (volatile: not optimised away) */
+	volatile char* wipe = buff;
+	for (ctr_size i = 0; i < page; i++) wipe[i] = 0;
 	ctr_heap_free(buff);
+	/* limitation: when the process is stopped meanwhile (Ctrl-C), echo stays
+	 * off until the terminal is reset (most shells do that themselves) */
 	tcsetattr( STDIN_FILENO, TCSANOW, &oldt);
 	return userInput;
 }
@@ -1022,6 +1048,8 @@ ctr_object* ctr_clock_get_time( ctr_object* myself, ctr_argument* argumentList, 
 			ctr_internal_object_find_property( myself, ctr_build_string_from_cstring(CTR_DICT_ZONE), CTR_CATEGORY_PRIVATE_PROPERTY )
 		)
 	);
+	/* by design: xoscript works in UTC, after reading a time in its zone TZ
+	 * is set back to UTC (also for programs started later with os:) */
 	setenv( "TZ", zone, 1 );
 	tzset();
 	date = localtime( &timeStamp );	
