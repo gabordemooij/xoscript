@@ -1,0 +1,13 @@
+# JSON has no infinity or NaN: the parser refuses numbers out of range, jsonify: gives an error instead of inf or nan
+Server init.
+>> inf := ['1e309'] number.
+>> nan := inf - inf.
+>> try := { :label :block { Out write: label + [': '] + block start, stop. } except: { :e Out write: label + [': '] + e, stop. }, start. }.
+try apply: ['parse 1e309'] and: { <- JSON jsonify: (JSON object: ['{"a":1e309}']). }.
+try apply: ['parse -1e309'] and: { <- JSON jsonify: (JSON object: ['{"a":-1e309}']). }.
+try apply: ['parse 1e308'] and: { <- ((JSON object: ['{"a":1e308}']) at: ['a']) string length. }.
+try apply: ['parse 1e-400'] and: { <- JSON jsonify: (JSON object: ['{"a":1e-400}']). }.
+try apply: ['jsonify inf in dict'] and: { <- JSON jsonify: ((Dict new) put: inf at: ['a']). }.
+try apply: ['jsonify -inf in list'] and: { <- JSON jsonify: (List ← 1 ; (inf * -1)). }.
+try apply: ['jsonify nan nested'] and: { <- JSON jsonify: ((Dict new) put: (List ← nan) at: ['a']). }.
+try apply: ['jsonify normal'] and: { <- JSON jsonify: ((Dict new) put: (List ← 1 ; 2.5 ; -3) at: ['a']). }.
