@@ -1053,6 +1053,7 @@ ctr_object* ctr_file_blob(ctr_object* myself, ctr_argument* argumentList) {
 	size_t bytesRead;
 	FILE* f;
 	int error_code;
+	struct stat st;
 	if (path == NULL) return CtrStdNil;
 	pathString = ctr_heap_allocate_cstring( path );
 	f = fopen(pathString, "rb");
@@ -1060,6 +1061,12 @@ ctr_object* ctr_file_blob(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_heap_free( pathString );
 	if (!f) {
 		ctr_error( CTR_ERR_OPEN, error_code );
+		return CtrStdNil;
+	}
+	if (fstat(fileno(f), &st) == 0 && S_ISDIR(st.st_mode)) {
+		/* a directory: ftell would give LONG_MAX and the allocation would end the process */
+		fclose(f);
+		ctr_error( CTR_ERR_OPEN, EISDIR );
 		return CtrStdNil;
 	}
 	fseek(f, 0, SEEK_END);
