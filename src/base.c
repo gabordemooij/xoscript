@@ -1337,6 +1337,9 @@ ctr_object* ctr_number_to_string_flat(ctr_object* myself, ctr_argument* argument
  * @test458
  */
 ctr_object* ctr_number_to_boolean(ctr_object* myself, ctr_argument* argumentList) {
+	/* note: the number is cast to int, fractions between -1 and 1 are False
+	 * (by choice); a number outside the int range (or NaN) is undefined
+	 * behaviour for that cast, on x86 it is True, NaN can differ per platform */
 	return ctr_build_bool( myself->value.nvalue );
 }
 
@@ -1389,7 +1392,9 @@ ctr_object* ctr_build_empty_string(void) {
  *   without a depth limit, the stack overflows and the process crashes;
  * - a lexer error (like a token longer than 255 bytes) ends the process
  *   (exit), it is not an error that can be caught.
- * This is meant for trusted data only, for untrusted data use JSON. */
+ * This is meant for trusted data only, for untrusted data use JSON.
+ * History: String object used to be the general way to (de)serialize data,
+ * it has been superseded by JSON (server plugin). */
 ctr_object* ctr_string_eval(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_tnode* parsedCode;
 	ctr_object* result;

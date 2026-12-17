@@ -16,7 +16,8 @@
  * C-based character substitute will be used.
  */
 /* limitation (by choice): control characters other than \n \b \r \t \f
- * are not escaped (\u00XX), so such a string gives invalid JSON */
+ * are not escaped (\u00XX), so such a string gives invalid JSON; this is
+ * not changed either, \u escapes are not used (see unescape below) */
 ctr_object* ctr_string_escape(ctr_object* myself)  {
 	char* characters = "\"\n\b\r\t\f\\";
 	char* descriptions = "\"nbrtf\\";
@@ -78,7 +79,10 @@ ctr_object* ctr_string_escape(ctr_object* myself)  {
  *
  * 'UnEscapes' the specified ASCII character in a string.
  */
-/* limitation (by choice): \uXXXX and \/ are not decoded, they stay as text */
+/* limitation (by choice): \uXXXX and \/ are not decoded, they stay as text.
+ * This will not be changed: some languages (PHP, Python) needlessly escape
+ * non-ASCII characters as \uXXXX by default, JSON can simply contain UTF-8
+ * characters; producers should send UTF-8 instead of \u escapes. */
 ctr_object* ctr_string_unescape(ctr_object* myself )  {
 	ctr_object* newString = NULL;
 	char* characters = "\"\n\b\r\t\f\\";
