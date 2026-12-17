@@ -646,7 +646,7 @@ ctr_object* ctr_array_fill( ctr_object* myself, ctr_argument* argumentList ) {
 	ctr_size i;
 	ctr_argument* newArgumentList;
 	fill_times = ctr_internal_cast2number( argumentList->object )->value.nvalue;
-	if (fill_times < 1) return myself;
+	if (!(fill_times >= 1)) return myself; /* also NaN, (size_t) NaN is undefined */
 	n = (size_t) fill_times;
 	newArgumentList = ctr_heap_allocate( sizeof(ctr_argument) );
 	newArgumentList->object = argumentList->next->object;
