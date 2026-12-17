@@ -551,9 +551,7 @@ ctr_object* ctr_array_sort(ctr_object* myself, ctr_argument* argumentList) {
 	 * the number of comparisons is limited by the original length, so it
 	 * always ends (qsort kept working on the old memory of the list and
 	 * crashed). It is slow for long lists (n*n comparisons): for large sorts
-	 * use another tool, for instance a database. */
-	/* @todo describe the block contract (return a number, like a - b) in the
-	 * manual, it is not documented there yet */
+	 * use another tool, for instance a database. Also qsort may segfault in old glibc. */
 	pin_self = ctr_gc_internal_pin( myself );
 	pin_sorter = ctr_gc_internal_pin( sorter );
 	arg1 = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
