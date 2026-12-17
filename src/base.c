@@ -1386,7 +1386,10 @@ ctr_object* ctr_build_empty_string(void) {
  * - assignments: input like  x := 1  overwrites variables and objects;
  * - methods defined in the script (blocks): input like  Bank transfer  runs them;
  * - very deeply nested input (like 100000 parentheses): the parser is recursive
- *   without a depth limit, the stack overflows and the process crashes. */
+ *   without a depth limit, the stack overflows and the process crashes;
+ * - a lexer error (like a token longer than 255 bytes) ends the process
+ *   (exit), it is not an error that can be caught.
+ * This is meant for trusted data only, for untrusted data use JSON. */
 ctr_object* ctr_string_eval(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_tnode* parsedCode;
 	ctr_object* result;
