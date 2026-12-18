@@ -72,6 +72,14 @@ char* ctr_internal_readf(char* file_name, uint64_t* total_size) {
 		fprintf(stderr, CTR_ERR_FOPEN );
 		exit(1);
 	}
+	/* a directory: ftell gives LONG_MAX, size + 4 overflowed and the
+	 * allocation ended the process with a misleading out of memory */
+	struct stat st;
+	if (fstat(fileno(fp), &st) == 0 && S_ISDIR(st.st_mode)) {
+		fclose(fp);
+		fprintf(stderr, CTR_ERR_FOPEN );
+		exit(1);
+	}
 	if (fseek(fp,0L,SEEK_END) != 0) {
 		fprintf(stderr, "IO Error" );
 		exit(1);
