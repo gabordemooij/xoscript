@@ -2289,9 +2289,14 @@ void ctr_internal_unwire(ctr_wireable* w, ctr_wireable* wl) {
 
 ctr_object* ctr_object_dump( ctr_object* myself, ctr_argument* argumentList ) {
 	CtrWireableID = 0x1000;
-	char* pathstr = ctr_heap_allocate_cstring(argumentList->object);
+	char* pathstr = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->object));
 	FILE* f = fopen(pathstr, "wb");
+	int error_code = errno;
 	ctr_heap_free(pathstr);
+	if (f == NULL) {
+		ctr_error( CTR_ERR_OPEN, error_code );
+		return CtrStdNil;
+	}
 	fwrite(CTR_WIREABLE_MAGIC_V2, sizeof(CTR_WIREABLE_MAGIC_V2)-1, 1, f);
 	wirelist_head = ctr_heap_allocate_tracked(sizeof(ctr_wireable));
 	wirelist_current = wirelist_head;
@@ -2339,9 +2344,14 @@ ctr_object* ctr_object_load( ctr_object* myself, ctr_argument* argumentList ) {
 	char* magic = ctr_heap_allocate_tracked(sizeof(CTR_WIREABLE_MAGIC_V2)-1);
 	int items_read = 0;
 	int blocks_read = 0;
-	char* pathstr = ctr_heap_allocate_cstring(argumentList->object);
+	char* pathstr = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->object));
 	FILE* f = fopen(pathstr, "rb");
+	int error_code = errno;
 	ctr_heap_free(pathstr);
+	if (f == NULL) {
+		ctr_error( CTR_ERR_OPEN, error_code );
+		return CtrStdNil;
+	}
 	fread(magic, sizeof(CTR_WIREABLE_MAGIC_V2)-1, 1, f);
 	fseek(f, 0, SEEK_END);
 	size_t filesize = ftell(f);
