@@ -517,6 +517,19 @@ ctr_object* ctr_program_include(ctr_object* myself, ctr_argument* argumentList) 
 		ctr_heap_free(pathStringCopy);
 		return CtrStdNil;
 	}
+	/* a missing file or a directory gives an error that can be caught (like a
+	 * parse error); ctr_internal_readf ends the process, it also reads the
+	 * main program before the world exists. Limitation: a file removed between
+	 * this stat and the fopen in ctr_internal_readf still ends the process */
+	struct stat st;
+	int stat_result = stat(pathString, &st);
+	if (stat_result != 0 || S_ISDIR(st.st_mode)) {
+		int error_code = (stat_result != 0) ? errno : EISDIR;
+		ctr_heap_free(current_working_dir);
+		ctr_heap_free(pathStringCopy);
+		ctr_error( CTR_ERR_OPEN, error_code );
+		return CtrStdNil;
+	}
 	prg = ctr_internal_readf(pathString, &program_size);
 	parsedCode = ctr_cparse_parse(prg, pathString);
 	if (parsedCode == NULL || (chdir(dirname(pathStringCopy)) != 0)) {
@@ -694,7 +707,7 @@ ctr_object* ctr_program_pledge(ctr_object* myself, ctr_argument* argumentList) {
 	//child process is always limited to the permissions of the host
 	int err = pledge(str, NULL);
 	if (err) {
-		ctr_error("Pledge failed.", err);
+		ctr_error("Pledge failed: %s.", errno);
 	}
 	ctr_heap_free(str);
 	#else
@@ -724,7 +737,7 @@ ctr_object* ctr_program_unveil(ctr_object* myself, ctr_argument* argumentList) {
 	//child process is always limited to the permissions of the host
 	int err = unveil(path, permissions);
 	if (err) {
-		ctr_error("Unveil failed.", err);
+		ctr_error("Unveil failed: %s.", errno);
 	}
 	ctr_heap_free(path);
 	ctr_heap_free(permissions);
