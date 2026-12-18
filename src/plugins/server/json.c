@@ -295,6 +295,30 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList);
 /* nesting depth of jsonify: a list or dict that contains itself recursed forever */
 static int ctr_json_depth = 0;
 
+/* Int64 and Moment are resources without properties, they became {}: write
+ * Int64 as a string with its exact digits (a JSON number is read back as a
+ * float and loses digits beyond 2^53) and Moment as a string with its
+ * iso-datetime (in its zone), answers 1 if v was such a resource */
+static int ctr_json_append_resource(ctr_object* v, ctr_object* string, ctr_argument* a) {
+	ctr_object* iso;
+	if (v->info.type != CTR_OBJECT_TYPE_OTEX || v->value.rvalue == NULL) return 0;
+	if (v->value.rvalue->type == CTR_OBJECT_RESOURCE_INT64) {
+		iso = ctr_int64_to_string( v, NULL );
+	} else if (v->value.rvalue->type == CTR_OBJECT_RESOURCE_TIME) {
+		iso = ctr_clock_to_iso_string( v, NULL );
+	} else {
+		return 0;
+	}
+	if (iso->info.type != CTR_OBJECT_TYPE_OTSTRING) return 1; /* error is set */
+	a->object = ctr_build_string_from_cstring( "\"" );
+	ctr_string_append( string, a );
+	a->object = ctr_string_escape( iso );
+	ctr_string_append( string, a );
+	a->object = ctr_build_string_from_cstring( "\"" );
+	ctr_string_append( string, a );
+	return 1;
+}
+
 void ctr_json_jsonify_array(ctr_object* myself, ctr_object* array, ctr_object*  string, ctr_argument* newArgumentList) {
 	int i;
 	ctr_object* arrayElement;
@@ -330,7 +354,8 @@ void ctr_json_jsonify_array(ctr_object* myself, ctr_object* array, ctr_object*  
 				CtrStdFlow = ctr_error_text("Number cannot be represented in JSON.");
 				break;
 			}
-			newArgumentList->object = arrayElement;
+			/* plain: without the qualifier (3 km became the invalid JSON 3 km) */
+			newArgumentList->object = ctr_number_to_string_flat( arrayElement, NULL );
 			ctr_string_append( string, newArgumentList );
 		}
 		else if ( arrayElement->info.type == CTR_OBJECT_TYPE_OTSTRING ) {
@@ -343,6 +368,9 @@ void ctr_json_jsonify_array(ctr_object* myself, ctr_object* array, ctr_object*  
 		}
 		else if ( arrayElement->info.type == CTR_OBJECT_TYPE_OTARRAY ) {
 			ctr_json_jsonify_array(myself, arrayElement, string, newArgumentList);
+		}
+		else if ( ctr_json_append_resource( arrayElement, string, newArgumentList ) ) {
+			/* Int64 or Moment, written */
 		} 
 		else {
 			newArgumentList->object = arrayElement;
@@ -387,9 +415,9 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_json_depth++;
 	newArgumentList = ctr_heap_allocate( sizeof( ctr_argument ) );
 	string  = ctr_build_string_from_cstring( "{" );
-	/* snapshot (same order): appending a number casts it to a string, that can
+	/* snapshot (same order): appending a number cast it to a string, that could
 	 * run code (Number on: string do:) that changes the dict, walking the dict
-	 * itself then read freed items */
+	 * itself then read freed items (numbers are now written plain, kept as a defense) */
 	keys = ctr_map_keys( argumentList->object, argumentList );
 	pin_keys = ctr_gc_internal_pin( keys );
 	values = ctr_map_values( argumentList->object, argumentList );
@@ -427,7 +455,8 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 				CtrStdFlow = ctr_error_text("Number cannot be represented in JSON.");
 				break;
 			}
-			newArgumentList->object = v;
+			/* plain: without the qualifier (3 km became the invalid JSON 3 km) */
+			newArgumentList->object = ctr_number_to_string_flat( v, NULL );
 			ctr_string_append( string, newArgumentList );
 		}
 		else if ( v->info.type == CTR_OBJECT_TYPE_OTSTRING ) {
@@ -440,6 +469,9 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 		}
 		else if ( v->info.type == CTR_OBJECT_TYPE_OTARRAY ) {
 			ctr_json_jsonify_array(myself, v, string, newArgumentList);
+		}
+		else if ( ctr_json_append_resource( v, string, newArgumentList ) ) {
+			/* Int64 or Moment, written */
 		}
 		else {
 			newArgumentList->object = v;
