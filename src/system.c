@@ -1719,7 +1719,8 @@ ctr_object* ctr_slurp_respond_to(ctr_object* myself, ctr_argument* argumentList)
 		ctr_internal_object_set_property( myself, key, commandObj, CTR_CATEGORY_PRIVATE_PROPERTY );
 	} else {
 		newArgumentList->object = ctr_internal_object_find_property( myself, ctr_build_string_from_cstring( "glue" ), CTR_CATEGORY_PRIVATE_PROPERTY );
-		ctr_string_append( commandObj, newArgumentList );
+		/* Slurp itself (and Slurp new) has no glue: appending NULL crashed */
+		if ( newArgumentList->object != NULL ) ctr_string_append( commandObj, newArgumentList );
 	}
 	newArgumentList->object = newCommandObj;
 	ctr_string_append( commandObj, newArgumentList );
