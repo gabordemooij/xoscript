@@ -1,0 +1,17 @@
+Server init.
+# flags in the pattern itself work together with the built-in UTF mode
+# (*UTF) twice: in the pattern and built in
+Out write: ((Pattern new: ['(*UTF)日.']) match: ['日本語'] do: { :m <- ['X']. }), stop.
+# (*UCP): \w also matches non-ASCII letters
+Out write: ((Pattern new: ['(*UTF)(*UCP)\\w+']) match: ['één twee'] do: { :m <- ['W']. }), stop.
+Out write: ((Pattern new: ['(*UCP)\\w+']) match: ['naïef café'] do: { :m <- ['W']. }), stop.
+# without (*UCP) \w is ASCII only
+Out write: ((Pattern new: ['\\w+']) match: ['café'] do: { :m <- ['W']. }), stop.
+# (?i): case-insensitive, also for non-ASCII letters
+Out write: ((Pattern new: ['(?i)é']) match: ['ÉéE'] do: { :m <- ['x']. }), stop.
+# (?x): extended mode, spaces in the pattern are ignored
+Out write: ((Pattern new: ['(?x) a b ']) match: ['ab a b'] do: { :m <- ['Y']. }), stop.
+# (*LIMIT_MATCH=1): a user limit gives an error, not half a result
+{ Out write: ((Pattern new: ['(*LIMIT_MATCH=1)(a+)+$']) match: ['aaaaaaaaac'] do: { :m <- ['x']. }), stop. } except: { :e Out write: ['limit error caught'], stop. }, start.
+# a flag that is not known is a compile error
+{ Out write: ((Pattern new: ['(*BOGUS)a']) match: ['a'] do: { :m <- ['x']. }), stop. } except: { :e Out write: ['compile error caught'], stop. }, start.

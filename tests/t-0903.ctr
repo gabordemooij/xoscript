@@ -1,0 +1,24 @@
+# break and continue in File lines: and in the CSV reader end only that loop, break or continue in sort: stops sorting
+>> f := File new: ['/tmp/test0903.txt'].
+f write: ['a,1↵b,2↵c,3↵'].
+>> n := 0.
+f lines: { :l n add: 1. True break. }.
+Out write: ['lines with break: '] + n, stop.
+n := 0.
+f lines: { :l (l = ['b,2']) true: { True continue. }. n add: 1. }.
+Out write: ['lines with continue: '] + n, stop.
+n := 0.
+f delimiter: [','] quote: ['"'] lines: { :row n add: 1. True break. }.
+Out write: ['csv with break: '] + n, stop.
+n := 0.
+f delimiter: [','] quote: ['"'] lines: { :row ((row at: 0) = ['b']) true: { True continue. }. n add: 1. }.
+Out write: ['csv with continue: '] + n, stop.
+# inside a block, the code after the loop still runs
+>> g := { f lines: { :l True break. }. <- ['block done']. }.
+Out write: g start, stop.
+(List ← 1 ; 2) each: { :i :x Out write: ['each '] + x, stop. }.
+>> s := (List ← 3 ; 1 ; 2) sort: { :a :b True break. <- (a > b). }.
+Out write: ['sort with break: '] + s, stop.
+>> s2 := (List ← 3 ; 1 ; 2) sort: { :a :b True continue. <- (a > b). }.
+Out write: ['sort with continue: '] + s2, stop.
+f delete.

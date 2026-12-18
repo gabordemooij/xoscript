@@ -1,0 +1,17 @@
+Server init.
+# patterns match characters, not bytes (UTF-8)
+Out write: ((Pattern new: ['[äö]']) match: ['xöy'] do: { :m <- ['O']. }), stop.
+Out write: ((Pattern new: ['^.{3}$']) match: ['日本語'] do: { :m <- ['three']. }), stop.
+Out write: ((Pattern new: ['語+']) match: ['語語'] do: { :m <- ['Z']. }), stop.
+Out write: ((Pattern new: ['(.)']) match: ['日本'] do: { :m :g <- m. }), stop.
+Out write: ((Pattern new: ['.']) match: ['äb'] do: { :m <- ['C']. }), stop.
+# an inline UTF flag in the pattern is allowed too
+Out write: ((Pattern new: ['(*UTF)[äö]']) match: ['xöy'] do: { :m <- ['O']. }), stop.
+# break: stop replacing, the rest of the text stays as it is
+>> n := 0.
+Out write: ((Pattern new: ['a']) match: ['1a2a3a4'] do: { :m n add: 1. (n > 1) true: { True break. }. <- ['X']. }), stop.
+Out write: ((Pattern new: ['a']) match: ['1a2a3a4'] do: { :m True break. }), stop.
+# continue still replaces with an empty string
+Out write: ((Pattern new: ['a']) match: ['1a2'] do: { :m True continue. }), stop.
+# an error still ends the match
+{ (Pattern new: ['a']) match: ['1a2'] do: { :m Error new: ['stop']. }. } except: { :e Out write: ['error caught'], stop. }, start.
