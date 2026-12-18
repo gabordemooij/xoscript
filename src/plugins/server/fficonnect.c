@@ -63,6 +63,9 @@ ctr_object* ctr_blob_fill(ctr_object* myself, ctr_argument* argumentList) {
 		return myself;
 	}
 	if (!ctr_blob_memory(myself)) return myself;
+	/* own responsibility (by choice): no bounds check, a blob can hold a
+	 * pointer from C of unknown size (see length); writing outside the blob
+	 * is the responsibility of the developer */
 	for(ctr_size i = 0; i < arr->value.avalue->head - arr->value.avalue->tail; i++) {
 		*((char*)myself->value.rvalue->ptr + i) = (char) ctr_tonum(*(arr->value.avalue->elements + arr->value.avalue->tail + i));
 	}
@@ -394,6 +397,9 @@ ctr_object* ctr_blob_read(ctr_object* myself, ctr_argument* argumentList) {
 	int len = (int) count->value.nvalue;
 	int i = 0;
 	if (!ctr_blob_memory(myself)) return CtrStdNil;
+	/* own responsibility (by choice): no bounds check, a blob can hold a
+	 * pointer from C of unknown size (see length); reading outside the blob
+	 * is the responsibility of the developer */
 	ctr_object* newArray = ctr_array_new(CtrStdArray, NULL);
 	for(i = start; i < start + len; i++) {
 		pushArg = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
