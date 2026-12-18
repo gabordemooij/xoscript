@@ -23,7 +23,7 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 	pcre2_code *re = pcre2_compile(
 		(PCRE2_SPTR)pattern,
 		PCRE2_ZERO_TERMINATED,
-		0,
+		PCRE2_UTF, /* strings are UTF-8: match characters, not bytes (also for . and [äö]) */
 		&errorcode,
 		&erroroffset,
 		NULL
@@ -153,6 +153,17 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 			result = ctr_build_empty_string();
 		}
 		if (CtrStdFlow == CtrStdContinue) CtrStdFlow = NULL; /* consume continue */
+		if (CtrStdFlow == CtrStdBreak) {
+			/* break: stop replacing, keep this match and the rest of the subject as they are */
+			size_t rest = subject_len - start;
+			if (outlen + rest + 1 > outcap) {
+				outcap = outlen + rest + 1;
+				output = ctr_heap_reallocate(output, outcap);
+			}
+			memcpy(output + outlen, subject + start, rest);
+			outlen += rest;
+			break;
+		}
 		if (CtrStdFlow) break;
 		replacement = ctr_heap_allocate_cstring(result);
 		size_t replen = strlen(replacement);
