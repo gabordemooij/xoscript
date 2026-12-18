@@ -392,6 +392,7 @@ ctr_object* ctr_file_lines(ctr_object* myself, ctr_argument* argumentList) {
 		if (CtrStdFlow == CtrStdContinue) CtrStdFlow = NULL; /* consume continue */
 		if (CtrStdFlow) break;
 	}
+	if (CtrStdFlow == CtrStdBreak) CtrStdFlow = NULL; /* consume break */
 	ctr_heap_free(lineArg);
 	if (line) free(line);
 	fclose(f);
@@ -472,6 +473,9 @@ ctr_object* ctr_file_csvlines( ctr_object* myself, ctr_argument* argumentList ) 
 			goto cleanup;
 		}
 		// end of file right after a line ending (or an empty file): no extra row
+		// by choice: only one line ending at the end is accepted, an empty line
+		// (also at the end of the file) is a row with one empty column and gives
+		// an error about the number of columns
 		if (eof && p == 0 && columns == 0 && (st == 0 || st == 3)) break;
 		c = (char) o;
 		if (c == '\n') { col = 0; line++; }
@@ -494,6 +498,7 @@ ctr_object* ctr_file_csvlines( ctr_object* myself, ctr_argument* argumentList ) 
 		}
 		if (st != 1 && (c == d || c == '\r' || c == '\n' || eof)) {
 			buf[p] = 0;
+			// CSV is text: a NUL byte ends the value (by choice)
 			a.object = ctr_build_string_from_cstring(buf);
 			a.next = NULL;
 			ctr_array_push(result, &a);
@@ -504,7 +509,7 @@ ctr_object* ctr_file_csvlines( ctr_object* myself, ctr_argument* argumentList ) 
 				if (row == 0) {
 					headers = columns;
 				} else if (headers != columns) {
-					snprintf(error_message, 200, "Invalid column number on line %zu (expected: %zu got: %zu) \n", row, headers,columns);
+					snprintf(error_message, 200, "Invalid column number on line %zu (expected: %zu got: %zu) \n", row + 1, headers,columns);
 					ctr_error(error_message, 0);
 					goto cleanup;
 				}
@@ -524,7 +529,9 @@ ctr_object* ctr_file_csvlines( ctr_object* myself, ctr_argument* argumentList ) 
 			continue;
 		}
 		if (st == 2) {
-			snprintf(error_message, 200, "Unexpected 0x0%x at line: %zu character: %zu", c, line, col);
+			// line: the number of the row (counted from 1, like the other messages),
+			// the newline counter misses rows that end with only \r
+			snprintf(error_message, 200, "Unexpected 0x0%x at line: %zu character: %zu", (unsigned char) c, row + 1, col);
 			ctr_error(error_message, 0);
 			goto cleanup;
 		}
@@ -535,6 +542,7 @@ ctr_object* ctr_file_csvlines( ctr_object* myself, ctr_argument* argumentList ) 
 		}
 	}
 	cleanup:
+		if (CtrStdFlow == CtrStdBreak) CtrStdFlow = NULL; /* consume break */
 		fclose(f);
 		ctr_heap_free(delim);
 		ctr_heap_free(quote);
