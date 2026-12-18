@@ -660,6 +660,13 @@ ctr_object* ctr_mariadb_query_fetch(ctr_object* myself, ctr_argument* argumentLi
 ctr_object* ctr_mariadb_query_close(ctr_object* myself, ctr_argument* argumentList) {
 	MYSQL_STMT* prepared_statement;
 	ctr_object* ok = CtrStdBoolFalse;
+	ctr_object* database = ctr_internal_object_property(myself, "database", NULL);
+	/* not during a query of its database (in a fetch: block): the fetch still
+	 * uses the statement, closing it here freed it (use after free) */
+	if (database != CtrStdNil && ctr_mariadb_resource(database, CTR_OBJECT_RESOURCE_MARIADB) && ctr_mariadb_busy(database)) {
+		ctr_error(CTR_MARIADB_BUSY, 0);
+		return ok;
+	}
 	if (ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB_STM) && myself->value.rvalue->ptr) {
 		prepared_statement = (MYSQL_STMT*) myself->value.rvalue->ptr;
 		ok = ctr_build_bool( ( ( (int) mysql_stmt_close(prepared_statement) ) == 0 ) );
