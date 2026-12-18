@@ -585,6 +585,10 @@ ctr_object* ctr_array_sort(ctr_object* myself, ctr_argument* argumentList) {
 		if (!swapped) break;
 	}
 done:
+	/* break or continue in the sort block: stop sorting, keep the order so far
+	 * (a bit odd, sort is not really a loop, it is unlikely to happen in practice,
+	 * but left behind the break/continue ended the program with an uncaught error) */
+	if (CtrStdFlow == CtrStdBreak || CtrStdFlow == CtrStdContinue) CtrStdFlow = NULL;
 	ctr_heap_free( arg1 );
 	ctr_heap_free( arg2 );
 	ctr_gc_internal_unpin( pin_sorter );
