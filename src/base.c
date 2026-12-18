@@ -1828,8 +1828,11 @@ ctr_object* ctr_string_fill_in(ctr_object* myself, ctr_argument* argumentList) {
 	#endif
 	//@todo performance
 	unsigned char MASK_BYTE = 255;
-	ctr_object* needle = ctr_internal_cast2string( argumentList->object ); //needle is sticky because arg
+	ctr_object* needle = ctr_internal_cast2string( argumentList->object );
+	int sticky_needle = needle->info.sticky;
+	needle->info.sticky = 1; /* the next cast can run code (GC): a needle from a native cast (a number) was not protected */
 	ctr_object* repl = ctr_internal_cast2string( argumentList->next->object );
+	needle->info.sticky = sticky_needle;
 	int sticky_repl = repl->info.sticky;
 	repl->info.sticky = 1;
 	ctr_object* slot;
