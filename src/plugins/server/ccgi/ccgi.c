@@ -1065,6 +1065,18 @@ int CGI_parse_url(char* url, char* scheme, char* host, char* port, char* path, c
 	int ipv6 = 0; int i; unsigned char c;
 	char* urlstr = url;
 	char* hoststr = strstr(urlstr, "//");
+	/* a // in the path or query (like /a?next=//evil.com) does not start a host */
+	if (hoststr != NULL && strcspn(urlstr, "/?#") < (size_t) (hoststr - urlstr)) hoststr = NULL;
+	/* browsers treat a backslash as a slash: /\evil.com and \\evil.com start
+	 * the host evil.com, and a backslash ends the host (evil.com\@good.com
+	 * goes to evil.com); url[1] is only read when url[0] is no NUL */
+	if ((url[0] == '/' || url[0] == '\\') && (url[1] == '/' || url[1] == '\\')) hoststr = url;
+	/* limitations: without // there is no scheme (javascript:x gives host
+	 * javascript, mailto:a@b.nl gives host mailto), spaces in the host are
+	 * skipped, the port is not checked (a port that is not a number becomes 0).
+	 * By choice: schemes without // (mailto:, tel:, urn:) are not supported,
+	 * because then localhost:8080/x (without http://) would become the scheme
+	 * localhost with path 8080/x instead of host localhost and port 8080 */
 	if (hoststr == NULL) { hoststr = urlstr; } else {
 		i = 0;
 		while (urlstr < hoststr) {
@@ -1075,6 +1087,12 @@ int CGI_parse_url(char* url, char* scheme, char* host, char* port, char* path, c
 			scheme[i] = c; urlstr++; i++;
 		}
 		hoststr += 2; // skip slashes
+		/* user:password@host: the host comes after the last @ of the authority
+		 * (http://good@evil/ gave host good, a browser goes to evil) */
+		char* at = NULL;
+		size_t alen = strcspn(hoststr, "/\\?#");
+		for (size_t k = 0; k < alen; k++) if (hoststr[k] == '@') at = hoststr + k;
+		if (at != NULL) hoststr = at + 1;
 	}
 	c = *hoststr;
 	if (c == '[') { ipv6 = 1; hoststr++; }  // ipv6 bracket
@@ -1082,7 +1100,7 @@ int CGI_parse_url(char* url, char* scheme, char* host, char* port, char* path, c
 	while ((c = *hoststr) != 0)
 	{
 		if (c == ' ') { hoststr++; continue; }
-		if (c == '/') break;
+		if (c == '/' || c == '\\') break;
 		if (c == ':') { if (!ipv6) break; } // ipv6 bracket?
 		if (c == '?') break;
 		if (c == '#') break;
@@ -1095,7 +1113,7 @@ int CGI_parse_url(char* url, char* scheme, char* host, char* port, char* path, c
 	urlstr = hoststr;
 	if (*urlstr == ':') { urlstr++; i = 0;
 		while ((c = *urlstr) != 0) {
-			if (c == '/') break;
+			if (c == '/' || c == '\\') break;
 			if (c == '?') break;
 			if (c == '#') break;
 			if (i == (CGI_URLPARSE__PORT_LEN - 1)) return -1;
@@ -1103,7 +1121,7 @@ int CGI_parse_url(char* url, char* scheme, char* host, char* port, char* path, c
 			urlstr++; i++;
 		}
 	}
-	if (*urlstr == '/') { i = 0;
+	if (*urlstr == '/' || *urlstr == '\\') { i = 0;
 		while ((c = *urlstr) != 0) {
 			if (c == '?') break;
 			if (c == '#') break;
