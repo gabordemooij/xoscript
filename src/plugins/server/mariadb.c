@@ -371,6 +371,9 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 	ctr_object* params = ctr_internal_object_property(myself,"parameters",NULL);
 	count = 0;
 	if (params->info.type == CTR_OBJECT_TYPE_OTARRAY) {
+		/* pinned: the cast of a parameter can run code that replaces the
+		 * parameters, the old list was freed while it was read */
+		ctr_object* params_pin = ctr_gc_internal_pin(params);
 		count = ctr_tonum( ctr_array_count(params, argumentList) );
 		parambinds = ctr_heap_allocate((count) * sizeof(MYSQL_BIND));
 		plens = ctr_heap_allocate(count * sizeof(unsigned long));
@@ -388,6 +391,7 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 			plens[i] = strlen(pval);
 			binding->length = &plens[i];
 		}
+		ctr_gc_internal_unpin(params_pin);
 	}
 	/* a query object can be executed again: close the previous statement */
 	if (myself->value.rvalue->ptr) {
