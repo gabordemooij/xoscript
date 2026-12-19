@@ -102,6 +102,11 @@ Dokumen-Web saat: ['mulai-sesi'] lakukan: {
 			id-sesi := Kosong.
 		}.
 	}.
+	id-sesi Kosong? salah: {
+		(milik pengelola-sesi untuk: id-sesi, ada) salah: {
+			id-sesi := Kosong.
+		}.
+	}.
 	id-sesi Kosong? benar: {
 		id-sesi := Brankas token: 30.
 		>> tajuk-sesi := Tajuk-HTTP baru
@@ -236,6 +241,10 @@ Sesi saat: ['hancurkan'] lakukan: {
 	tugas-ini galat: ['Not implemented.'].
 }.
 
+Sesi saat: ['ada'] lakukan: {
+	<- Benar.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Sesi-berkas-sementara := Sesi baru.
@@ -251,10 +260,20 @@ Sesi-berkas-sementara saat: ['awalan-jalur:'] lakukan: { :untaian
 Sesi-berkas-sementara saat: ['berkas-sesi'] lakukan: { <- ( Berkas baru: ( milik awal-jalur + milik id + ['.txt'] ) ).
 }.
 
+Sesi-berkas-sementara saat: ['ada'] lakukan: {
+	>> berkas-sesi := diri berkas-sesi.
+	>> nilai := Salah.
+	berkas-sesi ada benar: {
+		nilai := ((berkas-sesi stat di: ['mode']) sisa-bagi: 512) = 384.
+	}.
+	<- nilai.
+}.
+
 Sesi-berkas-sementara saat: ['muat'] lakukan: {
 	>> berkas-sesi := diri berkas-sesi.
 	berkas-sesi ada salah: {
 		berkas-sesi tulis: (Kamus baru kode).
+		berkas-sesi chmod: 384.
 	}. <- berkas-sesi baca objek.
 }.
 

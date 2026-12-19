@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server inicialitzar.
+Programa utilitza: ['../../../src/xo/ca/webtools.xo'].
+>> prefix := ['/tmp/test0912-'].
+>> planted := Fitxer nou: prefix + ['planted.txt'].
+>> unknown := Fitxer nou: prefix + ['unknown.txt'].
+planted existeix cert: { planted suprimeix. }.
+unknown existeix cert: { unknown suprimeix. }.
+>> gestor := Sessió-fitxer-temporal nou.
+gestor prefix-camí: prefix.
+Sortida escriu: ['unknown exists: '] + (gestor per-a: ['unknown'], existeix o-bé: ['yes'] o: ['no']), salt-de-línia.
+>> dades := gestor per-a: ['unknown'], carregar.
+Sortida escriu: ['after load exists: '] + (gestor per-a: ['unknown'], existeix o-bé: ['yes'] o: ['no']), salt-de-línia.
+Sortida escriu: ['mode 0600: '] + (((unknown stat a: ['mode']) mòdul: 512) = 384 o-bé: ['yes'] o: ['no']), salt-de-línia.
+planted escriu: ((Diccionari nou) posa: ['admin'] a: ['role'], codi).
+Sortida escriu: ['planted exists: '] + (gestor per-a: ['planted'], existeix o-bé: ['yes'] o: ['no']), salt-de-línia.
+Programa configuració: ['HTTP_COOKIE'] valor: ['xsid=planted'].
+>> web := Document-Web nou.
+web gestor-sessió prefix-camí: prefix.
+>> session := web iniciar-sessió.
+Sortida escriu: ['planted data used: '] + ((session a: ['role']) Res? o-bé: ['no'] o: ['yes']), salt-de-línia.
+Sortida escriu: ['new session: '] + ((web gestor-sessió fitxer camí = planted camí) o-bé: ['no'] o: ['yes']), salt-de-línia.
+web gestor-sessió fitxer suprimeix.
+planted suprimeix.
+unknown suprimeix.

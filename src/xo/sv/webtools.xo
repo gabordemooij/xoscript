@@ -102,6 +102,11 @@ Webbdokument vid: ['starta-session'] gör: {
 			sessions-id := Inget.
 		}.
 	}.
+	sessions-id Inget? falsk: {
+		(egen sessionshanterare för: sessions-id, finns) falsk: {
+			sessions-id := Inget.
+		}.
+	}.
 	sessions-id Inget? sann: {
 		sessions-id := Valv token: 30.
 		>> sessionshuvud := HTTP-Huvud ny
@@ -236,6 +241,10 @@ Session vid: ['förstör'] gör: {
 	denna-uppgift fel: ['Not implemented.'].
 }.
 
+Session vid: ['finns'] gör: {
+	<- Sann.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Tillfällig-fil-session := Session ny.
@@ -251,10 +260,20 @@ Tillfällig-fil-session vid: ['sökvägsprefix:'] gör: { :teckensträng
 Tillfällig-fil-session vid: ['fil'] gör: { <- ( Fil ny: ( egen sökvägsbörjan + egen id + ['.txt'] ) ).
 }.
 
+Tillfällig-fil-session vid: ['finns'] gör: {
+	>> fil := själv fil.
+	>> värde := Falsk.
+	fil finns sann: {
+		värde := ((fil stat vid: ['mode']) modulo: 512) = 384.
+	}.
+	<- värde.
+}.
+
 Tillfällig-fil-session vid: ['läs-in'] gör: {
 	>> fil := själv fil.
 	fil finns falsk: {
 		fil skriv: (Ordbok ny code).
+		fil chmod: 384.
 	}. <- fil läs objekt.
 }.
 

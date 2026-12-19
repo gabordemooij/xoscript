@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server inicializar.
+Programa usar: ['../../../src/xo/pt_br/webtools.xo'].
+>> prefixo := ['/tmp/test0912-'].
+>> planted := Arquivo novo: prefixo + ['planted.txt'].
+>> unknown := Arquivo novo: prefixo + ['unknown.txt'].
+planted existe sim: { planted apagar. }.
+unknown existe sim: { unknown apagar. }.
+>> gerenciador := Sessão-arquivo-temporário novo.
+gerenciador prefixo-caminho: prefixo.
+Saída escrever: ['unknown exists: '] + (gerenciador para: ['unknown'], existe outro: ['yes'] ou: ['no']), stop.
+>> dados := gerenciador para: ['unknown'], carregar.
+Saída escrever: ['after load exists: '] + (gerenciador para: ['unknown'], existe outro: ['yes'] ou: ['no']), stop.
+Saída escrever: ['mode 0600: '] + (((unknown stat em: ['mode']) módulo: 512) = 384 outro: ['yes'] ou: ['no']), stop.
+planted escrever: ((Mapa novo) colocar: ['admin'] em: ['role'], code).
+Saída escrever: ['planted exists: '] + (gerenciador para: ['planted'], existe outro: ['yes'] ou: ['no']), stop.
+Programa configurar: ['HTTP_COOKIE'] valor: ['xsid=planted'].
+>> web := Documento-Web novo.
+web gerenciador-sessão prefixo-caminho: prefixo.
+>> session := web iniciar-sessão.
+Saída escrever: ['planted data used: '] + ((session em: ['role']) Nulo? outro: ['no'] ou: ['yes']), stop.
+Saída escrever: ['new session: '] + ((web gerenciador-sessão arquivo caminho = planted caminho) outro: ['no'] ou: ['yes']), stop.
+web gerenciador-sessão arquivo apagar.
+planted apagar.
+unknown apagar.

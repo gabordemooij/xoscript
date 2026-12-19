@@ -102,6 +102,11 @@ Webdocument bij: ['sessie-starten'] doen: {
 			sessie-id := Niets.
 		}.
 	}.
+	sessie-id Niets? nee: {
+		(eigen sessiebeheerder voor: sessie-id, bestaat) nee: {
+			sessie-id := Niets.
+		}.
+	}.
 	sessie-id Niets? ja: {
 		sessie-id := Kluis token: 30.
 		>> sessiekop := HTTP-Kop nieuw
@@ -236,6 +241,10 @@ Sessie bij: ['vernietigen'] doen: {
 	deze-taak fout: ['Not implemented.'].
 }.
 
+Sessie bij: ['bestaat'] doen: {
+	<- Ja.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Tijdelijk-bestand-sessie := Sessie nieuw.
@@ -251,10 +260,20 @@ Tijdelijk-bestand-sessie bij: ['padvoorvoegsel:'] doen: { :tekenreeks
 Tijdelijk-bestand-sessie bij: ['bestand'] doen: { <- ( Bestand nieuw: ( eigen padbegin + eigen id + ['.txt'] ) ).
 }.
 
+Tijdelijk-bestand-sessie bij: ['bestaat'] doen: {
+	>> bestand := zelf bestand.
+	>> waarde := Nee.
+	bestand bestaat ja: {
+		waarde := ((bestand stat bij: ['mode']) modulo: 512) = 384.
+	}.
+	<- waarde.
+}.
+
 Tijdelijk-bestand-sessie bij: ['laden'] doen: {
 	>> bestand := zelf bestand.
 	bestand bestaat nee: {
 		bestand schrijf: (Lijst nieuw code).
+		bestand chmod: 384.
 	}. <- bestand lezen object.
 }.
 

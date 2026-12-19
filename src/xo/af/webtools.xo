@@ -102,6 +102,11 @@ Webdokument by: ['sessie-begin'] doen: {
 			sessie-id := Niks.
 		}.
 	}.
+	sessie-id Niks? nee: {
+		(eie sessiebestuurder vir: sessie-id, bestaan) nee: {
+			sessie-id := Niks.
+		}.
+	}.
 	sessie-id Niks? ja: {
 		sessie-id := Kluis token: 30.
 		>> sessiekop := HTTP-Kop nuut
@@ -236,6 +241,10 @@ Sessie by: ['vernietig'] doen: {
 	hierdie-taak fout: ['Not implemented.'].
 }.
 
+Sessie by: ['bestaan'] doen: {
+	<- Ja.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Tydelike-lêer-sessie := Sessie nuut.
@@ -251,10 +260,20 @@ Tydelike-lêer-sessie by: ['padvoorvoegsel:'] doen: { :teksstring
 Tydelike-lêer-sessie by: ['lêer'] doen: { <- ( Lêer nuut: ( eie padbegin + eie id + ['.txt'] ) ).
 }.
 
+Tydelike-lêer-sessie by: ['bestaan'] doen: {
+	>> lêer := self lêer.
+	>> waarde := Nee.
+	lêer bestaan ja: {
+		waarde := ((lêer stat by: ['mode']) modulo: 512) = 384.
+	}.
+	<- waarde.
+}.
+
 Tydelike-lêer-sessie by: ['laai'] doen: {
 	>> lêer := self lêer.
 	lêer bestaan nee: {
 		lêer skryf: (Woordeboek nuut kode).
+		lêer chmod: 384.
 	}. <- lêer lees objek.
 }.
 

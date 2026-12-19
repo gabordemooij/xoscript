@@ -103,6 +103,11 @@ Documento-Web al: ['empezar-sesión'] hacer: {
 			id-sesión := Nulo.
 		}.
 	}.
+	id-sesión ¿nulo? falso: {
+		(mi controlador-sesión para: id-sesión, existe) falso: {
+			id-sesión := Nulo.
+		}.
+	}.
 	id-sesión ¿nulo? verdadero: {
 		id-sesión := Contenedor-seguro token: 30.
 		>> cabezera-sesión := Cabezera-HTTP crear
@@ -239,6 +244,10 @@ Sesión al: ['destrozar'] hacer: {
 	la-tarea-actual error: ['No implementado.'].
 }.
 
+Sesión al: ['existe'] hacer: {
+	<- Verdadero.
+}.
+
 # La implementación por defecto usa archivos temporales
 
 >> Ficherotemporal-sesión := Sesión crear.
@@ -255,10 +264,20 @@ Ficherotemporal-sesión al: ['archivo'] hacer: {
 	<- ( Archivo crear: ( mi prefijoruta + mi id + ['.txt'] ) ).
 }.
 
+Ficherotemporal-sesión al: ['existe'] hacer: {
+	>> archivo := yo archivo.
+	>> valor := Falso.
+	archivo existe verdadero: {
+		valor := ((archivo stat en: ['mode']) módulo: 512) = 384.
+	}.
+	<- valor.
+}.
+
 Ficherotemporal-sesión al: ['cargar'] hacer: {
 	>> archivo := yo archivo.
 	archivo existe falso: {
 		archivo escribir: (Diccionario crear código).
+		archivo chmod: 384.
 	}. <- archivo leer objeto.
 }.
 

@@ -102,6 +102,11 @@ Documento-Web em: ['iniciar-sessão'] fazer: {
 			id-sessão := Nulo.
 		}.
 	}.
+	id-sessão Nulo? não: {
+		(prop gestor-sessão para: id-sessão, existe) não: {
+			id-sessão := Nulo.
+		}.
+	}.
 	id-sessão Nulo? sim: {
 		id-sessão := Cofre token: 30.
 		>> cabeçalho-sessão := Cabeçalho-HTTP novo
@@ -236,6 +241,10 @@ Sessão em: ['destruir'] fazer: {
 	este-bloco-de-código erro: ['Not implemented.'].
 }.
 
+Sessão em: ['existe'] fazer: {
+	<- Sim.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Sessão-ficheiro-temporário := Sessão novo.
@@ -251,10 +260,20 @@ Sessão-ficheiro-temporário em: ['prefixo-caminho:'] fazer: { :cadeia
 Sessão-ficheiro-temporário em: ['ficheiro'] fazer: { <- ( Arquivo novo: ( prop prefixocaminho + prop id + ['.txt'] ) ).
 }.
 
+Sessão-ficheiro-temporário em: ['existe'] fazer: {
+	>> ficheiro := isto ficheiro.
+	>> valor := Não.
+	ficheiro existe sim: {
+		valor := ((ficheiro stat em: ['mode']) módulo: 512) = 384.
+	}.
+	<- valor.
+}.
+
 Sessão-ficheiro-temporário em: ['carregar'] fazer: {
 	>> ficheiro := isto ficheiro.
 	ficheiro existe não: {
 		ficheiro escrever: (Mapa novo code).
+		ficheiro chmod: 384.
 	}. <- ficheiro ler objeto.
 }.
 

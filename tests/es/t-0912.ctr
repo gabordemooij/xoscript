@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server iniciar.
+Programa utilizar: ['../../../src/xo/es/webtools.xo'].
+>> prefijo := ['/tmp/test0912-'].
+>> planted := Archivo crear: prefijo + ['planted.txt'].
+>> unknown := Archivo crear: prefijo + ['unknown.txt'].
+planted existe verdadero: { planted eliminar. }.
+unknown existe verdadero: { unknown eliminar. }.
+>> gestor := Ficherotemporal-sesión crear.
+gestor prefijo-ruta: prefijo.
+Salida escribir: ['unknown exists: '] + (gestor para: ['unknown'], existe o: ['yes'] o: ['no']), detener.
+>> datos := gestor para: ['unknown'], cargar.
+Salida escribir: ['after load exists: '] + (gestor para: ['unknown'], existe o: ['yes'] o: ['no']), detener.
+Salida escribir: ['mode 0600: '] + (((unknown stat en: ['mode']) módulo: 512) = 384 o: ['yes'] o: ['no']), detener.
+planted escribir: ((Diccionario crear) poner: ['admin'] en: ['role'], código).
+Salida escribir: ['planted exists: '] + (gestor para: ['planted'], existe o: ['yes'] o: ['no']), detener.
+Programa configurar: ['HTTP_COOKIE'] valor: ['xsid=planted'].
+>> web := Documento-Web crear.
+web controlador-sesión prefijo-ruta: prefijo.
+>> session := web empezar-sesión.
+Salida escribir: ['planted data used: '] + ((session en: ['role']) ¿nulo? o: ['no'] o: ['yes']), detener.
+Salida escribir: ['new session: '] + ((web controlador-sesión archivo ruta = planted ruta) o: ['no'] o: ['yes']), detener.
+web controlador-sesión archivo eliminar.
+planted eliminar.
+unknown eliminar.

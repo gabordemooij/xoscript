@@ -102,6 +102,11 @@ Veb-sənəd olanda: ['sessiyanı-başlat'] et: {
 			sessiya-id := Heç.
 		}.
 	}.
+	sessiya-id Heç? yalan: {
+		(öz sessiya-meneceri üçün: sessiya-id, mövcuddur) yalan: {
+			sessiya-id := Heç.
+		}.
+	}.
 	sessiya-id Heç? doğru: {
 		sessiya-id := Seyf token: 30.
 		>> sessiya-başlığı := HTTP-Başlığı yeni
@@ -236,6 +241,10 @@ Sessiya olanda: ['məhv-et'] et: {
 	bu-tapşırıq səhv: ['Not implemented.'].
 }.
 
+Sessiya olanda: ['mövcuddur'] et: {
+	<- Doğru.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Müvəqqəti-fayl-sessiyası := Sessiya yeni.
@@ -251,10 +260,20 @@ Müvəqqəti-fayl-sessiyası olanda: ['yol-prefiksi:'] et: { :sətir-zənciri
 Müvəqqəti-fayl-sessiyası olanda: ['fayl'] et: { <- ( Fayl yeni: ( öz yol-başı + öz id + ['.txt'] ) ).
 }.
 
+Müvəqqəti-fayl-sessiyası olanda: ['mövcuddur'] et: {
+	>> fayl := özü fayl.
+	>> dəyər := Yalan.
+	fayl mövcuddur doğru: {
+		dəyər := ((fayl stat yerdə: ['mode']) qalıq: 512) = 384.
+	}.
+	<- dəyər.
+}.
+
 Müvəqqəti-fayl-sessiyası olanda: ['yüklə'] et: {
 	>> fayl := özü fayl.
 	fayl mövcuddur yalan: {
 		fayl yaz: (Lüğət yeni kod).
+		fayl chmod: 384.
 	}. <- fayl oxu obyekt.
 }.
 

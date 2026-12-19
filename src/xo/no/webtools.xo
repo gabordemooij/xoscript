@@ -102,6 +102,11 @@ Webdokument ved: ['start-økt'] gjør: {
 			økt-id := Ingenting.
 		}.
 	}.
+	økt-id Ingenting? falsk: {
+		(egen øktbehandler for: økt-id, finnes) falsk: {
+			økt-id := Ingenting.
+		}.
+	}.
 	økt-id Ingenting? sann: {
 		økt-id := Hvelv token: 30.
 		>> økthode := HTTP-Hode ny
@@ -236,6 +241,10 @@ Webdokument ved: ['ikke-funnet:'] gjør: { :utdata
 	denne-oppgaven feil: ['Not implemented.'].
 }.
 
+Økt ved: ['finnes'] gjør: {
+	<- Sann.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Midlertidig-fil-økt := Økt ny.
@@ -251,10 +260,20 @@ Midlertidig-fil-økt ved: ['stiprefiks:'] gjør: { :tegnstreng
 Midlertidig-fil-økt ved: ['fil'] gjør: { <- ( Fil ny: ( egen stibegynnelse + egen id + ['.txt'] ) ).
 }.
 
+Midlertidig-fil-økt ved: ['finnes'] gjør: {
+	>> fil := selv fil.
+	>> verdi := Falsk.
+	fil finnes sann: {
+		verdi := ((fil stat ved: ['mode']) modulo: 512) = 384.
+	}.
+	<- verdi.
+}.
+
 Midlertidig-fil-økt ved: ['last-inn'] gjør: {
 	>> fil := selv fil.
 	fil finnes falsk: {
 		fil skriv: (Ordbok ny code).
+		fil chmod: 384.
 	}. <- fil les objekt.
 }.
 

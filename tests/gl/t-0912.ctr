@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server inicializar.
+Programa usar: ['../../../src/xo/gl/webtools.xo'].
+>> prefixo := ['/tmp/test0912-'].
+>> planted := Ficheiro novo: prefixo + ['planted.txt'].
+>> unknown := Ficheiro novo: prefixo + ['unknown.txt'].
+planted existe certo: { planted eliminar. }.
+unknown existe certo: { unknown eliminar. }.
+>> xestor := Sesión-ficheiro-temporal novo.
+xestor prefixo-ruta: prefixo.
+Saída escribir: ['unknown exists: '] + (xestor para: ['unknown'], existe ou: ['yes'] ou: ['no']), salto-de-liña.
+>> datos := xestor para: ['unknown'], cargar.
+Saída escribir: ['after load exists: '] + (xestor para: ['unknown'], existe ou: ['yes'] ou: ['no']), salto-de-liña.
+Saída escribir: ['mode 0600: '] + (((unknown stat en: ['mode']) módulo: 512) = 384 ou: ['yes'] ou: ['no']), salto-de-liña.
+planted escribir: ((Dicionario novo) poñer: ['admin'] en: ['role'], código).
+Saída escribir: ['planted exists: '] + (xestor para: ['planted'], existe ou: ['yes'] ou: ['no']), salto-de-liña.
+Programa configuración: ['HTTP_COOKIE'] valor: ['xsid=planted'].
+>> web := Documento-Web novo.
+web xestor-sesión prefixo-ruta: prefixo.
+>> session := web iniciar-sesión.
+Saída escribir: ['planted data used: '] + ((session en: ['role']) Nada? ou: ['no'] ou: ['yes']), salto-de-liña.
+Saída escribir: ['new session: '] + ((web xestor-sesión ficheiro camiño = planted camiño) ou: ['no'] ou: ['yes']), salto-de-liña.
+web xestor-sesión ficheiro eliminar.
+planted eliminar.
+unknown eliminar.

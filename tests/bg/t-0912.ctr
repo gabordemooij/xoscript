@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server инициализирай.
+Програма използвай: ['../../../src/xo/bg/webtools.xo'].
+>> префикс := ['/tmp/test0912-'].
+>> planted := Файл нов: префикс + ['planted.txt'].
+>> unknown := Файл нов: префикс + ['unknown.txt'].
+planted съществува вярно: { planted изтрий. }.
+unknown съществува вярно: { unknown изтрий. }.
+>> управител := Сесия-временен-файл нов.
+управител префикс-път: префикс.
+Изход пиши: ['unknown exists: '] + (управител за: ['unknown'], съществува или: ['yes'] или: ['no']), нов-ред.
+>> данни := управител за: ['unknown'], зареди.
+Изход пиши: ['after load exists: '] + (управител за: ['unknown'], съществува или: ['yes'] или: ['no']), нов-ред.
+Изход пиши: ['mode 0600: '] + (((unknown stat на: ['mode']) по-модул: 512) = 384 или: ['yes'] или: ['no']), нов-ред.
+planted пиши: ((Речник нов) постави: ['admin'] на: ['role'], код).
+Изход пиши: ['planted exists: '] + (управител за: ['planted'], съществува или: ['yes'] или: ['no']), нов-ред.
+Програма настройка: ['HTTP_COOKIE'] стойност: ['xsid=planted'].
+>> web := Уеб-документ нов.
+web управител-сесии префикс-път: префикс.
+>> session := web започни-сесия.
+Изход пиши: ['planted data used: '] + ((session на: ['role']) Нищо? или: ['no'] или: ['yes']), нов-ред.
+Изход пиши: ['new session: '] + ((web управител-сесии файл път = planted път) или: ['no'] или: ['yes']), нов-ред.
+web управител-сесии файл изтрий.
+planted изтрий.
+unknown изтрий.

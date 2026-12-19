@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server inicializiraj.
+Program uporabljaj: ['../../../src/xo/sl/webtools.xo'].
+>> predpona := ['/tmp/test0912-'].
+>> planted := Datoteka nov: predpona + ['planted.txt'].
+>> unknown := Datoteka nov: predpona + ['unknown.txt'].
+planted obstaja resnično: { planted izbriši. }.
+unknown obstaja resnično: { unknown izbriši. }.
+>> upravitelj := Seja-začasna-datoteka nov.
+upravitelj predpona-poti: predpona.
+Izhod piši: ['unknown exists: '] + (upravitelj za: ['unknown'], obstaja ali: ['yes'] ali: ['no']), nova-vrstica.
+>> podatki := upravitelj za: ['unknown'], naloži.
+Izhod piši: ['after load exists: '] + (upravitelj za: ['unknown'], obstaja ali: ['yes'] ali: ['no']), nova-vrstica.
+Izhod piši: ['mode 0600: '] + (((unknown stat na: ['mode']) modulo: 512) = 384 ali: ['yes'] ali: ['no']), nova-vrstica.
+planted piši: ((Slovar nov) postavi: ['admin'] na: ['role'], koda).
+Izhod piši: ['planted exists: '] + (upravitelj za: ['planted'], obstaja ali: ['yes'] ali: ['no']), nova-vrstica.
+Program nastavitev: ['HTTP_COOKIE'] vrednost: ['xsid=planted'].
+>> web := Spletni-dokument nov.
+web upravitelj-sej predpona-poti: predpona.
+>> session := web začni-sejo.
+Izhod piši: ['planted data used: '] + ((session na: ['role']) Nič? ali: ['no'] ali: ['yes']), nova-vrstica.
+Izhod piši: ['new session: '] + ((web upravitelj-sej datoteka pot = planted pot) ali: ['no'] ali: ['yes']), nova-vrstica.
+web upravitelj-sej datoteka izbriši.
+planted izbriši.
+unknown izbriši.

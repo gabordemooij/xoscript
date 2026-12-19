@@ -102,6 +102,11 @@ Documento-Web on: ['avviare-sessione'] fare: {
 			id-sessione := Nil.
 		}.
 	}.
+	id-sessione nil? falso: {
+		(mio gestore-sessione per: id-sessione, esiste) falso: {
+			id-sessione := Nil.
+		}.
+	}.
 	id-sessione nil? vero: {
 		id-sessione := Caveau token: 30.
 		>> intestazione-sessione := Intestazione-HTTP nuovo
@@ -236,6 +241,10 @@ Sessione on: ['distruggere'] fare: {
 	questo-compito errore: ['Not implemented.'].
 }.
 
+Sessione on: ['esiste'] fare: {
+	<- Vero.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Sessione-file-temporaneo := Sessione nuovo.
@@ -251,10 +260,20 @@ Sessione-file-temporaneo on: ['prefisso-percorso:'] fare: { :stringa
 Sessione-file-temporaneo on: ['file'] fare: { <- ( File nuovo: ( mio prefissopercorso + mio id + ['.txt'] ) ).
 }.
 
+Sessione-file-temporaneo on: ['esiste'] fare: {
+	>> file := io file.
+	>> valore := Falso.
+	file esiste vero: {
+		valore := ((file stat a: ['mode']) modulo: 512) = 384.
+	}.
+	<- valore.
+}.
+
 Sessione-file-temporaneo on: ['caricare'] fare: {
 	>> file := io file.
 	file esiste falso: {
 		file scrivi: (Elenco nuovo code).
+		file chmod: 384.
 	}. <- file leggere oggetto.
 }.
 

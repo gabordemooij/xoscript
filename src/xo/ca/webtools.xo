@@ -102,6 +102,11 @@ Document-Web en: ['iniciar-sessió'] fes: {
 			id-sessió := Res.
 		}.
 	}.
+	id-sessió Res? fals: {
+		(propi gestor-sessió per-a: id-sessió, existeix) fals: {
+			id-sessió := Res.
+		}.
+	}.
 	id-sessió Res? cert: {
 		id-sessió := Caixa-forta token: 30.
 		>> capçalera-sessió := Capçalera-HTTP nou
@@ -236,6 +241,10 @@ Sessió en: ['destruir'] fes: {
 	aquesta-tasca error: ['Not implemented.'].
 }.
 
+Sessió en: ['existeix'] fes: {
+	<- Cert.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Sessió-fitxer-temporal := Sessió nou.
@@ -251,10 +260,20 @@ Sessió-fitxer-temporal en: ['prefix-camí:'] fes: { :cadena
 Sessió-fitxer-temporal en: ['fitxer'] fes: { <- ( Fitxer nou: ( propi prefixcamí + propi id + ['.txt'] ) ).
 }.
 
+Sessió-fitxer-temporal en: ['existeix'] fes: {
+	>> fitxer := jo fitxer.
+	>> valor := Fals.
+	fitxer existeix cert: {
+		valor := ((fitxer stat a: ['mode']) mòdul: 512) = 384.
+	}.
+	<- valor.
+}.
+
 Sessió-fitxer-temporal en: ['carregar'] fes: {
 	>> fitxer := jo fitxer.
 	fitxer existeix fals: {
 		fitxer escriu: (Diccionari nou codi).
+		fitxer chmod: 384.
 	}. <- fitxer llegeix objecte.
 }.
 

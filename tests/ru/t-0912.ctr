@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server инициализировать.
+Программа импортировать: ['../../../src/xo/ru/webtools.xo'].
+>> префикс := ['/tmp/test0912-'].
+>> planted := Файл новый: префикс + ['planted.txt'].
+>> unknown := Файл новый: префикс + ['unknown.txt'].
+planted существует истина: { planted удалить. }.
+unknown существует истина: { unknown удалить. }.
+>> менеджер := Сессия-временный-файл новый.
+менеджер префикс-пути: префикс.
+Выход написать: ['unknown exists: '] + (менеджер для: ['unknown'], существует либо: ['yes'] или: ['no']), стоп.
+>> данные := менеджер для: ['unknown'], загрузить.
+Выход написать: ['after load exists: '] + (менеджер для: ['unknown'], существует либо: ['yes'] или: ['no']), стоп.
+Выход написать: ['mode 0600: '] + (((unknown stat в: ['mode']) модуль: 512) = 384 либо: ['yes'] или: ['no']), стоп.
+planted написать: ((Карта новый) разместить: ['admin'] в: ['role'], код).
+Выход написать: ['planted exists: '] + (менеджер для: ['planted'], существует либо: ['yes'] или: ['no']), стоп.
+Программа конфигурация: ['HTTP_COOKIE'] величина: ['xsid=planted'].
+>> web := Веб-документ новый.
+web менеджер-сессий префикс-пути: префикс.
+>> session := web начать-сессию.
+Выход написать: ['planted data used: '] + ((session в: ['role']) пустой? либо: ['no'] или: ['yes']), стоп.
+Выход написать: ['new session: '] + ((web менеджер-сессий файл путь = planted путь) либо: ['no'] или: ['yes']), стоп.
+web менеджер-сессий файл удалить.
+planted удалить.
+unknown удалить.

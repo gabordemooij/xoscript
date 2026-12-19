@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server 初期化.
+プログラム 使用: ['../../../src/xo/ja/webtools.xo'].
+>> 接頭辞 := ['/tmp/test0912-'].
+>> planted := ファイル 新規: 接頭辞 + ['planted.txt'].
+>> unknown := ファイル 新規: 接頭辞 + ['unknown.txt'].
+planted 存在する 真なら: { planted 削除. }.
+unknown 存在する 真なら: { unknown 削除. }.
+>> 管理者 := 一時ファイルセッション 新規.
+管理者 パス接頭辞: 接頭辞.
+出力 書く: ['unknown exists: '] + (管理者 対象: ['unknown'], 存在する どちらか: ['yes'] または: ['no']), 改行.
+>> データ := 管理者 対象: ['unknown'], 読み込み.
+出力 書く: ['after load exists: '] + (管理者 対象: ['unknown'], 存在する どちらか: ['yes'] または: ['no']), 改行.
+出力 書く: ['mode 0600: '] + (((unknown stat 位置で: ['mode']) 剰余: 512) = 384 どちらか: ['yes'] または: ['no']), 改行.
+planted 書く: ((辞書 新規) 格納: ['admin'] 位置で: ['role'], コード).
+出力 書く: ['planted exists: '] + (管理者 対象: ['planted'], 存在する どちらか: ['yes'] または: ['no']), 改行.
+プログラム 設定値: ['HTTP_COOKIE'] 設定値: ['xsid=planted'].
+>> web := ウェブ文書 新規.
+web セッション管理 パス接頭辞: 接頭辞.
+>> session := web セッション開始.
+出力 書く: ['planted data used: '] + ((session 位置で: ['role']) 無か? どちらか: ['no'] または: ['yes']), 改行.
+出力 書く: ['new session: '] + ((web セッション管理 セッションファイル 経路 = planted 経路) どちらか: ['no'] または: ['yes']), 改行.
+web セッション管理 セッションファイル 削除.
+planted 削除.
+unknown 削除.

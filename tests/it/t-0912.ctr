@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server inizializzare.
+Programma uso: ['../../../src/xo/it/webtools.xo'].
+>> prefisso := ['/tmp/test0912-'].
+>> planted := File nuovo: prefisso + ['planted.txt'].
+>> unknown := File nuovo: prefisso + ['unknown.txt'].
+planted esiste vero: { planted elimina. }.
+unknown esiste vero: { unknown elimina. }.
+>> gestore := Sessione-file-temporaneo nuovo.
+gestore prefisso-percorso: prefisso.
+Uscita scrivi: ['unknown exists: '] + (gestore per: ['unknown'], esiste o: ['yes'] o: ['no']), stop.
+>> dati := gestore per: ['unknown'], caricare.
+Uscita scrivi: ['after load exists: '] + (gestore per: ['unknown'], esiste o: ['yes'] o: ['no']), stop.
+Uscita scrivi: ['mode 0600: '] + (((unknown stat a: ['mode']) modulo: 512) = 384 o: ['yes'] o: ['no']), stop.
+planted scrivi: ((Elenco nuovo) met: ['admin'] a: ['role'], code).
+Uscita scrivi: ['planted exists: '] + (gestore per: ['planted'], esiste o: ['yes'] o: ['no']), stop.
+Programma instelling: ['HTTP_COOKIE'] valore: ['xsid=planted'].
+>> web := Documento-Web nuovo.
+web gestore-sessione prefisso-percorso: prefisso.
+>> session := web avviare-sessione.
+Uscita scrivi: ['planted data used: '] + ((session a: ['role']) nil? o: ['no'] o: ['yes']), stop.
+Uscita scrivi: ['new session: '] + ((web gestore-sessione file sentiero = planted sentiero) o: ['no'] o: ['yes']), stop.
+web gestore-sessione file elimina.
+planted elimina.
+unknown elimina.

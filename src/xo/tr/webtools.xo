@@ -102,6 +102,11 @@ Web-Belgesi olunca: ['oturumu-başlat'] yap: {
 			oturum-kimliği := Hiç.
 		}.
 	}.
+	oturum-kimliği Hiç? yanlış: {
+		(öz oturum-yöneticisi için: oturum-kimliği, var) yanlış: {
+			oturum-kimliği := Hiç.
+		}.
+	}.
 	oturum-kimliği Hiç? doğru: {
 		oturum-kimliği := Kasa jeton: 30.
 		>> oturum-başlığı := HTTP-Başlığı yeni
@@ -236,6 +241,10 @@ Oturum olunca: ['yok-et'] yap: {
 	bu-görev hata: ['Not implemented.'].
 }.
 
+Oturum olunca: ['var'] yap: {
+	<- Doğru.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Geçici-dosya-oturumu := Oturum yeni.
@@ -251,10 +260,20 @@ Geçici-dosya-oturumu olunca: ['yol-öneki:'] yap: { :dizgi
 Geçici-dosya-oturumu olunca: ['dosya'] yap: { <- ( Dosya yeni: ( öz yol-başı + öz id + ['.txt'] ) ).
 }.
 
+Geçici-dosya-oturumu olunca: ['var'] yap: {
+	>> dosya := kendi dosya.
+	>> değer := Yanlış.
+	dosya var doğru: {
+		değer := ((dosya stat konum: ['mode']) kalan: 512) = 384.
+	}.
+	<- değer.
+}.
+
 Geçici-dosya-oturumu olunca: ['yükle'] yap: {
 	>> dosya := kendi dosya.
 	dosya var yanlış: {
 		dosya yaz: (Sözlük yeni kod).
+		dosya chmod: 384.
 	}. <- dosya oku nesne.
 }.
 

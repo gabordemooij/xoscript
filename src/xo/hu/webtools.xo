@@ -102,6 +102,11 @@ Webdokumentum ha: ['munkamenet-indítása'] tedd: {
 			munkamenet-azonosító := Semmi.
 		}.
 	}.
+	munkamenet-azonosító Semmi? hamis: {
+		(saját munkamenet-kezelő számára: munkamenet-azonosító, létezik) hamis: {
+			munkamenet-azonosító := Semmi.
+		}.
+	}.
 	munkamenet-azonosító Semmi? igaz: {
 		munkamenet-azonosító := Széf token: 30.
 		>> munkamenet-fejléc := HTTP-Fejléc új
@@ -236,6 +241,10 @@ Munkamenet ha: ['megsemmisít'] tedd: {
 	ez-a-feladat hiba: ['Not implemented.'].
 }.
 
+Munkamenet ha: ['létezik'] tedd: {
+	<- Igaz.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Ideiglenes-fájl-munkamenet := Munkamenet új.
@@ -251,10 +260,20 @@ Ideiglenes-fájl-munkamenet ha: ['útvonal-előtag:'] tedd: { :karakterlánc
 Ideiglenes-fájl-munkamenet ha: ['fájl'] tedd: { <- ( Fájl új: ( saját útvonal-eleje + saját id + ['.txt'] ) ).
 }.
 
+Ideiglenes-fájl-munkamenet ha: ['létezik'] tedd: {
+	>> fájl := maga fájl.
+	>> érték := Hamis.
+	fájl létezik igaz: {
+		érték := ((fájl stat itt: ['mode']) modulo: 512) = 384.
+	}.
+	<- érték.
+}.
+
 Ideiglenes-fájl-munkamenet ha: ['betölt'] tedd: {
 	>> fájl := maga fájl.
 	fájl létezik hamis: {
 		fájl ír: (Szótár új kód).
+		fájl chmod: 384.
 	}. <- fájl olvas objektum.
 }.
 

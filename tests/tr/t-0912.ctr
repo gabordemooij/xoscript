@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server hazırla.
+Program kullan: ['../../../src/xo/tr/webtools.xo'].
+>> önek := ['/tmp/test0912-'].
+>> planted := Dosya yeni: önek + ['planted.txt'].
+>> unknown := Dosya yeni: önek + ['unknown.txt'].
+planted var doğru: { planted sil. }.
+unknown var doğru: { unknown sil. }.
+>> yönetici := Geçici-dosya-oturumu yeni.
+yönetici yol-öneki: önek.
+Çıktı yaz: ['unknown exists: '] + (yönetici için: ['unknown'], var ya: ['yes'] veya: ['no']), yeni-satır.
+>> veri := yönetici için: ['unknown'], yükle.
+Çıktı yaz: ['after load exists: '] + (yönetici için: ['unknown'], var ya: ['yes'] veya: ['no']), yeni-satır.
+Çıktı yaz: ['mode 0600: '] + (((unknown stat konum: ['mode']) kalan: 512) = 384 ya: ['yes'] veya: ['no']), yeni-satır.
+planted yaz: ((Sözlük yeni) koy: ['admin'] konum: ['role'], kod).
+Çıktı yaz: ['planted exists: '] + (yönetici için: ['planted'], var ya: ['yes'] veya: ['no']), yeni-satır.
+Program ayar: ['HTTP_COOKIE'] değer: ['xsid=planted'].
+>> web := Web-Belgesi yeni.
+web oturum-yöneticisi yol-öneki: önek.
+>> session := web oturumu-başlat.
+Çıktı yaz: ['planted data used: '] + ((session konum: ['role']) Hiç? ya: ['no'] veya: ['yes']), yeni-satır.
+Çıktı yaz: ['new session: '] + ((web oturum-yöneticisi dosya yol = planted yol) ya: ['no'] veya: ['yes']), yeni-satır.
+web oturum-yöneticisi dosya sil.
+planted sil.
+unknown sil.

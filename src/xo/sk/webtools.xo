@@ -102,6 +102,11 @@ Webový-dokument pri: ['začať-reláciu'] urobiť: {
 			id-relácie := Nič.
 		}.
 	}.
+	id-relácie Nič? nepravda: {
+		(vlastný správca-relácií pre: id-relácie, existuje) nepravda: {
+			id-relácie := Nič.
+		}.
+	}.
 	id-relácie Nič? pravda: {
 		id-relácie := Trezor token: 30.
 		>> hlavička-relácie := HTTP-Hlavička nový
@@ -236,6 +241,10 @@ Relácia pri: ['zničiť'] urobiť: {
 	táto-úloha chyba: ['Not implemented.'].
 }.
 
+Relácia pri: ['existuje'] urobiť: {
+	<- Pravda.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Relácia-dočasný-súbor := Relácia nový.
@@ -251,10 +260,20 @@ Relácia-dočasný-súbor pri: ['predpona-cesty:'] urobiť: { :reťazec
 Relácia-dočasný-súbor pri: ['súbor'] urobiť: { <- ( Súbor nový: ( vlastný začiatok-cesty + vlastný id + ['.txt'] ) ).
 }.
 
+Relácia-dočasný-súbor pri: ['existuje'] urobiť: {
+	>> súbor := seba súbor.
+	>> hodnota := Nepravda.
+	súbor existuje pravda: {
+		hodnota := ((súbor stat na: ['mode']) modulo: 512) = 384.
+	}.
+	<- hodnota.
+}.
+
 Relácia-dočasný-súbor pri: ['načítať'] urobiť: {
 	>> súbor := seba súbor.
 	súbor existuje nepravda: {
 		súbor písať: (Slovník nový kód).
+		súbor chmod: 384.
 	}. <- súbor čítať objekt.
 }.
 

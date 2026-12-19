@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server inicjuj.
+Program użyj: ['../../../src/xo/pl/webtools.xo'].
+>> prefiks := ['/tmp/test0912-'].
+>> planted := Plik nowy: prefiks + ['planted.txt'].
+>> unknown := Plik nowy: prefiks + ['unknown.txt'].
+planted istnieje prawda: { planted usuń. }.
+unknown istnieje prawda: { unknown usuń. }.
+>> menedżer := Sesja-plik-tymczasowy nowy.
+menedżer prefiks-ścieżki: prefiks.
+Wyjście pisz: ['unknown exists: '] + (menedżer dla: ['unknown'], istnieje albo: ['yes'] albo: ['no']), nowa-linia.
+>> dane := menedżer dla: ['unknown'], wczytaj.
+Wyjście pisz: ['after load exists: '] + (menedżer dla: ['unknown'], istnieje albo: ['yes'] albo: ['no']), nowa-linia.
+Wyjście pisz: ['mode 0600: '] + (((unknown stat w: ['mode']) modulo: 512) = 384 albo: ['yes'] albo: ['no']), nowa-linia.
+planted pisz: ((Słownik nowy) umieść: ['admin'] w: ['role'], code).
+Wyjście pisz: ['planted exists: '] + (menedżer dla: ['planted'], istnieje albo: ['yes'] albo: ['no']), nowa-linia.
+Program ustawienie: ['HTTP_COOKIE'] wartość: ['xsid=planted'].
+>> web := Dokument-Web nowy.
+web menedżer-sesji prefiks-ścieżki: prefiks.
+>> session := web rozpocznij-sesję.
+Wyjście pisz: ['planted data used: '] + ((session w: ['role']) Nic? albo: ['no'] albo: ['yes']), nowa-linia.
+Wyjście pisz: ['new session: '] + ((web menedżer-sesji plik ścieżka = planted ścieżka) albo: ['no'] albo: ['yes']), nowa-linia.
+web menedżer-sesji plik usuń.
+planted usuń.
+unknown usuń.

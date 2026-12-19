@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server initialiser.
+Programme utiliser: ['../../../src/xo/fr/webtools.xo'].
+>> préfixe := ['/tmp/test0912-'].
+>> planted := Fichier nouveau: préfixe + ['planted.txt'].
+>> unknown := Fichier nouveau: préfixe + ['unknown.txt'].
+planted existe oui: { planted supprimer. }.
+unknown existe oui: { unknown supprimer. }.
+>> gestionnaire := Session-fichier-temporaire nouveau.
+gestionnaire préfixe-chemin: préfixe.
+Sortie écrire: ['unknown exists: '] + (gestionnaire pour: ['unknown'], existe soit: ['yes'] soit: ['no']), stop.
+>> données := gestionnaire pour: ['unknown'], charger.
+Sortie écrire: ['after load exists: '] + (gestionnaire pour: ['unknown'], existe soit: ['yes'] soit: ['no']), stop.
+Sortie écrire: ['mode 0600: '] + (((unknown stat à: ['mode']) modulo: 512) = 384 soit: ['yes'] soit: ['no']), stop.
+planted écrire: ((Dictionnaire nouveau) mettre: ['admin'] à: ['role'], code).
+Sortie écrire: ['planted exists: '] + (gestionnaire pour: ['planted'], existe soit: ['yes'] soit: ['no']), stop.
+Programme paramètre: ['HTTP_COOKIE'] valeur: ['xsid=planted'].
+>> web := Document-Web nouveau.
+web gestionnaire-session préfixe-chemin: préfixe.
+>> session := web démarrer-session.
+Sortie écrire: ['planted data used: '] + ((session à: ['role']) Rien? soit: ['no'] soit: ['yes']), stop.
+Sortie écrire: ['new session: '] + ((web gestionnaire-session fichier chemin = planted chemin) soit: ['no'] soit: ['yes']), stop.
+web gestionnaire-session fichier supprimer.
+planted supprimer.
+unknown supprimer.

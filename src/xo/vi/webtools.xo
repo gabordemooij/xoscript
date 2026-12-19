@@ -102,6 +102,11 @@ Tài-liệu-Web khi: ['bắt-đầu-phiên'] làm: {
 			mã-phiên := Rỗng.
 		}.
 	}.
+	mã-phiên Rỗng? sai: {
+		(riêng trình-quản-lý-phiên cho: mã-phiên, tồn-tại) sai: {
+			mã-phiên := Rỗng.
+		}.
+	}.
 	mã-phiên Rỗng? đúng: {
 		mã-phiên := Két mã-thông-báo: 30.
 		>> tiêu-đề-phiên := Tiêu-đề-HTTP mới
@@ -236,6 +241,10 @@ Phiên khi: ['hủy'] làm: {
 	tác-vụ-này lỗi: ['Not implemented.'].
 }.
 
+Phiên khi: ['tồn-tại'] làm: {
+	<- Đúng.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Phiên-tệp-tạm := Phiên mới.
@@ -251,10 +260,20 @@ Phiên-tệp-tạm khi: ['tiền-tố-đường-dẫn:'] làm: { :chuỗi-văn-b
 Phiên-tệp-tạm khi: ['tệp-phiên'] làm: { <- ( Tệp mới: ( riêng đầu-đường-dẫn + riêng id + ['.txt'] ) ).
 }.
 
+Phiên-tệp-tạm khi: ['tồn-tại'] làm: {
+	>> tệp-phiên := bản-thân tệp-phiên.
+	>> giá-trị := Sai.
+	tệp-phiên tồn-tại đúng: {
+		giá-trị := ((tệp-phiên stat tại: ['mode']) chia-dư: 512) = 384.
+	}.
+	<- giá-trị.
+}.
+
 Phiên-tệp-tạm khi: ['tải'] làm: {
 	>> tệp-phiên := bản-thân tệp-phiên.
 	tệp-phiên tồn-tại sai: {
 		tệp-phiên ghi: (Từ-điển mới mã).
+		tệp-phiên chmod: 384.
 	}. <- tệp-phiên đọc đối-tượng.
 }.
 

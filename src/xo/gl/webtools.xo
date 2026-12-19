@@ -102,6 +102,11 @@ Documento-Web en: ['iniciar-sesión'] facer: {
 			id-sesión := Nada.
 		}.
 	}.
+	id-sesión Nada? falso: {
+		(propio xestor-sesión para: id-sesión, existe) falso: {
+			id-sesión := Nada.
+		}.
+	}.
 	id-sesión Nada? certo: {
 		id-sesión := Caixa-forte token: 30.
 		>> cabeceira-sesión := Cabeceira-HTTP novo
@@ -236,6 +241,10 @@ Sesión en: ['destruír'] facer: {
 	esta-tarefa erro: ['Not implemented.'].
 }.
 
+Sesión en: ['existe'] facer: {
+	<- Certo.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Sesión-ficheiro-temporal := Sesión novo.
@@ -251,10 +260,20 @@ Sesión-ficheiro-temporal en: ['prefixo-ruta:'] facer: { :cadea
 Sesión-ficheiro-temporal en: ['ficheiro'] facer: { <- ( Ficheiro novo: ( propio prefixoruta + propio id + ['.txt'] ) ).
 }.
 
+Sesión-ficheiro-temporal en: ['existe'] facer: {
+	>> ficheiro := eu ficheiro.
+	>> valor := Falso.
+	ficheiro existe certo: {
+		valor := ((ficheiro stat en: ['mode']) módulo: 512) = 384.
+	}.
+	<- valor.
+}.
+
 Sesión-ficheiro-temporal en: ['cargar'] facer: {
 	>> ficheiro := eu ficheiro.
 	ficheiro existe falso: {
 		ficheiro escribir: (Dicionario novo código).
+		ficheiro chmod: 384.
 	}. <- ficheiro ler obxecto.
 }.
 

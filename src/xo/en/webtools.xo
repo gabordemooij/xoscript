@@ -109,6 +109,11 @@ Web-Document on: ['session-start'] do: {
 			sess-id := None.
 		}.
 	}.
+	sess-id None? false: {
+		(own session-manager for: sess-id, exists) false: {
+			sess-id := None.
+		}.
+	}.
 	sess-id None? true: {
 		sess-id := Vault token: 30.
 		>> session-header := HTTP-Header new
@@ -246,7 +251,16 @@ Session on: ['destroy'] do: {
 	this-task error: ['Not implemented.'].
 }.
 
+Session on: ['exists'] do: {
+	<- True.
+}.
+
 # Default Session implementation, uses tempfile
+# Note: by default the session files are in /tmp, better use a directory of
+# your own as path prefix. A session file is created with mode 0600 and only
+# a file with that mode counts as an existing session (a file placed by
+# another local user has another mode, or cannot be read by the server), a
+# cookie of a session that does not exist gets a new id (no session fixation).
 
 >> Tempfile-Session := Session new.
 
@@ -262,10 +276,20 @@ Tempfile-Session on: ['file'] do: {
 	<- ( File new: ( own pathprefix + own id + ['.txt'] ) ).
 }.
 
+Tempfile-Session on: ['exists'] do: {
+	>> file := self file.
+	>> ok := False.
+	file exists true: {
+		ok := ((file stat at: ['mode']) modulo: 512) = 384.
+	}.
+	<- ok.
+}.
+
 Tempfile-Session on: ['load'] do: {
 	>> file := self file.
 	file exists false: {
 		file write: (Dict new code).
+		file chmod: 384.
 	}.
 	<- file read object.
 }.

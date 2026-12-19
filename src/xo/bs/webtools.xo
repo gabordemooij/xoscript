@@ -102,6 +102,11 @@ Web-dokument na: ['pokreni-sesiju'] uradi: {
 			id-sesije := Ništa.
 		}.
 	}.
+	id-sesije Ništa? netačno: {
+		(svoj upravitelj-sesija za: id-sesije, postoji) netačno: {
+			id-sesije := Ništa.
+		}.
+	}.
 	id-sesije Ništa? tačno: {
 		id-sesije := Sef token: 30.
 		>> zaglavlje-sesije := HTTP-Zaglavlje novi
@@ -236,6 +241,10 @@ Sesija na: ['uništi'] uradi: {
 	ovaj-zadatak greška: ['Not implemented.'].
 }.
 
+Sesija na: ['postoji'] uradi: {
+	<- Tačno.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Sesija-privremena-datoteka := Sesija novi.
@@ -251,10 +260,20 @@ Sesija-privremena-datoteka na: ['prefiks-putanje:'] uradi: { :niz
 Sesija-privremena-datoteka na: ['datoteka'] uradi: { <- ( Datoteka novi: ( svoj početak-putanje + svoj id + ['.txt'] ) ).
 }.
 
+Sesija-privremena-datoteka na: ['postoji'] uradi: {
+	>> datoteka := sebe datoteka.
+	>> vrijednost := Netačno.
+	datoteka postoji tačno: {
+		vrijednost := ((datoteka stat na: ['mode']) modulo: 512) = 384.
+	}.
+	<- vrijednost.
+}.
+
 Sesija-privremena-datoteka na: ['učitaj'] uradi: {
 	>> datoteka := sebe datoteka.
 	datoteka postoji netačno: {
 		datoteka piši: (Rječnik novi kod).
+		datoteka chmod: 384.
 	}. <- datoteka čitaj objekat.
 }.
 

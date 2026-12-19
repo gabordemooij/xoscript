@@ -102,6 +102,11 @@ Document-Web quand: ['démarrer-session'] faire: {
 			id-session := Rien.
 		}.
 	}.
+	id-session Rien? non: {
+		(propre gestionnaire-session pour: id-session, existe) non: {
+			id-session := Rien.
+		}.
+	}.
 	id-session Rien? oui: {
 		id-session := Coffre jeton: 30.
 		>> en-tête-session := En-tête-HTTP nouveau
@@ -236,6 +241,10 @@ Session quand: ['détruire'] faire: {
 	cette-tâche erreur: ['Not implemented.'].
 }.
 
+Session quand: ['existe'] faire: {
+	<- Oui.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Session-fichier-temporaire := Session nouveau.
@@ -251,10 +260,20 @@ Session-fichier-temporaire quand: ['préfixe-chemin:'] faire: { :chaîne
 Session-fichier-temporaire quand: ['fichier'] faire: { <- ( Fichier nouveau: ( propre préfixechemin + propre id + ['.txt'] ) ).
 }.
 
+Session-fichier-temporaire quand: ['existe'] faire: {
+	>> fichier := soi fichier.
+	>> valeur := Non.
+	fichier existe oui: {
+		valeur := ((fichier stat à: ['mode']) modulo: 512) = 384.
+	}.
+	<- valeur.
+}.
+
 Session-fichier-temporaire quand: ['charger'] faire: {
 	>> fichier := soi fichier.
 	fichier existe non: {
 		fichier écrire: (Dictionnaire nouveau code).
+		fichier chmod: 384.
 	}. <- fichier lire objet.
 }.
 

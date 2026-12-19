@@ -102,6 +102,11 @@ Document-Web la: ['pornește-sesiune'] execută: {
 			id-sesiune := Nimic.
 		}.
 	}.
+	id-sesiune Nimic? fals: {
+		(propriu manager-sesiune pentru: id-sesiune, există) fals: {
+			id-sesiune := Nimic.
+		}.
+	}.
 	id-sesiune Nimic? adevărat: {
 		id-sesiune := Seif jeton: 30.
 		>> antet-sesiune := Antet-HTTP nou
@@ -236,6 +241,10 @@ Sesiune la: ['distruge'] execută: {
 	această-sarcină eroare: ['Not implemented.'].
 }.
 
+Sesiune la: ['există'] execută: {
+	<- Adevărat.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Sesiune-fișier-temporar := Sesiune nou.
@@ -251,10 +260,20 @@ Sesiune-fișier-temporar la: ['prefix-cale:'] execută: { :șir
 Sesiune-fișier-temporar la: ['fișier'] execută: { <- ( Fișier nou: ( propriu prefixcale + propriu id + ['.txt'] ) ).
 }.
 
+Sesiune-fișier-temporar la: ['există'] execută: {
+	>> fișier := sine fișier.
+	>> valoare := Fals.
+	fișier există adevărat: {
+		valoare := ((fișier stat la: ['mode']) modulo: 512) = 384.
+	}.
+	<- valoare.
+}.
+
 Sesiune-fișier-temporar la: ['încarcă'] execută: {
 	>> fișier := sine fișier.
 	fișier există fals: {
 		fișier scrie: (Dicționar nou cod).
+		fișier chmod: 384.
 	}. <- fișier citește obiect.
 }.
 

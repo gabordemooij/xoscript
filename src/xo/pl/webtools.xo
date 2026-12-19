@@ -102,6 +102,11 @@ Dokument-Web na: ['rozpocznij-sesję'] wykonaj: {
 			id-sesji := Nic.
 		}.
 	}.
+	id-sesji Nic? fałsz: {
+		(własny menedżer-sesji dla: id-sesji, istnieje) fałsz: {
+			id-sesji := Nic.
+		}.
+	}.
 	id-sesji Nic? prawda: {
 		id-sesji := Sejf token: 30.
 		>> nagłówek-sesji := Nagłówek-HTTP nowy
@@ -236,6 +241,10 @@ Sesja na: ['zniszcz'] wykonaj: {
 	to-zadanie błąd: ['Not implemented.'].
 }.
 
+Sesja na: ['istnieje'] wykonaj: {
+	<- Prawda.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Sesja-plik-tymczasowy := Sesja nowy.
@@ -251,10 +260,20 @@ Sesja-plik-tymczasowy na: ['prefiks-ścieżki:'] wykonaj: { :łańcuch
 Sesja-plik-tymczasowy na: ['plik'] wykonaj: { <- ( Plik nowy: ( własny początek-ścieżki + własny id + ['.txt'] ) ).
 }.
 
+Sesja-plik-tymczasowy na: ['istnieje'] wykonaj: {
+	>> plik := sam plik.
+	>> wartość := Fałsz.
+	plik istnieje prawda: {
+		wartość := ((plik stat w: ['mode']) modulo: 512) = 384.
+	}.
+	<- wartość.
+}.
+
 Sesja-plik-tymczasowy na: ['wczytaj'] wykonaj: {
 	>> plik := sam plik.
 	plik istnieje fałsz: {
 		plik pisz: (Słownik nowy code).
+		plik chmod: 384.
 	}. <- plik czytaj obiekt.
 }.
 

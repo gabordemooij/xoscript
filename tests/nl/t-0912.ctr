@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server initialiseren.
+Programma gebruik: ['../../../src/xo/nl/webtools.xo'].
+>> voorvoegsel := ['/tmp/test0912-'].
+>> planted := Bestand nieuw: voorvoegsel + ['planted.txt'].
+>> unknown := Bestand nieuw: voorvoegsel + ['unknown.txt'].
+planted bestaat ja: { planted verwijderen. }.
+unknown bestaat ja: { unknown verwijderen. }.
+>> beheerder := Tijdelijk-bestand-sessie nieuw.
+beheerder padvoorvoegsel: voorvoegsel.
+Uit schrijf: ['unknown exists: '] + (beheerder voor: ['unknown'], bestaat of: ['yes'] of: ['no']), stop.
+>> gegevens := beheerder voor: ['unknown'], laden.
+Uit schrijf: ['after load exists: '] + (beheerder voor: ['unknown'], bestaat of: ['yes'] of: ['no']), stop.
+Uit schrijf: ['mode 0600: '] + (((unknown stat bij: ['mode']) modulo: 512) = 384 of: ['yes'] of: ['no']), stop.
+planted schrijf: ((Lijst nieuw) zet: ['admin'] bij: ['role'], code).
+Uit schrijf: ['planted exists: '] + (beheerder voor: ['planted'], bestaat of: ['yes'] of: ['no']), stop.
+Programma instelling: ['HTTP_COOKIE'] waarde: ['xsid=planted'].
+>> web := Webdocument nieuw.
+web sessiebeheerder padvoorvoegsel: voorvoegsel.
+>> session := web sessie-starten.
+Uit schrijf: ['planted data used: '] + ((session bij: ['role']) Niets? of: ['no'] of: ['yes']), stop.
+Uit schrijf: ['new session: '] + ((web sessiebeheerder bestand pad = planted pad) of: ['no'] of: ['yes']), stop.
+web sessiebeheerder bestand verwijderen.
+planted verwijderen.
+unknown verwijderen.

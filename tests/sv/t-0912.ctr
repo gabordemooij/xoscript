@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server initiera.
+Program använd: ['../../../src/xo/sv/webtools.xo'].
+>> prefix := ['/tmp/test0912-'].
+>> planted := Fil ny: prefix + ['planted.txt'].
+>> unknown := Fil ny: prefix + ['unknown.txt'].
+planted finns sann: { planted radera. }.
+unknown finns sann: { unknown radera. }.
+>> hanterare := Tillfällig-fil-session ny.
+hanterare sökvägsprefix: prefix.
+Utdata skriv: ['unknown exists: '] + (hanterare för: ['unknown'], finns antingen: ['yes'] eller: ['no']), stop.
+>> data := hanterare för: ['unknown'], läs-in.
+Utdata skriv: ['after load exists: '] + (hanterare för: ['unknown'], finns antingen: ['yes'] eller: ['no']), stop.
+Utdata skriv: ['mode 0600: '] + (((unknown stat vid: ['mode']) modulo: 512) = 384 antingen: ['yes'] eller: ['no']), stop.
+planted skriv: ((Ordbok ny) sätt: ['admin'] vid: ['role'], code).
+Utdata skriv: ['planted exists: '] + (hanterare för: ['planted'], finns antingen: ['yes'] eller: ['no']), stop.
+Program inställning: ['HTTP_COOKIE'] värde: ['xsid=planted'].
+>> web := Webbdokument ny.
+web sessionshanterare sökvägsprefix: prefix.
+>> session := web starta-session.
+Utdata skriv: ['planted data used: '] + ((session vid: ['role']) Inget? antingen: ['no'] eller: ['yes']), stop.
+Utdata skriv: ['new session: '] + ((web sessionshanterare fil sökväg = planted sökväg) antingen: ['no'] eller: ['yes']), stop.
+web sessionshanterare fil radera.
+planted radera.
+unknown radera.

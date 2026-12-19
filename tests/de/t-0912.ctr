@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server initialisieren.
+Programm verwenden: ['../../../src/xo/de/webtools.xo'].
+>> präfix := ['/tmp/test0912-'].
+>> planted := Datei neu: präfix + ['planted.txt'].
+>> unknown := Datei neu: präfix + ['unknown.txt'].
+planted existiert ja: { planted löschen. }.
+unknown existiert ja: { unknown löschen. }.
+>> verwalter := Tempdatei-Sitzung neu.
+verwalter pfad-präfix: präfix.
+Ausgabe schreiben: ['unknown exists: '] + (verwalter für: ['unknown'], existiert entweder: ['yes'] oder: ['no']), stopp.
+>> daten := verwalter für: ['unknown'], laden.
+Ausgabe schreiben: ['after load exists: '] + (verwalter für: ['unknown'], existiert entweder: ['yes'] oder: ['no']), stopp.
+Ausgabe schreiben: ['mode 0600: '] + (((unknown stat bei: ['mode']) modulo: 512) = 384 entweder: ['yes'] oder: ['no']), stopp.
+planted schreiben: ((Wörterbuch neu) setzen: ['admin'] bei: ['role'], code).
+Ausgabe schreiben: ['planted exists: '] + (verwalter für: ['planted'], existiert entweder: ['yes'] oder: ['no']), stopp.
+Programm einstellung: ['HTTP_COOKIE'] wert: ['xsid=planted'].
+>> web := Web-Dokument neu.
+web sitzungsverwalter pfad-präfix: präfix.
+>> session := web sitzung-starten.
+Ausgabe schreiben: ['planted data used: '] + ((session bei: ['role']) Nichts? entweder: ['no'] oder: ['yes']), stopp.
+Ausgabe schreiben: ['new session: '] + ((web sitzungsverwalter datei pfad = planted pfad) entweder: ['no'] oder: ['yes']), stopp.
+web sitzungsverwalter datei löschen.
+planted löschen.
+unknown löschen.

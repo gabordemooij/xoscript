@@ -102,6 +102,11 @@ Web-Dokument wenn: ['sitzung-starten'] tun: {
 			sitzungs-id := Nichts.
 		}.
 	}.
+	sitzungs-id Nichts? nein: {
+		(eigen sitzungsverwalter für: sitzungs-id, existiert) nein: {
+			sitzungs-id := Nichts.
+		}.
+	}.
 	sitzungs-id Nichts? ja: {
 		sitzungs-id := Tresor token: 30.
 		>> sitzungs-kopfzeile := HTTP-Kopfzeile neu
@@ -236,6 +241,10 @@ Sitzung wenn: ['vernichten'] tun: {
 	diese-aufgabe fehler: ['Not implemented.'].
 }.
 
+Sitzung wenn: ['existiert'] tun: {
+	<- Ja.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Tempdatei-Sitzung := Sitzung neu.
@@ -251,10 +260,20 @@ Tempdatei-Sitzung wenn: ['pfad-präfix:'] tun: { :zeichenkette
 Tempdatei-Sitzung wenn: ['datei'] tun: { <- ( Datei neu: ( eigen pfadpräfix + eigen id + ['.txt'] ) ).
 }.
 
+Tempdatei-Sitzung wenn: ['existiert'] tun: {
+	>> datei := selbst datei.
+	>> wert := Nein.
+	datei existiert ja: {
+		wert := ((datei stat bei: ['mode']) modulo: 512) = 384.
+	}.
+	<- wert.
+}.
+
 Tempdatei-Sitzung wenn: ['laden'] tun: {
 	>> datei := selbst datei.
 	datei existiert nein: {
 		datei schreiben: (Wörterbuch neu code).
+		datei chmod: 384.
 	}. <- datei lesen objekt.
 }.
 

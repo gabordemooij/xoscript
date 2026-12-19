@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server 初始化.
+程序 使用: ['../../../src/xo/zh/webtools.xo'].
+>> 前缀 := ['/tmp/test0912-'].
+>> planted := 文件 新建: 前缀 + ['planted.txt'].
+>> unknown := 文件 新建: 前缀 + ['unknown.txt'].
+planted 存在 是: { planted 删除. }.
+unknown 存在 是: { unknown 删除. }.
+>> 管理器 := 临时文件会话 新建.
+管理器 路径前缀: 前缀.
+输出 写入: ['unknown exists: '] + (管理器 针对: ['unknown'], 存在 或: ['yes'] 或: ['no']), 停止.
+>> 数据 := 管理器 针对: ['unknown'], 加载.
+输出 写入: ['after load exists: '] + (管理器 针对: ['unknown'], 存在 或: ['yes'] 或: ['no']), 停止.
+输出 写入: ['mode 0600: '] + (((unknown 更多信息 在: ['mode']) 取模: 512) = 384 或: ['yes'] 或: ['no']), 停止.
+planted 写入: ((映射对象 新建) 放: ['admin'] 在: ['role'], 代码).
+输出 写入: ['planted exists: '] + (管理器 针对: ['planted'], 存在 或: ['yes'] 或: ['no']), 停止.
+程序 环境变量: ['HTTP_COOKIE'] 取值: ['xsid=planted'].
+>> web := 网页文档 新建.
+web 会话管理器 路径前缀: 前缀.
+>> session := web 开始会话.
+输出 写入: ['planted data used: '] + ((session 在: ['role']) 为空? 或: ['no'] 或: ['yes']), 停止.
+输出 写入: ['new session: '] + ((web 会话管理器 会话文件 路径 = planted 路径) 或: ['no'] 或: ['yes']), 停止.
+web 会话管理器 会话文件 删除.
+planted 删除.
+unknown 删除.

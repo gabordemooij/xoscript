@@ -102,6 +102,11 @@ Tīmekļa-dokuments kad: ['sākt-sesiju'] darīt: {
 			sesijas-id := Nekas.
 		}.
 	}.
+	sesijas-id Nekas? aplams: {
+		(savs sesiju-pārvaldnieks priekš: sesijas-id, pastāv) aplams: {
+			sesijas-id := Nekas.
+		}.
+	}.
 	sesijas-id Nekas? patiess: {
 		sesijas-id := Seifs marķieris: 30.
 		>> sesijas-galvene := HTTP-Galvene jauns
@@ -236,6 +241,10 @@ Sesija kad: ['iznīcināt'] darīt: {
 	šis-uzdevums kļūda: ['Not implemented.'].
 }.
 
+Sesija kad: ['pastāv'] darīt: {
+	<- Patiess.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Pagaidu-faila-sesija := Sesija jauns.
@@ -251,10 +260,20 @@ Pagaidu-faila-sesija kad: ['ceļa-prefikss:'] darīt: { :virkne
 Pagaidu-faila-sesija kad: ['fails'] darīt: { <- ( Fails jauns: ( savs ceļa-sākums + savs id + ['.txt'] ) ).
 }.
 
+Pagaidu-faila-sesija kad: ['pastāv'] darīt: {
+	>> fails := pats fails.
+	>> vērtība := Aplams.
+	fails pastāv patiess: {
+		vērtība := ((fails stat pie: ['mode']) atlikums: 512) = 384.
+	}.
+	<- vērtība.
+}.
+
 Pagaidu-faila-sesija kad: ['ielādēt'] darīt: {
 	>> fails := pats fails.
 	fails pastāv aplams: {
 		fails rakstīt: (Vārdnīca jauns kods).
+		fails chmod: 384.
 	}. <- fails lasīt objekts.
 }.
 

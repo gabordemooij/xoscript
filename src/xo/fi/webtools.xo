@@ -102,6 +102,11 @@ Verkkodokumentti kun: ['aloita-istunto'] tee: {
 			istunto-id := Tyhjä.
 		}.
 	}.
+	istunto-id Tyhjä? epätosi: {
+		(oma istunnonhallinta kohteelle: istunto-id, on-olemassa) epätosi: {
+			istunto-id := Tyhjä.
+		}.
+	}.
 	istunto-id Tyhjä? tosi: {
 		istunto-id := Holvi tunniste: 30.
 		>> istunto-otsake := HTTP-Otsake uusi
@@ -236,6 +241,10 @@ Istunto kun: ['tuhoa'] tee: {
 	tämä-tehtävä virhe: ['Not implemented.'].
 }.
 
+Istunto kun: ['on-olemassa'] tee: {
+	<- Tosi.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Väliaikaistiedosto-istunto := Istunto uusi.
@@ -251,10 +260,20 @@ Väliaikaistiedosto-istunto kun: ['polun-etuliite:'] tee: { :merkkijono
 Väliaikaistiedosto-istunto kun: ['tiedosto'] tee: { <- ( Tiedosto uusi: ( oma polun-alku + oma id + ['.txt'] ) ).
 }.
 
+Väliaikaistiedosto-istunto kun: ['on-olemassa'] tee: {
+	>> tiedosto := itse tiedosto.
+	>> arvo := Epätosi.
+	tiedosto on-olemassa tosi: {
+		arvo := ((tiedosto stat kohdassa: ['mode']) modulo: 512) = 384.
+	}.
+	<- arvo.
+}.
+
 Väliaikaistiedosto-istunto kun: ['lataa'] tee: {
 	>> tiedosto := itse tiedosto.
 	tiedosto on-olemassa epätosi: {
 		tiedosto kirjoita: (Sanakirja uusi koodi).
+		tiedosto chmod: 384.
 	}. <- tiedosto lue olio.
 }.
 

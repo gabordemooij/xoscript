@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server initialiser.
+Program brug: ['../../../src/xo/da/webtools.xo'].
+>> præfiks := ['/tmp/test0912-'].
+>> planted := Fil ny: præfiks + ['planted.txt'].
+>> unknown := Fil ny: præfiks + ['unknown.txt'].
+planted findes sand: { planted slet. }.
+unknown findes sand: { unknown slet. }.
+>> håndtering := Midlertidig-fil-session ny.
+håndtering stipræfiks: præfiks.
+Uddata skriv: ['unknown exists: '] + (håndtering for: ['unknown'], findes enten: ['yes'] eller: ['no']), stop.
+>> data := håndtering for: ['unknown'], indlæs.
+Uddata skriv: ['after load exists: '] + (håndtering for: ['unknown'], findes enten: ['yes'] eller: ['no']), stop.
+Uddata skriv: ['mode 0600: '] + (((unknown stat ved: ['mode']) modulo: 512) = 384 enten: ['yes'] eller: ['no']), stop.
+planted skriv: ((Ordbog ny) sæt: ['admin'] ved: ['role'], code).
+Uddata skriv: ['planted exists: '] + (håndtering for: ['planted'], findes enten: ['yes'] eller: ['no']), stop.
+Program indstilling: ['HTTP_COOKIE'] værdi: ['xsid=planted'].
+>> web := Webdokument ny.
+web sessionshåndtering stipræfiks: præfiks.
+>> session := web start-session.
+Uddata skriv: ['planted data used: '] + ((session ved: ['role']) Intet? enten: ['no'] eller: ['yes']), stop.
+Uddata skriv: ['new session: '] + ((web sessionshåndtering fil sti = planted sti) enten: ['no'] eller: ['yes']), stop.
+web sessionshåndtering fil slet.
+planted slet.
+unknown slet.

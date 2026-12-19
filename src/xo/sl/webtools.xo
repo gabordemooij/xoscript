@@ -102,6 +102,11 @@ Spletni-dokument ob: ['začni-sejo'] izvedi: {
 			id-seje := Nič.
 		}.
 	}.
+	id-seje Nič? neresnično: {
+		(svoj upravitelj-sej za: id-seje, obstaja) neresnično: {
+			id-seje := Nič.
+		}.
+	}.
 	id-seje Nič? resnično: {
 		id-seje := Sef žeton: 30.
 		>> glava-seje := Glava-HTTP nov
@@ -236,6 +241,10 @@ Seja ob: ['uniči'] izvedi: {
 	ta-naloga napaka: ['Not implemented.'].
 }.
 
+Seja ob: ['obstaja'] izvedi: {
+	<- Resnično.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Seja-začasna-datoteka := Seja nov.
@@ -251,10 +260,20 @@ Seja-začasna-datoteka ob: ['predpona-poti:'] izvedi: { :niz
 Seja-začasna-datoteka ob: ['datoteka'] izvedi: { <- ( Datoteka nov: ( svoj začetek-poti + svoj id + ['.txt'] ) ).
 }.
 
+Seja-začasna-datoteka ob: ['obstaja'] izvedi: {
+	>> datoteka := sebe datoteka.
+	>> vrednost := Neresnično.
+	datoteka obstaja resnično: {
+		vrednost := ((datoteka stat na: ['mode']) modulo: 512) = 384.
+	}.
+	<- vrednost.
+}.
+
 Seja-začasna-datoteka ob: ['naloži'] izvedi: {
 	>> datoteka := sebe datoteka.
 	datoteka obstaja neresnično: {
 		datoteka piši: (Slovar nov koda).
+		datoteka chmod: 384.
 	}. <- datoteka beri objekt.
 }.
 

@@ -102,6 +102,11 @@ Veebidokument kui: ['alusta-seanssi'] tee: {
 			seansi-id := Tühi.
 		}.
 	}.
+	seansi-id Tühi? vale: {
+		(oma seansihaldur jaoks: seansi-id, olemas) vale: {
+			seansi-id := Tühi.
+		}.
+	}.
 	seansi-id Tühi? tõsi: {
 		seansi-id := Seif tunnus: 30.
 		>> seansipäis := HTTP-Päis uus
@@ -236,6 +241,10 @@ Seanss kui: ['hävita'] tee: {
 	see-ülesanne viga: ['Not implemented.'].
 }.
 
+Seanss kui: ['olemas'] tee: {
+	<- Tõsi.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Ajutise-faili-seanss := Seanss uus.
@@ -251,10 +260,20 @@ Ajutise-faili-seanss kui: ['tee-eesliide:'] tee: { :sõne
 Ajutise-faili-seanss kui: ['fail'] tee: { <- ( Fail uus: ( oma tee-algus + oma id + ['.txt'] ) ).
 }.
 
+Ajutise-faili-seanss kui: ['olemas'] tee: {
+	>> fail := ise fail.
+	>> väärtus := Vale.
+	fail olemas tõsi: {
+		väärtus := ((fail stat kohal: ['mode']) jääk: 512) = 384.
+	}.
+	<- väärtus.
+}.
+
 Ajutise-faili-seanss kui: ['laadi'] tee: {
 	>> fail := ise fail.
 	fail olemas vale: {
 		fail kirjuta: (Sõnastik uus kood).
+		fail chmod: 384.
 	}. <- fail loe objekt.
 }.
 

@@ -1,0 +1,25 @@
+# Sessions: a cookie of a session that does not exist or a session file placed by someone else (not mode 0600) gets a new session
+Server init.
+Program use: ['../../../src/xo/en/webtools.xo'].
+>> prefix := ['/tmp/test0912-'].
+>> planted := File new: prefix + ['planted.txt'].
+>> unknown := File new: prefix + ['unknown.txt'].
+planted exists true: { planted delete. }.
+unknown exists true: { unknown delete. }.
+>> manager := Tempfile-Session new.
+manager path-prefix: prefix.
+Out write: ['unknown exists: '] + (manager for: ['unknown'], exists either: ['yes'] or: ['no']), stop.
+>> data := manager for: ['unknown'], load.
+Out write: ['after load exists: '] + (manager for: ['unknown'], exists either: ['yes'] or: ['no']), stop.
+Out write: ['mode 0600: '] + (((unknown stat at: ['mode']) modulo: 512) = 384 either: ['yes'] or: ['no']), stop.
+planted write: ((Dict new) put: ['admin'] at: ['role'], code).
+Out write: ['planted exists: '] + (manager for: ['planted'], exists either: ['yes'] or: ['no']), stop.
+Program setting: ['HTTP_COOKIE'] value: ['xsid=planted'].
+>> web := Web-Document new.
+web session-manager path-prefix: prefix.
+>> session := web session-start.
+Out write: ['planted data used: '] + ((session at: ['role']) None? either: ['no'] or: ['yes']), stop.
+Out write: ['new session: '] + ((web session-manager file path = planted path) either: ['no'] or: ['yes']), stop.
+web session-manager file delete.
+planted delete.
+unknown delete.

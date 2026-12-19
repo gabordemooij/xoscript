@@ -102,6 +102,11 @@ Web-Dokument bei: ['sessioun-starten'] maachen: {
 			sessiouns-id := Näischt.
 		}.
 	}.
+	sessiouns-id Näischt? falsch: {
+		(eegen sessiounsverwalter fir: sessiouns-id, existéiert) falsch: {
+			sessiouns-id := Näischt.
+		}.
+	}.
 	sessiouns-id Näischt? wouer: {
 		sessiouns-id := Tresor token: 30.
 		>> sessiouns-kappzeil := HTTP-Kappzeil nei
@@ -236,6 +241,10 @@ Sessioun bei: ['zerstéieren'] maachen: {
 	dës-aufgab feeler: ['Not implemented.'].
 }.
 
+Sessioun bei: ['existéiert'] maachen: {
+	<- Wouer.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Tempfichier-Sessioun := Sessioun nei.
@@ -251,10 +260,20 @@ Tempfichier-Sessioun bei: ['pfad-präfix:'] maachen: { :zeechekette
 Tempfichier-Sessioun bei: ['fichier'] maachen: { <- ( Fichier nei: ( eegen pfadpräfix + eegen id + ['.txt'] ) ).
 }.
 
+Tempfichier-Sessioun bei: ['existéiert'] maachen: {
+	>> fichier := selwer fichier.
+	>> wäert := Falsch.
+	fichier existéiert wouer: {
+		wäert := ((fichier stat bei: ['mode']) modulo: 512) = 384.
+	}.
+	<- wäert.
+}.
+
 Tempfichier-Sessioun bei: ['lueden'] maachen: {
 	>> fichier := selwer fichier.
 	fichier existéiert falsch: {
 		fichier schreiwen: (Dictionnaire nei code).
+		fichier chmod: 384.
 	}. <- fichier liesen objet.
 }.
 

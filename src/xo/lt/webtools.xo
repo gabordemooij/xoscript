@@ -102,6 +102,11 @@ HTTP-Antraštė kai: ['tekstas'] daryti: {
 			seanso-id := Niekas.
 		}.
 	}.
+	seanso-id Niekas? netiesa: {
+		(savas seansų-tvarkytuvas skirta: seanso-id, egzistuoja) netiesa: {
+			seanso-id := Niekas.
+		}.
+	}.
 	seanso-id Niekas? tiesa: {
 		seanso-id := Seifas žetonas: 30.
 		>> seanso-antraštė := HTTP-Antraštė naujas
@@ -236,6 +241,10 @@ Seansas kai: ['sunaikinti'] daryti: {
 	ši-užduotis klaida: ['Not implemented.'].
 }.
 
+Seansas kai: ['egzistuoja'] daryti: {
+	<- Tiesa.
+}.
+
 # Default Session implementation, uses tempfile
 
 >> Laikinojo-failo-seansas := Seansas naujas.
@@ -251,10 +260,20 @@ Laikinojo-failo-seansas kai: ['kelio-priešdėlis:'] daryti: { :simbolių-eilut�
 Laikinojo-failo-seansas kai: ['failas'] daryti: { <- ( Failas naujas: ( savas kelio-pradžia + savas id + ['.txt'] ) ).
 }.
 
+Laikinojo-failo-seansas kai: ['egzistuoja'] daryti: {
+	>> failas := pats failas.
+	>> reikšmė := Netiesa.
+	failas egzistuoja tiesa: {
+		reikšmė := ((failas stat vietoje: ['mode']) liekana: 512) = 384.
+	}.
+	<- reikšmė.
+}.
+
 Laikinojo-failo-seansas kai: ['įkelti'] daryti: {
 	>> failas := pats failas.
 	failas egzistuoja netiesa: {
 		failas rašyti: (Žodynas naujas kodas).
+		failas chmod: 384.
 	}. <- failas skaityti objektas.
 }.
 
