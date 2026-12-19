@@ -1853,7 +1853,7 @@ ctr_object* ctr_string_fill_in(ctr_object* myself, ctr_argument* argumentList) {
 	char* mbuf = ctr_heap_allocate(myself->value.svalue->vlen);
 	// create a mask if it does not exist, this is the old mask
 	ctr_object* mask = ctr_internal_object_property( myself, "_mask", NULL );
-	if (mask == CtrStdNil) {
+	if (mask->info.type != CTR_OBJECT_TYPE_OTSTRING) { /* none yet, or replaced by a script (own _mask := ...) */
 		mask = ctr_internal_build_string_nonutf8(
 			myself->value.svalue->value,
 			myself->value.svalue->vlen

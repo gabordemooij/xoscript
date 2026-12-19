@@ -1052,7 +1052,7 @@ ctr_object* ctr_blob_frombase64_set(ctr_object* myself, ctr_argument* argumentLi
  */
 ctr_object* ctr_file_blob(ctr_object* myself, ctr_argument* argumentList) {
 	//@todo share code with core/file
-	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
+	ctr_object* path = ctr_internal_string_property(myself, "path");
 	ctr_size fileLen;
 	char* pathString;
 	char *buffer;
@@ -1106,7 +1106,7 @@ ctr_object* ctr_file_blob(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_file_blob_write(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* blob = argumentList->object;
-	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0 );
+	ctr_object* path = ctr_internal_string_property(myself, "path");
 	FILE* f;
 	char* pathString;
 	int error_code;

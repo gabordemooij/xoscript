@@ -50,7 +50,7 @@ ctr_object* ctr_file_to_string(ctr_object* myself, ctr_argument* argumentList) {
  * @test540
  */
 ctr_object* ctr_file_read(ctr_object* myself, ctr_argument* argumentList) {
-	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
+	ctr_object* path = ctr_internal_string_property(myself, "path");
 	ctr_object* str;
 	ctr_size fileLen;
 	char* pathString;
@@ -108,7 +108,7 @@ ctr_object* ctr_file_read(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_file_write(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* str = ctr_internal_cast2string(argumentList->object);
-	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0 );
+	ctr_object* path = ctr_internal_string_property(myself, "path");
 	FILE* f;
 	char* pathString;
 	int error_code;
@@ -173,7 +173,7 @@ ctr_object* ctr_file_tempwrite(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_file_append(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* str = ctr_internal_cast2string(argumentList->object);
-	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
+	ctr_object* path = ctr_internal_string_property(myself, "path");
 	int error_code;
 	char* pathString;
 	FILE* f;
@@ -209,7 +209,7 @@ ctr_object* ctr_file_append(ctr_object* myself, ctr_argument* argumentList) {
  * @test543
  */
 ctr_object* ctr_file_exists(ctr_object* myself, ctr_argument* argumentList) {
-	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
+	ctr_object* path = ctr_internal_string_property(myself, "path");
 	char* pathString;
 	struct stat st;
 	int exists;
@@ -227,7 +227,7 @@ ctr_object* ctr_file_exists(ctr_object* myself, ctr_argument* argumentList) {
  * @test544
  */
 ctr_object* ctr_file_delete(ctr_object* myself, ctr_argument* argumentList) {
-	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
+	ctr_object* path = ctr_internal_string_property(myself, "path");
 	char* pathString;
 	int r;
 	if (path == NULL) return myself;
@@ -248,7 +248,7 @@ ctr_object* ctr_file_delete(ctr_object* myself, ctr_argument* argumentList) {
  * @test545
  */
 ctr_object* ctr_file_size(ctr_object* myself, ctr_argument* argumentList) {
-	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
+	ctr_object* path = ctr_internal_string_property(myself, "path");
 	char* pathString;
 	struct stat st;
 	int r;
@@ -365,7 +365,7 @@ ctr_object* ctr_file_lines(ctr_object* myself, ctr_argument* argumentList) {
 	char* line = NULL;
 	size_t linesize = 0;
 	ssize_t linelen;
-	path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
+	path = ctr_internal_string_property(myself, "path");
 	if (path == NULL) return CtrStdNil;
 	pathString = ctr_heap_allocate_cstring( path );
 	f = fopen(pathString, "r");
@@ -430,7 +430,7 @@ ctr_object* ctr_file_csvlines( ctr_object* myself, ctr_argument* argumentList ) 
 	size_t headers;
 	size_t columns;
 	size_t line;
-	path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
+	path = ctr_internal_string_property(myself, "path");
 	if (path == NULL) return CtrStdNil;
 	pathstr = ctr_heap_allocate_cstring( path );
 	f = fopen(pathstr, "r");
@@ -557,7 +557,7 @@ ctr_object* ctr_file_csvlines( ctr_object* myself, ctr_argument* argumentList ) 
  * @test677
  */
 ctr_object* ctr_file_chmod(ctr_object* myself, ctr_argument* argumentList) {
-	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
+	ctr_object* path = ctr_internal_string_property(myself, "path");
 	int mask = (int) ctr_tonum(argumentList->object);
 	char* pathstr;
 	if (path == NULL) return myself;
@@ -579,7 +579,7 @@ ctr_object* ctr_file_chmod(ctr_object* myself, ctr_argument* argumentList) {
  * @test679
  */
 ctr_object* ctr_file_chown(ctr_object* myself, ctr_argument* argumentList) {
-	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
+	ctr_object* path = ctr_internal_string_property(myself, "path");
 	char* pathstr;
 	if (path == NULL) return myself;
 	pathstr = ctr_heap_allocate_cstring( path );
@@ -624,7 +624,7 @@ ctr_object* ctr_file_lock_generic(ctr_object* myself, ctr_argument* argumentList
 	ctr_object* answer;
 	ctr_object* fdObj;
 	ctr_object* fdObjKey;
-	pathObj = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
+	pathObj = ctr_internal_string_property(myself, "path");
 	if (pathObj == NULL) return CtrStdBoolFalse;
 	path = ctr_heap_allocate_cstring( pathObj );
 	fdObjKey = ctr_build_string_from_cstring("fileDescriptor");
@@ -644,6 +644,12 @@ ctr_object* ctr_file_lock_generic(ctr_object* myself, ctr_argument* argumentList
 			myself, fdObjKey, fdObj, CTR_CATEGORY_PRIVATE_PROPERTY
 		);
 	} else {
+		/* a script can replace it (own fileDescriptor := ...) */
+		if (fdObj->info.type != CTR_OBJECT_TYPE_OTNUMBER) {
+			ctr_heap_free( path );
+			CtrStdFlow = ctr_error( "Internal property is not a number.", 0 );
+			return CtrStdBoolFalse;
+		}
 		fd = (int) fdObj->value.nvalue;
 	}
 	b = flock( fd, lock );
@@ -683,7 +689,7 @@ ctr_object* ctr_file_lock(ctr_object* myself, ctr_argument* argumentList) {
  * @test677
  */
 ctr_object* ctr_file_stat(ctr_object* myself, ctr_argument* argumentList) {
-	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
+	ctr_object* path = ctr_internal_string_property(myself, "path");
 	char* pathstr;
 	if (path == NULL) return myself;
 	pathstr = ctr_heap_allocate_cstring( path );

@@ -289,6 +289,24 @@ void ctr_internal_object_set_property(ctr_object* owner, ctr_object* key, ctr_ob
 }
 
 /**
+ * @internal
+ *
+ * Answers the internal property keystr of owner if it is a string, NULL if
+ * it does not exist. A script can replace any property (own path := 3), a
+ * native that used a replaced one as a string crashed: for anything else
+ * than a string this sets an error and answers NULL.
+ */
+ctr_object* ctr_internal_string_property(ctr_object* owner, char* keystr) {
+	ctr_object* property = ctr_internal_object_find_property( owner, ctr_build_string_from_cstring( keystr ), CTR_CATEGORY_PRIVATE_PROPERTY );
+	if ( property == NULL ) return NULL;
+	if ( property->info.type != CTR_OBJECT_TYPE_OTSTRING ) {
+		CtrStdFlow = ctr_error( "Internal property is not a string.", 0 );
+		return NULL;
+	}
+	return property;
+}
+
+/**
  * Convenience function to get or set a property of an object.
  * If value == NULL, this function returns the value of the property of the object.
  * Otherwise the value is set. If the property does not exist, CtrStdNil is returned.

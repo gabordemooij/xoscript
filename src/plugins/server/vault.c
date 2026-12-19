@@ -651,7 +651,7 @@ ctr_object* ctr_server_vault_token_set(ctr_object* myself, ctr_argument* argumen
  */
 ctr_object* ctr_file_checksum(ctr_object* myself, ctr_argument* argumentList) {
 	/* find_property gives NULL when missing (like on the File prototype) */
-	ctr_object* path = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "path" ), 0);
+	ctr_object* path = ctr_internal_string_property(myself, "path");
 	uint8_t hash[32];
 	if (path == NULL) return CtrStdNil;
 	char* pathstr = ctr_heap_allocate_cstring( path );

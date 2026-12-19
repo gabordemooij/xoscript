@@ -1714,7 +1714,8 @@ ctr_object* ctr_slurp_respond_to(ctr_object* myself, ctr_argument* argumentList)
 	key = ctr_build_string_from_cstring( "command" );
 	commandObj = ctr_internal_object_find_property( myself, key, CTR_CATEGORY_PRIVATE_PROPERTY );
 	newArgumentList = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
-	if ( commandObj == NULL ) {
+	/* none yet, or replaced by a script (own command := ...): start a new one */
+	if ( commandObj == NULL || commandObj->info.type != CTR_OBJECT_TYPE_OTSTRING ) {
 		commandObj = ctr_build_empty_string();
 		ctr_internal_object_set_property( myself, key, commandObj, CTR_CATEGORY_PRIVATE_PROPERTY );
 	} else {

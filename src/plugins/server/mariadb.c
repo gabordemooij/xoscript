@@ -176,20 +176,20 @@ ctr_object* ctr_mariadb_connect(ctr_object* myself, ctr_argument* argumentList) 
 	char* name;
 	ctr_object* prop;
 	prop = ctr_internal_object_property(myself, "host", NULL);
-	if (prop == CtrStdNil) {
+	if (prop->info.type != CTR_OBJECT_TYPE_OTSTRING) { /* none, or replaced by a script (own host := ...) */
 		ctr_error("Cannot connect to MariaDB: no host, use host: to specify the host.", 0);
 		return CtrStdNil;
 	}
 	host = ctr_heap_allocate_cstring(prop);
 	prop = ctr_internal_object_property(myself, "username", NULL);
-	if (prop == CtrStdNil) {
+	if (prop->info.type != CTR_OBJECT_TYPE_OTSTRING) { /* none, or replaced by a script (own username := ...) */
 		ctr_error("Cannot connect to MariaDB: no username, use username: to specify username.", 0);
 		ctr_heap_free(host);
 		return CtrStdNil;
 	}
 	user = ctr_heap_allocate_cstring(prop);
 	prop = ctr_internal_object_property(myself, "password", NULL);
-	if (prop == CtrStdNil) {
+	if (prop->info.type != CTR_OBJECT_TYPE_OTSTRING) { /* none, or replaced by a script (own password := ...) */
 		ctr_error("Cannot connect to MariaDB: no password, use password: to specify password.", 0);
 		ctr_heap_free(host);
 		ctr_heap_free(user);
@@ -197,7 +197,7 @@ ctr_object* ctr_mariadb_connect(ctr_object* myself, ctr_argument* argumentList) 
 	}
 	pass = ctr_heap_allocate_cstring(prop);
 	prop = ctr_internal_object_property(myself, "dbname", NULL);
-	if (prop == CtrStdNil) {
+	if (prop->info.type != CTR_OBJECT_TYPE_OTSTRING) { /* none, or replaced by a script (own dbname := ...) */
 		ctr_error("Cannot connect to MariaDB: no database name, use dbname: to specify name.", 0);
 		ctr_heap_free(host);
 		ctr_heap_free(user);
