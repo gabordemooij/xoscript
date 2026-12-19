@@ -117,6 +117,9 @@ void* ctr_internal_plugin_find(ctr_object* key) {
  */
 ctr_object* ctr_error( const char* message, int error_code ) {
 	char* errstr;
+	/* Program end is pending: keep it, an error after it (a cast of the result
+	 * of a method that ended the program) made it catchable for except: */
+	if (CtrStdFlow != NULL && CtrStdFlow == CtrStdExit) return CtrStdFlow; /* before the world exists both are NULL (parse errors) */
 	errstr = ctr_heap_allocate( sizeof(char) * 500 );
 	int bytes = snprintf( errstr, 500, message, strerror( error_code ) );
 	if (bytes == -1) {
@@ -137,6 +140,7 @@ ctr_object* ctr_error( const char* message, int error_code ) {
  * is not a format string, such as messages from external libraries.
  */
 ctr_object* ctr_error_text( const char* message ) {
+	if (CtrStdFlow != NULL && CtrStdFlow == CtrStdExit) return CtrStdFlow; /* keep a pending Program end, see ctr_error */
 	CtrStdFlow = ctr_build_string_from_cstring( (char*) message );
 	CtrStdFlow->info.sticky = 1;
 	errstack = 0;
