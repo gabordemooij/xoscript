@@ -1,0 +1,14 @@
+# Maria-DB: the string cast of a parameter runs code that replaces the parameters (the list in use was freed)
+Program memory-management: 4.
+Server init.
+>> db := Maria-DB new host: ['localhost'], username: ['xo'], password: ['pass123'], dbname: ['xobase'], connect.
+>> query := db query: ['SELECT ? AS a, ? AS b, ? AS c'].
+>> evil := Object new.
+evil on: ['string'] do: {
+	query parameters: (List new ; ['x'] ; ['y'] ; ['z']).
+	>> junk := List new.
+	1 to: 2000 step: 1 do: { :i junk append: (['j'] + i). }.
+	<- ['1'].
+}.
+query parameters: (List new ; evil ; ['2'] ; ['3']).
+query fetch: { :row Out write: (row at: ['a']), write: (row at: ['b']), write: (row at: ['c']), stop. }.
