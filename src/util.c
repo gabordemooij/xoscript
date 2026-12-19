@@ -126,10 +126,13 @@ ctr_object* ctr_error( const char* message, int error_code ) {
 		//encoding error, emit error but continue
 		ctr_print_error("Unable to print error message.", 0);
 	}
+	/* replacing an error in flight (a cast of the result of a failed method):
+	 * keep the count of the frames it already left, a reset made the call
+	 * stack grow with every caught error (longer and longer error traces) */
+	if (CtrStdFlow == NULL || CtrStdFlow == CtrStdBreak || CtrStdFlow == CtrStdContinue) errstack = 0;
 	CtrStdFlow = ctr_build_string_from_cstring( errstr );
 	ctr_heap_free( errstr );
 	CtrStdFlow->info.sticky = 1;
-	errstack = 0;
 	return CtrStdFlow;
 }
 
@@ -141,9 +144,9 @@ ctr_object* ctr_error( const char* message, int error_code ) {
  */
 ctr_object* ctr_error_text( const char* message ) {
 	if (CtrStdFlow != NULL && CtrStdFlow == CtrStdExit) return CtrStdFlow; /* keep a pending Program end, see ctr_error */
+	if (CtrStdFlow == NULL || CtrStdFlow == CtrStdBreak || CtrStdFlow == CtrStdContinue) errstack = 0; /* see ctr_error */
 	CtrStdFlow = ctr_build_string_from_cstring( (char*) message );
 	CtrStdFlow->info.sticky = 1;
-	errstack = 0;
 	return CtrStdFlow;
 }
 
