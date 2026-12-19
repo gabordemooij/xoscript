@@ -45,6 +45,16 @@ ctr_object* ctr_network_basic_text_send(ctr_object* myself, ctr_argument* argume
 	char* destination = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->next->object));
 	CURL* curl;
 	CURLcode res;
+	/* cast first: the cast can run code (Net get: in a string method) that used
+	 * and freed the shared response buffer below (write to NULL, crash) */
+	if (argumentList->object != CtrStdNil) {
+		message_str = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->object));
+	}
+	if (CtrStdFlow) {
+		ctr_heap_free(destination);
+		if (message_str) ctr_heap_free(message_str);
+		return CtrStdNil;
+	}
 	CtrCurlBuffer = ctr_heap_allocate(10 + 1);
 	CtrCurlBufferSize = 10;
 	CtrCurlBytesRead = 0;
@@ -67,8 +77,7 @@ ctr_object* ctr_network_basic_text_send(ctr_object* myself, ctr_argument* argume
 	curl_easy_setopt(curl, CURLOPT_PROTOCOLS, (long) (CURLPROTO_HTTP | CURLPROTO_HTTPS));
 	curl_easy_setopt(curl, CURLOPT_REDIR_PROTOCOLS, (long) (CURLPROTO_HTTP | CURLPROTO_HTTPS));
 #endif
-	if (argumentList->object != CtrStdNil) {
-		message_str = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->object));
+	if (message_str) {
 		curl_easy_setopt(curl, CURLOPT_POSTFIELDS, message_str);
 	}
 	curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, &ctr_curl_write_callback);
