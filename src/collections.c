@@ -341,6 +341,9 @@ ctr_object* ctr_array_shift(ctr_object* myself, ctr_argument* argumentList) {
 		return CtrStdNil;
 	}
 	shiftedOff = *(myself->value.avalue->elements + myself->value.avalue->tail);
+	/* the slot is no longer in the list: the GC marks lists from index 0,
+	 * a list used as a queue (append, shift) kept every shifted object */
+	*(myself->value.avalue->elements + myself->value.avalue->tail) = CtrStdNil;
 	myself->value.avalue->tail++;
 	return shiftedOff;
 }
