@@ -744,12 +744,8 @@ void begin_mariadb(){
 	ctr_internal_create_func(CtrMariaDB, CTR_STRINGOBJ( CTR_DICT_URL_USERNAME_SET ), &ctr_mariadb_username_set );
 	ctr_internal_create_func(CtrMariaDB, CTR_STRINGOBJ( CTR_DICT_PASSWORD_SET ), &ctr_mariadb_password_set );
 	ctr_internal_create_func(CtrMariaDB, CTR_STRINGOBJ( CTR_DICT_DATABASENAME_SET ), &ctr_mariadb_dbname_set );
-	/* localized (the word for port, like in URL, plus a colon); the English
-	 * port: stays available for existing scripts in other editions */
+	/* localized: the word for port (like in URL) plus a colon */
 	ctr_internal_create_func(CtrMariaDB, CTR_STRINGOBJ( CTR_DICT_URL_PORT ":" ), &ctr_mariadb_port_set );
-	if (strcmp(CTR_DICT_URL_PORT ":", "port:") != 0) {
-		ctr_internal_create_func(CtrMariaDB, CTR_STRINGOBJ( "port:" ), &ctr_mariadb_port_set );
-	}
 	ctr_internal_create_func(CtrMariaDB, CTR_STRINGOBJ( CTR_DICT_CONNECT ), &ctr_mariadb_connect );
 	ctr_internal_create_func(CtrMariaDB, CTR_STRINGOBJ( CTR_DICT_DATABASE_QUERY_SET ), &ctr_mariadb_query_set );
 	ctr_internal_create_func(CtrMariaDB, CTR_STRINGOBJ( CTR_DICT_CONNECTED ), &ctr_mariadb_connected );
