@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server iniciar.
+Programa utilizar: ['../../../src/xo/es/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(Archivo crear: dir, existe) falso: { Programa mkdir: dir mode: 448. }.
+>> prefijo := dir + ['/'].
+>> gestor := Ficherotemporal-sesión crear.
+gestor prefijo-ruta: prefijo.
+gestor para: ['abc123'], destrozar.
+>> datos := gestor para: ['abc123'], cargar.
+Salida escribir: ['before: '] + (gestor para: ['abc123'], existe o: ['yes'] o: ['no']), detener.
+Programa establecer: ['HTTP_COOKIE'] valor: ['xsid=abc123'].
+>> web := Documento-Web crear.
+web controlador-sesión prefijo-ruta: prefijo.
+web borrar-sesión.
+Salida escribir: ['after destroy: '] + (gestor para: ['abc123'], existe o: ['yes'] o: ['no']), detener.
+>> victim := Archivo crear: ['/tmp/test0917-victim.txt'].
+victim escribir: ['keep'].
+>> solicitud := Objeto crear.
+solicitud al: ['cookie:'] hacer: { :nombre <- ['../test0917-victim']. }.
+>> web2 := Documento-Web crear.
+web2 solicitud: solicitud.
+web2 controlador-sesión prefijo-ruta: prefijo.
+web2 borrar-sesión.
+Salida escribir: ['outside kept: '] + (victim existe o: ['yes'] o: ['no']), detener.
+victim existe verdadero: { victim eliminar. }.

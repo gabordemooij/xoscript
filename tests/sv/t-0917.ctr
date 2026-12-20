@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server initiera.
+Program använd: ['../../../src/xo/sv/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(Fil ny: dir, finns) falsk: { Program mkdir: dir mode: 448. }.
+>> prefix := dir + ['/'].
+>> hanterare := Tillfällig-fil-session ny.
+hanterare sökvägsprefix: prefix.
+hanterare för: ['abc123'], förstör.
+>> data := hanterare för: ['abc123'], läs-in.
+Utdata skriv: ['before: '] + (hanterare för: ['abc123'], finns antingen: ['yes'] eller: ['no']), stop.
+Program inställning: ['HTTP_COOKIE'] värde: ['xsid=abc123'].
+>> web := Webbdokument ny.
+web sessionshanterare sökvägsprefix: prefix.
+web förstör-session.
+Utdata skriv: ['after destroy: '] + (hanterare för: ['abc123'], finns antingen: ['yes'] eller: ['no']), stop.
+>> victim := Fil ny: ['/tmp/test0917-victim.txt'].
+victim skriv: ['keep'].
+>> begäran := Objekt ny.
+begäran vid: ['cookie:'] gör: { :namn <- ['../test0917-victim']. }.
+>> web2 := Webbdokument ny.
+web2 begäran: begäran.
+web2 sessionshanterare sökvägsprefix: prefix.
+web2 förstör-session.
+Utdata skriv: ['outside kept: '] + (victim finns antingen: ['yes'] eller: ['no']), stop.
+victim finns sann: { victim radera. }.

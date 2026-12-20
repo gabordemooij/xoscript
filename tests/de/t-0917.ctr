@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server initialisieren.
+Programm verwenden: ['../../../src/xo/de/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(Datei neu: dir, existiert) nein: { Programm mkdir: dir mode: 448. }.
+>> präfix := dir + ['/'].
+>> verwalter := Tempdatei-Sitzung neu.
+verwalter pfad-präfix: präfix.
+verwalter für: ['abc123'], vernichten.
+>> daten := verwalter für: ['abc123'], laden.
+Ausgabe schreiben: ['before: '] + (verwalter für: ['abc123'], existiert entweder: ['yes'] oder: ['no']), stopp.
+Programm einstellung: ['HTTP_COOKIE'] wert: ['xsid=abc123'].
+>> web := Web-Dokument neu.
+web sitzungsverwalter pfad-präfix: präfix.
+web sitzung-beenden.
+Ausgabe schreiben: ['after destroy: '] + (verwalter für: ['abc123'], existiert entweder: ['yes'] oder: ['no']), stopp.
+>> victim := Datei neu: ['/tmp/test0917-victim.txt'].
+victim schreiben: ['keep'].
+>> anfrage := Objekt neu.
+anfrage wenn: ['cookie:'] tun: { :name <- ['../test0917-victim']. }.
+>> web2 := Web-Dokument neu.
+web2 anfrage: anfrage.
+web2 sitzungsverwalter pfad-präfix: präfix.
+web2 sitzung-beenden.
+Ausgabe schreiben: ['outside kept: '] + (victim existiert entweder: ['yes'] oder: ['no']), stopp.
+victim existiert ja: { victim löschen. }.

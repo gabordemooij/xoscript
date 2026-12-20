@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server inicjuj.
+Program użyj: ['../../../src/xo/pl/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(Plik nowy: dir, istnieje) fałsz: { Program mkdir: dir mode: 448. }.
+>> prefiks := dir + ['/'].
+>> menedżer := Sesja-plik-tymczasowy nowy.
+menedżer prefiks-ścieżki: prefiks.
+menedżer dla: ['abc123'], zniszcz.
+>> dane := menedżer dla: ['abc123'], wczytaj.
+Wyjście pisz: ['before: '] + (menedżer dla: ['abc123'], istnieje albo: ['yes'] albo: ['no']), nowa-linia.
+Program ustawienie: ['HTTP_COOKIE'] wartość: ['xsid=abc123'].
+>> web := Dokument-Web nowy.
+web menedżer-sesji prefiks-ścieżki: prefiks.
+web zniszcz-sesję.
+Wyjście pisz: ['after destroy: '] + (menedżer dla: ['abc123'], istnieje albo: ['yes'] albo: ['no']), nowa-linia.
+>> victim := Plik nowy: ['/tmp/test0917-victim.txt'].
+victim pisz: ['keep'].
+>> żądanie := Obiekt nowy.
+żądanie na: ['cookie:'] wykonaj: { :nazwa <- ['../test0917-victim']. }.
+>> web2 := Dokument-Web nowy.
+web2 żądanie: żądanie.
+web2 menedżer-sesji prefiks-ścieżki: prefiks.
+web2 zniszcz-sesję.
+Wyjście pisz: ['outside kept: '] + (victim istnieje albo: ['yes'] albo: ['no']), nowa-linia.
+victim istnieje prawda: { victim usuń. }.

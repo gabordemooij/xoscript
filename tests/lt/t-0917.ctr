@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server inicijuoti.
+Programa naudoti: ['../../../src/xo/lt/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(Failas naujas: dir, egzistuoja) netiesa: { Programa mkdir: dir mode: 448. }.
+>> priešdėlis := dir + ['/'].
+>> tvarkytuvas := Laikinojo-failo-seansas naujas.
+tvarkytuvas kelio-priešdėlis: priešdėlis.
+tvarkytuvas skirta: ['abc123'], sunaikinti.
+>> duomenys := tvarkytuvas skirta: ['abc123'], įkelti.
+Išvestis rašyti: ['before: '] + (tvarkytuvas skirta: ['abc123'], egzistuoja arba: ['yes'] arba: ['no']), nauja-eilutė.
+Programa nustatymas: ['HTTP_COOKIE'] reikšmė: ['xsid=abc123'].
+>> web := Žiniatinklio-dokumentas naujas.
+web seansų-tvarkytuvas kelio-priešdėlis: priešdėlis.
+web sunaikinti-seansą.
+Išvestis rašyti: ['after destroy: '] + (tvarkytuvas skirta: ['abc123'], egzistuoja arba: ['yes'] arba: ['no']), nauja-eilutė.
+>> victim := Failas naujas: ['/tmp/test0917-victim.txt'].
+victim rašyti: ['keep'].
+>> http-užklausa := Objektas naujas.
+http-užklausa kai: ['cookie:'] daryti: { :pavadinimas <- ['../test0917-victim']. }.
+>> web2 := Žiniatinklio-dokumentas naujas.
+web2 http-užklausa: http-užklausa.
+web2 seansų-tvarkytuvas kelio-priešdėlis: priešdėlis.
+web2 sunaikinti-seansą.
+Išvestis rašyti: ['outside kept: '] + (victim egzistuoja arba: ['yes'] arba: ['no']), nauja-eilutė.
+victim egzistuoja tiesa: { victim ištrinti. }.

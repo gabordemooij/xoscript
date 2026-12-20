@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server inicializar.
+Programa usar: ['../../../src/xo/gl/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(Ficheiro novo: dir, existe) falso: { Programa mkdir: dir mode: 448. }.
+>> prefixo := dir + ['/'].
+>> xestor := Sesión-ficheiro-temporal novo.
+xestor prefixo-ruta: prefixo.
+xestor para: ['abc123'], destruír.
+>> datos := xestor para: ['abc123'], cargar.
+Saída escribir: ['before: '] + (xestor para: ['abc123'], existe ou: ['yes'] ou: ['no']), salto-de-liña.
+Programa configuración: ['HTTP_COOKIE'] valor: ['xsid=abc123'].
+>> web := Documento-Web novo.
+web xestor-sesión prefixo-ruta: prefixo.
+web destruír-sesión.
+Saída escribir: ['after destroy: '] + (xestor para: ['abc123'], existe ou: ['yes'] ou: ['no']), salto-de-liña.
+>> victim := Ficheiro novo: ['/tmp/test0917-victim.txt'].
+victim escribir: ['keep'].
+>> petición := Obxecto novo.
+petición en: ['cookie:'] facer: { :nome <- ['../test0917-victim']. }.
+>> web2 := Documento-Web novo.
+web2 petición: petición.
+web2 xestor-sesión prefixo-ruta: prefixo.
+web2 destruír-sesión.
+Saída escribir: ['outside kept: '] + (victim existe ou: ['yes'] ou: ['no']), salto-de-liña.
+victim existe certo: { victim eliminar. }.

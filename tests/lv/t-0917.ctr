@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server inicializēt.
+Programma izmantot: ['../../../src/xo/lv/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(Fails jauns: dir, pastāv) aplams: { Programma mkdir: dir mode: 448. }.
+>> prefikss := dir + ['/'].
+>> pārvaldnieks := Pagaidu-faila-sesija jauns.
+pārvaldnieks ceļa-prefikss: prefikss.
+pārvaldnieks priekš: ['abc123'], iznīcināt.
+>> dati := pārvaldnieks priekš: ['abc123'], ielādēt.
+Izvade rakstīt: ['before: '] + (pārvaldnieks priekš: ['abc123'], pastāv vai: ['yes'] vai: ['no']), jauna-rinda.
+Programma iestatījums: ['HTTP_COOKIE'] vērtība: ['xsid=abc123'].
+>> web := Tīmekļa-dokuments jauns.
+web sesiju-pārvaldnieks ceļa-prefikss: prefikss.
+web iznīcināt-sesiju.
+Izvade rakstīt: ['after destroy: '] + (pārvaldnieks priekš: ['abc123'], pastāv vai: ['yes'] vai: ['no']), jauna-rinda.
+>> victim := Fails jauns: ['/tmp/test0917-victim.txt'].
+victim rakstīt: ['keep'].
+>> pieprasījums := Objekts jauns.
+pieprasījums kad: ['cookie:'] darīt: { :nosaukums <- ['../test0917-victim']. }.
+>> web2 := Tīmekļa-dokuments jauns.
+web2 pieprasījums: pieprasījums.
+web2 sesiju-pārvaldnieks ceļa-prefikss: prefikss.
+web2 iznīcināt-sesiju.
+Izvade rakstīt: ['outside kept: '] + (victim pastāv vai: ['yes'] vai: ['no']), jauna-rinda.
+victim pastāv patiess: { victim dzēst. }.

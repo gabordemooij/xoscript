@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server 初期化.
+プログラム 使用: ['../../../src/xo/ja/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(ファイル 新規: dir, 存在する) 偽なら: { プログラム mkdir: dir mode: 448. }.
+>> 接頭辞 := dir + ['/'].
+>> 管理者 := 一時ファイルセッション 新規.
+管理者 パス接頭辞: 接頭辞.
+管理者 対象: ['abc123'], 破棄.
+>> データ := 管理者 対象: ['abc123'], 読み込み.
+出力 書く: ['before: '] + (管理者 対象: ['abc123'], 存在する どちらか: ['yes'] または: ['no']), 改行.
+プログラム 設定値: ['HTTP_COOKIE'] 値: ['xsid=abc123'].
+>> web := ウェブ文書 新規.
+web セッション管理 パス接頭辞: 接頭辞.
+web セッション破棄.
+出力 書く: ['after destroy: '] + (管理者 対象: ['abc123'], 存在する どちらか: ['yes'] または: ['no']), 改行.
+>> victim := ファイル 新規: ['/tmp/test0917-victim.txt'].
+victim 書く: ['keep'].
+>> http要求 := オブジェクト 新規.
+http要求 受信時: ['cookie:'] 実行: { :名前 <- ['../test0917-victim']. }.
+>> web2 := ウェブ文書 新規.
+web2 http要求: http要求.
+web2 セッション管理 パス接頭辞: 接頭辞.
+web2 セッション破棄.
+出力 書く: ['outside kept: '] + (victim 存在する どちらか: ['yes'] または: ['no']), 改行.
+victim 存在する 真なら: { victim 削除. }.

@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server inițializează.
+Program folosește: ['../../../src/xo/mo/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(Fișier nou: dir, există) fals: { Program mkdir: dir mode: 448. }.
+>> prefix := dir + ['/'].
+>> manager := Sesiune-fișier-temporar nou.
+manager prefix-cale: prefix.
+manager pentru: ['abc123'], distruge.
+>> date := manager pentru: ['abc123'], încarcă.
+Ieșire scrie: ['before: '] + (manager pentru: ['abc123'], există sau: ['yes'] sau: ['no']), rând-nou.
+Program setare: ['HTTP_COOKIE'] valoare: ['xsid=abc123'].
+>> web := Document-Web nou.
+web manager-sesiune prefix-cale: prefix.
+web distruge-sesiune.
+Ieșire scrie: ['after destroy: '] + (manager pentru: ['abc123'], există sau: ['yes'] sau: ['no']), rând-nou.
+>> victim := Fișier nou: ['/tmp/test0917-victim.txt'].
+victim scrie: ['keep'].
+>> cerere := Obiect nou.
+cerere la: ['cookie:'] execută: { :nume <- ['../test0917-victim']. }.
+>> web2 := Document-Web nou.
+web2 cerere: cerere.
+web2 manager-sesiune prefix-cale: prefix.
+web2 distruge-sesiune.
+Ieșire scrie: ['outside kept: '] + (victim există sau: ['yes'] sau: ['no']), rând-nou.
+victim există adevărat: { victim șterge. }.

@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server initialiser.
+Program brug: ['../../../src/xo/da/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(Fil ny: dir, findes) falsk: { Program mkdir: dir mode: 448. }.
+>> præfiks := dir + ['/'].
+>> håndtering := Midlertidig-fil-session ny.
+håndtering stipræfiks: præfiks.
+håndtering for: ['abc123'], ødelæg.
+>> data := håndtering for: ['abc123'], indlæs.
+Uddata skriv: ['before: '] + (håndtering for: ['abc123'], findes enten: ['yes'] eller: ['no']), stop.
+Program indstilling: ['HTTP_COOKIE'] værdi: ['xsid=abc123'].
+>> web := Webdokument ny.
+web sessionshåndtering stipræfiks: præfiks.
+web ødelæg-session.
+Uddata skriv: ['after destroy: '] + (håndtering for: ['abc123'], findes enten: ['yes'] eller: ['no']), stop.
+>> victim := Fil ny: ['/tmp/test0917-victim.txt'].
+victim skriv: ['keep'].
+>> http-forespørgsel := Objekt ny.
+http-forespørgsel ved: ['cookie:'] gør: { :navn <- ['../test0917-victim']. }.
+>> web2 := Webdokument ny.
+web2 http-forespørgsel: http-forespørgsel.
+web2 sessionshåndtering stipræfiks: præfiks.
+web2 ødelæg-session.
+Uddata skriv: ['outside kept: '] + (victim findes enten: ['yes'] eller: ['no']), stop.
+victim findes sand: { victim slet. }.

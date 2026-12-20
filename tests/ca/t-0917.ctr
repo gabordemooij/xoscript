@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server inicialitzar.
+Programa utilitza: ['../../../src/xo/ca/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(Fitxer nou: dir, existeix) fals: { Programa mkdir: dir mode: 448. }.
+>> prefix := dir + ['/'].
+>> gestor := Sessió-fitxer-temporal nou.
+gestor prefix-camí: prefix.
+gestor per-a: ['abc123'], destruir.
+>> dades := gestor per-a: ['abc123'], carregar.
+Sortida escriu: ['before: '] + (gestor per-a: ['abc123'], existeix o-bé: ['yes'] o: ['no']), salt-de-línia.
+Programa configuració: ['HTTP_COOKIE'] valor: ['xsid=abc123'].
+>> web := Document-Web nou.
+web gestor-sessió prefix-camí: prefix.
+web destruir-sessió.
+Sortida escriu: ['after destroy: '] + (gestor per-a: ['abc123'], existeix o-bé: ['yes'] o: ['no']), salt-de-línia.
+>> victim := Fitxer nou: ['/tmp/test0917-victim.txt'].
+victim escriu: ['keep'].
+>> petició := Objecte nou.
+petició en: ['cookie:'] fes: { :nom <- ['../test0917-victim']. }.
+>> web2 := Document-Web nou.
+web2 petició: petició.
+web2 gestor-sessió prefix-camí: prefix.
+web2 destruir-sessió.
+Sortida escriu: ['outside kept: '] + (victim existeix o-bé: ['yes'] o: ['no']), salt-de-línia.
+victim existeix cert: { victim suprimeix. }.

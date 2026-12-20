@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server 初始化.
+程序 使用: ['../../../src/xo/zh/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(文件 新建: dir, 存在) 否: { 程序 创建文件夹: dir 模式: 448. }.
+>> 前缀 := dir + ['/'].
+>> 管理器 := 临时文件会话 新建.
+管理器 路径前缀: 前缀.
+管理器 针对: ['abc123'], 销毁.
+>> 数据 := 管理器 针对: ['abc123'], 加载.
+输出 写入: ['before: '] + (管理器 针对: ['abc123'], 存在 或: ['yes'] 或: ['no']), 停止.
+程序 环境变量: ['HTTP_COOKIE'] 设: ['xsid=abc123'].
+>> web := 网页文档 新建.
+web 会话管理器 路径前缀: 前缀.
+web 销毁会话.
+输出 写入: ['after destroy: '] + (管理器 针对: ['abc123'], 存在 或: ['yes'] 或: ['no']), 停止.
+>> victim := 文件 新建: ['/tmp/test0917-victim.txt'].
+victim 写入: ['keep'].
+>> http请求 := 对象 新建.
+http请求 在: ['曲奇饼:'] 执行: { :名称 <- ['../test0917-victim']. }.
+>> web2 := 网页文档 新建.
+web2 http请求: http请求.
+web2 会话管理器 路径前缀: 前缀.
+web2 销毁会话.
+输出 写入: ['outside kept: '] + (victim 存在 或: ['yes'] 或: ['no']), 停止.
+victim 存在 是: { victim 删除. }.

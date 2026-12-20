@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server initialiseren.
+Programma gebruik: ['../../../src/xo/nl/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(Bestand nieuw: dir, bestaat) nee: { Programma mkdir: dir mode: 448. }.
+>> voorvoegsel := dir + ['/'].
+>> beheerder := Tijdelijk-bestand-sessie nieuw.
+beheerder padvoorvoegsel: voorvoegsel.
+beheerder voor: ['abc123'], vernietigen.
+>> gegevens := beheerder voor: ['abc123'], laden.
+Uit schrijf: ['before: '] + (beheerder voor: ['abc123'], bestaat of: ['yes'] of: ['no']), stop.
+Programma instelling: ['HTTP_COOKIE'] is: ['xsid=abc123'].
+>> web := Webdocument nieuw.
+web sessiebeheerder padvoorvoegsel: voorvoegsel.
+web sessie-vernietigen.
+Uit schrijf: ['after destroy: '] + (beheerder voor: ['abc123'], bestaat of: ['yes'] of: ['no']), stop.
+>> victim := Bestand nieuw: ['/tmp/test0917-victim.txt'].
+victim schrijf: ['keep'].
+>> verzoek := Object nieuw.
+verzoek bij: ['cookie:'] doen: { :naam <- ['../test0917-victim']. }.
+>> web2 := Webdocument nieuw.
+web2 verzoek: verzoek.
+web2 sessiebeheerder padvoorvoegsel: voorvoegsel.
+web2 sessie-vernietigen.
+Uit schrijf: ['outside kept: '] + (victim bestaat of: ['yes'] of: ['no']), stop.
+victim bestaat ja: { victim verwijderen. }.

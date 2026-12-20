@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server init.
+Program use: ['../../../src/xo/en/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(File new: dir, exists) false: { Program mkdir: dir mode: 448. }.
+>> prefix := dir + ['/'].
+>> manager := Tempfile-Session new.
+manager path-prefix: prefix.
+manager for: ['abc123'], destroy.
+>> data := manager for: ['abc123'], load.
+Out write: ['before: '] + (manager for: ['abc123'], exists either: ['yes'] or: ['no']), stop.
+Program setting: ['HTTP_COOKIE'] value: ['xsid=abc123'].
+>> web := Web-Document new.
+web session-manager path-prefix: prefix.
+web session-destroy.
+Out write: ['after destroy: '] + (manager for: ['abc123'], exists either: ['yes'] or: ['no']), stop.
+>> victim := File new: ['/tmp/test0917-victim.txt'].
+victim write: ['keep'].
+>> request := Object new.
+request on: ['cookie:'] do: { :name <- ['../test0917-victim']. }.
+>> web2 := Web-Document new.
+web2 request: request.
+web2 session-manager path-prefix: prefix.
+web2 session-destroy.
+Out write: ['outside kept: '] + (victim exists either: ['yes'] or: ['no']), stop.
+victim exists true: { victim delete. }.

@@ -1,0 +1,26 @@
+# Sessions: session-destroy without session-start removes the session of the cookie, a cookie that is no session id removes nothing
+Server inicializiraj.
+Program uporabljaj: ['../../../src/xo/sl/webtools.xo'].
+>> dir := ['/tmp/test0917-d'].
+(Datoteka nov: dir, obstaja) neresnično: { Program mkdir: dir mode: 448. }.
+>> predpona := dir + ['/'].
+>> upravitelj := Seja-začasna-datoteka nov.
+upravitelj predpona-poti: predpona.
+upravitelj za: ['abc123'], uniči.
+>> podatki := upravitelj za: ['abc123'], naloži.
+Izhod piši: ['before: '] + (upravitelj za: ['abc123'], obstaja ali: ['yes'] ali: ['no']), nova-vrstica.
+Program nastavitev: ['HTTP_COOKIE'] vrednost: ['xsid=abc123'].
+>> web := Spletni-dokument nov.
+web upravitelj-sej predpona-poti: predpona.
+web uniči-sejo.
+Izhod piši: ['after destroy: '] + (upravitelj za: ['abc123'], obstaja ali: ['yes'] ali: ['no']), nova-vrstica.
+>> victim := Datoteka nov: ['/tmp/test0917-victim.txt'].
+victim piši: ['keep'].
+>> zahteva := Objekt nov.
+zahteva ob: ['cookie:'] izvedi: { :ime <- ['../test0917-victim']. }.
+>> web2 := Spletni-dokument nov.
+web2 zahteva: zahteva.
+web2 upravitelj-sej predpona-poti: predpona.
+web2 uniči-sejo.
+Izhod piši: ['outside kept: '] + (victim obstaja ali: ['yes'] ali: ['no']), nova-vrstica.
+victim obstaja resnično: { victim izbriši. }.
