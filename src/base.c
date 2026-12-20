@@ -2953,8 +2953,9 @@ static int ctr_format_fits(const char* format, char kind) {
  * Applies format with cast.
  */
 ctr_object* ctr_format_apply_to_general(ctr_object* myself, ctr_argument* argumentList, int cast) {
-	ctr_object* format = ctr_internal_object_property(myself, "_format", NULL);
-	if (format == CtrStdNil) return CtrStdNil;
+	/* via the helper: a script can replace _format (own _format := ...), it was read as a string */
+	ctr_object* format = ctr_internal_string_property(myself, "_format");
+	if (format == NULL) return CtrStdNil;
 	char* format_str = ctr_heap_allocate_cstring(format);
 	ctr_object* value = argumentList->object;
 	char* result = "";
