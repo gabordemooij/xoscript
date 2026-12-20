@@ -1389,10 +1389,11 @@ ctr_object* ctr_clock_equals( ctr_object* myself, ctr_argument* argumentList ) {
 	if (other->info.type != CTR_OBJECT_TYPE_OTEX || !other->value.rvalue || other->value.rvalue->type != CTR_OBJECT_RESOURCE_TIME) {
 		return CtrStdBoolFalse;
 	}
+	/* via the helper: a script can replace zone (own zone := 3), it was read as a string */
+	ctr_object* myzone = ctr_internal_string_property( myself, CTR_DICT_ZONE );
+	ctr_object* otherzone = ctr_internal_string_property( argumentList->object, CTR_DICT_ZONE );
 	ctr_object* mytime = ctr_clock_time( myself, NULL );
-	ctr_object* myzone = ctr_clock_get_zone( myself, NULL );
 	ctr_object* othertime = ctr_clock_time( argumentList->object, NULL );
-	ctr_object* otherzone = ctr_internal_cast2string(ctr_clock_get_zone( argumentList->object, NULL ));
 	if (
 	mytime->value.nvalue == othertime->value.nvalue &&
 	myzone != NULL &&
