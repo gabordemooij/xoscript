@@ -45,9 +45,12 @@ Email on: ['header:'] do: { :line
 	<- line replace: ['\r'] with: [''], replace: ['\n'] with: [''].
 }.
 
+# -i: a line with only a dot in the body is not the end of the message (some
+# sendmail implementations stopped reading there and cut the mail off)
 Email on: ['send'] do: {
 	>> f := File tempwrite: self generate.
-	Program os: ['sendmail -t < '] + f path, stop.
+	Program os: ['sendmail -t -i < '] + f path, stop.
+	f delete.
 }.
 
 Email on: ['generate'] do: {
