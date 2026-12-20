@@ -186,7 +186,8 @@ ctr_object* ctr_array_join(ctr_object* myself, ctr_argument* argumentList) {
 		str = ctr_internal_cast2string(o);
 		glen = glue->value.svalue->vlen; /* the cast can run code that changes the glue */
 		pos = len;
-		if (i == myself->value.avalue->tail) {
+		/* the first element: not i == tail, the cast can run code that shifts the list */
+		if (result == NULL) {
 			len = str->value.svalue->vlen;
 			cap = len < 64 ? 64 : len;
 			result = ctr_heap_allocate(cap);
@@ -203,7 +204,7 @@ ctr_object* ctr_array_join(ctr_object* myself, ctr_argument* argumentList) {
 		memcpy(result+pos, str->value.svalue->value, str->value.svalue->vlen);
 	}
 	resultStr = ctr_build_string(result, len);
-	if (i > myself->value.avalue->tail) ctr_heap_free( result );
+	if (result) ctr_heap_free( result );
 	glue->info.sticky = sticky;
 	return resultStr;
 }
