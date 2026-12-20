@@ -933,15 +933,33 @@ CGI_varlist* CGI_decode_query(CGI_varlist *v, const char *query, int ispost) {
  */
 CGI_varlist* CGI_get_cookie(CGI_varlist *v) {
 	const char *env;
-	char *buf, *p, *cookie[2];
+	char *buf, *p, *end, *eq, *name, *value, *t;
+	size_t len;
 
 	if ((env = getenv("HTTP_COOKIE")) == 0) {
 		return v;
 	}
 	buf = (char *) ctr_heap_allocate(strlen(env) + 1);
-	p = strcpy(buf, env);
-	while ((p = scanattr(p, cookie)) != 0) {
-		v = CGI_add_var(v, cookie[0], cookie[1]);
+	strcpy(buf, env);
+	/* split on ; like a browser: with scanattr a cookie without = (foo) or
+	 * with a space in its value (a=b c) made the next cookie part of a name,
+	 * the cookies after it (like the session cookie) were lost */
+	for (p = buf; p != 0; p = end) {
+		end = strchr(p, ';');
+		if (end != 0) *end++ = 0;
+		eq = strchr(p, '=');
+		if (eq == 0) continue;
+		*eq = 0;
+		name = scanspaces(p);
+		value = scanspaces(eq + 1);
+		for (t = eq; t > name && (t[-1] == ' ' || t[-1] == '\t'); t--) t[-1] = 0;
+		len = strlen(value);
+		while (len > 0 && (value[len - 1] == ' ' || value[len - 1] == '\t')) value[--len] = 0;
+		if (len >= 2 && strchr("\"'`", value[0]) && value[len - 1] == value[0]) {
+			value[len - 1] = 0;
+			value++;
+		}
+		if (*name != 0) v = CGI_add_var(v, name, value);
 	}
 	ctr_heap_free(buf);
 	return v;
