@@ -148,6 +148,11 @@ Web-Document on: ['session-destroy'] do: {
 	>> request := own request.
 	>> sess-id := request cookie: ['xsid'].
 	sess-id None? false: {
+		(( Pattern new: ['^[A-Za-z0-9]+\\z'], match: sess-id ) = 0) true: {
+			sess-id := None.
+		}.
+	}.
+	sess-id None? false: {
 		>> session-header := HTTP-Header new.
 		>> when := Moment new year: 1970, format: ['%a, %d %b %Y %H:%M:%S GMT'].
 		session-header key: ['Set-Cookie'] value: ( 
@@ -157,7 +162,9 @@ Web-Document on: ['session-destroy'] do: {
 			SSITE: (own same-site),
 			XSID: sess-id
 		).
-		own session-manager destroy.
+		# the session of the cookie: without session-start the manager had no
+		# id and the session stayed valid on the server
+		own session-manager for: sess-id, destroy.
 		own headers append: session-header.
 	}.
 }.

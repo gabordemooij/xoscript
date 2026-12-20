@@ -140,6 +140,11 @@ Document-Web quand: ['détruire-session'] faire: {
 	>> demande := propre demande.
 	>> id-session := demande cookie: ['xsid'].
 	id-session Rien? non: {
+		(( Motif nouveau: ['^[A-Za-z0-9]+\\z'], correspondance: id-session ) = 0) oui: {
+			id-session := Rien.
+		}.
+	}.
+	id-session Rien? non: {
 		>> en-tête-session := En-tête-HTTP nouveau.
 		>> instant := Moment nouveau année: 1970, format: ['%a, %d %b %Y %H:%M:%S GMT'].
 		en-tête-session clé: ['Set-Cookie'] valeur: ( 
@@ -149,7 +154,7 @@ Document-Web quand: ['détruire-session'] faire: {
 			SSITE: (propre même-site),
 			XSID: id-session
 		).
-		propre gestionnaire-session détruire.
+		propre gestionnaire-session pour: id-session, détruire.
 		propre en-têtes ajouter: en-tête-session.
 	}.
 }.
