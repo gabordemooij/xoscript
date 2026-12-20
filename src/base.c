@@ -446,11 +446,14 @@ ctr_object* ctr_object_is_nil(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_object_learn_meaning(ctr_object* myself, ctr_argument* ctr_argumentList) {
 	ctr_size i = 0;
-	ctr_mapitem* current_method = myself->methods->head;
+	ctr_mapitem* current_method;
 	ctr_object* target_method_name = ctr_internal_cast2string( ctr_argumentList->next->object );
 	int sticky = target_method_name->info.sticky;
 	target_method_name->info.sticky = 1;
 	ctr_object* alias = ctr_internal_cast2string( ctr_argumentList->object );
+	/* after the casts: they can run code that adds a method (a new head and
+	 * size), the walk from the old head went past the end of the list */
+	current_method = myself->methods->head;
 	while( i < myself->methods->size ) {
 		if (CTR_STRINGOBJ_EQUAL(current_method->key, target_method_name)) {
 			ctr_internal_object_add_property( myself, alias, current_method->value, 1);
