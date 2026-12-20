@@ -1664,7 +1664,7 @@ x rho-thawj rho-kawg.
 Hmoov tsis zoo, txoj kev sau dhau los yuav ua haujlwm tsis raug. Cov
 lus **rho-thawj** xa rov qab thawj yam ntawm daim teev, uas,
 ua ke, yuav dhau los ua tus txais cov lus **rho-kawg**. Yog li ntawd, cov
-lus **rho-kawg** tsis raug xa mus rau **x**, tab sis mus rau 2. Ib qho
+lus **rho-kawg** tsis raug xa mus rau **x**, tab sis mus rau 1. Ib qho
 kev daws teeb meem uas ua tau rau qhov no yuav yog tsim ob kab lus
 cais, xws li: 
 
@@ -2197,7 +2197,7 @@ Txhawm rau decode JSON mus ua ib yam khoom xoscript:
 >> phau := ((JSON yam-khoom: json-ntawv) abc ? 1).
 ```
 
-JSON uas zes ntau tshaj 500 theem raug tsis lees txais vim siv tsis tau.
+JSON uas zes ntau tshaj 100 theem raug tsis lees txais vim siv tsis tau.
 
 Txhawm rau tso ib qho Phau-txhais-lus tawm ncaj qha ua json nrog cov header raug:
 
@@ -2258,7 +2258,7 @@ Piv txwv:
 
 ```
 >> tau-zais-lawm := Lub-thawv-ruaj-ntseg zais: ['hello'] yuam-sij: ['world'].
->> qhib-zais-lawm := Lub-thawv-ruaj-ntseg zais: tau-zais-lawm yuam-sij: ['world'].
+>> qhib-zais-lawm := Lub-thawv-ruaj-ntseg qhib-zais: tau-zais-lawm yuam-sij: ['world'].
 ```
 
 ## Cov token
@@ -2301,7 +2301,7 @@ Muaj ntau lub encoder thiab decoder.
 Lub url encoder npaj ib qho url kom siv tau hauv HTML ua ib qho link:
 
 ```
-Server url-ua-cim: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-ua-cim: ['a=6&b=1 2']).
 ```
 
 Txhawm rau ntxig cov ntaub ntawv uas neeg siv nkag rau hauv koj HTML kom muaj kev nyab xeeb yam tsis muaj kev pheej hmoo XSS
@@ -2330,7 +2330,7 @@ Kev-pab-cuam-khoos-phis-tawj siv: ['mailtools.xo'].
 
 tsab-ntawv-email
 tus-xa: ['xo@xoscript.com'] npe: ['xo'],
-mus-cuag: ( Daim-teev tshiab ; ['xo2@xoscipt.com'] ),
+mus-cuag: ( Daim-teev tshiab ; ['xo2@xoscript.com'] ),
 lub-ntsiab: ['xoxo'],
 lub-cev: (['
 <html>

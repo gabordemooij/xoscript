@@ -1661,7 +1661,7 @@ x poista-ensimmäinen poista-viimeinen.
 Valitettavasti edellinen merkintätapa ei toimi oikein.
 Viesti **poista-ensimmäinen** palauttaa listan ensimmäisen alkion, josta
 puolestaan tulee viestin **poista-viimeinen** vastaanottaja. Viestiä
-**poista-viimeinen** ei siis lähetetä muuttujalle **x**, vaan luvulle 2.
+**poista-viimeinen** ei siis lähetetä muuttujalle **x**, vaan luvulle 1.
 Yksi mahdollinen ratkaisu tähän ongelmaan olisi kirjoittaa kaksi erillistä
 lausetta, esimerkiksi:
 
@@ -2194,7 +2194,7 @@ JSONin purkaminen XOScript-olioksi:
 >> sanak := ((JSON olio: json) abc ? 1).
 ```
 
-JSON, jossa on yli 500 sisäkkäisyystasoa, hylätään virheellisenä.
+JSON, jossa on yli 100 sisäkkäisyystasoa, hylätään virheellisenä.
 
 Sanakirjan tulostaminen suoraan JSONina oikeiden otsakkeiden kanssa:
 
@@ -2255,7 +2255,7 @@ Esimerkki:
 
 ```
 >> salattu := Holvi salaa: ['hello'] avain: ['world'].
->> purettu := Holvi salaa: salattu avain: ['world'].
+>> purettu := Holvi pura-salaus: salattu avain: ['world'].
 ```
 
 ## Tunnisteet
@@ -2298,7 +2298,7 @@ Saatavilla on useita koodaimia ja dekoodaimia.
 URL-koodain valmistelee URL-osoitteen käytettäväksi HTML:ssä linkkinä:
 
 ```
-Server url-koodaa: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-koodaa: ['a=6&b=1 2']).
 ```
 
 Jotta voit injektoida käyttäjän syötteen turvallisesti HTML:ään ilman
@@ -2327,7 +2327,7 @@ Ohjelma käytä: ['mailtools.xo'].
 
 sähköpostiviesti
 lähettäjä: ['xo@xoscript.com'] nimi: ['xo'],
-vastaanottaja: ( Lista uusi ; ['xo2@xoscipt.com'] ),
+vastaanottaja: ( Lista uusi ; ['xo2@xoscript.com'] ),
 aihe: ['xoxo'],
 viestiteksti: (['
 <html>

@@ -1661,7 +1661,7 @@ x nim-earste nim-lêste.
 Spitigernôch wurket de foarige notaasje net goed. It
 berjocht **nim-earste** jout it earste elemint fan de rige werom, dat
 op syn beurt de ûntfanger wurdt fan it berjocht **nim-lêste**. It
-berjocht **nim-lêste** wurdt dus net nei **x** stjoerd, mar nei 2. In
+berjocht **nim-lêste** wurdt dus net nei **x** stjoerd, mar nei 1. In
 mooglike oplossing foar dit probleem soe wêze om twa aparte
 sinnen te meitsjen, lykas: 
 
@@ -2194,7 +2194,7 @@ Om JSON te dekodearjen nei in xoscript-objekt:
 >> wurdboek := ((JSON objekt: json) abc ? 1).
 ```
 
-JSON mei mear as 500 nivo's fan nesting wurdt as ûnjildich ôfwiisd.
+JSON mei mear as 100 nivo's fan nesting wurdt as ûnjildich ôfwiisd.
 
 Om in List streekrjocht as json út te fieren mei de krekte koppen:
 
@@ -2255,7 +2255,7 @@ Foarbyld:
 
 ```
 >> fersifere := Klûs fersiferje: ['hello'] kaai: ['world'].
->> ûntsifere := Klûs fersiferje: fersifere kaai: ['world'].
+>> ûntsifere := Klûs ûntsiferje: fersifere kaai: ['world'].
 ```
 
 ## Tokens
@@ -2298,7 +2298,7 @@ Der binne ferskate kodearders en dekodearders beskikber.
 De url-kodearder makket in url klear foar gebrûk yn HTML as keppeling:
 
 ```
-Server url-kodearje: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodearje: ['a=6&b=1 2']).
 ```
 
 Om brûkersynfier feilich yn jo HTML te ynjektearjen sûnder risiko op XSS-
@@ -2327,7 +2327,7 @@ Programma brûke: ['mailtools.xo'].
 
 e-brief
 ôfstjoerder: ['xo@xoscript.com'] namme: ['xo'],
-oan: ( Rige nĳ ; ['xo2@xoscipt.com'] ),
+oan: ( Rige nĳ ; ['xo2@xoscript.com'] ),
 ûnderwerp: ['xoxo'],
 berjochttekst: (['
 <html>

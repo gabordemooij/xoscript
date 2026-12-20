@@ -1659,7 +1659,7 @@ x izņemt-pirmo izņemt-pēdējo.
 Diemžēl iepriekšējais pieraksts nedarbosies pareizi.
 Ziņojums **izņemt-pirmo** atgriež saraksta pirmo elementu, kas
 savukārt kļūs par ziņojuma **izņemt-pēdējo** saņēmēju. Tātad
-ziņojums **izņemt-pēdējo** netiek nosūtīts objektam **x**, bet gan objektam 2.
+ziņojums **izņemt-pēdējo** netiek nosūtīts objektam **x**, bet gan objektam 1.
 Iespējamais šīs problēmas risinājums būtu izveidot divus atsevišķus
 teikumus, piemēram: 
 
@@ -2192,7 +2192,7 @@ Lai dekodētu JSON par xoscript objektu:
 >> vārdn := ((JSON objekts: json) abc ? 1).
 ```
 
-JSON ar vairāk nekā 500 ligzdošanas līmeņiem tiek noraidīts kā nederīgs.
+JSON ar vairāk nekā 100 ligzdošanas līmeņiem tiek noraidīts kā nederīgs.
 
 Lai tieši izvadītu Vārdnīca kā json ar pareizajām galvenēm:
 
@@ -2253,7 +2253,7 @@ Piemērs:
 
 ```
 >> šifrēts := Seifs šifrēt: ['hello'] atslēga: ['world'].
->> atšifrēts := Seifs šifrēt: šifrēts atslēga: ['world'].
+>> atšifrēts := Seifs atšifrēt: šifrēts atslēga: ['world'].
 ```
 
 ## Marķieri
@@ -2296,7 +2296,7 @@ Ir pieejami vairāki kodētāji un dekodētāji.
 URL kodētājs sagatavo URL izmantošanai HTML kā saiti:
 
 ```
-Server url-kodēt: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodēt: ['a=6&b=1 2']).
 ```
 
 Lai droši ievietotu lietotāja ievadi savā HTML, neriskējot ar XSS
@@ -2325,7 +2325,7 @@ Programma izmantot: ['mailtools.xo'].
 
 e-vēstule
 sūtītājs: ['xo@xoscript.com'] nosaukums: ['xo'],
-kam: ( Saraksts jauns ; ['xo2@xoscipt.com'] ),
+kam: ( Saraksts jauns ; ['xo2@xoscript.com'] ),
 temats: ['xoxo'],
 vēstules-teksts: (['
 <html>

@@ -1664,7 +1664,7 @@ x bain-céad bain-deireanach.
 Ar an drochuair, ní oibreoidh an nodaireacht roimhe seo i gceart. Tugann an
 teachtaireacht **bain-céad** an chéad eilimint den liosta ar ais, agus beidh sí sin,
 ina dhiaidh sin, mar ghlacadóir na teachtaireachta **bain-deireanach**. Mar sin, ní sheoltar an
-teachtaireacht **bain-deireanach** chuig **x**, ach chuig 2 ina áit sin. Réiteach
+teachtaireacht **bain-deireanach** chuig **x**, ach chuig 1 ina áit sin. Réiteach
 a d'fhéadfadh a bheith ar an bhfadhb seo ná dhá abairt ar leith a chruthú,
 mar shampla: 
 
@@ -2197,7 +2197,7 @@ Chun JSON a dhíchódú ina réad xoscript:
 >> fcl := ((JSON réad: json) abc ? 1).
 ```
 
-Diúltaítear do JSON le níos mó ná 500 leibhéal neadaithe mar JSON neamhbhailí.
+Diúltaítear do JSON le níos mó ná 100 leibhéal neadaithe mar JSON neamhbhailí.
 
 Chun Foclóir a aschur go díreach mar json leis na ceanntáisc chearta:
 
@@ -2258,7 +2258,7 @@ Sampla:
 
 ```
 >> criptithe := Taisceadán criptigh: ['hello'] eochair: ['world'].
->> díchriptithe := Taisceadán criptigh: criptithe eochair: ['world'].
+>> díchriptithe := Taisceadán díchriptigh: criptithe eochair: ['world'].
 ```
 
 ## Ceadchomharthaí
@@ -2301,7 +2301,7 @@ Tá roinnt ionchódóirí agus díchódóirí ar fáil.
 Ullmhaíonn an t-ionchódóir url url le húsáid in HTML mar nasc:
 
 ```
-Server url-ionchódaigh: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-ionchódaigh: ['a=6&b=1 2']).
 ```
 
 Chun ionchur úsáideora a instealladh go slán i do HTML gan baol
@@ -2330,7 +2330,7 @@ Ríomhchlár úsáid: ['mailtools.xo'].
 
 r-phost
 seoltóir: ['xo@xoscript.com'] ainm: ['xo'],
-chuig: ( Liosta nua ; ['xo2@xoscipt.com'] ),
+chuig: ( Liosta nua ; ['xo2@xoscript.com'] ),
 ábhar-teachtaireachta: ['xoxo'],
 corp: (['
 <html>

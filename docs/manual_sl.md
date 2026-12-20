@@ -1659,7 +1659,7 @@ x vzemi-prvega vzemi-zadnjega.
 Žal prejšnji zapis ne bo deloval pravilno.
 Sporočilo **vzemi-prvega** vrne prvi element seznama, ta pa
 postane prejemnik sporočila **vzemi-zadnjega**. Sporočilo
-**vzemi-zadnjega** torej ni poslano objektu **x**, temveč številu 2.
+**vzemi-zadnjega** torej ni poslano objektu **x**, temveč številu 1.
 Možna rešitev te težave bi bila, da napišete dva ločena
 stavka, na primer: 
 
@@ -2192,7 +2192,7 @@ Za dekodiranje JSON v objekt xoscript:
 >> slv := ((JSON objekt: json) abc ? 1).
 ```
 
-JSON z več kot 500 ravnmi gnezdenja je zavrnjen kot neveljaven.
+JSON z več kot 100 ravnmi gnezdenja je zavrnjen kot neveljaven.
 
 Za neposreden izpis Slovarja kot json s pravilnimi glavami:
 
@@ -2253,7 +2253,7 @@ Primer:
 
 ```
 >> šifrirano := Sef šifriraj: ['hello'] ključ: ['world'].
->> dešifrirano := Sef šifriraj: šifrirano ključ: ['world'].
+>> dešifrirano := Sef dešifriraj: šifrirano ključ: ['world'].
 ```
 
 ## Žetoni
@@ -2296,7 +2296,7 @@ Na voljo je več kodirnikov in dekodirnikov.
 Kodirnik url pripravi url za uporabo v HTML kot povezavo:
 
 ```
-Server url-kodiraj: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodiraj: ['a=6&b=1 2']).
 ```
 
 Za varno vstavljanje uporabniškega vnosa v HTML brez nevarnosti vrivanja
@@ -2325,7 +2325,7 @@ Program uporabljaj: ['mailtools.xo'].
 
 e-pošta
 pošiljatelj: ['xo@xoscript.com'] ime: ['xo'],
-komu: ( Seznam nov ; ['xo2@xoscipt.com'] ),
+komu: ( Seznam nov ; ['xo2@xoscript.com'] ),
 zadeva: ['xoxo'],
 telo: (['
 <html>

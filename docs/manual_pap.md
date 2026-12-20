@@ -1664,7 +1664,7 @@ x kita-promé kita-último.
 Desafortunadamente, e notashon anterior lo no funshoná korektamente. E
 mensahe **kita-promé** ta duna bek e promé elemento di e lista, kende,
 na su turno, lo bira e risibidó di e mensahe **kita-último**. Pues, e
-mensahe **kita-último** no ta wòrdu mandá na **x**, sino na 2. Un
+mensahe **kita-último** no ta wòrdu mandá na **x**, sino na 1. Un
 solushon posibel pa e problema aki lo ta pa krea dos
 frase separá, manera: 
 
@@ -2197,7 +2197,7 @@ Pa dekodifiká JSON den un opheto di xoscript:
 >> dikt := ((JSON opheto: json) abc ? 1).
 ```
 
-JSON ku mas ku 500 nivel di anidamentu ta wòrdu rechasá komo inválido.
+JSON ku mas ku 100 nivel di anidamentu ta wòrdu rechasá komo inválido.
 
 Pa saka un Dikshonario direktamente komo json ku e encabesamentunan korekto:
 
@@ -2258,7 +2258,7 @@ Ehempel:
 
 ```
 >> sifrá := Kaha-fuerte enkriptá: ['hello'] yabi: ['world'].
->> desifrá := Kaha-fuerte enkriptá: sifrá yabi: ['world'].
+>> desifrá := Kaha-fuerte dekriptá: sifrá yabi: ['world'].
 ```
 
 ## Tokens
@@ -2301,7 +2301,7 @@ Tin vários kodifikadó i dekodifikadó disponibel.
 E kodifikadó di url ta prepará un url pa uso den HTML komo un link:
 
 ```
-Server url-kodifiká: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodifiká: ['a=6&b=1 2']).
 ```
 
 Pa inyektá input di usuario na un manera sigur den bo HTML sin riesgo di
@@ -2330,7 +2330,7 @@ Programa usa: ['mailtools.xo'].
 
 kòrreo-elektróniko
 remitente: ['xo@xoscript.com'] nòmber: ['xo'],
-pa-risibidó: ( Lista nobo ; ['xo2@xoscipt.com'] ),
+pa-risibidó: ( Lista nobo ; ['xo2@xoscript.com'] ),
 asunto: ['xoxo'],
 kurpa: (['
 <html>

@@ -1660,7 +1660,7 @@ x vysunout-začátek vysunout-konec.
 Předchozí zápis bohužel nebude fungovat správně.
 Zpráva **vysunout-začátek** vrací první prvek seznamu, který
 se zase stane příjemcem zprávy **vysunout-konec**. Zpráva
-**vysunout-konec** tedy není poslána objektu **x**, ale číslu 2.
+**vysunout-konec** tedy není poslána objektu **x**, ale číslu 1.
 Možným řešením tohoto problému by bylo vytvořit dvě samostatné
 věty, například: 
 
@@ -2193,7 +2193,7 @@ Dekódování JSON do objektu xoscriptu:
 >> slovn := ((JSON objekt: json) abc ? 1).
 ```
 
-JSON s více než 500 úrovněmi vnoření je odmítnut jako neplatný.
+JSON s více než 100 úrovněmi vnoření je odmítnut jako neplatný.
 
 Přímý výstup Slovníku jako json se správnými hlavičkami:
 
@@ -2254,7 +2254,7 @@ Příklad:
 
 ```
 >> zašifrováno := Trezor šifrovat: ['hello'] klíč: ['world'].
->> dešifrováno := Trezor šifrovat: zašifrováno klíč: ['world'].
+>> dešifrováno := Trezor dešifrovat: zašifrováno klíč: ['world'].
 ```
 
 ## Tokeny
@@ -2297,7 +2297,7 @@ K dispozici je několik kodérů a dekodérů.
 Kodér url připraví url pro použití v HTML jako odkaz:
 
 ```
-Server url-kódovat: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kódovat: ['a=6&b=1 2']).
 ```
 
 Chcete-li bezpečně vložit uživatelský vstup do HTML bez rizika
@@ -2326,7 +2326,7 @@ Program použít: ['mailtools.xo'].
 
 e-mail
 odesílatel: ['xo@xoscript.com'] název: ['xo'],
-komu: ( Seznam nový ; ['xo2@xoscipt.com'] ),
+komu: ( Seznam nový ; ['xo2@xoscript.com'] ),
 předmět: ['xoxo'],
 tělo: (['
 <html>

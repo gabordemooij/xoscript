@@ -1661,7 +1661,7 @@ x toa-wa-kwanza toa-wa-mwisho.
 Kwa bahati mbaya, mtindo uliotangulia hautafanya kazi ipasavyo.
 Ujumbe **toa-wa-kwanza** unarudisha kipengele cha kwanza cha orodha, ambacho,
 kwa upande wake, kitakuwa mpokeaji wa ujumbe **toa-wa-mwisho**. Kwa hiyo,
-ujumbe **toa-wa-mwisho** hautumwi kwa **x**, bali kwa 2. Suluhisho
+ujumbe **toa-wa-mwisho** hautumwi kwa **x**, bali kwa 1. Suluhisho
 linalowezekana la tatizo hili lingekuwa kuunda sentensi mbili
 tofauti, kama vile: 
 
@@ -2194,7 +2194,7 @@ Ili kusimbua JSON kuwa kipengee cha xoscript:
 >> kms := ((JSON kipengee: json) abc ? 1).
 ```
 
-JSON yenye ngazi zaidi ya 500 za uwekaji ndani inakataliwa kama si halali.
+JSON yenye ngazi zaidi ya 100 za uwekaji ndani inakataliwa kama si halali.
 
 Ili kutoa Kamusi moja kwa moja kama json pamoja na vichwa sahihi:
 
@@ -2255,7 +2255,7 @@ Mfano:
 
 ```
 >> iliyosimbwa := Kasha simba-fiche: ['hello'] ufunguo: ['world'].
->> iliyosimbuliwa := Kasha simba-fiche: iliyosimbwa ufunguo: ['world'].
+>> iliyosimbuliwa := Kasha simbua-fiche: iliyosimbwa ufunguo: ['world'].
 ```
 
 ## Tokeni
@@ -2298,7 +2298,7 @@ Visimbaji na visimbuaji kadhaa vinapatikana.
 Kisimbaji cha url kinaandaa url kwa matumizi katika HTML kama kiungo:
 
 ```
-Server url-simba: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-simba: ['a=6&b=1 2']).
 ```
 
 Ili kuingiza kwa usalama ingizo la mtumiaji ndani ya HTML yako bila hatari ya
@@ -2327,7 +2327,7 @@ Programu tumia: ['mailtools.xo'].
 
 ujumbe-pepe
 mtumaji: ['xo@xoscript.com'] jina: ['xo'],
-kwa-mpokeaji: ( Orodha mpya ; ['xo2@xoscipt.com'] ),
+kwa-mpokeaji: ( Orodha mpya ; ['xo2@xoscript.com'] ),
 mada: ['xoxo'],
 mwili: (['
 <html>

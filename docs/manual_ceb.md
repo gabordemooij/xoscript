@@ -1662,7 +1662,7 @@ x kuhaa-ang-una kuhaa-ang-ulahi.
 Subo lang, ang miaging paagi sa pagsulat dili molihok sa husto. Ang
 mensahe nga **kuhaa-ang-una** mobalik sa unang elemento sa lista, nga,
 sa baylo, mahimong modawat sa mensahe nga **kuhaa-ang-ulahi**. Busa, ang
-mensahe nga **kuhaa-ang-ulahi** dili ipadala ngadto sa **x**, kondili ngadto sa 2. Usa ka
+mensahe nga **kuhaa-ang-ulahi** dili ipadala ngadto sa **x**, kondili ngadto sa 1. Usa ka
 posibleng solusyon niini nga problema mao ang paghimo og duha ka bulag nga
 sentensiya, sama sa: 
 
@@ -2195,7 +2195,7 @@ Aron i-decode ang JSON ngadto sa usa ka xoscript nga butang:
 >> dks := ((JSON butang: json-datos) abc ? 1).
 ```
 
-Ang JSON nga adunay labaw sa 500 ka lebel sa nesting isalikway isip dili balido.
+Ang JSON nga adunay labaw sa 100 ka lebel sa nesting isalikway isip dili balido.
 
 Aron direkta nga i-output ang usa ka Diksyonaryo isip json uban sa husto nga mga header:
 
@@ -2256,7 +2256,7 @@ Pananglitan:
 
 ```
 >> naka-encrypt := Kaha i-encrypt: ['hello'] yawe: ['world'].
->> na-decrypt := Kaha i-encrypt: naka-encrypt yawe: ['world'].
+>> na-decrypt := Kaha i-decrypt: naka-encrypt yawe: ['world'].
 ```
 
 ## Mga token
@@ -2299,7 +2299,7 @@ Daghang mga encoder ug decoder ang magamit.
 Ang url encoder nag-andam og url aron gamiton sa HTML isip link:
 
 ```
-Server url-i-encode: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-i-encode: ['a=6&b=1 2']).
 ```
 
 Aron luwas nga i-inject ang input sa user ngadto sa imong HTML nga walay peligro sa XSS
@@ -2328,7 +2328,7 @@ Programa gamita: ['mailtools.xo'].
 
 e-sulat
 nagpadala: ['xo@xoscript.com'] ngalan: ['xo'],
-ngadto: ( Lista bag-o ; ['xo2@xoscipt.com'] ),
+ngadto: ( Lista bag-o ; ['xo2@xoscript.com'] ),
 hilisgutan: ['xoxo'],
 lawas: (['
 <html>

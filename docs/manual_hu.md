@@ -1659,7 +1659,7 @@ x első-kivétele utolsó-kivétele.
 Sajnos az előző jelölés nem működik helyesen. Az
 **első-kivétele** üzenet a lista első elemét adja vissza, amely
 pedig az **utolsó-kivétele** üzenet fogadója lesz. Az
-**utolsó-kivétele** üzenetet tehát nem az **x** kapja, hanem a 2. Egy
+**utolsó-kivétele** üzenetet tehát nem az **x** kapja, hanem a 1. Egy
 lehetséges megoldás erre a problémára, ha két külön
 mondatot írunk, például:
 
@@ -2192,7 +2192,7 @@ JSON dekódolása xoscript-objektummá:
 >> szótárelem := ((JSON objektum: jsonszöveg) abc ? 1).
 ```
 
-Az 500-nál több beágyazási szintet tartalmazó JSON-t a rendszer érvénytelenként elutasítja.
+Az 100-nál több beágyazási szintet tartalmazó JSON-t a rendszer érvénytelenként elutasítja.
 
 Szótár közvetlen kiírása JSON-ként a megfelelő fejlécekkel:
 
@@ -2253,7 +2253,7 @@ Példa:
 
 ```
 >> titkosított := Széf titkosít: ['hello'] kulcs: ['world'].
->> visszafejtett := Széf titkosít: titkosított kulcs: ['world'].
+>> visszafejtett := Széf visszafejt: titkosított kulcs: ['world'].
 ```
 
 ## Tokenek
@@ -2296,7 +2296,7 @@ Számos kódoló és dekódoló áll rendelkezésre.
 Az URL-kódoló előkészíti az URL-t arra, hogy hivatkozásként szerepeljen a HTML-ben:
 
 ```
-Server url-kódolás: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kódolás: ['a=6&b=1 2']).
 ```
 
 Ha a felhasználói bemenetet XSS-injektálás kockázata nélkül szeretné biztonságosan
@@ -2325,7 +2325,7 @@ Program használ: ['mailtools.xo'].
 
 e-levél
 feladó: ['xo@xoscript.com'] név: ['xo'],
-címzett: ( Lista új ; ['xo2@xoscipt.com'] ),
+címzett: ( Lista új ; ['xo2@xoscript.com'] ),
 tárgy: ['xoxo'],
 levéltörzs: (['
 <html>

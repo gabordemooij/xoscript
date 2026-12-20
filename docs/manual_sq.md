@@ -1661,7 +1661,7 @@ x hiq-parin hiq-fundit.
 Fatkeqësisht, shënimi i mëparshëm nuk do të funksionojë si duhet.
 Mesazhi **hiq-parin** kthen elementin e parë të listës, i cili,
 nga ana e tij, do të bëhet marrësi i mesazhit **hiq-fundit**. Pra,
-mesazhi **hiq-fundit** nuk i dërgohet **x**, por 2-shit. Një
+mesazhi **hiq-fundit** nuk i dërgohet **x**, por 1-shit. Një
 zgjidhje e mundshme për këtë problem do të ishte krijimi i dy fjalive
 të veçanta, si: 
 
@@ -2194,7 +2194,7 @@ Për të dekoduar JSON në një objekt xoscript:
 >> fjl := ((JSON objekt: json) abc ? 1).
 ```
 
-JSON me më shumë se 500 nivele ndërfutjeje refuzohet si i pavlefshëm.
+JSON me më shumë se 100 nivele ndërfutjeje refuzohet si i pavlefshëm.
 
 Për të nxjerrë drejtpërdrejt një Fjalor si json me kokat e sakta:
 
@@ -2255,7 +2255,7 @@ Shembull:
 
 ```
 >> enkriptuar := Kasafortë enkripto: ['hello'] çelës: ['world'].
->> dekriptuar := Kasafortë enkripto: enkriptuar çelës: ['world'].
+>> dekriptuar := Kasafortë dekripto: enkriptuar çelës: ['world'].
 ```
 
 ## Token-at
@@ -2298,7 +2298,7 @@ Ka në dispozicion disa kodues dhe dekodues.
 Koduesi url përgatit një url për përdorim në HTML si lidhje:
 
 ```
-Server url-kodo: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodo: ['a=6&b=1 2']).
 ```
 
 Për të injektuar në mënyrë të sigurt hyrjen e përdoruesit në HTML-në tuaj pa rrezikuar
@@ -2327,7 +2327,7 @@ Program përdor: ['mailtools.xo'].
 
 e-mail
 dërgues: ['xo@xoscript.com'] emër: ['xo'],
-marrës: ( Listë ri ; ['xo2@xoscipt.com'] ),
+marrës: ( Listë ri ; ['xo2@xoscript.com'] ),
 subjekt: ['xoxo'],
 trup: (['
 <html>

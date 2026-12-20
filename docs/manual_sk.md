@@ -1660,7 +1660,7 @@ x vybrať-prvý vybrať-posledný.
 Predchádzajúci zápis bohužiaľ nebude fungovať správne.
 Správa **vybrať-prvý** vráti prvý prvok zoznamu, ktorý sa
 následne stane príjemcom správy **vybrať-posledný**. Správa
-**vybrať-posledný** sa teda neposiela objektu **x**, ale namiesto toho objektu 2.
+**vybrať-posledný** sa teda neposiela objektu **x**, ale namiesto toho objektu 1.
 Možným riešením tohto problému by bolo vytvoriť dve samostatné
 vety, napríklad: 
 
@@ -2193,7 +2193,7 @@ Na dekódovanie JSON do objektu xoscript:
 >> slovn := ((JSON objekt: json) abc ? 1).
 ```
 
-JSON s viac ako 500 úrovňami vnorenia sa odmietne ako neplatný.
+JSON s viac ako 100 úrovňami vnorenia sa odmietne ako neplatný.
 
 Na priamy výstup objektu Slovník ako json so správnymi hlavičkami:
 
@@ -2254,7 +2254,7 @@ Príklad:
 
 ```
 >> zašifrované := Trezor šifrovať: ['hello'] kľúč: ['world'].
->> dešifrované := Trezor šifrovať: zašifrované kľúč: ['world'].
+>> dešifrované := Trezor dešifrovať: zašifrované kľúč: ['world'].
 ```
 
 ## Tokeny
@@ -2297,7 +2297,7 @@ K dispozícii je niekoľko kódovačov a dekódovačov.
 Kódovač url pripraví url na použitie v HTML ako odkaz:
 
 ```
-Server url-kódovať: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kódovať: ['a=6&b=1 2']).
 ```
 
 Na bezpečné vloženie vstupu používateľa do HTML bez rizika XSS
@@ -2326,7 +2326,7 @@ Program použiť: ['mailtools.xo'].
 
 e-mail
 odosielateľ: ['xo@xoscript.com'] názov: ['xo'],
-komu: ( Zoznam nový ; ['xo2@xoscipt.com'] ),
+komu: ( Zoznam nový ; ['xo2@xoscript.com'] ),
 predmet: ['xoxo'],
 telo: (['
 <html>

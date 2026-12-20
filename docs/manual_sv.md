@@ -1661,7 +1661,7 @@ x ta-första ta-sista.
 Tyvärr fungerar den föregående notationen inte korrekt.
 Meddelandet **ta-första** returnerar listans första element, som
 i sin tur blir mottagare av meddelandet **ta-sista**.
-Meddelandet **ta-sista** skickas alltså inte till **x**, utan till 2. En
+Meddelandet **ta-sista** skickas alltså inte till **x**, utan till 1. En
 möjlig lösning på detta problem vore att skapa två separata
 satser, som: 
 
@@ -2194,7 +2194,7 @@ För att avkoda JSON till ett xoscript-objekt:
 >> ordb := ((JSON objekt: json) abc ? 1).
 ```
 
-JSON med mer än 500 nivåer av nästling avvisas som ogiltig.
+JSON med mer än 100 nivåer av nästling avvisas som ogiltig.
 
 För att direkt skriva ut en Ordbok som json med rätt huvuden:
 
@@ -2255,7 +2255,7 @@ Exempel:
 
 ```
 >> krypterad := Valv kryptera: ['hello'] nyckel: ['world'].
->> dekrypterad := Valv kryptera: krypterad nyckel: ['world'].
+>> dekrypterad := Valv dekryptera: krypterad nyckel: ['world'].
 ```
 
 ## Token
@@ -2298,7 +2298,7 @@ Flera kodare och avkodare finns tillgängliga.
 URL-kodaren förbereder en url för användning i HTML som en länk:
 
 ```
-Server url-koda: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-koda: ['a=6&b=1 2']).
 ```
 
 För att säkert injicera användarindata i din HTML utan att riskera XSS-injektioner,
@@ -2327,7 +2327,7 @@ Program använd: ['mailtools.xo'].
 
 e-brev
 avsändare: ['xo@xoscript.com'] namn: ['xo'],
-till: ( Lista ny ; ['xo2@xoscipt.com'] ),
+till: ( Lista ny ; ['xo2@xoscript.com'] ),
 ämne: ['xoxo'],
 meddelandetext: (['
 <html>

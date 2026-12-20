@@ -1661,7 +1661,7 @@ x birinjini-al soňkyny-al.
 Gynansak-da, öňki ýazgy dogry işlemez.
 **birinjini-al** habary sanawyň birinji elementini gaýtarýar, ol bolsa
 öz nobatynda **soňkyny-al** habarynyň kabul edijisi bolýar. Şeýlelikde,
-**soňkyny-al** habary **x**-e däl-de, 2-ä iberilýär. Bu
+**soňkyny-al** habary **x**-e däl-de, 1-ä iberilýär. Bu
 meseläniň mümkin bolan çözgüdi iki aýratyn
 sözlem döretmek bolardy, meselem:
 
@@ -2193,7 +2193,7 @@ JSON-y xoscript obýektine öwürmek üçin:
 >> dict := ((JSON obýekt: json) abc ? 1).
 ```
 
-500-den köp içki ýerleşdiriş derejeli JSON nädogry hökmünde ret edilýär.
+100-den köp içki ýerleşdiriş derejeli JSON nädogry hökmünde ret edilýär.
 
 Sözlügi dogry sözbaşylar bilen gönüden-göni json hökmünde çykarmak üçin:
 
@@ -2254,7 +2254,7 @@ Mysal:
 
 ```
 >> şifrlenen := Seýf şifrle: ['hello'] açar: ['world'].
->> şifri-açylan := Seýf şifrle: şifrlenen açar: ['world'].
+>> şifri-açylan := Seýf şifri-aç: şifrlenen açar: ['world'].
 ```
 
 ## Tokenler
@@ -2297,7 +2297,7 @@ Birnäçe kodlaýjy we kod açyjy elýeterli.
 url kodlaýjysy url-i HTML-de salgylanma hökmünde ulanmaga taýýarlaýar:
 
 ```
-Server url-kodla: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodla: ['a=6&b=1 2']).
 ```
 
 Ulanyjynyň girizenini XSS goýbermeleri howpy bolmazdan HTML-iňize
@@ -2326,7 +2326,7 @@ Programma peýdalan: ['mailtools.xo'].
 
 e-hat
 iberiji: ['xo@xoscript.com'] at: ['xo'],
-alyja: ( Sanaw täze ; ['xo2@xoscipt.com'] ),
+alyja: ( Sanaw täze ; ['xo2@xoscript.com'] ),
 tema: ['xoxo'],
 beden: (['
 <html>

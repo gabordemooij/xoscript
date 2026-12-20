@@ -1660,7 +1660,7 @@ x lknip rknip.
 Helaas werkt de vorige notatie niet correct. Het
 bericht **lknip** geeft het eerste element van de reeks terug, dat
 op zijn beurt de ontvanger wordt van het bericht **rknip**. Het
-bericht **rknip** wordt dus niet naar **x** gestuurd, maar naar 2. Een
+bericht **rknip** wordt dus niet naar **x** gestuurd, maar naar 1. Een
 mogelijke oplossing voor dit probleem is het maken van twee afzonderlijke
 zinnen, zoals: 
 
@@ -2193,7 +2193,7 @@ Om JSON te decoderen naar een xoscript-object:
 >> lst := ((JSON object: json) abc ? 1).
 ```
 
-JSON met meer dan 500 niveaus van nesting wordt als ongeldig geweigerd.
+JSON met meer dan 100 niveaus van nesting wordt als ongeldig geweigerd.
 
 Om een Lijst direct als json met de juiste headers uit te voeren:
 
@@ -2254,7 +2254,7 @@ Voorbeeld:
 
 ```
 >> versleuteld := Kluis versleutel: ['hello'] sleutel: ['world'].
->> ontsleuteld := Kluis versleutel: versleuteld sleutel: ['world'].
+>> ontsleuteld := Kluis ontsleutel: versleuteld sleutel: ['world'].
 ```
 
 ## Tokens
@@ -2297,7 +2297,7 @@ Er zijn verschillende encoders en decoders beschikbaar.
 De url-encoder bereidt een url voor op gebruik als link in HTML:
 
 ```
-Server url-coderen: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-coderen: ['a=6&b=1 2']).
 ```
 
 Om gebruikersinvoer veilig in je HTML te injecteren zonder risico op XSS-injecties,
@@ -2326,7 +2326,7 @@ Programma gebruik: ['mailtools.xo'].
 
 e-mailbericht
 afzender: ['xo@xoscript.com'] naam: ['xo'],
-aan: ( Reeks nieuw ; ['xo2@xoscipt.com'] ),
+aan: ( Reeks nieuw ; ['xo2@xoscript.com'] ),
 onderwerp: ['xoxo'],
 berichttekst: (['
 <html>

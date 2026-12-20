@@ -1658,7 +1658,7 @@ x tango-tuatahi tango-whakamutunga.
 Kia aroha mai, kāore te tuhinga o mua e mahi tika. Ka
 whakahokia e te karere **tango-tuatahi** te huānga tuatahi o te rārangi, ā,
 ka noho tērā hei kaiwhiwhi o te karere **tango-whakamutunga**. Nā reira, kāore te
-karere **tango-whakamutunga** e tukuna ki **x**, engari ki te 2. Ko tētahi
+karere **tango-whakamutunga** e tukuna ki **x**, engari ki te 1. Ko tētahi
 rongoā e taea ana mō tēnei raruraru ko te hanga i ngā rerenga motuhake e rua,
 pērā i: 
 
@@ -2191,7 +2191,7 @@ Hei wetewaehere i te JSON hei ahanoa xoscript:
 >> papak := ((JSON ahanoa: json) abc ? 1).
 ```
 
-Ka whakakāhoretia te JSON neke atu i te 500 ngā taumata kōhanga hei mea kore whaimana.
+Ka whakakāhoretia te JSON neke atu i te 100 ngā taumata kōhanga hei mea kore whaimana.
 
 Hei whakaputa tika i tētahi Papakupu hei json me ngā pane tika:
 
@@ -2252,7 +2252,7 @@ Tauira:
 
 ```
 >> kua-whakamunatia := Pākoro whakamuna: ['hello'] kī: ['world'].
->> kua-wetemunatia := Pākoro whakamuna: kua-whakamunatia kī: ['world'].
+>> kua-wetemunatia := Pākoro wetemuna: kua-whakamunatia kī: ['world'].
 ```
 
 ## Ngā Tohu
@@ -2295,7 +2295,7 @@ He maha ngā kaiwhakawaehere me ngā kaiwetewaehere e wātea ana.
 Ka whakarite te kaiwhakawaehere url i tētahi url hei whakamahi i te HTML hei hononga:
 
 ```
-Server url-whakawaehere: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-whakawaehere: ['a=6&b=1 2']).
 ```
 
 Hei weruweru haumaru i ngā urunga a te kaiwhakamahi ki tō HTML me te kore e tūraru ki ngā weruweru
@@ -2324,7 +2324,7 @@ Papatono whakamahi: ['mailtools.xo'].
 
 te-īmēra
 kaituku: ['xo@xoscript.com'] ingoa: ['xo'],
-ki: ( Rārangi hou ; ['xo2@xoscipt.com'] ),
+ki: ( Rārangi hou ; ['xo2@xoscript.com'] ),
 kaupapa: ['xoxo'],
 tinana: (['
 <html>

@@ -1661,7 +1661,7 @@ x scoate-primul scoate-ultimul.
 Din păcate, notația anterioară nu va funcționa corect.
 Mesajul **scoate-primul** returnează primul element al listei, care,
 la rândul său, va deveni destinatarul mesajului **scoate-ultimul**. Astfel,
-mesajul **scoate-ultimul** nu este trimis către **x**, ci către 2. O
+mesajul **scoate-ultimul** nu este trimis către **x**, ci către 1. O
 soluție posibilă la această problemă ar fi crearea a două propoziții
 separate, de exemplu: 
 
@@ -2194,7 +2194,7 @@ Pentru a decodifica JSON într-un obiect xoscript:
 >> dicț := ((JSON obiect: json) abc ? 1).
 ```
 
-JSON cu mai mult de 500 de niveluri de imbricare este respins ca invalid.
+JSON cu mai mult de 100 de niveluri de imbricare este respins ca invalid.
 
 Pentru a trimite direct un Dicționar ca json cu antetele corecte:
 
@@ -2255,7 +2255,7 @@ Exemplu:
 
 ```
 >> criptat := Seif criptează: ['hello'] cheie: ['world'].
->> decriptat := Seif criptează: criptat cheie: ['world'].
+>> decriptat := Seif decriptează: criptat cheie: ['world'].
 ```
 
 ## Jetoane
@@ -2298,7 +2298,7 @@ Sunt disponibile mai multe codificatoare și decodificatoare.
 Codificatorul url pregătește un url pentru a fi folosit în HTML ca legătură:
 
 ```
-Server url-codifică: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-codifică: ['a=6&b=1 2']).
 ```
 
 Pentru a injecta în siguranță datele introduse de utilizator în HTML fără a risca
@@ -2327,7 +2327,7 @@ Program folosește: ['mailtools.xo'].
 
 e-mail
 expeditor: ['xo@xoscript.com'] nume: ['xo'],
-către: ( Listă nou ; ['xo2@xoscipt.com'] ),
+către: ( Listă nou ; ['xo2@xoscript.com'] ),
 subiect: ['xoxo'],
 corp: (['
 <html>

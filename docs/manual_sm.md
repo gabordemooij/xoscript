@@ -1658,7 +1658,7 @@ x aveese-muamua aveese-mulimuli.
 O le mea e faanoanoa ai, o le tusitusiga muamua o le a le galue lelei. O le
 feʻau **aveese-muamua** e toe faafoi mai le elemene muamua o le lisi, lea,
 i le isi itu, o le a avea ma tagata e maua le feʻau **aveese-mulimuli**. O lea, o le
-feʻau **aveese-mulimuli** e le auina atu i le **x**, ae i le 2. O se
+feʻau **aveese-mulimuli** e le auina atu i le **x**, ae i le 1. O se
 fofo e mafai ona foia ai lenei faafitauli o le fausiaina lea o ni
 fuaiupu eseese se lua, e pei o le:
 
@@ -2191,7 +2191,7 @@ Ina ia tatala le JSON i se mea xoscript:
 >> lf := ((JSON mea: json) abc ? 1).
 ```
 
-O le JSON e sili atu i le 500 tulaga o le faaofiofi e teena o se mea le aoga.
+O le JSON e sili atu i le 100 tulaga o le faaofiofi e teena o se mea le aoga.
 
 Ina ia tuuina saʻo atu se Lomifefiloi o le json ma ulutala saʻo:
 
@@ -2252,7 +2252,7 @@ Faataitaiga:
 
 ```
 >> ua-natia := Pusa-malu natia: ['hello'] ki: ['world'].
->> ua-faaali := Pusa-malu natia: ua-natia ki: ['world'].
+>> ua-faaali := Pusa-malu faaali: ua-natia ki: ['world'].
 ```
 
 ## Tokens
@@ -2295,7 +2295,7 @@ E tele masini faailoga ma tatala faailoga o loo avanoa.
 O le masini faailoga url e saunia ai se url mo le faaaogaina i le HTML o se sootaga:
 
 ```
-Server url-faʻailoga-numera: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-faʻailoga-numera: ['a=6&b=1 2']).
 ```
 
 Ina ia tuu ma le saogalemu mea tusia e le tagata faaaoga i lau HTML e aunoa ma le lamatiaga o
@@ -2324,7 +2324,7 @@ Polokalama faʻaoga: ['mailtools.xo'].
 
 imeli-html
 tagata-auina: ['xo@xoscript.com'] igoa: ['xo'],
-ia-te: ( Lisi fou ; ['xo2@xoscipt.com'] ),
+ia-te: ( Lisi fou ; ['xo2@xoscript.com'] ),
 mataupu: ['xoxo'],
 tino: (['
 <html>

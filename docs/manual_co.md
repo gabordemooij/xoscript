@@ -1664,7 +1664,7 @@ x caccià-primu caccià-ultimu.
 Disgraziatamente, a nutazione precedente ùn funziunerà micca bè. U
 messaghju **caccià-primu** rende u primu elementu di a lista, chì,
 à so volta, diventerà u ricevitore di u messaghju **caccià-ultimu**. Cusì, u
-messaghju **caccià-ultimu** ùn hè micca mandatu à **x**, ma invece à 2. Una
+messaghju **caccià-ultimu** ùn hè micca mandatu à **x**, ma invece à 1. Una
 suluzione pussibule à stu prublema seria di creà duie frase
 separate, cum'è: 
 
@@ -2197,7 +2197,7 @@ Per decudificà JSON in un ughjettu xoscript:
 >> diz := ((JSON ughjettu: json) abc ? 1).
 ```
 
-U JSON cù più di 500 livelli d'annidamentu hè rifiutatu cum'è invalidu.
+U JSON cù più di 100 livelli d'annidamentu hè rifiutatu cum'è invalidu.
 
 Per mandà direttamente un Dizziunariu cum'è json cù l'intestature currette:
 
@@ -2258,7 +2258,7 @@ Esempiu:
 
 ```
 >> cifratu := Cascia-forte cifrà: ['hello'] chjave: ['world'].
->> decifratu := Cascia-forte cifrà: cifratu chjave: ['world'].
+>> decifratu := Cascia-forte decifrà: cifratu chjave: ['world'].
 ```
 
 ## Gettoni
@@ -2301,7 +2301,7 @@ Parechji cudificatori è decudificatori sò dispunibili.
 U cudificatore url prepara un url per l'usu in HTML cum'è ligame:
 
 ```
-Server url-cudificà: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-cudificà: ['a=6&b=1 2']).
 ```
 
 Per iniettà in modu sicuru l'entrata di l'utilizatore in u vostru HTML senza risicà
@@ -2330,7 +2330,7 @@ Prugramma aduprà: ['mailtools.xo'].
 
 e-mail
 mittente: ['xo@xoscript.com'] nome: ['xo'],
-destinatariu: ( Lista novu ; ['xo2@xoscipt.com'] ),
+destinatariu: ( Lista novu ; ['xo2@xoscript.com'] ),
 oggettu: ['xoxo'],
 corpu: (['
 <html>

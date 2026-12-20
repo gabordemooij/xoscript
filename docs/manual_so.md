@@ -1662,7 +1662,7 @@ x saar-kan-hore saar-kan-dambe.
 Nasiib darro, qoraalkii hore si sax ah uma shaqayn doono.
 Farriinta **saar-kan-hore** waxay soo celisaa curiyaha ugu horreeya ee liiska, kaas oo,
 dhankiisa, noqon doona qaataha farriinta **saar-kan-dambe**. Sidaas darteed,
-farriinta **saar-kan-dambe** looma diro **x**, balse waxaa loo diraa 2.
+farriinta **saar-kan-dambe** looma diro **x**, balse waxaa loo diraa 1.
 Xal suurtagal ah oo dhibaatadan loo heli karo waa in la abuuro laba
 jumladood oo kala gooni ah, sida: 
 
@@ -2195,7 +2195,7 @@ Si aad JSON ugu kala furto walax xoscript ah:
 >> qms := ((JSON walax: json) abc ? 1).
 ```
 
-JSON leh in ka badan 500 heer oo is-dhex-gal ah waa la diidaa iyadoo aan sax ahayn.
+JSON leh in ka badan 100 heer oo is-dhex-gal ah waa la diidaa iyadoo aan sax ahayn.
 
 Si aad Qaamuus si toos ah ugu soo saarto json ahaan iyadoo leh madaxyada saxda ah:
 
@@ -2256,7 +2256,7 @@ Tusaale:
 
 ```
 >> la-sir-geliyay := Khasnad sir-geli: ['hello'] fure: ['world'].
->> la-sir-furay := Khasnad sir-geli: la-sir-geliyay fure: ['world'].
+>> la-sir-furay := Khasnad sir-fur: la-sir-geliyay fure: ['world'].
 ```
 
 ## Token-yada
@@ -2299,7 +2299,7 @@ Koodeeyayaal iyo kala-furayaal dhowr ah ayaa la heli karaa.
 Koodeeyaha url-ku wuxuu u diyaariyaa url in loogu isticmaalo HTML xiriiriye ahaan:
 
 ```
-Server url-koodee: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-koodee: ['a=6&b=1 2']).
 ```
 
 Si aad si ammaan ah u geliso gelinta isticmaalaha HTML-kaaga adigoon khatar gelin
@@ -2328,7 +2328,7 @@ Barnaamij isticmaal: ['mailtools.xo'].
 
 iimaylka
 diraha: ['xo@xoscript.com'] magac: ['xo'],
-loo-diro: ( Liis cusub ; ['xo2@xoscipt.com'] ),
+loo-diro: ( Liis cusub ; ['xo2@xoscript.com'] ),
 mawduuc: ['xoxo'],
 jirka: (['
 <html>

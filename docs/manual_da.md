@@ -1661,7 +1661,7 @@ x tag-første tag-sidste.
 Desværre fungerer den foregående notation ikke korrekt.
 Beskeden **tag-første** returnerer listens første element, som
 til gengæld bliver modtager af beskeden **tag-sidste**. Beskeden
-**tag-sidste** sendes altså ikke til **x**, men i stedet til 2. En
+**tag-sidste** sendes altså ikke til **x**, men i stedet til 1. En
 mulig løsning på dette problem ville være at lave to separate
 sætninger, som f.eks.: 
 
@@ -2194,7 +2194,7 @@ Sådan afkoder du JSON til et xoscript-objekt:
 >> ordbogen := ((JSON objekt: json) abc ? 1).
 ```
 
-JSON med mere end 500 niveauers indlejring afvises som ugyldig.
+JSON med mere end 100 niveauers indlejring afvises som ugyldig.
 
 Sådan sender du en Ordbog direkte ud som json med de korrekte headere:
 
@@ -2255,7 +2255,7 @@ Eksempel:
 
 ```
 >> krypteret := Boks kryptér: ['hello'] nøgle: ['world'].
->> dekrypteret := Boks kryptér: krypteret nøgle: ['world'].
+>> dekrypteret := Boks dekryptér: krypteret nøgle: ['world'].
 ```
 
 ## Tokens
@@ -2298,7 +2298,7 @@ Der findes flere kodere og afkodere.
 URL-koderen klargør en url til brug i HTML som et link:
 
 ```
-Server url-kode: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kode: ['a=6&b=1 2']).
 ```
 
 For sikkert at indsætte brugerinput i din HTML uden at risikere XSS-injektioner
@@ -2327,7 +2327,7 @@ Program brug: ['mailtools.xo'].
 
 epost
 afsender: ['xo@xoscript.com'] navn: ['xo'],
-til: ( Liste ny ; ['xo2@xoscipt.com'] ),
+til: ( Liste ny ; ['xo2@xoscript.com'] ),
 emne: ['xoxo'],
 brødtekst: (['
 <html>

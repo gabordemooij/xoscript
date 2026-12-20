@@ -1663,7 +1663,7 @@ x jële-ci-ndorte jële-ci-gannaaw.
 Ndeysaan, bindin bi weesu du dox bu baax. Bataaxal
 **jële-ci-ndorte** dafay delloo lëf bu njëkk bu jokkalante bi, te moom
 itam dina nekk ki jot bataaxal **jële-ci-gannaaw**. Kon,
-bataaxal **jële-ci-gannaaw** duñu ko yónne ci **x**, waaye ci 2. Benn
+bataaxal **jële-ci-gannaaw** duñu ko yónne ci **x**, waaye ci 1. Benn
 pexe bu mën a faj jafe-jafe bii mooy sos ñaari
 kàddu yu wuute, ni: 
 
@@ -2196,7 +2196,7 @@ Ngir dindi kood JSON ci ab dencu xoscript:
 >> lstn := ((JSON denc: json) abc ? 1).
 ```
 
-JSON bu am lu ëpp 500 tolluwaayu dugal-dugal dañu koy bañ ni lu baaxul.
+JSON bu am lu ëpp 100 tolluwaayu dugal-dugal dañu koy bañ ni lu baaxul.
 
 Ngir génne ci saa si ab Listin ni json ak bopp yu jub yi:
 
@@ -2257,7 +2257,7 @@ Misaal:
 
 ```
 >> nëbbu := Wàqu-kaaraange nëbb: ['hello'] caabi: ['world'].
->> feeñu := Wàqu-kaaraange nëbb: nëbbu caabi: ['world'].
+>> feeñu := Wàqu-kaaraange feeñal: nëbbu caabi: ['world'].
 ```
 
 ## Token yi
@@ -2300,7 +2300,7 @@ Am na ay encoder ak decoder yu bari.
 Encoder url bi dafay waajal ab url ngir jëfandikoo ko ci HTML ni lien:
 
 ```
-Server url-koode: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-koode: ['a=6&b=1 2']).
 ```
 
 Ngir dugal ci anam bu wóor li jëfandikukat bi bind ci sa HTML te bañ ragalu song yu XSS
@@ -2329,7 +2329,7 @@ Prograam ay-jumtukaay: ['mailtools.xo'].
 
 e-mayil
 yónnekat: ['xo@xoscript.com'] tur: ['xo'],
-ci-jotkat: ( Jokkalante xees ; ['xo2@xoscipt.com'] ),
+ci-jotkat: ( Jokkalante xees ; ['xo2@xoscript.com'] ),
 tëralin: ['xoxo'],
 yaram: (['
 <html>

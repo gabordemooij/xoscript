@@ -1663,7 +1663,7 @@ x ya-yekem-derxe ya-dawî-derxe.
 Mixabin, nîşandana berê dê rast kar neke. Peyama
 **ya-yekem-derxe** hêmana yekem a lîsteyê vedigerîne, ku,
 bi dorê, dê bibe wergirê peyama **ya-dawî-derxe**. Ji ber vê yekê,
-peyama **ya-dawî-derxe** ji **x** re nayê şandin, lê li şûna wê ji 2 re. Çareseriyeke
+peyama **ya-dawî-derxe** ji **x** re nayê şandin, lê li şûna wê ji 1 re. Çareseriyeke
 mimkun ji bo vê pirsgirêkê dê çêkirina du hevokên
 cuda be, wek: 
 
@@ -2196,7 +2196,7 @@ Ji bo vekirina kodê ya JSON bo tişteke xoscript:
 >> frhg := ((JSON tişt: json) abc ? 1).
 ```
 
-JSON bi zêdetirî 500 astên hêlînkirinê wek nederbasdar tê redkirin.
+JSON bi zêdetirî 100 astên hêlînkirinê wek nederbasdar tê redkirin.
 
 Ji bo derxistina rasterast a Ferhengekê wek json bi sernivîsên rast:
 
@@ -2257,7 +2257,7 @@ Mînak:
 
 ```
 >> şîfrekirî := Qasa şîfre-bike: ['hello'] mifte: ['world'].
->> şîfre-vekirî := Qasa şîfre-bike: şîfrekirî mifte: ['world'].
+>> şîfre-vekirî := Qasa şîfreyê-veke: şîfrekirî mifte: ['world'].
 ```
 
 ## Token
@@ -2300,7 +2300,7 @@ Gelek kodker û kodvekir hene.
 Kodkerê url navnîşanekê amade dike ji bo bikaranînê di HTML de wek girêdan:
 
 ```
-Server url-kod-bike: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kod-bike: ['a=6&b=1 2']).
 ```
 
 Ji bo têxistina ewle ya têketina bikarhêner di HTML-a xwe de bêyî metirsiya
@@ -2329,7 +2329,7 @@ Bername bi-kar-bîne: ['mailtools.xo'].
 
 e-nameyek
 şandyar: ['xo@xoscript.com'] nav: ['xo'],
-ji-re: ( Lîste nû ; ['xo2@xoscipt.com'] ),
+ji-re: ( Lîste nû ; ['xo2@xoscript.com'] ),
 mijar: ['xoxo'],
 laş: (['
 <html>

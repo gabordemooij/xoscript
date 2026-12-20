@@ -1661,7 +1661,7 @@ x erstes-entnehmen letztes-entnehmen.
 Leider funktioniert die vorige Schreibweise nicht richtig. Die
 Nachricht **erstes-entnehmen** gibt das erste Element der Liste zurück, das
 wiederum zum Empfänger der Nachricht **letztes-entnehmen** wird. Die
-Nachricht **letztes-entnehmen** wird also nicht an **x** gesendet, sondern an 2. Eine
+Nachricht **letztes-entnehmen** wird also nicht an **x** gesendet, sondern an 1. Eine
 mögliche Lösung dieses Problems wäre, zwei getrennte
 Sätze zu bilden, etwa:
 
@@ -2194,7 +2194,7 @@ Um JSON in ein xoscript-Objekt zu dekodieren:
 >> wb := ((JSON objekt: json) abc ? 1).
 ```
 
-JSON mit mehr als 500 Verschachtelungsebenen wird als ungültig abgelehnt.
+JSON mit mehr als 100 Verschachtelungsebenen wird als ungültig abgelehnt.
 
 Um ein Wörterbuch direkt mit den richtigen Headern als JSON auszugeben:
 
@@ -2255,7 +2255,7 @@ Beispiel:
 
 ```
 >> verschlüsselt := Tresor verschlüsseln: ['hello'] schlüssel: ['world'].
->> entschlüsselt := Tresor verschlüsseln: verschlüsselt schlüssel: ['world'].
+>> entschlüsselt := Tresor entschlüsseln: verschlüsselt schlüssel: ['world'].
 ```
 
 ## Tokens
@@ -2298,7 +2298,7 @@ Es stehen mehrere Kodierer und Dekodierer zur Verfügung.
 Der URL-Kodierer bereitet eine URL für die Verwendung als Link in HTML vor:
 
 ```
-Server url-kodieren: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodieren: ['a=6&b=1 2']).
 ```
 
 Um Benutzereingaben sicher in Ihr HTML einzufügen, ohne XSS-Injections
@@ -2327,7 +2327,7 @@ Programm verwenden: ['mailtools.xo'].
 
 e-mail
 absender: ['xo@xoscript.com'] name: ['xo'],
-an: ( Liste neu ; ['xo2@xoscipt.com'] ),
+an: ( Liste neu ; ['xo2@xoscript.com'] ),
 betreff: ['xoxo'],
 textkörper: (['
 <html>

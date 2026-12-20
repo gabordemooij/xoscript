@@ -1660,7 +1660,7 @@ x võta-esimene võta-viimane.
 Kahjuks ei tööta eelmine kirjutusviis õigesti.
 Teade **võta-esimene** tagastab loendi esimese elemendi, mis
 omakorda saab teate **võta-viimane** vastuvõtjaks. Seega
-ei saadeta teadet **võta-viimane** muutujale **x**, vaid hoopis arvule 2.
+ei saadeta teadet **võta-viimane** muutujale **x**, vaid hoopis arvule 1.
 Üks võimalik lahendus sellele probleemile oleks luua kaks eraldi
 lauset, näiteks: 
 
@@ -2193,7 +2193,7 @@ JSON-i dekodeerimiseks xoscripti objektiks:
 >> snstk := ((JSON objekt: json) abc ? 1).
 ```
 
-JSON, millel on üle 500 pesastustaseme, lükatakse kehtetuna tagasi.
+JSON, millel on üle 100 pesastustaseme, lükatakse kehtetuna tagasi.
 
 Sõnastiku otse JSON-ina väljastamiseks õigete päistega:
 
@@ -2254,7 +2254,7 @@ Näide:
 
 ```
 >> krüptitud := Seif krüpti: ['hello'] võti: ['world'].
->> dekrüptitud := Seif krüpti: krüptitud võti: ['world'].
+>> dekrüptitud := Seif dekrüpti: krüptitud võti: ['world'].
 ```
 
 ## Tunnused
@@ -2297,7 +2297,7 @@ Saadaval on mitu kodeerijat ja dekodeerijat.
 URL-kodeerija valmistab URL-i ette kasutamiseks HTML-is lingina:
 
 ```
-Server url-kodeeri: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodeeri: ['a=6&b=1 2']).
 ```
 
 Kasutaja sisendi turvaliseks lisamiseks HTML-i ilma XSS-
@@ -2326,7 +2326,7 @@ Programm kasuta: ['mailtools.xo'].
 
 e-post
 saatja: ['xo@xoscript.com'] nimi: ['xo'],
-kellele: ( Loend uus ; ['xo2@xoscipt.com'] ),
+kellele: ( Loend uus ; ['xo2@xoscript.com'] ),
 teema: ['xoxo'],
 kirja-sisu: (['
 <html>

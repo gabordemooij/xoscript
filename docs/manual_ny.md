@@ -1662,7 +1662,7 @@ x tenga-choyamba tenga-chomaliza.
 Mwatsoka, kalembedwe kam'mbuyoku sikadzagwira ntchito molondola.
 Uthenga **tenga-choyamba** umabweza chinthu choyamba cha mndandanda, chomwe,
 nachonso, chidzakhala cholandira uthenga **tenga-chomaliza**. Choncho,
-uthenga **tenga-chomaliza** sutumizidwa ku **x**, koma ku 2. Njira
+uthenga **tenga-chomaliza** sutumizidwa ku **x**, koma ku 1. Njira
 yotheka yothetsera vutoli ingakhale kupanga ziganizo ziwiri
 zosiyana, monga: 
 
@@ -2195,7 +2195,7 @@ Kuti musinthe JSON kukhala chinthu cha xoscript:
 >> mtm := ((JSON chinthu: json) abc ? 1).
 ```
 
-JSON yokhala ndi magawo oposa 500 oikidwa mkati mwa ena imakanidwa ngati yosavomerezeka.
+JSON yokhala ndi magawo oposa 100 oikidwa mkati mwa ena imakanidwa ngati yosavomerezeka.
 
 Kuti mutulutse Mtanthauziramawu mwachindunji ngati json ndi mitu yolondola:
 
@@ -2256,7 +2256,7 @@ Chitsanzo:
 
 ```
 >> zobisika := Nkhokwe-yotetezedwa bisa: ['hello'] kiyi: ['world'].
->> zovumbulutsidwa := Nkhokwe-yotetezedwa bisa: zobisika kiyi: ['world'].
+>> zovumbulutsidwa := Nkhokwe-yotetezedwa vumbulutsa: zobisika kiyi: ['world'].
 ```
 
 ## Ma token
@@ -2299,7 +2299,7 @@ Ma encoder ndi ma decoder angapo alipo.
 Encoder ya url imakonza url kuti igwiritsidwe ntchito mu HTML ngati ulalo:
 
 ```
-Server url-ika-khodi: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-ika-khodi: ['a=6&b=1 2']).
 ```
 
 Kuti mulowetse motetezeka zolowa za wogwiritsa ntchito mu HTML yanu popanda chiopsezo cha
@@ -2328,7 +2328,7 @@ Pulogalamu gwiritsa-chida: ['mailtools.xo'].
 
 kalata-ya-html
 wotumiza: ['xo@xoscript.com'] dzina: ['xo'],
-kwa: ( Mndandanda chatsopano ; ['xo2@xoscipt.com'] ),
+kwa: ( Mndandanda chatsopano ; ['xo2@xoscript.com'] ),
 nkhani: ['xoxo'],
 thupi: (['
 <html>

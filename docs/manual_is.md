@@ -1661,7 +1661,7 @@ x taka-fyrsta taka-síðasta.
 Því miður virkar fyrri rithátturinn ekki rétt.
 Skilaboðin **taka-fyrsta** skila fyrsta staki listans, sem
 aftur verður viðtakandi skilaboðanna **taka-síðasta**. Skilaboðin
-**taka-síðasta** eru því ekki send til **x**, heldur til 2.
+**taka-síðasta** eru því ekki send til **x**, heldur til 1.
 Möguleg lausn á þessum vanda væri að búa til tvær aðskildar
 setningar, eins og: 
 
@@ -2194,7 +2194,7 @@ Til að afkóða JSON í xoscript-hlut:
 >> obók := ((JSON hlutur: json) abc ? 1).
 ```
 
-JSON með meira en 500 stigum hreiðrunar er hafnað sem ógildu.
+JSON með meira en 100 stigum hreiðrunar er hafnað sem ógildu.
 
 Til að skrifa Orðabók beint út sem json með réttum hausum:
 
@@ -2255,7 +2255,7 @@ Dæmi:
 
 ```
 >> dulkóðað := Hvelfing dulkóða: ['hello'] lykill: ['world'].
->> afkóðað := Hvelfing dulkóða: dulkóðað lykill: ['world'].
+>> afkóðað := Hvelfing afkóða-dulmál: dulkóðað lykill: ['world'].
 ```
 
 ## Tókar
@@ -2298,7 +2298,7 @@ Nokkrir kóðarar og afkóðarar eru í boði.
 URL-kóðarinn undirbýr vefslóð til notkunar í HTML sem tengil:
 
 ```
-Server url-kóða: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kóða: ['a=6&b=1 2']).
 ```
 
 Til að spýta inntaki notanda á öruggan hátt inn í HTML-kóðann þinn án hættu á XSS-
@@ -2327,7 +2327,7 @@ Forrit nota: ['mailtools.xo'].
 
 tölvu-póstur
 sendandi: ['xo@xoscript.com'] nafn: ['xo'],
-til: ( Listi nýtt ; ['xo2@xoscipt.com'] ),
+til: ( Listi nýtt ; ['xo2@xoscript.com'] ),
 efni: ['xoxo'],
 meginmál: (['
 <html>

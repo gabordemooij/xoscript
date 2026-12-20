@@ -1663,7 +1663,7 @@ x ɗauki-na-farko ɗauki-na-ƙarshe.
 Abin takaici, rubutun da ya gabata ba zai yi aiki daidai ba. Saƙon
 **ɗauki-na-farko** yana mayar da abu na farko na jerin, wanda,
 shi kuma, zai zama mai karɓar saƙon **ɗauki-na-ƙarshe**. Don haka,
-ba a aika saƙon **ɗauki-na-ƙarshe** zuwa **x** ba, amma maimakon haka zuwa 2. Wata
+ba a aika saƙon **ɗauki-na-ƙarshe** zuwa **x** ba, amma maimakon haka zuwa 1. Wata
 mafita mai yiwuwa ga wannan matsala ita ce ƙirƙirar jumloli biyu
 daban, kamar: 
 
@@ -2196,7 +2196,7 @@ Don warware JSON zuwa abin xoscript:
 >> ƙms := ((JSON abu: bayanan-json) abc ? 1).
 ```
 
-Ana ƙin JSON mai matakan shigar da juna fiye da 500 a matsayin mara inganci.
+Ana ƙin JSON mai matakan shigar da juna fiye da 100 a matsayin mara inganci.
 
 Don fitar da Ƙamus kai tsaye a matsayin json tare da headers daidai:
 
@@ -2257,7 +2257,7 @@ Misali:
 
 ```
 >> ɓoyayye := Asusu ɓoye: ['hello'] maɓalli: ['world'].
->> buɗaɗɗe := Asusu ɓoye: ɓoyayye maɓalli: ['world'].
+>> buɗaɗɗe := Asusu buɗe-ɓoye: ɓoyayye maɓalli: ['world'].
 ```
 
 ## Tokens
@@ -2300,7 +2300,7 @@ Akwai masu ɓoye lamba da masu warware lamba da yawa.
 Mai ɓoye lambar url yana shirya url don amfani a HTML a matsayin haɗi:
 
 ```
-Server url-ɓoye-lamba: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-ɓoye-lamba: ['a=6&b=1 2']).
 ```
 
 Don saka shigarwar mai amfani cikin HTML ɗinku cikin aminci ba tare da haɗarin hare-haren
@@ -2329,7 +2329,7 @@ Shiri yi-amfani: ['mailtools.xo'].
 
 saƙon-imel
 mai-aikawa: ['xo@xoscript.com'] suna: ['xo'],
-zuwa: ( Jeri sabo ; ['xo2@xoscipt.com'] ),
+zuwa: ( Jeri sabo ; ['xo2@xoscript.com'] ),
 batu: ['xoxo'],
 jiki: (['
 <html>

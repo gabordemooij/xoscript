@@ -1663,7 +1663,7 @@ x thoir-ciad thoir-deireannach.
 Gu mì-fhortanach, chan obraich an dòigh sgrìobhaidh roimhe gu ceart. Tillidh an
 teachdaireachd **thoir-ciad** a' chiad eileamaid den liosta, agus
 bidh i an uair sin na neach-faighinn aig an teachdaireachd **thoir-deireannach**. Mar sin, chan eil an
-teachdaireachd **thoir-deireannach** air a cur gu **x**, ach gu 2 an àite sin. Dh'fhaodadh
+teachdaireachd **thoir-deireannach** air a cur gu **x**, ach gu 1 an àite sin. Dh'fhaodadh
 fuasgladh comasach air an duilgheadas seo a bhith dà sheantans fa leth a chruthachadh,
 mar: 
 
@@ -2196,7 +2196,7 @@ Gus JSON a dhì-chòdachadh gu oibseact xoscript:
 >> facl := ((JSON oibseact: json) abc ? 1).
 ```
 
-Thèid JSON le barrachd air 500 ìre neadachaidh a dhiùltadh mar mhì-dhligheach.
+Thèid JSON le barrachd air 100 ìre neadachaidh a dhiùltadh mar mhì-dhligheach.
 
 Gus Faclair a chur a-mach gu dìreach mar json leis na bannan-cinn ceart:
 
@@ -2257,7 +2257,7 @@ Eisimpleir:
 
 ```
 >> crioptaichte := Tasgaidh crioptaich: ['hello'] iuchair: ['world'].
->> dì-chrioptaichte := Tasgaidh crioptaich: crioptaichte iuchair: ['world'].
+>> dì-chrioptaichte := Tasgaidh dì-chrioptaich: crioptaichte iuchair: ['world'].
 ```
 
 ## Tòcanan
@@ -2300,7 +2300,7 @@ Tha grunn chòdairean agus dhì-chòdairean rim faighinn.
 Ullaichidh an còdair url url airson a chleachdadh ann an HTML mar cheangal:
 
 ```
-Server url-còdaich: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-còdaich: ['a=6&b=1 2']).
 ```
 
 Gus ion-chur cleachdaiche a stealladh gu sàbhailte dhan HTML agad gun chunnart bho
@@ -2329,7 +2329,7 @@ Prògram cleachd: ['mailtools.xo'].
 
 post-d-html
 neach-cuiridh: ['xo@xoscript.com'] ainm: ['xo'],
-gu: ( Liosta ùr ; ['xo2@xoscipt.com'] ),
+gu: ( Liosta ùr ; ['xo2@xoscript.com'] ),
 cuspair: ['xoxo'],
 bodhaig: (['
 <html>

@@ -1661,7 +1661,7 @@ x tynnu-cyntaf tynnu-olaf.
 Yn anffodus, ni fydd y nodiant blaenorol yn gweithio'n gywir. Mae'r
 neges **tynnu-cyntaf** yn dychwelyd elfen gyntaf y rhestr, a fydd,
 yn ei thro, yn dod yn dderbynnydd y neges **tynnu-olaf**. Felly nid at **x** yr anfonir y
-neges **tynnu-olaf**, ond at 2. Un
+neges **tynnu-olaf**, ond at 1. Un
 ateb posibl i'r broblem hon fyddai creu dwy
 frawddeg ar wahân, megis: 
 
@@ -2194,7 +2194,7 @@ I ddatgodio JSON i wrthrych xoscript:
 >> geirlyfr := ((JSON gwrthrych: json) abc ? 1).
 ```
 
-Caiff JSON gyda mwy na 500 lefel o nythu ei wrthod fel un annilys.
+Caiff JSON gyda mwy na 100 lefel o nythu ei wrthod fel un annilys.
 
 I allbynnu Geiriadur yn uniongyrchol fel json gyda'r penawdau cywir:
 
@@ -2255,7 +2255,7 @@ Enghraifft:
 
 ```
 >> wedi-amgryptio := Cromgell amgryptio: ['hello'] allwedd: ['world'].
->> wedi-dadgryptio := Cromgell amgryptio: wedi-amgryptio allwedd: ['world'].
+>> wedi-dadgryptio := Cromgell dadgryptio: wedi-amgryptio allwedd: ['world'].
 ```
 
 ## Tocynnau
@@ -2298,7 +2298,7 @@ Mae sawl amgodiwr a datgodiwr ar gael.
 Mae'r amgodiwr url yn paratoi url i'w ddefnyddio mewn HTML fel dolen:
 
 ```
-Server url-amgodio: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-amgodio: ['a=6&b=1 2']).
 ```
 
 I chwistrellu mewnbwn defnyddiwr yn ddiogel i'ch HTML heb beryglu chwistrelliadau
@@ -2327,7 +2327,7 @@ Rhaglen defnyddio: ['mailtools.xo'].
 
 yr-e-bost
 anfonwr: ['xo@xoscript.com'] enw: ['xo'],
-at: ( Rhestr newydd ; ['xo2@xoscipt.com'] ),
+at: ( Rhestr newydd ; ['xo2@xoscript.com'] ),
 pwnc: ['xoxo'],
 corff: (['
 <html>

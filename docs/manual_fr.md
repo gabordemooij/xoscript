@@ -1661,7 +1661,7 @@ x retirer-premier retirer-dernier.
 Malheureusement, la notation précédente ne fonctionne pas correctement. Le
 message **retirer-premier** renvoie le premier élément de la liste, qui
 devient à son tour le destinataire du message **retirer-dernier**. Le
-message **retirer-dernier** n'est donc pas envoyé à **x**, mais à 2. Une
+message **retirer-dernier** n'est donc pas envoyé à **x**, mais à 1. Une
 solution possible à ce problème serait d'écrire deux phrases
 séparées, comme : 
 
@@ -2194,7 +2194,7 @@ Pour décoder du JSON en objet xoscript :
 >> dico := ((JSON objet: json) abc ? 1).
 ```
 
-Un JSON comportant plus de 500 niveaux d'imbrication est rejeté comme invalide.
+Un JSON comportant plus de 100 niveaux d'imbrication est rejeté comme invalide.
 
 Pour envoyer directement un Dictionnaire en json avec les bons en-têtes :
 
@@ -2255,7 +2255,7 @@ Exemple :
 
 ```
 >> chiffré := Coffre chiffrer: ['hello'] clé: ['world'].
->> déchiffré := Coffre chiffrer: chiffré clé: ['world'].
+>> déchiffré := Coffre déchiffrer: chiffré clé: ['world'].
 ```
 
 ## Jetons
@@ -2298,7 +2298,7 @@ Plusieurs encodeurs et décodeurs sont disponibles.
 L'encodeur d'url prépare une url pour l'utiliser comme lien en HTML :
 
 ```
-Server url-encoder: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-encoder: ['a=6&b=1 2']).
 ```
 
 Pour injecter en toute sécurité une saisie utilisateur dans votre HTML sans risquer
@@ -2327,7 +2327,7 @@ Programme utiliser: ['mailtools.xo'].
 
 courriel-html
 expéditeur: ['xo@xoscript.com'] nom: ['xo'],
-destinataire: ( Liste nouveau ; ['xo2@xoscipt.com'] ),
+destinataire: ( Liste nouveau ; ['xo2@xoscript.com'] ),
 sujet: ['xoxo'],
 corps: (['
 <html>

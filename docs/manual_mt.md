@@ -1664,7 +1664,7 @@ x neħħi-ewwel neħħi-aħħar.
 Sfortunatament, in-notazzjoni preċedenti mhux se taħdem korrettament. Il-
 messaġġ **neħħi-ewwel** jirritorna l-ewwel element tal-lista, li,
 min-naħa tiegħu, isir ir-riċevitur tal-messaġġ **neħħi-aħħar**. Għalhekk, il-
-messaġġ **neħħi-aħħar** ma jintbagħatx lil **x**, iżda minflok lil 2. Soluzzjoni
+messaġġ **neħħi-aħħar** ma jintbagħatx lil **x**, iżda minflok lil 1. Soluzzjoni
 possibbli għal din il-problema tkun li toħloq żewġ sentenzi
 separati, bħal: 
 
@@ -2197,7 +2197,7 @@ Biex tiddekodifika JSON f'oġġett xoscript:
 >> diz := ((JSON oġġett: json) abc ? 1).
 ```
 
-JSON b'aktar minn 500 livell ta' nesting jiġi rrifjutat bħala invalidu.
+JSON b'aktar minn 100 livell ta' nesting jiġi rrifjutat bħala invalidu.
 
 Biex toħroġ direttament Dizzjunarju bħala json bl-intestaturi korretti:
 
@@ -2258,7 +2258,7 @@ Eżempju:
 
 ```
 >> kriptat := Kaxxaforti ikkripta: ['hello'] ċavetta: ['world'].
->> dekriptat := Kaxxaforti ikkripta: kriptat ċavetta: ['world'].
+>> dekriptat := Kaxxaforti iddekripta: kriptat ċavetta: ['world'].
 ```
 
 ## Tokens
@@ -2301,7 +2301,7 @@ Diversi encoders u decoders huma disponibbli.
 L-encoder tal-url jipprepara url għall-użu f'HTML bħala link:
 
 ```
-Server url-ikkodifika: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-ikkodifika: ['a=6&b=1 2']).
 ```
 
 Biex tinjetta l-input tal-utent b'mod sigur fl-HTML tiegħek mingħajr ir-riskju ta'
@@ -2330,7 +2330,7 @@ Programm uża: ['mailtools.xo'].
 
 e-mail
 mittent: ['xo@xoscript.com'] isem: ['xo'],
-lil: ( Lista ġdid ; ['xo2@xoscipt.com'] ),
+lil: ( Lista ġdid ; ['xo2@xoscript.com'] ),
 suġġett: ['xoxo'],
 korp: (['
 <html>

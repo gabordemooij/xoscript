@@ -1664,7 +1664,7 @@ x gba-akọkọ gba-igbehin.
 Ó ṣeni láàánú pé ìkọsílẹ̀ tí ó ṣáájú kò ní ṣiṣẹ́ dáadáa. Ìfiránṣẹ́
 **gba-akọkọ** ń dá èròjà àkọ́kọ́ àkójọ náà padà, èyí tí,
 ní tirẹ̀, yóò di olùgbà ìfiránṣẹ́ **gba-igbehin**. Nítorí náà,
-a kò fi ìfiránṣẹ́ **gba-igbehin** ránṣẹ́ sí **x**, bí kò ṣe sí 2. Ojútùú
+a kò fi ìfiránṣẹ́ **gba-igbehin** ránṣẹ́ sí **x**, bí kò ṣe sí 1. Ojútùú
 kan tí ó ṣeé ṣe fún ìṣòro yìí ni láti ṣẹ̀dá gbólóhùn méjì ọ̀tọ̀ọ̀tọ̀,
 bí:
 
@@ -2197,7 +2197,7 @@ Láti tú JSON sí nǹkan xoscript kan (decode):
 >> atumọ := ((JSON nkan: json) abc ? 1).
 ```
 
-JSON tí ó ní ju ìpele ìtẹ́-sínú-ara-wọn 500 lọ ni a kọ̀ gẹ́gẹ́ bí èyí tí kò tọ́.
+JSON tí ó ní ju ìpele ìtẹ́-sínú-ara-wọn 100 lọ ni a kọ̀ gẹ́gẹ́ bí èyí tí kò tọ́.
 
 Láti gbé Atumọ-ede kan jáde tààrà gẹ́gẹ́ bí json pẹ̀lú àwọn akọle tí ó tọ́:
 
@@ -2258,7 +2258,7 @@ Server plugin wá pẹ̀lú ìpàrokò tí a gbé ka XChaCha20 àti Argon2.
 
 ```
 >> ti-a-paroko := Apoti-aabo paroko: ['hello'] kọkọrọ: ['world'].
->> ti-a-tu-paroko := Apoti-aabo paroko: ti-a-paroko kọkọrọ: ['world'].
+>> ti-a-tu-paroko := Apoti-aabo tu-paroko: ti-a-paroko kọkọrọ: ['world'].
 ```
 
 ## Àwọn Token
@@ -2301,7 +2301,7 @@ fmt mulo: (ìbéèrè-http get: ['amount']) nọmba.
 Olùkọ-koodu url ń pèsè url kan sílẹ̀ fún lílò nínú HTML gẹ́gẹ́ bí ìjápọ̀ (link):
 
 ```
-Server url-ṣe-koodu: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-ṣe-koodu: ['a=6&b=1 2']).
 ```
 
 Láti fi ohun tí olùmúlò tẹ̀ sínú HTML rẹ lọ́nà ààbò láìsí ewu ìkọlù
@@ -2330,7 +2330,7 @@ Eto lo: ['mailtools.xo'].
 
 e-imeeli
 olùfiránṣẹ́: ['xo@xoscript.com'] orukọ: ['xo'],
-sí: ( Akojọ tuntun ; ['xo2@xoscipt.com'] ),
+sí: ( Akojọ tuntun ; ['xo2@xoscript.com'] ),
 kókó-ọ̀rọ̀: ['xoxo'],
 ara: (['
 <html>

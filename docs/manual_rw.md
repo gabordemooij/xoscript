@@ -1662,7 +1662,7 @@ x kuramo-icya-mbere kuramo-icya-nyuma.
 Ikibabaje ni uko imyandikire ibanziriza iyi idakora neza.
 Ubutumwa **kuramo-icya-mbere** busubiza ikintu cya mbere cy'urutonde, na cyo
 kigahinduka uwakira ubutumwa **kuramo-icya-nyuma**. Bityo,
-ubutumwa **kuramo-icya-nyuma** ntibwoherezwa kuri **x**, ahubwo bwoherezwa kuri 2.
+ubutumwa **kuramo-icya-nyuma** ntibwoherezwa kuri **x**, ahubwo bwoherezwa kuri 1.
 Igisubizo gishoboka kuri iki kibazo cyaba ukwandika interuro ebyiri
 zitandukanye, nk'uku: 
 
@@ -2195,7 +2195,7 @@ Kugira ngo uhindure JSON ikaba ikintu cya xoscript:
 >> inkor := ((JSON ikintu: umwandiko-json) abc ? 1).
 ```
 
-JSON ifite inzego zirenga 500 ziri imbere mu zindi yangwa nk'itemewe.
+JSON ifite inzego zirenga 100 ziri imbere mu zindi yangwa nk'itemewe.
 
 Kugira ngo usohore Inkoranyamagambo mu buryo butaziguye nka json ifite imitwe ikwiye:
 
@@ -2256,7 +2256,7 @@ Urugero:
 
 ```
 >> byahishwe := Isanduku-yumutekano hisha: ['hello'] urufunguzo: ['world'].
->> byahishuwe := Isanduku-yumutekano hisha: byahishwe urufunguzo: ['world'].
+>> byahishuwe := Isanduku-yumutekano hishura: byahishwe urufunguzo: ['world'].
 ```
 
 ## Tokens
@@ -2299,7 +2299,7 @@ Hari ibishyira kode n'ibikuramo kode byinshi bihari.
 Igishyira kode cya url gitegura url kugira ngo ikoreshwe muri HTML nk'ihuza:
 
 ```
-Server url-shyira-kode: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-shyira-kode: ['a=6&b=1 2']).
 ```
 
 Kugira ngo winjize mu buryo butekanye ibyinjijwe n'ukoresha muri HTML yawe udateje ibyago bya XSS
@@ -2328,7 +2328,7 @@ Gahunda koresha: ['mailtools.xo'].
 
 imeyili-yanjye
 uwohereje: ['xo@xoscript.com'] izina: ['xo'],
-kuri: ( Urutonde gishya ; ['xo2@xoscipt.com'] ),
+kuri: ( Urutonde gishya ; ['xo2@xoscript.com'] ),
 insanganyamatsiko: ['xoxo'],
 umubiri: (['
 <html>

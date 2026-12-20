@@ -1664,7 +1664,7 @@ x cokot-kahiji cokot-pamungkas.
 Hanjakal, notasi saméméhna moal jalan kalawan bener. 
 Pesen **cokot-kahiji** mulangkeun unsur kahiji tina daptar, anu
 saterusna bakal jadi panarima pesen **cokot-pamungkas**. Ku kituna,
-pesen **cokot-pamungkas** lain dikirim ka **x**, tapi ka 2. 
+pesen **cokot-pamungkas** lain dikirim ka **x**, tapi ka 1. 
 Solusi anu mungkin pikeun masalah ieu nyaéta nyieun dua kalimah
 anu misah, saperti: 
 
@@ -2197,7 +2197,7 @@ Pikeun ngadékode JSON jadi obyék xoscript:
 >> kms := ((JSON obyek: data-json) abc ? 1).
 ```
 
-JSON kalawan leuwih ti 500 tingkat nesting ditolak salaku teu valid.
+JSON kalawan leuwih ti 100 tingkat nesting ditolak salaku teu valid.
 
 Pikeun langsung ngaluarkeun Kamus salaku json kalawan lulugu anu bener:
 
@@ -2258,7 +2258,7 @@ Conto:
 
 ```
 >> dienkripsi := Brankas énkripsi: ['hello'] konci: ['world'].
->> didekripsi := Brankas énkripsi: dienkripsi konci: ['world'].
+>> didekripsi := Brankas dékripsi: dienkripsi konci: ['world'].
 ```
 
 ## Token
@@ -2301,7 +2301,7 @@ Sababaraha encoder jeung decoder sadia.
 Encoder url nyiapkeun url pikeun dipaké dina HTML salaku tautan:
 
 ```
-Server url-énkode: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-énkode: ['a=6&b=1 2']).
 ```
 
 Pikeun nyuntikkeun asupan pamaké kana HTML anjeun sacara aman tanpa résiko
@@ -2330,7 +2330,7 @@ Program paké: ['mailtools.xo'].
 
 surat-é
 pangirim: ['xo@xoscript.com'] ngaran: ['xo'],
-ka: ( Daptar anyar ; ['xo2@xoscipt.com'] ),
+ka: ( Daptar anyar ; ['xo2@xoscript.com'] ),
 jejer: ['xoxo'],
 awak: (['
 <html>

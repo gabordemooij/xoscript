@@ -1661,7 +1661,7 @@ x išimti-pirmą išimti-paskutinį.
 Deja, ankstesnis užrašas neveiks tinkamai.
 Žinutė **išimti-pirmą** grąžina pirmą sąrašo elementą, kuris
 savo ruožtu taps žinutės **išimti-paskutinį** gavėju. Taigi
-žinutė **išimti-paskutinį** siunčiama ne **x**, o 2.
+žinutė **išimti-paskutinį** siunčiama ne **x**, o 1.
 Galimas šios problemos sprendimas būtų sukurti du atskirus
 sakinius, pavyzdžiui: 
 
@@ -2194,7 +2194,7 @@ Norėdami dekoduoti JSON į xoscript objektą:
 >> žod := ((JSON objektas: json) abc ? 1).
 ```
 
-JSON, turintis daugiau nei 500 įdėties lygių, atmetamas kaip netinkamas.
+JSON, turintis daugiau nei 100 įdėties lygių, atmetamas kaip netinkamas.
 
 Norėdami tiesiogiai išvesti Žodynas kaip json su tinkamomis antraštėmis:
 
@@ -2255,7 +2255,7 @@ Pavyzdys:
 
 ```
 >> užšifruota := Seifas šifruoti: ['hello'] raktas: ['world'].
->> iššifruota := Seifas šifruoti: užšifruota raktas: ['world'].
+>> iššifruota := Seifas iššifruoti: užšifruota raktas: ['world'].
 ```
 
 ## Žetonai
@@ -2298,7 +2298,7 @@ Yra keli koduotuvai ir dekoduotuvai.
 URL koduotuvas paruošia URL naudoti HTML kaip nuorodą:
 
 ```
-Server url-koduoti: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-koduoti: ['a=6&b=1 2']).
 ```
 
 Norėdami saugiai įterpti naudotojo įvestį į savo HTML, nerizikuodami XSS
@@ -2327,7 +2327,7 @@ Programa naudoti: ['mailtools.xo'].
 
 elektroninis-laiškas
 siuntėjas: ['xo@xoscript.com'] pavadinimas: ['xo'],
-kam: ( Sąrašas naujas ; ['xo2@xoscipt.com'] ),
+kam: ( Sąrašas naujas ; ['xo2@xoscript.com'] ),
 tema: ['xoxo'],
 laiško-tekstas: (['
 <html>

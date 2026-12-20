@@ -1661,7 +1661,7 @@ x quitar-primeiro quitar-último.
 Por desgraza, a notación anterior non funcionará correctamente. A
 mensaxe **quitar-primeiro** devolve o primeiro elemento da lista, que,
 á súa vez, se converterá no receptor da mensaxe **quitar-último**. Así, a
-mensaxe **quitar-último** non se envía a **x**, senón a 2. Unha
+mensaxe **quitar-último** non se envía a **x**, senón a 1. Unha
 posible solución a este problema sería crear dúas
 sentenzas separadas, como: 
 
@@ -2193,7 +2193,7 @@ Para descodificar JSON nun obxecto xoscript:
 >> dic := ((JSON obxecto: json) abc ? 1).
 ```
 
-O JSON con máis de 500 niveis de aniñamento rexéitase por non válido.
+O JSON con máis de 100 niveis de aniñamento rexéitase por non válido.
 
 Para emitir directamente un Dicionario como json coas cabeceiras correctas:
 
@@ -2254,7 +2254,7 @@ Exemplo:
 
 ```
 >> cifrado := Caixa-forte cifrar: ['hello'] chave: ['world'].
->> descifrado := Caixa-forte cifrar: cifrado chave: ['world'].
+>> descifrado := Caixa-forte descifrar: cifrado chave: ['world'].
 ```
 
 ## Tokens
@@ -2297,7 +2297,7 @@ Hai dispoñibles varios codificadores e descodificadores.
 O codificador de url prepara un url para usalo en HTML como ligazón:
 
 ```
-Server url-codificar: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-codificar: ['a=6&b=1 2']).
 ```
 
 Para inxectar con seguridade a entrada do usuario no teu HTML sen arriscarte a
@@ -2326,7 +2326,7 @@ Programa usar: ['mailtools.xo'].
 
 correo-e
 remitente: ['xo@xoscript.com'] nome: ['xo'],
-destinatario: ( Lista novo ; ['xo2@xoscipt.com'] ),
+destinatario: ( Lista novo ; ['xo2@xoscript.com'] ),
 asunto: ['xoxo'],
 corpo: (['
 <html>

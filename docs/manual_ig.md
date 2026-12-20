@@ -1664,7 +1664,7 @@ x wepụ-nke-mbụ wepụ-nke-ikpeazụ.
 O di nwute na ụzọ ide gara aga agaghị arụ ọrụ nke ọma.
 Ozi **wepụ-nke-mbụ** na-alaghachi mmewere mbụ nke ndepụta ahụ, nke
 n'aka nke ya ga-abụ onye na-anata ozi **wepụ-nke-ikpeazụ**. Ya mere,
-a naghị eziga ozi **wepụ-nke-ikpeazụ** nye **x**, kama nye 2.
+a naghị eziga ozi **wepụ-nke-ikpeazụ** nye **x**, kama nye 1.
 Ngwọta nwere ike ime maka nsogbu a bụ imepụta ahịrịokwu
 abụọ dị iche, dịka: 
 
@@ -2197,7 +2197,7 @@ Iji tụgharịa JSON ka ọ bụrụ ihe xoscript:
 >> ako := ((JSON ihe: json) abc ? 1).
 ```
 
-A na-ajụ JSON nwere ihe karịrị ọkwa 500 nke ntinye n'ime ibe dịka nke na-ezighị ezi.
+A na-ajụ JSON nwere ihe karịrị ọkwa 100 nke ntinye n'ime ibe dịka nke na-ezighị ezi.
 
 Iji wepụta Akwụkwọ-okwu ozugbo dịka json ya na isi ziri ezi:
 
@@ -2258,7 +2258,7 @@ Server plugin na-abịa ya na encryption dabere na XChaCha20 na Argon2.
 
 ```
 >> ezoro-ezo := Igbe-nchekwa zoo: ['hello'] igodo: ['world'].
->> akpughere := Igbe-nchekwa zoo: ezoro-ezo igodo: ['world'].
+>> akpughere := Igbe-nchekwa kpughee: ezoro-ezo igodo: ['world'].
 ```
 
 ## Tokens
@@ -2301,7 +2301,7 @@ E nwere ọtụtụ encoders na decoders.
 url encoder na-akwadebe url maka iji ya na HTML dịka njikọ:
 
 ```
-Server url-tinye-koodu: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-tinye-koodu: ['a=6&b=1 2']).
 ```
 
 Iji gbanye ntinye onye ọrụ n'ime HTML gị n'ụzọ nchekwa n'atụghị egwu mwakpo XSS
@@ -2330,7 +2330,7 @@ Mmemme jiri: ['mailtools.xo'].
 
 ozi-email
 onye-ziri: ['xo@xoscript.com'] aha: ['xo'],
-nye: ( Ndepụta ohuru ; ['xo2@xoscipt.com'] ),
+nye: ( Ndepụta ohuru ; ['xo2@xoscript.com'] ),
 isiokwu: ['xoxo'],
 ahụ: (['
 <html>

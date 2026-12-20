@@ -1664,7 +1664,7 @@ x thatha-eyokuqala thatha-eyokugqibela.
 Ngelishwa, le ndlela yokubhala idlulileyo ayiyi kusebenza ngokuchanekileyo. 
 Umyalezo **thatha-eyokuqala** ubuyisa into yokuqala yoluhlu, ethi,
 nayo, ibe ngumamkeli womyalezo **thatha-eyokugqibela**. Ngoko ke,
-umyalezo **thatha-eyokugqibela** awuthunyelwa ku-**x**, kodwa ku-2. 
+umyalezo **thatha-eyokugqibela** awuthunyelwa ku-**x**, kodwa ku-1. 
 Isisombululo esinokwenzeka sale ngxaki ibiya kuba kukwenza
 izivakalisi ezimbini ezahlukileyo, ezinje: 
 
@@ -2197,7 +2197,7 @@ Ukukhupha i-JSON ibe yinto ye-xoscript:
 >> isichazi := ((JSON into: json) abc ? 1).
 ```
 
-I-JSON enamanqanaba angaphezu kwama-500 okufakelana iyaliwa njengengasebenziyo.
+I-JSON enamanqanaba angaphezu kwama-100 okufakelana iyaliwa njengengasebenziyo.
 
 Ukukhupha ngqo Isichazimagama njenge-json ngezihloko ezichanekileyo:
 
@@ -2258,7 +2258,7 @@ Umzekelo:
 
 ```
 >> efihliweyo := Isisefu fihla: ['hello'] isitshixo: ['world'].
->> etyhiliweyo := Isisefu fihla: efihliweyo isitshixo: ['world'].
+>> etyhiliweyo := Isisefu tyhila: efihliweyo isitshixo: ['world'].
 ```
 
 ## Iithokheni
@@ -2301,7 +2301,7 @@ Zininzi ii-encoders nee-decoders ezikhoyo.
 I-url encoder ilungiselela i-url ukuze isetyenziswe kwi-HTML njengekhonkco:
 
 ```
-Server url-faka-ikhowudi: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-faka-ikhowudi: ['a=6&b=1 2']).
 ```
 
 Ukufaka ngokukhuselekileyo igalelo lomsebenzisi kwi-HTML yakho ngaphandle komngcipheko wohlaselo
@@ -2330,7 +2330,7 @@ Inkqubo sebenzisa: ['mailtools.xo'].
 
 i-imeyile-yam
 umthumeli: ['xo@xoscript.com'] igama: ['xo'],
-ku: ( Uluhlu entsha ; ['xo2@xoscipt.com'] ),
+ku: ( Uluhlu entsha ; ['xo2@xoscript.com'] ),
 umbandela: ['xoxo'],
 umzimba: (['
 <html>

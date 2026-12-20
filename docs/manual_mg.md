@@ -1659,7 +1659,7 @@ x alao-ny-voalohany alao-ny-farany.
 Indrisy, tsy handeha tsara ilay fomba fanoratra teo aloha. Ny
 hafatra **alao-ny-voalohany** dia mamerina ny singa voalohany ao amin'ny lisitra, izay
 kosa ho lasa mpandray ny hafatra **alao-ny-farany**. Noho izany, ny
-hafatra **alao-ny-farany** dia tsy alefa any amin'ny **x**, fa any amin'ny 2. Vahaolana
+hafatra **alao-ny-farany** dia tsy alefa any amin'ny **x**, fa any amin'ny 1. Vahaolana
 mety amin'ity olana ity ny mamorona fehezanteny roa
 misaraka, toy ny:
 
@@ -2192,7 +2192,7 @@ Mba hamadihana JSON ho zavatra xoscript:
 >> rkt := ((JSON zavatra: json) abc ? 1).
 ```
 
-Lavina ho tsy manan-kery ny JSON misy ambaratonga mifamatotra mihoatra ny 500.
+Lavina ho tsy manan-kery ny JSON misy ambaratonga mifamatotra mihoatra ny 100.
 
 Mba hamoahana mivantana Rakibolana ho json miaraka amin'ireo headers marina:
 
@@ -2253,7 +2253,7 @@ Ohatra:
 
 ```
 >> voafono := Vata-fiarovana afeno: ['hello'] fanalahidy: ['world'].
->> voavaha := Vata-fiarovana afeno: voafono fanalahidy: ['world'].
+>> voavaha := Vata-fiarovana avoahy: voafono fanalahidy: ['world'].
 ```
 
 ## Tokens
@@ -2296,7 +2296,7 @@ Misy encoders sy decoders maromaro.
 Ny url encoder dia manomana url hampiasaina ao amin'ny HTML ho rohy:
 
 ```
-Server url-asio-kaody: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-asio-kaody: ['a=6&b=1 2']).
 ```
 
 Mba hampidirana am-pilaminana ny fampidiran'ny mpampiasa ao amin'ny HTML-nao tsy misy loza
@@ -2325,7 +2325,7 @@ Fandaharana ampiasao: ['mailtools.xo'].
 
 imailaka
 mpandefa: ['xo@xoscript.com'] anarana: ['xo'],
-ho-an-i: ( Lisitra vaovao ; ['xo2@xoscipt.com'] ),
+ho-an-i: ( Lisitra vaovao ; ['xo2@xoscript.com'] ),
 lohahevitra: ['xoxo'],
 vatana: (['
 <html>

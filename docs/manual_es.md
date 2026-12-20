@@ -1661,7 +1661,7 @@ x cortar-primero cortar-último.
 Por desgracia, la notación anterior no funcionará correctamente. El
 mensaje **cortar-primero** devuelve el primer elemento de la lista, que,
 a su vez, se convertirá en el receptor del mensaje **cortar-último**. Así, el
-mensaje **cortar-último** no se envía a **x**, sino a 2. Una
+mensaje **cortar-último** no se envía a **x**, sino a 1. Una
 posible solución a este problema sería escribir dos frases
 separadas, como: 
 
@@ -2194,7 +2194,7 @@ Para decodificar JSON en un objeto xoscript:
 >> dicc := ((JSON objeto: json) abc ? 1).
 ```
 
-Un JSON con más de 500 niveles de anidamiento se rechaza por no válido.
+Un JSON con más de 100 niveles de anidamiento se rechaza por no válido.
 
 Para enviar directamente un Diccionario como json con las cabeceras correctas:
 
@@ -2255,7 +2255,7 @@ Ejemplo:
 
 ```
 >> cifrado := Contenedor-seguro cifrar: ['hello'] clave: ['world'].
->> descifrado := Contenedor-seguro cifrar: cifrado clave: ['world'].
+>> descifrado := Contenedor-seguro descifrar: cifrado clave: ['world'].
 ```
 
 ## Tokens
@@ -2298,7 +2298,7 @@ Hay varios codificadores y decodificadores disponibles.
 El codificador de url prepara una url para usarla en HTML como enlace:
 
 ```
-Server codificar-url: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server codificar-url: ['a=6&b=1 2']).
 ```
 
 Para inyectar de forma segura la entrada del usuario en tu HTML sin arriesgarte a
@@ -2327,7 +2327,7 @@ Programa utilizar: ['mailtools.xo'].
 
 correo-e
 remitente: ['xo@xoscript.com'] nombre: ['xo'],
-destinatario: ( Lista crear ; ['xo2@xoscipt.com'] ),
+destinatario: ( Lista crear ; ['xo2@xoscript.com'] ),
 asunto: ['xoxo'],
 cuerpo: (['
 <html>

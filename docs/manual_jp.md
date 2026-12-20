@@ -1442,7 +1442,7 @@ append の代わりに、`;` を使ってリストに要素を追加すること
 x shift pop.
 ```
 
-残念ながら、上記の記法は正しく動作しません。メッセージ **shift** はリストの最初の要素を返し、その要素が次のメッセージ **pop** のレシーバになります。つまり、メッセージ **pop** は **x** に送られるのではなく、2 に送られてしまいます。この問題を解決する方法の1つは、次のように2つの独立した文に分けることです：
+残念ながら、上記の記法は正しく動作しません。メッセージ **shift** はリストの最初の要素を返し、その要素が次のメッセージ **pop** のレシーバになります。つまり、メッセージ **pop** は **x** に送られるのではなく、1 に送られてしまいます。この問題を解決する方法の1つは、次のように2つの独立した文に分けることです：
 
 ```
 x shift.
@@ -1900,7 +1900,7 @@ server プラグインには、XChaCha20 および Argon2 ベースの暗号化�
 例：
 ```
 >> encrypted := Vault encrypt: ['hello'] key: ['world'].
->> decrypted := Vault encrypt: encrypted key: ['world'].
+>> decrypted := Vault decrypt: encrypted key: ['world'].
 ```
 
 ## Tokens
@@ -1926,7 +1926,7 @@ fmt apply: 56. # gives 000056
 複数のエンコーダーとデコーダーが利用できます。
 url エンコーダーは、URL を HTML のリンクとして使用できる形式に変換します：
 ```
-Server url-encode: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-encode: ['a=6&b=1 2']).
 ```
 
 XSS インジェクションのリスクを避けながらユーザー入力を安全に HTML に埋め込むには、必ず次を使用してください：
@@ -1950,7 +1950,7 @@ Program use: ['mailtools.xo'].
 
 e-mail
 from: ['xo@xoscript.com'] name: ['xo'],
-to: ( List new ; ['xo2@xoscipt.com'] ),
+to: ( List new ; ['xo2@xoscript.com'] ),
 subject: ['xoxo'],
 body: (['
 <html>

@@ -1661,7 +1661,7 @@ x ambil-pertama ambil-terakhir.
 Sayangnya, notasi sebelumnya tidak akan berfungsi dengan benar.
 Pesan **ambil-pertama** mengembalikan elemen pertama daftar, yang
 pada gilirannya akan menjadi penerima pesan **ambil-terakhir**. Jadi,
-pesan **ambil-terakhir** tidak dikirim ke **x**, melainkan ke 2.
+pesan **ambil-terakhir** tidak dikirim ke **x**, melainkan ke 1.
 Solusi yang mungkin untuk masalah ini adalah membuat dua kalimat
 terpisah, seperti: 
 
@@ -2194,7 +2194,7 @@ Untuk mendekode JSON menjadi objek xoscript:
 >> kms := ((JSON objek: data-json) abc ? 1).
 ```
 
-JSON dengan lebih dari 500 tingkat penumpukan ditolak sebagai tidak valid.
+JSON dengan lebih dari 100 tingkat penumpukan ditolak sebagai tidak valid.
 
 Untuk langsung mengeluarkan Kamus sebagai json dengan tajuk yang benar:
 
@@ -2255,7 +2255,7 @@ Contoh:
 
 ```
 >> terenkripsi := Brankas enkripsi: ['hello'] kunci: ['world'].
->> terdekripsi := Brankas enkripsi: terenkripsi kunci: ['world'].
+>> terdekripsi := Brankas dekripsi: terenkripsi kunci: ['world'].
 ```
 
 ## Token
@@ -2298,7 +2298,7 @@ Tersedia beberapa enkoder dan dekoder.
 Enkoder url menyiapkan url untuk digunakan dalam HTML sebagai tautan:
 
 ```
-Server url-enkode: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-enkode: ['a=6&b=1 2']).
 ```
 
 Untuk menyuntikkan masukan pengguna ke dalam HTML Anda dengan aman tanpa risiko
@@ -2327,7 +2327,7 @@ Program gunakan: ['mailtools.xo'].
 
 surat-el
 pengirim: ['xo@xoscript.com'] nama: ['xo'],
-kepada: ( Daftar baru ; ['xo2@xoscipt.com'] ),
+kepada: ( Daftar baru ; ['xo2@xoscript.com'] ),
 subjek: ['xoxo'],
 badan: (['
 <html>

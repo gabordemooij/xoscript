@@ -1661,7 +1661,7 @@ x treu-primer treu-últim.
 Malauradament, la notació anterior no funcionarà correctament. El
 missatge **treu-primer** retorna el primer element de la llista, que,
 al seu torn, esdevindrà el receptor del missatge **treu-últim**. Així, el
-missatge **treu-últim** no s'envia a **x**, sinó a 2. Una
+missatge **treu-últim** no s'envia a **x**, sinó a 1. Una
 possible solució a aquest problema seria crear dues frases
 separades, com ara: 
 
@@ -2194,7 +2194,7 @@ Per descodificar JSON en un objecte xoscript:
 >> dicc := ((JSON objecte: json) abc ? 1).
 ```
 
-El JSON amb més de 500 nivells de niuament es rebutja com a no vàlid.
+El JSON amb més de 100 nivells de niuament es rebutja com a no vàlid.
 
 Per emetre directament un Diccionari com a json amb les capçaleres correctes:
 
@@ -2255,7 +2255,7 @@ Exemple:
 
 ```
 >> xifrat := Caixa-forta xifra: ['hello'] clau: ['world'].
->> desxifrat := Caixa-forta xifra: xifrat clau: ['world'].
+>> desxifrat := Caixa-forta desxifra: xifrat clau: ['world'].
 ```
 
 ## Tokens
@@ -2298,7 +2298,7 @@ Hi ha diversos codificadors i descodificadors disponibles.
 El codificador d'URL prepara un URL per utilitzar-lo en HTML com a enllaç:
 
 ```
-Server url-codifica: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-codifica: ['a=6&b=1 2']).
 ```
 
 Per injectar de manera segura l'entrada de l'usuari a l'HTML sense arriscar-vos a injeccions
@@ -2327,7 +2327,7 @@ Programa utilitza: ['mailtools.xo'].
 
 correu-e
 remitent: ['xo@xoscript.com'] nom: ['xo'],
-destinatari: ( Llista nou ; ['xo2@xoscipt.com'] ),
+destinatari: ( Llista nou ; ['xo2@xoscript.com'] ),
 assumpte: ['xoxo'],
 cos-missatge: (['
 <html>

@@ -1661,7 +1661,7 @@ x lấy-đầu lấy-cuối.
 Đáng tiếc là cách viết trên sẽ không hoạt động đúng. Thông
 điệp **lấy-đầu** trả về phần tử đầu tiên của danh sách, và phần tử này
 đến lượt mình sẽ trở thành đối tượng nhận thông điệp **lấy-cuối**. Vì vậy,
-thông điệp **lấy-cuối** không được gửi đến **x**, mà đến 2. Một
+thông điệp **lấy-cuối** không được gửi đến **x**, mà đến 1. Một
 giải pháp khả dĩ cho vấn đề này là tạo hai câu
 riêng biệt, chẳng hạn như: 
 
@@ -2194,7 +2194,7 @@ nhiều vấn đề bảo mật khác.
 >> tđ := ((JSON đối-tượng: chuỗi-json) abc ? 1).
 ```
 
-JSON có hơn 500 cấp lồng nhau sẽ bị từ chối vì không hợp lệ.
+JSON có hơn 100 cấp lồng nhau sẽ bị từ chối vì không hợp lệ.
 
 Để xuất trực tiếp một Từ-điển dưới dạng json với các tiêu đề đúng:
 
@@ -2255,7 +2255,7 @@ Ví dụ:
 
 ```
 >> đã-mã-hóa := Két mã-hóa: ['hello'] khóa: ['world'].
->> đã-giải-mã := Két mã-hóa: đã-mã-hóa khóa: ['world'].
+>> đã-giải-mã := Két giải-mã: đã-mã-hóa khóa: ['world'].
 ```
 
 ## Mã thông báo
@@ -2298,7 +2298,7 @@ Có sẵn một số bộ mã hóa và giải mã.
 Bộ mã hóa url chuẩn bị một url để dùng trong HTML làm liên kết:
 
 ```
-Server url-mã-hóa: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-mã-hóa: ['a=6&b=1 2']).
 ```
 
 Để chèn dữ liệu người dùng nhập vào HTML một cách an toàn mà không có nguy cơ bị tấn công
@@ -2327,7 +2327,7 @@ Chương-trình dùng: ['mailtools.xo'].
 
 lá-thư
 người-gửi: ['xo@xoscript.com'] tên: ['xo'],
-đến: ( Danh-sách mới ; ['xo2@xoscipt.com'] ),
+đến: ( Danh-sách mới ; ['xo2@xoscript.com'] ),
 chủ-đề: ['xoxo'],
 thân-thư: (['
 <html>

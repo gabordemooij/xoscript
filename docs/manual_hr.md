@@ -1661,7 +1661,7 @@ x izvadi-prvi izvadi-zadnji.
 Nažalost, prethodni zapis neće ispravno funkcionirati.
 Poruka **izvadi-prvi** vraća prvi element popisa, koji
 će pak postati primatelj poruke **izvadi-zadnji**. Dakle,
-poruka **izvadi-zadnji** ne šalje se objektu **x**, nego broju 2.
+poruka **izvadi-zadnji** ne šalje se objektu **x**, nego broju 1.
 Moguće rješenje ovog problema bilo bi stvaranje dviju zasebnih
 rečenica, poput: 
 
@@ -2194,7 +2194,7 @@ Za dekodiranje JSON-a u xoscript objekt:
 >> rječ := ((JSON objekt: json) abc ? 1).
 ```
 
-JSON s više od 500 razina ugniježđivanja odbacuje se kao nevaljan.
+JSON s više od 100 razina ugniježđivanja odbacuje se kao nevaljan.
 
 Za izravni ispis Rječnika kao json s ispravnim zaglavljima:
 
@@ -2255,7 +2255,7 @@ Primjer:
 
 ```
 >> šifrirano := Sef šifriraj: ['hello'] ključ: ['world'].
->> dešifrirano := Sef šifriraj: šifrirano ključ: ['world'].
+>> dešifrirano := Sef dešifriraj: šifrirano ključ: ['world'].
 ```
 
 ## Tokeni
@@ -2298,7 +2298,7 @@ Dostupno je nekoliko kodera i dekodera.
 Koder url priprema url za korištenje u HTML-u kao poveznicu:
 
 ```
-Server url-kodiraj: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodiraj: ['a=6&b=1 2']).
 ```
 
 Da biste korisnički unos sigurno ubacili u svoj HTML bez rizika od XSS
@@ -2327,7 +2327,7 @@ Program koristi: ['mailtools.xo'].
 
 e-pošta
 pošiljatelj: ['xo@xoscript.com'] naziv: ['xo'],
-prima: ( Popis novi ; ['xo2@xoscipt.com'] ),
+prima: ( Popis novi ; ['xo2@xoscript.com'] ),
 predmet: ['xoxo'],
 tijelo: (['
 <html>

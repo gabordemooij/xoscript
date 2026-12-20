@@ -1661,7 +1661,7 @@ x ta-første ta-siste.
 Dessverre fungerer ikke den forrige notasjonen riktig.
 Beskjeden **ta-første** returnerer det første elementet i listen, som
 i sin tur blir mottakeren av beskjeden **ta-siste**. Beskjeden
-**ta-siste** sendes altså ikke til **x**, men i stedet til 2. En
+**ta-siste** sendes altså ikke til **x**, men i stedet til 1. En
 mulig løsning på dette problemet er å lage to separate
 setninger, slik som: 
 
@@ -2194,7 +2194,7 @@ Slik dekoder du JSON til et xoscript-objekt:
 >> ordboka := ((JSON objekt: json) abc ? 1).
 ```
 
-JSON med mer enn 500 nivåer av nøsting avvises som ugyldig.
+JSON med mer enn 100 nivåer av nøsting avvises som ugyldig.
 
 Slik sender du en Ordbok direkte ut som json med riktige hoder:
 
@@ -2255,7 +2255,7 @@ Eksempel:
 
 ```
 >> kryptert := Hvelv krypter: ['hello'] nøkkel: ['world'].
->> dekryptert := Hvelv krypter: kryptert nøkkel: ['world'].
+>> dekryptert := Hvelv dekrypter: kryptert nøkkel: ['world'].
 ```
 
 ## Tokener
@@ -2298,7 +2298,7 @@ Flere kodere og dekodere er tilgjengelige.
 URL-koderen gjør en url klar til bruk i HTML som en lenke:
 
 ```
-Server url-kode: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kode: ['a=6&b=1 2']).
 ```
 
 For å injisere brukerinndata trygt i HTML-koden din uten å risikere
@@ -2327,7 +2327,7 @@ Program benytt: ['mailtools.xo'].
 
 epost
 avsender: ['xo@xoscript.com'] navn: ['xo'],
-til: ( Liste ny ; ['xo2@xoscipt.com'] ),
+til: ( Liste ny ; ['xo2@xoscript.com'] ),
 emne: ['xoxo'],
 meldingstekst: (['
 <html>

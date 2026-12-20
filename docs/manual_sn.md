@@ -1665,7 +1665,7 @@ x tora-chekutanga tora-chekupedzisira.
 Zvinosuwisa, manyorerwo apfuura haazoshandi zvakanaka. 
 Meseji **tora-chekutanga** inodzosa chinhu chekutanga cherondedzero, icho,
 zvakare, chichava mugamuchiri wemeseji **tora-chekupedzisira**. Saka,
-meseji **tora-chekupedzisira** haitumirwi ku**x**, asi ku2. 
+meseji **tora-chekupedzisira** haitumirwi ku**x**, asi ku1. 
 Mhinduro ingangoita kudambudziko iri ingave yekugadzira mitsara miviri
 yakasiyana, senge: 
 
@@ -2198,7 +2198,7 @@ Kushandura JSON kuita chinhu chexoscript:
 >> dmz := ((JSON chinhu: json) abc ? 1).
 ```
 
-JSON ine mazinga anopfuura 500 ekupinzana inorambwa seisina kukodzera.
+JSON ine mazinga anopfuura 100 ekupinzana inorambwa seisina kukodzera.
 
 Kubudisa Duramazwi zvakananga sejson nemaheaders akarurama:
 
@@ -2259,7 +2259,7 @@ Muenzaniso:
 
 ```
 >> zvakavigwa := Dura-rakachengeteka viga: ['hello'] kiyi: ['world'].
->> zvakavhurwa := Dura-rakachengeteka viga: zvakavigwa kiyi: ['world'].
+>> zvakavhurwa := Dura-rakachengeteka vhura-chakavigwa: zvakavigwa kiyi: ['world'].
 ```
 
 ## Matoken
@@ -2302,7 +2302,7 @@ Maencoder nemadecoder akati wandei aripo.
 Encoder yeurl inogadzirira url kuti ishandiswe muHTML selink:
 
 ```
-Server url-isa-kodhi: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-isa-kodhi: ['a=6&b=1 2']).
 ```
 
 Kupinza zvakapinzwa nemushandisi muHTML yako zvakachengeteka pasina njodzi ye
@@ -2331,7 +2331,7 @@ Chirongwa shandisa-chishandiso: ['mailtools.xo'].
 
 tsamba-yemagetsi
 mutumiri: ['xo@xoscript.com'] zita: ['xo'],
-ku: ( Rondedzero nyowani ; ['xo2@xoscipt.com'] ),
+ku: ( Rondedzero nyowani ; ['xo2@xoscript.com'] ),
 musoro-wenyaya: ['xoxo'],
 muviri: (['
 <html>

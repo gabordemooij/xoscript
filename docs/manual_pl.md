@@ -1661,7 +1661,7 @@ x zdejmij-pierwszy zdejmij-ostatni.
 Niestety poprzedni zapis nie zadziała poprawnie.
 Wiadomość **zdejmij-pierwszy** zwraca pierwszy element listy, który
 z kolei staje się odbiorcą wiadomości **zdejmij-ostatni**. Zatem
-wiadomość **zdejmij-ostatni** nie jest wysyłana do **x**, lecz do 2.
+wiadomość **zdejmij-ostatni** nie jest wysyłana do **x**, lecz do 1.
 Możliwym rozwiązaniem tego problemu byłoby utworzenie dwóch osobnych
 zdań, na przykład: 
 
@@ -2194,7 +2194,7 @@ Aby zdekodować JSON do obiektu xoscript:
 >> słow := ((JSON obiekt: json) abc ? 1).
 ```
 
-JSON z więcej niż 500 poziomami zagnieżdżenia jest odrzucany jako niepoprawny.
+JSON z więcej niż 100 poziomami zagnieżdżenia jest odrzucany jako niepoprawny.
 
 Aby bezpośrednio wypisać Słownik jako json z poprawnymi nagłówkami:
 
@@ -2255,7 +2255,7 @@ Przykład:
 
 ```
 >> zaszyfrowane := Sejf szyfruj: ['hello'] klucz: ['world'].
->> odszyfrowane := Sejf szyfruj: zaszyfrowane klucz: ['world'].
+>> odszyfrowane := Sejf odszyfruj: zaszyfrowane klucz: ['world'].
 ```
 
 ## Tokeny
@@ -2298,7 +2298,7 @@ Dostępnych jest kilka koderów i dekoderów.
 Koder url przygotowuje adres url do użycia w HTML jako łącze:
 
 ```
-Server url-koduj: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-koduj: ['a=6&b=1 2']).
 ```
 
 Aby bezpiecznie wstawiać dane wprowadzone przez użytkownika do HTML bez ryzyka
@@ -2327,7 +2327,7 @@ Program użyj: ['mailtools.xo'].
 
 wiadomość-email
 nadawca: ['xo@xoscript.com'] nazwa: ['xo'],
-adresat: ( Lista nowy ; ['xo2@xoscipt.com'] ),
+adresat: ( Lista nowy ; ['xo2@xoscript.com'] ),
 temat: ['xoxo'],
 treść-wiadomości: (['
 <html>

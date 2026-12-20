@@ -1661,7 +1661,7 @@ x birincini-götür sonuncunu-götür.
 Təəssüf ki, əvvəlki yazılış düzgün işləməyəcək.
 **birincini-götür** mesajı siyahının birinci elementini qaytarır və bu element
 öz növbəsində **sonuncunu-götür** mesajının qəbuledicisi olacaq. Yəni
-**sonuncunu-götür** mesajı **x**-ə deyil, 2-yə göndərilir. Bu
+**sonuncunu-götür** mesajı **x**-ə deyil, 1-yə göndərilir. Bu
 problemin mümkün həlli iki ayrı cümlə yaratmaq olardı,
 məsələn: 
 
@@ -2194,7 +2194,7 @@ JSON-u xoscript obyektinə dekodlaşdırmaq üçün:
 >> dict := ((JSON obyekt: json) abc ? 1).
 ```
 
-500 səviyyədən çox iç-içəliyi olan JSON yanlış kimi rədd edilir.
+100 səviyyədən çox iç-içəliyi olan JSON yanlış kimi rədd edilir.
 
 Lüğəti düzgün başlıqlarla birbaşa json kimi çıxarmaq üçün:
 
@@ -2255,7 +2255,7 @@ Nümunə:
 
 ```
 >> şifrəli := Seyf şifrələ: ['hello'] açar: ['world'].
->> deşifrəEdilmiş := Seyf şifrələ: şifrəli açar: ['world'].
+>> deşifrəEdilmiş := Seyf şifrəni-aç: şifrəli açar: ['world'].
 ```
 
 ## Tokenlər
@@ -2298,7 +2298,7 @@ Bir neçə kodlayıcı və dekodlayıcı mövcuddur.
 url kodlayıcısı url-i HTML-də keçid kimi istifadə üçün hazırlayır:
 
 ```
-Server url-kodla: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodla: ['a=6&b=1 2']).
 ```
 
 İstifadəçi girişini XSS inyeksiyaları riski olmadan HTML-inizə
@@ -2327,7 +2327,7 @@ Proqram istifadə-et: ['mailtools.xo'].
 
 e-məktub
 göndərən: ['xo@xoscript.com'] ad: ['xo'],
-alana: ( Siyahı yeni ; ['xo2@xoscipt.com'] ),
+alana: ( Siyahı yeni ; ['xo2@xoscript.com'] ),
 mövzu: ['xoxo'],
 gövdə: (['
 <html>

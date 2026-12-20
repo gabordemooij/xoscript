@@ -1664,7 +1664,7 @@ x ntsha-ea-pele ntsha-ea-ho-qetela.
 Ka bomalimabe, mokhoa o fetileng oa ho ngola o ke ke oa sebetsa hantle.
 Molaetsa **ntsha-ea-pele** o khutlisa karolo ea pele ea lethathamo, eo,
 le eona, e tla ba moamoheli oa molaetsa **ntsha-ea-ho-qetela**. Kahoo,
-molaetsa **ntsha-ea-ho-qetela** ha o romeloe ho **x**, empa ho 2. Tharollo
+molaetsa **ntsha-ea-ho-qetela** ha o romeloe ho **x**, empa ho 1. Tharollo
 e ka khonehang bothateng bona e ka ba ho etsa lipolelo tse peli tse arohaneng,
 tse kang: 
 
@@ -2197,7 +2197,7 @@ Ho fetola JSON hore e be ntho ea xoscript:
 >> pkt := ((JSON ntho: json) abc ? 1).
 ```
 
-JSON e nang le maemo a fetang 500 a ho kenngoa ka har'a e 'ngoe e hanoa e le e fosahetseng.
+JSON e nang le maemo a fetang 100 a ho kenngoa ka har'a e 'ngoe e hanoa e le e fosahetseng.
 
 Ho ntša Bukantswe ka kotloloho e le json ka lihlooho tse nepahetseng:
 
@@ -2258,7 +2258,7 @@ Mohlala:
 
 ```
 >> patiloeng := Polokelo-e-sireletsehileng pata: ['hello'] senotlolo: ['world'].
->> senotsoeng := Polokelo-e-sireletsehileng pata: patiloeng senotlolo: ['world'].
+>> senotsoeng := Polokelo-e-sireletsehileng senola: patiloeng senotlolo: ['world'].
 ```
 
 ## Li-token
@@ -2301,7 +2301,7 @@ Ho na le li-encoder le li-decoder tse 'maloa.
 Url encoder e lokisa url bakeng sa ts'ebeliso ho HTML e le sehokelo:
 
 ```
-Server url-kenya-khoutu: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kenya-khoutu: ['a=6&b=1 2']).
 ```
 
 Ho kenya seo mosebelisi a se kentseng ho HTML ea hao ka mokhoa o sireletsehileng ntle le kotsi ea
@@ -2330,7 +2330,7 @@ Lenaneo sebelisa: ['mailtools.xo'].
 
 lengolo-tsoibila
 moromeli: ['xo@xoscript.com'] lebitso: ['xo'],
-ho: ( Lethathamo ncha ; ['xo2@xoscipt.com'] ),
+ho: ( Lethathamo ncha ; ['xo2@xoscript.com'] ),
 sehlooho: ['xoxo'],
 mmele: (['
 <html>

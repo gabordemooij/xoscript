@@ -1650,7 +1650,7 @@ x ilkini-al sonuncuyu-al.
 Ne yazık ki önceki gösterim doğru çalışmaz.
 **ilkini-al** iletisi listenin ilk öğesini döndürür; bu öğe de
 **sonuncuyu-al** iletisinin alıcısı olur. Yani
-**sonuncuyu-al** iletisi **x**'e değil 2'ye gönderilir.
+**sonuncuyu-al** iletisi **x**'e değil 1'ye gönderilir.
 Bu soruna olası bir çözüm, iki ayrı cümle oluşturmak
 olabilir, örneğin:
 
@@ -2179,7 +2179,7 @@ JSON'u bir xoscript nesnesine çözmek için:
 >> dict := ((JSON nesne: json) abc ? 1).
 ```
 
-500'den fazla iç içe geçme düzeyine sahip JSON geçersiz olarak reddedilir.
+100'den fazla iç içe geçme düzeyine sahip JSON geçersiz olarak reddedilir.
 
 Bir Sözlüğü doğru başlıklarla doğrudan json olarak çıktılamak için:
 
@@ -2240,7 +2240,7 @@ Sunucu eklentisi XChaCha20 ve Argon2 tabanlı şifreleme ile birlikte gelir.
 
 ```
 >> şifreli := Kasa şifrele: ['hello'] anahtar: ['world'].
->> çözülmüş := Kasa şifrele: şifreli anahtar: ['world'].
+>> çözülmüş := Kasa şifre-çöz: şifreli anahtar: ['world'].
 ```
 
 ## Jetonlar
@@ -2283,7 +2283,7 @@ fmt uygula: (istek get: ['amount']) sayı.
 url kodlayıcı, bir url'yi HTML'de bağlantı olarak kullanılmak üzere hazırlar:
 
 ```
-Server url-kodla: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodla: ['a=6&b=1 2']).
 ```
 
 Kullanıcı girdisini XSS enjeksiyonu riskine girmeden HTML'nize
@@ -2312,7 +2312,7 @@ Program kullan: ['mailtools.xo'].
 
 e-posta
 gönderen: ['xo@xoscript.com'] ad: ['xo'],
-alıcı: ( Liste yeni ; ['xo2@xoscipt.com'] ),
+alıcı: ( Liste yeni ; ['xo2@xoscript.com'] ),
 konu: ['xoxo'],
 gövde: (['
 <html>

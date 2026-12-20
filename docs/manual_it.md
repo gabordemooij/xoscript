@@ -1661,7 +1661,7 @@ x tagsin tagdes.
 Purtroppo la notazione precedente non funziona correttamente. Il
 messaggio **tagsin** restituisce il primo elemento della lista, che
 a sua volta diventa il destinatario del messaggio **tagdes**. Quindi il
-messaggio **tagdes** non viene inviato a **x**, ma a 2. Una
+messaggio **tagdes** non viene inviato a **x**, ma a 1. Una
 possibile soluzione a questo problema sarebbe scrivere due frasi
 separate, come: 
 
@@ -2194,7 +2194,7 @@ Per decodificare JSON in un oggetto xoscript:
 >> diz := ((JSON oggetto: json) abc ? 1).
 ```
 
-Il JSON con più di 500 livelli di annidamento viene rifiutato come non valido.
+Il JSON con più di 100 livelli di annidamento viene rifiutato come non valido.
 
 Per emettere direttamente un Elenco come json con le intestazioni corrette:
 
@@ -2255,7 +2255,7 @@ Esempio:
 
 ```
 >> cifrato := Caveau critta: ['hello'] chiave: ['world'].
->> decifrato := Caveau critta: cifrato chiave: ['world'].
+>> decifrato := Caveau decritta: cifrato chiave: ['world'].
 ```
 
 ## Token
@@ -2298,7 +2298,7 @@ Sono disponibili diversi codificatori e decodificatori.
 Il codificatore url prepara un url per l'uso in HTML come collegamento:
 
 ```
-Server url-codifica: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-codifica: ['a=6&b=1 2']).
 ```
 
 Per inserire in sicurezza l'input dell'utente nel vostro HTML senza rischiare
@@ -2327,7 +2327,7 @@ Programma uso: ['mailtools.xo'].
 
 e-mail
 mittente: ['xo@xoscript.com'] nome: ['xo'],
-destinatario: ( Serie nuovo ; ['xo2@xoscipt.com'] ),
+destinatario: ( Serie nuovo ; ['xo2@xoscript.com'] ),
 soggetto: ['xoxo'],
 corpo: (['
 <html>

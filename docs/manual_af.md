@@ -1661,7 +1661,7 @@ x haal-eerste haal-laaste.
 Ongelukkig sal die vorige notasie nie korrek werk nie. Die
 boodskap **haal-eerste** gee die eerste element van die lys terug, wat
 op sy beurt die ontvanger van die boodskap **haal-laaste** word. Die
-boodskap **haal-laaste** word dus nie aan **x** gestuur nie, maar aan 2. 'n
+boodskap **haal-laaste** word dus nie aan **x** gestuur nie, maar aan 1. 'n
 Moontlike oplossing vir hierdie probleem sou wees om twee afsonderlike
 sinne te skep, soos: 
 
@@ -2194,7 +2194,7 @@ Om JSON in 'n xoscript-objek te dekodeer:
 >> wb := ((JSON objek: json) abc ? 1).
 ```
 
-JSON met meer as 500 vlakke van nesting word as ongeldig verwerp.
+JSON met meer as 100 vlakke van nesting word as ongeldig verwerp.
 
 Om 'n Woordeboek direk as json met die korrekte kopstukke uit te voer:
 
@@ -2255,7 +2255,7 @@ Voorbeeld:
 
 ```
 >> geënkripteer := Kluis enkripteer: ['hello'] sleutel: ['world'].
->> gedekripteer := Kluis enkripteer: geënkripteer sleutel: ['world'].
+>> gedekripteer := Kluis dekripteer: geënkripteer sleutel: ['world'].
 ```
 
 ## Tokens
@@ -2298,7 +2298,7 @@ Verskeie enkodeerders en dekodeerders is beskikbaar.
 Die url-enkodeerder berei 'n url voor vir gebruik in HTML as 'n skakel:
 
 ```
-Server url-kodeer: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodeer: ['a=6&b=1 2']).
 ```
 
 Om gebruikersinvoer veilig in jou HTML in te spuit sonder om XSS-
@@ -2327,7 +2327,7 @@ Program gebruik: ['mailtools.xo'].
 
 epos
 afsender: ['xo@xoscript.com'] naam: ['xo'],
-aan: ( Lys nuut ; ['xo2@xoscipt.com'] ),
+aan: ( Lys nuut ; ['xo2@xoscript.com'] ),
 onderwerp: ['xoxo'],
 boodskapteks: (['
 <html>

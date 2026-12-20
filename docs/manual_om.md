@@ -1659,7 +1659,7 @@ x kaasi buqqisi.
 Akka carraa ta'ee, barreeffamni darbe sirriitti hin hojjetu.
 Ergaan **kaasi** miseensa jalqabaa tarree deebisa, innis
 immoo fudhataa ergaa **buqqisi** ta'a. Kanaafuu,
-ergaan **buqqisi** gara **x** osoo hin taane gara 2 tti ergama.
+ergaan **buqqisi** gara **x** osoo hin taane gara 1 tti ergama.
 Furmaanni danda'amu tokko hima adda ta'an lama
 uumuu dha, fakkeenyaaf: 
 
@@ -2192,7 +2192,7 @@ JSON gara wanta xoscript-tti hiikuuf:
 >> gj := ((JSON wanta: json) abc ? 1).
 ```
 
-JSON sadarkaa walkeessa galuu 500 ol qabu akka sirrii hin taaneetti ni dhiifama.
+JSON sadarkaa walkeessa galuu 100 ol qabu akka sirrii hin taaneetti ni dhiifama.
 
 Galmee-jechootaa tokko kallattiin mataalee sirrii waliin akka json-tti baasuuf:
 
@@ -2253,7 +2253,7 @@ Fakkeenya:
 
 ```
 >> iccitiifame := Kuusaa-nageenyaa iccitiisi: ['hello'] furtuu: ['world'].
->> hiikame := Kuusaa-nageenyaa iccitiisi: iccitiifame furtuu: ['world'].
+>> hiikame := Kuusaa-nageenyaa icciitii-hiiki: iccitiifame furtuu: ['world'].
 ```
 
 ## Token
@@ -2296,7 +2296,7 @@ Koodeessitootaa fi hiiktota hedduutu jira.
 Koodeessaan url url tokko HTML keessatti akka hidhaatti fayyadamuuf qopheessa:
 
 ```
-Server url-koodessi: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-koodessi: ['a=6&b=1 2']).
 ```
 
 Galcha fayyadamaa osoo haleellaa XSS hin sodaatin nageenyaan
@@ -2325,7 +2325,7 @@ Sagantaa fayyadami: ['mailtools.xo'].
 
 xalayaa-e
 ergituu: ['xo@xoscript.com'] maqaa: ['xo'],
-gara: ( Tarree-wantootaa haaraa ; ['xo2@xoscipt.com'] ),
+gara: ( Tarree-wantootaa haaraa ; ['xo2@xoscript.com'] ),
 mata-duree: ['xoxo'],
 qaama: (['
 <html>

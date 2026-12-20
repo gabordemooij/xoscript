@@ -1666,7 +1666,7 @@ x ambil-pertama ambil-terakhir.
 Malangnya, tatatanda sebelumnya tidak akan berfungsi dengan betul.
 Mesej **ambil-pertama** mengembalikan elemen pertama senarai, yang
 seterusnya akan menjadi penerima mesej **ambil-terakhir**. Jadi,
-mesej **ambil-terakhir** tidak dihantar kepada **x**, tetapi kepada 2.
+mesej **ambil-terakhir** tidak dihantar kepada **x**, tetapi kepada 1.
 Penyelesaian yang mungkin bagi masalah ini ialah membuat dua
 ayat berasingan, seperti: 
 
@@ -2202,7 +2202,7 @@ Untuk menyahkod JSON kepada objek xoscript:
 >> kms := ((JSON objek: data-json) abc ? 1).
 ```
 
-JSON dengan lebih daripada 500 tahap sarangan ditolak sebagai tidak sah.
+JSON dengan lebih daripada 100 tahap sarangan ditolak sebagai tidak sah.
 
 Untuk mengeluarkan Kamus secara terus sebagai json dengan pengepala yang betul:
 
@@ -2263,7 +2263,7 @@ Contoh:
 
 ```
 >> disulitkan := Peti-besi sulitkan: ['hello'] kunci: ['world'].
->> dinyahsulit := Peti-besi sulitkan: disulitkan kunci: ['world'].
+>> dinyahsulit := Peti-besi nyahsulit: disulitkan kunci: ['world'].
 ```
 
 ## Token
@@ -2306,7 +2306,7 @@ Beberapa pengekod dan penyahkod tersedia.
 Pengekod url menyediakan url untuk digunakan dalam HTML sebagai pautan:
 
 ```
-Server url-kodkan: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodkan: ['a=6&b=1 2']).
 ```
 
 Untuk menyuntik input pengguna ke dalam HTML anda dengan selamat tanpa risiko suntikan
@@ -2335,7 +2335,7 @@ Atur-cara guna: ['mailtools.xo'].
 
 emel
 pengirim: ['xo@xoscript.com'] nama: ['xo'],
-kepada: ( Senarai baharu ; ['xo2@xoscipt.com'] ),
+kepada: ( Senarai baharu ; ['xo2@xoscript.com'] ),
 subjek: ['xoxo'],
 badan: (['
 <html>

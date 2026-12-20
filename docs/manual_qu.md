@@ -1659,7 +1659,7 @@ x kuyuchiy hurquy.
 Llakikunapaqmi, ñawpaq qillqanaqa manam allintachu llamkʼanqa.
 **kuyuchiy** willayqa katiraypa ñawpaq elementontam kutichin, chaytaq,
 kaq kutipi, **hurquy** willaypa chaskiqnin kapunqa. Chaynaqa,
-**hurquy** willayqa manam **x**-manchu kachasqa, aswanpas 2-man. Kay
+**hurquy** willayqa manam **x**-manchu kachasqa, aswanpas 1-man. Kay
 sasachakuyta allichanapaqqa iskay sapaq
 rimaykunata ruwaymanmi, kayhina:
 
@@ -2192,7 +2192,7 @@ JSON-ta xoscript objetoman decodificanapaq:
 >> taqi := ((JSON ima: json) abc ? 1).
 ```
 
-500-manta aswan ukhu churasqa JSON-taqa mana allin hinam qarqukun.
+100-manta aswan ukhu churasqa JSON-taqa mana allin hinam qarqukun.
 
 Simi-taqita json hina chiqap umakunawan chiqallanmanta lluqsichinapaq:
 
@@ -2253,7 +2253,7 @@ Ejemplo:
 
 ```
 >> pakachisqa := Waqaychana pakay: ['hello'] llawi: ['world'].
->> paskasqa := Waqaychana pakay: pakachisqa llawi: ['world'].
+>> paskasqa := Waqaychana pakasqata-qhaway: pakachisqa llawi: ['world'].
 ```
 
 ## Tokenkuna
@@ -2296,7 +2296,7 @@ Achka codificadorkunam decodificadorkunapas kan.
 url codificadorqa url-tam HTML-pi tinkiy hina llamkʼachinapaq wakichin:
 
 ```
-Server url-kodificay: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodificay: ['a=6&b=1 2']).
 ```
 
 Llamkʼachiqpa yaykusqanta HTML-ykiman waqaychasqa churaykunapaqqa, XSS
@@ -2325,7 +2325,7 @@ Programa llamkʼachiy: ['mailtools.xo'].
 
 e-chaski
 kachaq: ['xo@xoscript.com'] suti: ['xo'],
-man: ( Katiray musuq ; ['xo2@xoscipt.com'] ),
+man: ( Katiray musuq ; ['xo2@xoscript.com'] ),
 ima-nisqa: ['xoxo'],
 ukhu: (['
 <html>

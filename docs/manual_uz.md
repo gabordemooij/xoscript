@@ -1661,7 +1661,7 @@ x birinchisini-olish oxirgisini-olish.
 Afsuski, oldingi yozuv toʻgʻri ishlamaydi.
 **birinchisini-olish** xabari roʻyxatning birinchi elementini qaytaradi, u esa
 oʻz navbatida **oxirgisini-olish** xabarining qabul qiluvchisiga aylanadi. Shunday qilib,
-**oxirgisini-olish** xabari **x** ga emas, balki 2 ga yuboriladi. Bu muammoning
+**oxirgisini-olish** xabari **x** ga emas, balki 1 ga yuboriladi. Bu muammoning
 mumkin boʻlgan yechimi ikkita alohida gap tuzish
 boʻlardi, masalan:
 
@@ -2194,7 +2194,7 @@ JSON ni xoscript obyektiga dekodlash uchun:
 >> dict := ((JSON obyekt: json) abc ? 1).
 ```
 
-500 dan ortiq ichma-ich darajaga ega JSON notoʻgʻri deb rad etiladi.
+100 dan ortiq ichma-ich darajaga ega JSON notoʻgʻri deb rad etiladi.
 
 Lugʻatni toʻgʻri sarlavhalar bilan toʻgʻridan-toʻgʻri json sifatida chiqarish uchun:
 
@@ -2255,7 +2255,7 @@ Misol:
 
 ```
 >> shifrlangan := Seyf shifrlash: ['hello'] kalit: ['world'].
->> shifri-ochilgan := Seyf shifrlash: shifrlangan kalit: ['world'].
+>> shifri-ochilgan := Seyf shifrni-ochish: shifrlangan kalit: ['world'].
 ```
 
 ## Tokenlar
@@ -2298,7 +2298,7 @@ Bir nechta kodlovchi va dekodlovchilar mavjud.
 url kodlovchisi url'ni HTML da havola sifatida ishlatishga tayyorlaydi:
 
 ```
-Server url-kodlash: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodlash: ['a=6&b=1 2']).
 ```
 
 Foydalanuvchi kiritgan maʼlumotlarni XSS inyeksiyalari xavfisiz
@@ -2327,7 +2327,7 @@ Dastur foydalanish: ['mailtools.xo'].
 
 e-pochta
 yuboruvchi: ['xo@xoscript.com'] nom: ['xo'],
-qabul-qiluvchiga: ( Roʻyxat yangi ; ['xo2@xoscipt.com'] ),
+qabul-qiluvchiga: ( Roʻyxat yangi ; ['xo2@xoscript.com'] ),
 mavzu: ['xoxo'],
 tana: (['
 <html>

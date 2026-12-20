@@ -1667,7 +1667,7 @@ x shift pop.
 Unfortunately, the previous notation will not function correctly. The
 message **shift** returns the first element of the list, which,
 in turn, will become the receiver of the message **pop**. So, the
-message **pop** is not sent to **x**, but instead to 2. A
+message **pop** is not sent to **x**, but instead to 1. A
 possible solution to this problem would be to create two separate
 sentences, such as: 
 
@@ -2204,7 +2204,7 @@ To decode JSON into a xoscript object:
 >> dict := ((JSON object: json) abc ? 1).
 ```
 
-JSON with more than 500 levels of nesting is rejected as invalid.
+JSON with more than 100 levels of nesting is rejected as invalid.
 
 To directly output a Dict as json with the correct headers:
 
@@ -2265,7 +2265,7 @@ Example:
 
 ```
 >> encrypted := Vault encrypt: ['hello'] key: ['world'].
->> decrypted := Vault encrypt: encrypted key: ['world'].
+>> decrypted := Vault decrypt: encrypted key: ['world'].
 ```
 
 ## Tokens
@@ -2308,7 +2308,7 @@ Several encoders and decoders are available.
 The url encoder prepares a url for use in HTML as a link:
 
 ```
-Server url-encode: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-encode: ['a=6&b=1 2']).
 ```
 
 To safely inject user input into your HTML without risking XSS
@@ -2337,7 +2337,7 @@ Program use: ['mailtools.xo'].
 
 e-mail
 from: ['xo@xoscript.com'] name: ['xo'],
-to: ( List new ; ['xo2@xoscipt.com'] ),
+to: ( List new ; ['xo2@xoscript.com'] ),
 subject: ['xoxo'],
 body: (['
 <html>
@@ -2374,7 +2374,7 @@ your program using libffi. For details see the chapter about ffi.
 {{messages}}
 
 FFI is provided on a platform/plugin basis because it
-ties into the underlying system achitecture, something the
+ties into the underlying system architecture, something the
 core is not supposed to do.
 The server plugin offers a compliant ffi/blob implementation.
 By default the core connects to the target platform

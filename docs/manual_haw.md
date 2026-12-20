@@ -1657,7 +1657,7 @@ x lawe-mua lawe-hope.
 Minamina, ʻaʻole e hana pololei ke ʻano kākau i hala. Hoʻihoʻi ka
 leka **lawe-mua** i ka lālā mua o ka papa, a ʻo ia hoʻi,
 e lilo i ka mea e loaʻa ana ka leka **lawe-hope**. No laila, ʻaʻole hoʻouna ʻia ka
-leka **lawe-hope** iā **x**, akā iā 2. ʻO kekahi
+leka **lawe-hope** iā **x**, akā iā 1. ʻO kekahi
 hoʻonā hiki i kēia pilikia, ʻo ia ka hana ʻana i ʻelua
 ʻōlelo kaʻawale, e like me: 
 
@@ -2190,7 +2190,7 @@ No ka wehe pāʻālua ʻana i ka JSON i kekahi mea xoscript:
 >> pw := ((JSON mea: json) abc ? 1).
 ```
 
-Hōʻole ʻia ka JSON me ʻoi aku ma mua o 500 pae hoʻopūnana ma ke ʻano kūpono ʻole.
+Hōʻole ʻia ka JSON me ʻoi aku ma mua o 100 pae hoʻopūnana ma ke ʻano kūpono ʻole.
 
 No ka hoʻopuka pololei ʻana i kekahi Puke-wehewehe ma ke ʻano json me nā poʻo pololei:
 
@@ -2251,7 +2251,7 @@ Laʻana:
 
 ```
 >> ua-hūnā := Pahu-kūʻono hoʻohuna: ['hello'] kī: ['world'].
->> ua-wehe-ʻia := Pahu-kūʻono hoʻohuna: ua-hūnā kī: ['world'].
+>> ua-wehe-ʻia := Pahu-kūʻono wehe-huna: ua-hūnā kī: ['world'].
 ```
 
 ## Nā token
@@ -2294,7 +2294,7 @@ Loaʻa kekahi mau mea hoʻopāʻālua a me nā mea wehe pāʻālua.
 Hoʻomākaukau ka mea hoʻopāʻālua url i kekahi url no ka hoʻohana ʻana ma HTML ma ke ʻano he loulou:
 
 ```
-Server url-hoʻopāʻālua: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-hoʻopāʻālua: ['a=6&b=1 2']).
 ```
 
 No ka hoʻokomo palekana ʻana i ka mea i hoʻokomo ʻia e ka mea hoʻohana i loko o kāu HTML me ka pilikia ʻole o nā
@@ -2323,7 +2323,7 @@ Polokalamu hoʻohana: ['mailtools.xo'].
 
 meli-html
 mea-hoʻouna: ['xo@xoscript.com'] inoa: ['xo'],
-iā: ( Papa hou ; ['xo2@xoscipt.com'] ),
+iā: ( Papa hou ; ['xo2@xoscript.com'] ),
 kumuhana: ['xoxo'],
 kino: (['
 <html>

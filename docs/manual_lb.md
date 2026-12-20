@@ -1664,7 +1664,7 @@ x éischt-eraushuelen lescht-eraushuelen.
 Leider funktionéiert déi viregt Notatioun net richteg. D'
 Noriicht **éischt-eraushuelen** gëtt dat éischt Element vun der Lëscht zréck, dat
 hirersäits den Empfänger vun der Noriicht **lescht-eraushuelen** gëtt. D'
-Noriicht **lescht-eraushuelen** gëtt also net un **x** geschéckt, mee un 2. Eng
+Noriicht **lescht-eraushuelen** gëtt also net un **x** geschéckt, mee un 1. Eng
 méiglech Léisung fir dëse Problem wier, zwee separat
 Sätz ze maachen, wéi:
 
@@ -2197,7 +2197,7 @@ Fir JSON an en xoscript-Objet ze dekodéieren:
 >> wb := ((JSON objet: json) abc ? 1).
 ```
 
-JSON mat méi wéi 500 Verschachtelungsniveauen gëtt als ongülteg refuséiert.
+JSON mat méi wéi 100 Verschachtelungsniveauen gëtt als ongülteg refuséiert.
 
 Fir en Dictionnaire direkt als json mat de richtege Kappzeilen auszeginn:
 
@@ -2258,7 +2258,7 @@ Beispill:
 
 ```
 >> verschlësselt := Tresor verschlësselen: ['hello'] schlëssel: ['world'].
->> entschlësselt := Tresor verschlësselen: verschlësselt schlëssel: ['world'].
+>> entschlësselt := Tresor entschlësselen: verschlësselt schlëssel: ['world'].
 ```
 
 ## Tokens
@@ -2301,7 +2301,7 @@ Et gi verschidden Encoderen an Decoderen.
 Den URL-Encoder preparéiert eng URL fir d'Benotzung an HTML als Link:
 
 ```
-Server url-kodéieren: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodéieren: ['a=6&b=1 2']).
 ```
 
 Fir Benotzerinput sécher an Är HTML anzefügen, ouni XSS-
@@ -2330,7 +2330,7 @@ Programm benotzen: ['mailtools.xo'].
 
 e-mail
 ofsender: ['xo@xoscript.com'] numm: ['xo'],
-un: ( Lëscht nei ; ['xo2@xoscipt.com'] ),
+un: ( Lëscht nei ; ['xo2@xoscript.com'] ),
 sujet: ['xoxo'],
 textkierper: (['
 <html>

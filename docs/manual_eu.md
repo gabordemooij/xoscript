@@ -1661,7 +1661,7 @@ x kendu-lehena kendu-azkena.
 Zoritxarrez, aurreko idazkerak ez du behar bezala funtzionatuko.
 **kendu-lehena** mezuak zerrendako lehen elementua itzultzen du, eta hori,
 aldi berean, **kendu-azkena** mezuaren hartzaile bihurtuko da. Beraz,
-**kendu-azkena** mezua ez zaio **x**-i bidaltzen, 2-ri baizik. Arazo honen
+**kendu-azkena** mezua ez zaio **x**-i bidaltzen, 1-ri baizik. Arazo honen
 irtenbide posible bat bi esaldi bereizi sortzea litzateke,
 honela adibidez: 
 
@@ -2194,7 +2194,7 @@ JSON xoscript objektu batean deskodetzeko:
 >> hizt := ((JSON objektua: json) abc ? 1).
 ```
 
-500 habiaratze-maila baino gehiago dituen JSON baliogabetzat jotzen da.
+100 habiaratze-maila baino gehiago dituen JSON baliogabetzat jotzen da.
 
 Hiztegia objektu bat zuzenean json gisa irteteko goiburu zuzenekin:
 
@@ -2255,7 +2255,7 @@ Adibidea:
 
 ```
 >> zifratua := Kutxa-gotorra zifratu: ['hello'] gakoa: ['world'].
->> deszifratua := Kutxa-gotorra zifratu: zifratua gakoa: ['world'].
+>> deszifratua := Kutxa-gotorra deszifratu: zifratua gakoa: ['world'].
 ```
 
 ## Tokenak
@@ -2298,7 +2298,7 @@ Hainbat kodetzaile eta deskodetzaile daude eskuragarri.
 URL kodetzaileak URL bat prestatzen du HTML-n esteka gisa erabiltzeko:
 
 ```
-Server url-kodetu: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-kodetu: ['a=6&b=1 2']).
 ```
 
 Erabiltzailearen sarrera zure HTML-n modu seguruan injektatzeko, XSS
@@ -2327,7 +2327,7 @@ Programa erabili: ['mailtools.xo'].
 
 e-posta
 igorlea: ['xo@xoscript.com'] izena: ['xo'],
-hartzailea: ( Zerrenda berria ; ['xo2@xoscipt.com'] ),
+hartzailea: ( Zerrenda berria ; ['xo2@xoscript.com'] ),
 gaia: ['xoxo'],
 gorputza: (['
 <html>

@@ -1659,7 +1659,7 @@ x kunin-ang-una kunin-ang-huli.
 Sa kasamaang-palad, hindi gagana nang tama ang naunang notasyon. Ibinabalik ng
 mensaheng **kunin-ang-una** ang unang elemento ng listahan, na siya namang
 magiging tagatanggap ng mensaheng **kunin-ang-huli**. Kaya ang
-mensaheng **kunin-ang-huli** ay hindi ipinapadala sa **x**, kundi sa 2. Isang
+mensaheng **kunin-ang-huli** ay hindi ipinapadala sa **x**, kundi sa 1. Isang
 posibleng solusyon sa problemang ito ay ang paglikha ng dalawang magkahiwalay na
 pangungusap, tulad ng: 
 
@@ -2192,7 +2192,7 @@ Upang i-decode ang JSON sa isang xoscript object:
 >> dksy := ((JSON bagay: json) abc ? 1).
 ```
 
-Tinatanggihan bilang di-wasto ang JSON na may higit sa 500 antas ng nesting.
+Tinatanggihan bilang di-wasto ang JSON na may higit sa 100 antas ng nesting.
 
 Upang direktang i-output ang isang Diksyunaryo bilang json na may tamang mga header:
 
@@ -2253,7 +2253,7 @@ Halimbawa:
 
 ```
 >> naka-encrypt := Kaha i-encrypt: ['hello'] susi: ['world'].
->> na-decrypt := Kaha i-encrypt: naka-encrypt susi: ['world'].
+>> na-decrypt := Kaha i-decrypt: naka-encrypt susi: ['world'].
 ```
 
 ## Mga token
@@ -2296,7 +2296,7 @@ Maraming encoder at decoder ang available.
 Inihahanda ng url encoder ang isang url para gamitin sa HTML bilang link:
 
 ```
-Server url-i-encode: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-i-encode: ['a=6&b=1 2']).
 ```
 
 Upang ligtas na mag-inject ng input ng user sa iyong HTML nang walang panganib ng mga XSS
@@ -2325,7 +2325,7 @@ Programa gamitin: ['mailtools.xo'].
 
 e-liham
 nagpadala: ['xo@xoscript.com'] pangalan: ['xo'],
-kay: ( Listahan bago ; ['xo2@xoscipt.com'] ),
+kay: ( Listahan bago ; ['xo2@xoscript.com'] ),
 paksa: ['xoxo'],
 katawan: (['
 <html>

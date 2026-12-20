@@ -1661,7 +1661,7 @@ x corte-esq corte-dir.
 Infelizmente, a notação anterior não funciona corretamente. A
 mensagem **corte-esq** retorna o primeiro elemento da lista, que,
 por sua vez, se torna o receptor da mensagem **corte-dir**. Assim, a
-mensagem **corte-dir** não é enviada a **x**, mas sim a 2. Uma
+mensagem **corte-dir** não é enviada a **x**, mas sim a 1. Uma
 possível solução para esse problema seria criar duas frases
 separadas, como: 
 
@@ -2194,7 +2194,7 @@ Para decodificar JSON em um objeto xoscript:
 >> dic := ((JSON objeto: json) abc ? 1).
 ```
 
-JSON com mais de 500 níveis de aninhamento é rejeitado como inválido.
+JSON com mais de 100 níveis de aninhamento é rejeitado como inválido.
 
 Para emitir diretamente um Mapa como json com os cabeçalhos corretos:
 
@@ -2255,7 +2255,7 @@ Exemplo:
 
 ```
 >> cifrado := Cofre encriptar: ['hello'] chave: ['world'].
->> decifrado := Cofre encriptar: cifrado chave: ['world'].
+>> decifrado := Cofre desencriptar: cifrado chave: ['world'].
 ```
 
 ## Tokens
@@ -2298,7 +2298,7 @@ Vários codificadores e decodificadores estão disponíveis.
 O codificador de url prepara uma url para ser usada em HTML como link:
 
 ```
-Server url-codificar: ['https://example.com?a=6&b=1 2'].
+['https://example.com?q='] + (Server url-codificar: ['a=6&b=1 2']).
 ```
 
 Para injetar com segurança a entrada do usuário no seu HTML sem correr o risco de
@@ -2327,7 +2327,7 @@ Programa usar: ['mailtools.xo'].
 
 e-mail
 remetente: ['xo@xoscript.com'] nome: ['xo'],
-destinatário: ( Listar novo ; ['xo2@xoscipt.com'] ),
+destinatário: ( Listar novo ; ['xo2@xoscript.com'] ),
 assunto: ['xoxo'],
 corpo: (['
 <html>
