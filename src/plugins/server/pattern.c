@@ -13,12 +13,15 @@
 ctr_object* CtrServerPCRE2;
 
 /**
- * Not fully PCRE2-compliant, stops on first nomatch.
- * Probably good enough for most purposes.
+ * Global matching like PCRE2 (pcre2demo), Perl and PHP: empty matches are
+ * matches, after an empty match the next one at the same position may not be
+ * empty. Programs with a version before 2026-12-21 (or with Program feature:
+ * PATTERN_SKIP_EMPTY) skip empty matches like before.
  */
 char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char *subject, ctr_object* callback, size_t* match_count) {
 	int errorcode;
 	size_t num_matches = 0;
+	int empty_match = 0;
 	PCRE2_SIZE erroroffset;
 	pcre2_code *re = pcre2_compile(
 		(PCRE2_SPTR)pattern,
@@ -40,13 +43,23 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 	char *output = ctr_heap_allocate(outcap);
 	size_t outlen = 0;
 	size_t offset = 0;
+	/* like Perl and PHP (preg_replace): an empty match is a match (callback
+	 * and count), after it the next match is tried at the same position but
+	 * may not be empty, only then one character is skipped; the old way (an
+	 * empty match skipped, Program feature: PATTERN_SKIP_EMPTY) is for older
+	 * programs */
+	int skip_empty = CtrFeatureFlagPatternSkipEmpty;
+	uint32_t options = 0;
+	uint32_t newline = 0;
+	pcre2_pattern_info(re, PCRE2_INFO_NEWLINE, &newline);
+	int crlf_is_newline = (newline == PCRE2_NEWLINE_ANY || newline == PCRE2_NEWLINE_CRLF || newline == PCRE2_NEWLINE_ANYCRLF);
 	while (1) {
 		int rc = pcre2_match(
 			re,
 			(PCRE2_SPTR8)subject,
 			subject_len,
 			offset,
-			0,
+			options,
 			match,
 			NULL
 		);
@@ -64,6 +77,22 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 				pcre2_code_free(re);
 				return NULL;
 			}
+			if (options != 0) {
+				/* no non-empty match where the empty one was: copy one character
+				 * (a CRLF newline counts as one) and go on with normal matching */
+				size_t cl = ctr_utf8size(subject[offset]);
+				if (crlf_is_newline && subject[offset] == '\r' && offset + 1 < subject_len && subject[offset + 1] == '\n') cl = 2;
+				if (offset + cl > subject_len) cl = subject_len - offset;
+				if (outlen + cl >= outcap) {
+					outcap = (outlen + cl + 128 > outcap * 2) ? outlen + cl + 128 : outcap * 2;
+					output = ctr_heap_reallocate(output, outcap);
+				}
+				memcpy(output + outlen, subject + offset, cl);
+				outlen += cl;
+				offset += cl;
+				options = 0;
+				continue;
+			}
 			size_t rest = subject_len - offset;
 			if (outlen + rest + 1 > outcap) {
 				outcap = outlen + rest + 1;
@@ -76,6 +105,14 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 		PCRE2_SIZE *ovector = pcre2_get_ovector_pointer(match);
 		size_t start = ovector[0];
 		size_t end   = ovector[1];
+		/* \K in a lookahead can put the start after the end (end - start wrapped) */
+		if (start > end || start < offset) {
+			ctr_error("PCRE2 match starts after its end (\\K in an assertion).", 0);
+			ctr_heap_free(output);
+			pcre2_match_data_free(match);
+			pcre2_code_free(re);
+			return NULL;
+		}
 		if (start > offset) {
 			size_t chunk = start - offset;
 			if (outlen + chunk >= outcap) {
@@ -87,7 +124,10 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 		}
 		// empty match (like x* or (.*) at the end): no callback, copy one (UTF-8)
 		// character and continue after it (otherwise infinite loop with (.*))
-		if (start == end) {
+		if (start == end && skip_empty) {
+			/* remembered: an empty match is a match (match: of ^[a-z]*$ on an
+			 * empty string gave 0), the callback is skipped */
+			empty_match = 1;
 			if (start >= subject_len) break;
 			size_t cl = ctr_utf8size(subject[start]);
 			if (start + cl > subject_len) cl = subject_len - start;
@@ -175,8 +215,15 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 		outlen += replen;
 		ctr_heap_free(replacement);
 		offset = end;
+		if (!skip_empty) {
+			/* after an empty match: the next one at the same position may not be empty */
+			options = (start == end) ? (PCRE2_NOTEMPTY_ATSTART | PCRE2_ANCHORED) : 0;
+			if (start == end && end >= subject_len) break;
+		}
 	}
 	if (CtrStdFlow == CtrStdBreak) CtrStdFlow = NULL; /* consume break */
+	/* only empty matches: count it as one match, beside other matches an empty one is not counted */
+	if (num_matches == 0 && empty_match) num_matches = 1;
 	output[outlen] = '\0';
 	pcre2_match_data_free(match);
 	pcre2_code_free(re);

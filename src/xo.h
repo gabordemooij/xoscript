@@ -46,6 +46,7 @@
 #define CTR_VERSION_19930101 725846400
 #define CTR_VERSION_20250729 1753777732
 #define CTR_VERSION_20260216 1771282716
+#define CTR_VERSION_20261221 1797811200
 
 /**
  * Resource types
@@ -963,6 +964,7 @@ extern int ctr_accept(ctr_object* obj, ctr_object* x);
  * Feature flags
  */
 extern int CtrFeatureFlagRecursiveStrIntPol;
+extern int CtrFeatureFlagPatternSkipEmpty;
 
 /* macros */
 #define CTR_DEFINE_SETTER_CAST(funcname, propname, castfunc) \

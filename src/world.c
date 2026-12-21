@@ -34,6 +34,7 @@ ctr_object* CtrStdFormat;
  * Feature flags
  */
 int CtrFeatureFlagRecursiveStrIntPol = 0;
+int CtrFeatureFlagPatternSkipEmpty = 0;
 
 int ctr_message_stack_index = 0;
 ctr_object* ctr_message_stack[301];
@@ -641,6 +642,7 @@ static void ctr_internal_set_feature_flags(void) {
 	// Don't read env vars, too slow (CGI context)
 	// (and harder to test)
 	CtrFeatureFlagRecursiveStrIntPol = 0;
+	CtrFeatureFlagPatternSkipEmpty = 0;
 }
 
 /**

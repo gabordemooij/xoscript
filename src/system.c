@@ -8,7 +8,7 @@ int ctr_gc_object_counter;
 int ctr_gc_kept_counter;
 int ctr_gc_sticky_counter;
 int ctr_gc_mode;
-double CtrVersionTime = CTR_VERSION_20260216;
+double CtrVersionTime = CTR_VERSION_20261221;
 
 void ctr_internal_destructor_clock(ctr_resource* rs) {
 	ctr_heap_free(rs->ptr);
@@ -954,6 +954,10 @@ ctr_object* ctr_program_version_set(ctr_object* myself, ctr_argument* argumentLi
 	if (CtrVersionTime < CTR_VERSION_20260216) {
 		CtrFeatureFlagRecursiveStrIntPol = 1;
 	}
+	/* older programs: Pattern skips empty matches (no callback, not counted) */
+	if (CtrVersionTime < CTR_VERSION_20261221) {
+		CtrFeatureFlagPatternSkipEmpty = 1;
+	}
 	return myself;
 }
 
@@ -990,6 +994,10 @@ ctr_object* ctr_program_feature_set(ctr_object* myself, ctr_argument* argumentLi
 		CtrFeatureFlagRecursiveStrIntPol = (enabled == CtrStdBoolTrue);
 		return myself;
 	}
+	if (vlen == strlen("PATTERN_SKIP_EMPTY") && memcmp("PATTERN_SKIP_EMPTY", value, vlen)==0) {
+		CtrFeatureFlagPatternSkipEmpty = (enabled == CtrStdBoolTrue);
+		return myself;
+	}
 	ctr_error("Unknown feature.", 0);
 	return CtrStdNil;
 }
@@ -1008,6 +1016,9 @@ ctr_object* ctr_program_feature(ctr_object* myself, ctr_argument* argumentList) 
 	 * name made memcmp read past the end of the literal */
 	if (vlen == strlen("RECURSIVE_STRINTPOL") && memcmp("RECURSIVE_STRINTPOL", value, vlen)==0) {
 		return ctr_build_bool(CtrFeatureFlagRecursiveStrIntPol);
+	}
+	if (vlen == strlen("PATTERN_SKIP_EMPTY") && memcmp("PATTERN_SKIP_EMPTY", value, vlen)==0) {
+		return ctr_build_bool(CtrFeatureFlagPatternSkipEmpty);
 	}
 	ctr_error("Unknown feature.", 0);
 	return CtrStdNil;
