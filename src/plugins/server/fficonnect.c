@@ -95,10 +95,11 @@ ctr_object* ctr_blob_free(ctr_object* myself, ctr_argument* argumentList) {
 
 ctr_object* ctr_blob_tostring(ctr_object* myself, ctr_argument* argumentList) {
 	if (!ctr_blob_memory(myself)) return CtrStdNil;
-	/* reads the blob as a C string, up to the first NUL byte; a blob without
-	 * NUL byte is read past its end, it has no length of its own (by choice,
-	 * see length), use from:length: for raw bytes */
-	return ctr_build_string_from_cstring(myself->value.rvalue->ptr);
+	/* reads the blob as a C string, up to the first NUL byte or the end of
+	 * the blob (a blob of a file has no NUL byte at the end), use from:length:
+	 * for raw bytes */
+	char* p = myself->value.rvalue->ptr;
+	return ctr_build_string(p, strnlen(p, ctr_heap_size(p)));
 }
 
 CTR_DEFINE_CLASS_OTEX(ctr_blob_new, CTR_OBJECT_RESOURCE_BLOB, ctr_blob_destructor)
