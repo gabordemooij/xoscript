@@ -1078,7 +1078,9 @@ ctr_object* ctr_file_blob(ctr_object* myself, ctr_argument* argumentList) {
 	fseek(f, 0, SEEK_END);
 	fileLen=ftell(f);
 	fseek(f, 0, SEEK_SET);
-	buffer=(char *)ctr_heap_allocate(fileLen+1);
+	/* exactly the file size: the size of the memory block is the length of the
+	 * blob, one byte extra added a NUL to every copy (blob:) and base64-encode */
+	buffer=(char *)ctr_heap_allocate(fileLen);
 	if (!buffer){
 		fprintf(stderr, CTR_ERR_OOM );
 		fclose(f);exit(1);
