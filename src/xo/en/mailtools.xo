@@ -53,6 +53,23 @@ Email on: ['send'] do: {
 	f delete.
 }.
 
+# Header values (like the subject and the name of the sender) are sent as
+# they are, UTF-8 included. The original e-mail standard (RFC 822 from 1982,
+# now RFC 5322) only allows US-ASCII in headers, from the days of 7-bit SMTP
+# when some mail servers removed the 8th bit or refused bytes above 127. RFC
+# 2047 (1996) added encoded words (=?UTF-8?B?...?=) that are ASCII themselves.
+# The body is different: MIME gives it its own Content-Type and
+# Content-Transfer-Encoding, and with the SMTP extension 8BITMIME (RFC 6152),
+# supported by almost every server, the body can be 8bit UTF-8 (a server
+# without it converts the body to quoted-printable or base64).
+# Since 2012 RFC 6531 (SMTPUTF8) and RFC 6532 allow raw UTF-8 in headers (also
+# in addresses), but only if every server on the way supports SMTPUTF8: if one
+# does not, the mail is refused or bounced, there is no automatic fallback like
+# for the body. The large mail providers support it, many smaller and older
+# servers, spam filters and relays do not (yet). By choice the headers are not
+# encoded with RFC 2047: it keeps the implementation simple, and support for
+# SMTPUTF8 keeps growing, so the problem solves itself. Use ASCII in the
+# headers of mail that has to arrive everywhere.
 Email on: ['generate'] do: {
 	>> brk  := ['\r\n'].
 	>> str := [''].
@@ -65,6 +82,9 @@ Email on: ['generate'] do: {
 		str append: (self header: ['Bcc: '] + ( own bcc combine: [','] )) + brk.
 	}.
 	str append: (self header: ['Subject: '] + own subject) + brk.
+	str append: ['MIME-Version: 1.0'] + brk.
+	str append: ['Content-Type: text/plain; charset=UTF-8'] + brk.
+	str append: ['Content-Transfer-Encoding: 8bit'] + brk.
 	str append: brk.
 	str append: own body.
 	str append: brk.
@@ -79,13 +99,28 @@ HTML-Email on: ['init'] do: {
 	own boundary := Vault token: 40.
 }.
 
+# only the name of the file (not the path on the server), the type from
+# the content of the file (application/octet-stream if unknown)
 HTML-Email on: ['attach:'] do: { :file
 	>> id := own attachments count.
 	>> blob := file blob.
+	>> name := (self header: ((file path split: ['/']) last)) replace: ['"'] with: [''].
+	>> options := Dict new
+		put: ['image/jpeg'] at: ['jpg'],
+		put: ['image/png'] at: ['png'],
+		put: ['image/gif'] at: ['gif'],
+		put: ['image/webp'] at: ['webp'],
+		put: ['image/svg+xml'] at: ['svg'],
+		put: ['application/pdf'] at: ['pdf'],
+		put: ['application/zip'] at: ['zip'],
+		put: ['application/gzip'] at: ['gzip'],
+		put: ['audio/mpeg'] at: ['mp3'],
+		put: ['video/mp4'] at: ['mp4'],
+		put: ['video/webm'] at: ['webm'].
 	own attachments append: (
 		Dict new
-			file: file path,
-			mime: ['image/'] + (Server mimetype: file path),
+			file: name,
+			mime: ((options at: (Server mimetype: file path)) else: ['application/octet-stream']),
 			data: blob base64-encode
 	).
 	blob free.
@@ -109,7 +144,7 @@ HTML-Email on: ['generate'] do: {
 	str append: brk.
 	str append: ['--'] + own boundary + brk.
 	str append: ['Content-Type: text/html; charset=UTF-8'] + brk.
-	str append: ['Content-Transfer-Encoding: 7bit'] + brk.
+	str append: ['Content-Transfer-Encoding: 8bit'] + brk.
 	str append: brk.
 	str append: own body.
 	str append: brk.

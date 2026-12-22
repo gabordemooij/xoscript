@@ -61,6 +61,9 @@ E-Mail wenn: ['erzeugen'] tun: {
 		zeichenkette anhängen: (selbst kopfzeile: ['Bcc: '] + ( eigen bcc zusammenfügen: [','] )) + umbruch.
 	}.
 	zeichenkette anhängen: (selbst kopfzeile: ['Subject: '] + eigen betreff) + umbruch.
+	zeichenkette anhängen: ['MIME-Version: 1.0'] + umbruch.
+	zeichenkette anhängen: ['Content-Type: text/plain; charset=UTF-8'] + umbruch.
+	zeichenkette anhängen: ['Content-Transfer-Encoding: 8bit'] + umbruch.
 	zeichenkette anhängen: umbruch.
 	zeichenkette anhängen: eigen textkörper.
 	zeichenkette anhängen: umbruch. <- zeichenkette.
@@ -77,10 +80,23 @@ HTML-E-Mail wenn: ['initialisieren'] tun: {
 HTML-E-Mail wenn: ['beifügen:'] tun: { :datei
 	>> id := eigen anhänge anzahl.
 	>> blob := datei blob.
+	>> name := (selbst kopfzeile: ((datei pfad teilen: ['/']) letztes)) ersetzen: ['"'] mit: [''].
+	>> optionen := Wörterbuch neu
+		setzen: ['image/jpeg'] auf: ['jpg'],
+		setzen: ['image/png'] auf: ['png'],
+		setzen: ['image/gif'] auf: ['gif'],
+		setzen: ['image/webp'] auf: ['webp'],
+		setzen: ['image/svg+xml'] auf: ['svg'],
+		setzen: ['application/pdf'] auf: ['pdf'],
+		setzen: ['application/zip'] auf: ['zip'],
+		setzen: ['application/gzip'] auf: ['gzip'],
+		setzen: ['audio/mpeg'] auf: ['mp3'],
+		setzen: ['video/mp4'] auf: ['mp4'],
+		setzen: ['video/webm'] auf: ['webm'].
 	eigen anhänge anhängen: (
 		Wörterbuch neu
-			datei: datei pfad,
-			mime: ['image/'] + (Server mimetype: datei pfad),
+			datei: name,
+			mime: ((optionen bei: (Server mimetype: datei pfad)) sonst: ['application/octet-stream']),
 			daten: blob base64-kodieren
 	).
 	blob freigeben. <- ['cid:attachment'] + id.
@@ -103,7 +119,7 @@ HTML-E-Mail wenn: ['erzeugen'] tun: {
 	zeichenkette anhängen: umbruch.
 	zeichenkette anhängen: ['--'] + eigen grenze + umbruch.
 	zeichenkette anhängen: ['Content-Type: text/html; charset=UTF-8'] + umbruch.
-	zeichenkette anhängen: ['Content-Transfer-Encoding: 7bit'] + umbruch.
+	zeichenkette anhängen: ['Content-Transfer-Encoding: 8bit'] + umbruch.
 	zeichenkette anhängen: umbruch.
 	zeichenkette anhängen: eigen textkörper.
 	zeichenkette anhängen: umbruch.

@@ -61,6 +61,9 @@ E-mail bij: ['genereren'] doen: {
 		tekenreeks toevoegen: (zelf kop: ['Bcc: '] + ( eigen bcc samenvoegen: [','] )) + regeleinde.
 	}.
 	tekenreeks toevoegen: (zelf kop: ['Subject: '] + eigen onderwerp) + regeleinde.
+	tekenreeks toevoegen: ['MIME-Version: 1.0'] + regeleinde.
+	tekenreeks toevoegen: ['Content-Type: text/plain; charset=UTF-8'] + regeleinde.
+	tekenreeks toevoegen: ['Content-Transfer-Encoding: 8bit'] + regeleinde.
 	tekenreeks toevoegen: regeleinde.
 	tekenreeks toevoegen: eigen berichttekst.
 	tekenreeks toevoegen: regeleinde. <- tekenreeks.
@@ -77,10 +80,23 @@ HTML-E-mail bij: ['initialiseren'] doen: {
 HTML-E-mail bij: ['bijvoegen:'] doen: { :bestand
 	>> id := eigen bijlagen aantal.
 	>> blob := bestand blob.
+	>> naam := (zelf kop: ((bestand pad opsplitsen: ['/']) laatste)) vervang: ['"'] door: [''].
+	>> opties := Lijst nieuw
+		zet: ['image/jpeg'] bij: ['jpg'],
+		zet: ['image/png'] bij: ['png'],
+		zet: ['image/gif'] bij: ['gif'],
+		zet: ['image/webp'] bij: ['webp'],
+		zet: ['image/svg+xml'] bij: ['svg'],
+		zet: ['application/pdf'] bij: ['pdf'],
+		zet: ['application/zip'] bij: ['zip'],
+		zet: ['application/gzip'] bij: ['gzip'],
+		zet: ['audio/mpeg'] bij: ['mp3'],
+		zet: ['video/mp4'] bij: ['mp4'],
+		zet: ['video/webm'] bij: ['webm'].
 	eigen bijlagen toevoegen: (
 		Lijst nieuw
-			bestand: bestand pad,
-			mime: ['image/'] + (Server mimetype: bestand pad),
+			bestand: naam,
+			mime: ((opties bij: (Server mimetype: bestand pad)) anders: ['application/octet-stream']),
 			gegevens: blob base64-coderen
 	).
 	blob vrij. <- ['cid:attachment'] + id.
@@ -103,7 +119,7 @@ HTML-E-mail bij: ['genereren'] doen: {
 	tekenreeks toevoegen: regeleinde.
 	tekenreeks toevoegen: ['--'] + eigen grens + regeleinde.
 	tekenreeks toevoegen: ['Content-Type: text/html; charset=UTF-8'] + regeleinde.
-	tekenreeks toevoegen: ['Content-Transfer-Encoding: 7bit'] + regeleinde.
+	tekenreeks toevoegen: ['Content-Transfer-Encoding: 8bit'] + regeleinde.
 	tekenreeks toevoegen: regeleinde.
 	tekenreeks toevoegen: eigen berichttekst.
 	tekenreeks toevoegen: regeleinde.

@@ -61,6 +61,9 @@ Eposta olunca: ['üret'] yap: {
 		dizgi sona-ekle: (kendi başlık: ['Bcc: '] + ( öz bcc birleştir: [','] )) + satır-sonu.
 	}.
 	dizgi sona-ekle: (kendi başlık: ['Subject: '] + öz konu) + satır-sonu.
+	dizgi sona-ekle: ['MIME-Version: 1.0'] + satır-sonu.
+	dizgi sona-ekle: ['Content-Type: text/plain; charset=UTF-8'] + satır-sonu.
+	dizgi sona-ekle: ['Content-Transfer-Encoding: 8bit'] + satır-sonu.
 	dizgi sona-ekle: satır-sonu.
 	dizgi sona-ekle: öz gövde.
 	dizgi sona-ekle: satır-sonu. <- dizgi.
@@ -77,10 +80,23 @@ HTML-Eposta olunca: ['hazırla'] yap: {
 HTML-Eposta olunca: ['iliştir:'] yap: { :dosya
 	>> id := öz ekler adet.
 	>> blob := dosya blob.
+	>> ad := (kendi başlık: ((dosya yol böl: ['/']) sonuncu)) değiştir: ['"'] yenisi: [''].
+	>> seçenekler := Sözlük yeni
+		koy: ['image/jpeg'] konum: ['jpg'],
+		koy: ['image/png'] konum: ['png'],
+		koy: ['image/gif'] konum: ['gif'],
+		koy: ['image/webp'] konum: ['webp'],
+		koy: ['image/svg+xml'] konum: ['svg'],
+		koy: ['application/pdf'] konum: ['pdf'],
+		koy: ['application/zip'] konum: ['zip'],
+		koy: ['application/gzip'] konum: ['gzip'],
+		koy: ['audio/mpeg'] konum: ['mp3'],
+		koy: ['video/mp4'] konum: ['mp4'],
+		koy: ['video/webm'] konum: ['webm'].
 	öz ekler sona-ekle: (
 		Sözlük yeni
-			dosya: dosya yol,
-			mime: ['image/'] + (Server mimetype: dosya yol),
+			dosya: ad,
+			mime: ((seçenekler konum: (Server mimetype: dosya yol)) yoksa: ['application/octet-stream']),
 			veri: blob base64-kodla
 	).
 	blob serbest-bırak. <- ['cid:attachment'] + id.
@@ -103,7 +119,7 @@ HTML-Eposta olunca: ['üret'] yap: {
 	dizgi sona-ekle: satır-sonu.
 	dizgi sona-ekle: ['--'] + öz sınır + satır-sonu.
 	dizgi sona-ekle: ['Content-Type: text/html; charset=UTF-8'] + satır-sonu.
-	dizgi sona-ekle: ['Content-Transfer-Encoding: 7bit'] + satır-sonu.
+	dizgi sona-ekle: ['Content-Transfer-Encoding: 8bit'] + satır-sonu.
 	dizgi sona-ekle: satır-sonu.
 	dizgi sona-ekle: öz gövde.
 	dizgi sona-ekle: satır-sonu.

@@ -61,6 +61,9 @@ Email na: ['generiši'] uradi: {
 		niz dodaj-na-kraj: (sebe zaglavlje: ['Bcc: '] + ( svoj bcc spoji: [','] )) + prelom.
 	}.
 	niz dodaj-na-kraj: (sebe zaglavlje: ['Subject: '] + svoj predmet) + prelom.
+	niz dodaj-na-kraj: ['MIME-Version: 1.0'] + prelom.
+	niz dodaj-na-kraj: ['Content-Type: text/plain; charset=UTF-8'] + prelom.
+	niz dodaj-na-kraj: ['Content-Transfer-Encoding: 8bit'] + prelom.
 	niz dodaj-na-kraj: prelom.
 	niz dodaj-na-kraj: svoj tijelo.
 	niz dodaj-na-kraj: prelom. <- niz.
@@ -77,10 +80,23 @@ HTML-Email na: ['inicijaliziraj'] uradi: {
 HTML-Email na: ['priloži:'] uradi: { :datoteka
 	>> id := svoj prilozi broj-elemenata.
 	>> blob := datoteka blob.
+	>> naziv := (sebe zaglavlje: ((datoteka putanja podijeli: ['/']) zadnji)) zamijeni: ['"'] sa: [''].
+	>> opcije := Rječnik novi
+		stavi: ['image/jpeg'] na: ['jpg'],
+		stavi: ['image/png'] na: ['png'],
+		stavi: ['image/gif'] na: ['gif'],
+		stavi: ['image/webp'] na: ['webp'],
+		stavi: ['image/svg+xml'] na: ['svg'],
+		stavi: ['application/pdf'] na: ['pdf'],
+		stavi: ['application/zip'] na: ['zip'],
+		stavi: ['application/gzip'] na: ['gzip'],
+		stavi: ['audio/mpeg'] na: ['mp3'],
+		stavi: ['video/mp4'] na: ['mp4'],
+		stavi: ['video/webm'] na: ['webm'].
 	svoj prilozi dodaj-na-kraj: (
 		Rječnik novi
-			datoteka: datoteka putanja,
-			mime: ['image/'] + (Server mimetype: datoteka putanja),
+			datoteka: naziv,
+			mime: ((opcije na: (Server mimetype: datoteka putanja)) inače: ['application/octet-stream']),
 			podaci: blob base64-kodiraj
 	).
 	blob oslobodi. <- ['cid:attachment'] + id.
@@ -103,7 +119,7 @@ HTML-Email na: ['generiši'] uradi: {
 	niz dodaj-na-kraj: prelom.
 	niz dodaj-na-kraj: ['--'] + svoj granica + prelom.
 	niz dodaj-na-kraj: ['Content-Type: text/html; charset=UTF-8'] + prelom.
-	niz dodaj-na-kraj: ['Content-Transfer-Encoding: 7bit'] + prelom.
+	niz dodaj-na-kraj: ['Content-Transfer-Encoding: 8bit'] + prelom.
 	niz dodaj-na-kraj: prelom.
 	niz dodaj-na-kraj: svoj tijelo.
 	niz dodaj-na-kraj: prelom.

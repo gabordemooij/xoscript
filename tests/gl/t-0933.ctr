@@ -1,0 +1,34 @@
+# Mail: headers are sent as they are (UTF-8 too, no RFC 2047), the body has a charset, an attachment has only its file name and a MIME type
+Server inicializar.
+Programa usar: ['../../../src/xo/gl/mailtools.xo'].
+>> mail := Correo novo.
+mail destinatario: (Lista novo ; ['a@example.invalid']).
+mail remitente: ['b@example.invalid'] nome: ['Jürgen Müller'].
+mail asunto: ['Grüße aus Zürich und Köln'].
+mail corpo: ['Grüße'].
+Saída escribir: mail xerar.
+>> simple := Correo novo.
+simple destinatario: (Lista novo ; ['a@example.invalid']).
+simple remitente: ['b@example.invalid'] nome: ['Plain Name'].
+simple asunto: ['Héllo\r\nBcc: x@example.invalid'].
+simple corpo: ['x'].
+Saída escribir: simple xerar.
+>> html := Correo-HTML novo.
+html destinatario: (Lista novo ; ['a@example.invalid']).
+html remitente: ['b@example.invalid'] nome: ['xo'].
+html asunto: ['Ünïcödé'].
+html corpo: ['<p>Grüße</p>'].
+>> other := Ficheiro novo: ['/tmp/test0933-we"ird.txt'].
+other escribir: ['text'].
+Saída escribir: (html anexar: (Ficheiro novo: ['../../../examples/mail/poweredbyxo.png'])), salto-de-liña.
+Saída escribir: (html anexar: other), salto-de-liña.
+>> g := html xerar.
+>> check := { :label :text Saída escribir: label + [': '] + ((g contén: text) ou: ['yes'] ou: ['no']), salto-de-liña. }.
+check aplicar: ['subject'] e: ['Subject: Ünïcödé'].
+check aplicar: ['8bit'] e: ['Content-Transfer-Encoding: 8bit'].
+check aplicar: ['png'] e: ['Content-Type: image/png'].
+check aplicar: ['png name'] e: ['filename="poweredbyxo.png"'].
+check aplicar: ['other type'] e: ['Content-Type: application/octet-stream'].
+check aplicar: ['other name'] e: ['filename="test0933-weird.txt"'].
+check aplicar: ['no path'] e: ['/tmp/'].
+other eliminar.

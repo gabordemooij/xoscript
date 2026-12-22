@@ -1,0 +1,34 @@
+# Mail: headers are sent as they are (UTF-8 too, no RFC 2047), the body has a charset, an attachment has only its file name and a MIME type
+Server hazırla.
+Program kullan: ['../../../src/xo/tr/mailtools.xo'].
+>> mail := Eposta yeni.
+mail alıcı: (Liste yeni ; ['a@example.invalid']).
+mail gönderen: ['b@example.invalid'] ad: ['Jürgen Müller'].
+mail konu: ['Grüße aus Zürich und Köln'].
+mail gövde: ['Grüße'].
+Çıktı yaz: mail üret.
+>> yalın := Eposta yeni.
+yalın alıcı: (Liste yeni ; ['a@example.invalid']).
+yalın gönderen: ['b@example.invalid'] ad: ['Plain Name'].
+yalın konu: ['Héllo\r\nBcc: x@example.invalid'].
+yalın gövde: ['x'].
+Çıktı yaz: yalın üret.
+>> html := HTML-Eposta yeni.
+html alıcı: (Liste yeni ; ['a@example.invalid']).
+html gönderen: ['b@example.invalid'] ad: ['xo'].
+html konu: ['Ünïcödé'].
+html gövde: ['<p>Grüße</p>'].
+>> other := Dosya yeni: ['/tmp/test0933-we"ird.txt'].
+other yaz: ['text'].
+Çıktı yaz: (html iliştir: (Dosya yeni: ['../../../examples/mail/poweredbyxo.png'])), yeni-satır.
+Çıktı yaz: (html iliştir: other), yeni-satır.
+>> g := html üret.
+>> check := { :label :text Çıktı yaz: label + [': '] + ((g kapsar: text) ya: ['yes'] veya: ['no']), yeni-satır. }.
+check uygula: ['subject'] ve: ['Subject: Ünïcödé'].
+check uygula: ['8bit'] ve: ['Content-Transfer-Encoding: 8bit'].
+check uygula: ['png'] ve: ['Content-Type: image/png'].
+check uygula: ['png name'] ve: ['filename="poweredbyxo.png"'].
+check uygula: ['other type'] ve: ['Content-Type: application/octet-stream'].
+check uygula: ['other name'] ve: ['filename="test0933-weird.txt"'].
+check uygula: ['no path'] ve: ['/tmp/'].
+other sil.

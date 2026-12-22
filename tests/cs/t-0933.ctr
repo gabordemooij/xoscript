@@ -1,0 +1,34 @@
+# Mail: headers are sent as they are (UTF-8 too, no RFC 2047), the body has a charset, an attachment has only its file name and a MIME type
+Server inicializovat.
+Program použít: ['../../../src/xo/cs/mailtools.xo'].
+>> mail := Email nový.
+mail komu: (Seznam nový ; ['a@example.invalid']).
+mail odesílatel: ['b@example.invalid'] název: ['Jürgen Müller'].
+mail předmět: ['Grüße aus Zürich und Köln'].
+mail tělo: ['Grüße'].
+Výstup psát: mail generovat.
+>> surový := Email nový.
+surový komu: (Seznam nový ; ['a@example.invalid']).
+surový odesílatel: ['b@example.invalid'] název: ['Plain Name'].
+surový předmět: ['Héllo\r\nBcc: x@example.invalid'].
+surový tělo: ['x'].
+Výstup psát: surový generovat.
+>> html := HTML-Email nový.
+html komu: (Seznam nový ; ['a@example.invalid']).
+html odesílatel: ['b@example.invalid'] název: ['xo'].
+html předmět: ['Ünïcödé'].
+html tělo: ['<p>Grüße</p>'].
+>> other := Soubor nový: ['/tmp/test0933-we"ird.txt'].
+other psát: ['text'].
+Výstup psát: (html přiložit: (Soubor nový: ['../../../examples/mail/poweredbyxo.png'])), nový-řádek.
+Výstup psát: (html přiložit: other), nový-řádek.
+>> g := html generovat.
+>> check := { :label :text Výstup psát: label + [': '] + ((g obsahuje: text) buď: ['yes'] nebo: ['no']), nový-řádek. }.
+check aplikovat: ['subject'] a: ['Subject: Ünïcödé'].
+check aplikovat: ['8bit'] a: ['Content-Transfer-Encoding: 8bit'].
+check aplikovat: ['png'] a: ['Content-Type: image/png'].
+check aplikovat: ['png name'] a: ['filename="poweredbyxo.png"'].
+check aplikovat: ['other type'] a: ['Content-Type: application/octet-stream'].
+check aplikovat: ['other name'] a: ['filename="test0933-weird.txt"'].
+check aplikovat: ['no path'] a: ['/tmp/'].
+other smazat.

@@ -1,0 +1,34 @@
+# Mail: headers are sent as they are (UTF-8 too, no RFC 2047), the body has a charset, an attachment has only its file name and a MIME type
+Server initialiser.
+Programme utiliser: ['../../../src/xo/fr/mailtools.xo'].
+>> mail := E-mail nouveau.
+mail destinataire: (Liste nouveau ; ['a@example.invalid']).
+mail expéditeur: ['b@example.invalid'] nom: ['Jürgen Müller'].
+mail sujet: ['Grüße aus Zürich und Köln'].
+mail corps: ['Grüße'].
+Sortie écrire: mail générer.
+>> brut := E-mail nouveau.
+brut destinataire: (Liste nouveau ; ['a@example.invalid']).
+brut expéditeur: ['b@example.invalid'] nom: ['Plain Name'].
+brut sujet: ['Héllo\r\nBcc: x@example.invalid'].
+brut corps: ['x'].
+Sortie écrire: brut générer.
+>> html := E-mail-HTML nouveau.
+html destinataire: (Liste nouveau ; ['a@example.invalid']).
+html expéditeur: ['b@example.invalid'] nom: ['xo'].
+html sujet: ['Ünïcödé'].
+html corps: ['<p>Grüße</p>'].
+>> other := Fichier nouveau: ['/tmp/test0933-we"ird.txt'].
+other écrire: ['text'].
+Sortie écrire: (html attacher: (Fichier nouveau: ['../../../examples/mail/poweredbyxo.png'])), stop.
+Sortie écrire: (html attacher: other), stop.
+>> g := html générer.
+>> check := { :label :text Sortie écrire: label + [': '] + ((g contient: text) soit: ['yes'] soit: ['no']), stop. }.
+check appliquer: ['subject'] et: ['Subject: Ünïcödé'].
+check appliquer: ['8bit'] et: ['Content-Transfer-Encoding: 8bit'].
+check appliquer: ['png'] et: ['Content-Type: image/png'].
+check appliquer: ['png name'] et: ['filename="poweredbyxo.png"'].
+check appliquer: ['other type'] et: ['Content-Type: application/octet-stream'].
+check appliquer: ['other name'] et: ['filename="test0933-weird.txt"'].
+check appliquer: ['no path'] et: ['/tmp/'].
+other supprimer.

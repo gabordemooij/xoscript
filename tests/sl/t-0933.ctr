@@ -1,0 +1,34 @@
+# Mail: headers are sent as they are (UTF-8 too, no RFC 2047), the body has a charset, an attachment has only its file name and a MIME type
+Server inicializiraj.
+Program uporabljaj: ['../../../src/xo/sl/mailtools.xo'].
+>> mail := Email nov.
+mail komu: (Seznam nov ; ['a@example.invalid']).
+mail pošiljatelj: ['b@example.invalid'] ime: ['Jürgen Müller'].
+mail zadeva: ['Grüße aus Zürich und Köln'].
+mail telo: ['Grüße'].
+Izhod piši: mail ustvari.
+>> navaden := Email nov.
+navaden komu: (Seznam nov ; ['a@example.invalid']).
+navaden pošiljatelj: ['b@example.invalid'] ime: ['Plain Name'].
+navaden zadeva: ['Héllo\r\nBcc: x@example.invalid'].
+navaden telo: ['x'].
+Izhod piši: navaden ustvari.
+>> html := HTML-Email nov.
+html komu: (Seznam nov ; ['a@example.invalid']).
+html pošiljatelj: ['b@example.invalid'] ime: ['xo'].
+html zadeva: ['Ünïcödé'].
+html telo: ['<p>Grüße</p>'].
+>> other := Datoteka nov: ['/tmp/test0933-we"ird.txt'].
+other piši: ['text'].
+Izhod piši: (html priloži: (Datoteka nov: ['../../../examples/mail/poweredbyxo.png'])), nova-vrstica.
+Izhod piši: (html priloži: other), nova-vrstica.
+>> g := html ustvari.
+>> check := { :label :text Izhod piši: label + [': '] + ((g vsebuje: text) ali: ['yes'] ali: ['no']), nova-vrstica. }.
+check uporabi: ['subject'] in: ['Subject: Ünïcödé'].
+check uporabi: ['8bit'] in: ['Content-Transfer-Encoding: 8bit'].
+check uporabi: ['png'] in: ['Content-Type: image/png'].
+check uporabi: ['png name'] in: ['filename="poweredbyxo.png"'].
+check uporabi: ['other type'] in: ['Content-Type: application/octet-stream'].
+check uporabi: ['other name'] in: ['filename="test0933-weird.txt"'].
+check uporabi: ['no path'] in: ['/tmp/'].
+other izbriši.

@@ -61,6 +61,9 @@
 		テキスト列 末尾に追加: (自身 ヘッダー: ['Bcc: '] + ( 自分の bcc 結合: [','] )) + 改行コード.
 	}.
 	テキスト列 末尾に追加: (自身 ヘッダー: ['Subject: '] + 自分の 件名) + 改行コード.
+	テキスト列 末尾に追加: ['MIME-Version: 1.0'] + 改行コード.
+	テキスト列 末尾に追加: ['Content-Type: text/plain; charset=UTF-8'] + 改行コード.
+	テキスト列 末尾に追加: ['Content-Transfer-Encoding: 8bit'] + 改行コード.
 	テキスト列 末尾に追加: 改行コード.
 	テキスト列 末尾に追加: 自分の 本文.
 	テキスト列 末尾に追加: 改行コード. <- テキスト列.
@@ -77,10 +80,23 @@ HTMLメール 受信時: ['初期化'] 実行: {
 HTMLメール 受信時: ['添付:'] 実行: { :セッションファイル
 	>> id := 自分の 添付一覧 個数.
 	>> blob := セッションファイル blob.
+	>> 名前 := (自身 ヘッダー: ((セッションファイル 経路 分割: ['/']) 最後)) 置換: ['"'] 新: [''].
+	>> オプション := 辞書 新規
+		格納: ['image/jpeg'] 場所: ['jpg'],
+		格納: ['image/png'] 場所: ['png'],
+		格納: ['image/gif'] 場所: ['gif'],
+		格納: ['image/webp'] 場所: ['webp'],
+		格納: ['image/svg+xml'] 場所: ['svg'],
+		格納: ['application/pdf'] 場所: ['pdf'],
+		格納: ['application/zip'] 場所: ['zip'],
+		格納: ['application/gzip'] 場所: ['gzip'],
+		格納: ['audio/mpeg'] 場所: ['mp3'],
+		格納: ['video/mp4'] 場所: ['mp4'],
+		格納: ['video/webm'] 場所: ['webm'].
 	自分の 添付一覧 末尾に追加: (
 		辞書 新規
-			セッションファイル: セッションファイル 経路,
-			mime: ['image/'] + (Server mimetype: セッションファイル 経路),
+			セッションファイル: 名前,
+			mime: ((オプション 位置で: (Server mimetype: セッションファイル 経路)) さもなければ: ['application/octet-stream']),
 			データ: blob base64-エンコード
 	).
 	blob 解放. <- ['cid:attachment'] + id.
@@ -103,7 +119,7 @@ HTMLメール 受信時: ['生成'] 実行: {
 	テキスト列 末尾に追加: 改行コード.
 	テキスト列 末尾に追加: ['--'] + 自分の 境界 + 改行コード.
 	テキスト列 末尾に追加: ['Content-Type: text/html; charset=UTF-8'] + 改行コード.
-	テキスト列 末尾に追加: ['Content-Transfer-Encoding: 7bit'] + 改行コード.
+	テキスト列 末尾に追加: ['Content-Transfer-Encoding: 8bit'] + 改行コード.
 	テキスト列 末尾に追加: 改行コード.
 	テキスト列 末尾に追加: 自分の 本文.
 	テキスト列 末尾に追加: 改行コード.

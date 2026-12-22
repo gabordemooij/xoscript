@@ -61,6 +61,9 @@ Email em: ['gerar'] fazer: {
 		cadeia acrescentar: (isto cabeçalho: ['Bcc: '] + ( prop bcc juntar: [','] )) + quebra.
 	}.
 	cadeia acrescentar: (isto cabeçalho: ['Subject: '] + prop assunto) + quebra.
+	cadeia acrescentar: ['MIME-Version: 1.0'] + quebra.
+	cadeia acrescentar: ['Content-Type: text/plain; charset=UTF-8'] + quebra.
+	cadeia acrescentar: ['Content-Transfer-Encoding: 8bit'] + quebra.
 	cadeia acrescentar: quebra.
 	cadeia acrescentar: prop corpo.
 	cadeia acrescentar: quebra. <- cadeia.
@@ -77,10 +80,23 @@ Email-HTML em: ['inicializar'] fazer: {
 Email-HTML em: ['anexar:'] fazer: { :ficheiro
 	>> id := prop anexos conta.
 	>> blob := ficheiro blob.
+	>> nome := (isto cabeçalho: ((ficheiro caminho dividir: ['/']) último)) substituir: ['"'] com: [''].
+	>> opções := Mapa novo
+		colocar: ['image/jpeg'] em: ['jpg'],
+		colocar: ['image/png'] em: ['png'],
+		colocar: ['image/gif'] em: ['gif'],
+		colocar: ['image/webp'] em: ['webp'],
+		colocar: ['image/svg+xml'] em: ['svg'],
+		colocar: ['application/pdf'] em: ['pdf'],
+		colocar: ['application/zip'] em: ['zip'],
+		colocar: ['application/gzip'] em: ['gzip'],
+		colocar: ['audio/mpeg'] em: ['mp3'],
+		colocar: ['video/mp4'] em: ['mp4'],
+		colocar: ['video/webm'] em: ['webm'].
 	prop anexos acrescentar: (
 		Mapa novo
-			ficheiro: ficheiro caminho,
-			mime: ['image/'] + (Server mimetype: ficheiro caminho),
+			ficheiro: nome,
+			mime: ((opções em: (Server mimetype: ficheiro caminho)) senão: ['application/octet-stream']),
 			dados: blob base64-codificar
 	).
 	blob livre. <- ['cid:attachment'] + id.
@@ -103,7 +119,7 @@ Email-HTML em: ['gerar'] fazer: {
 	cadeia acrescentar: quebra.
 	cadeia acrescentar: ['--'] + prop fronteira + quebra.
 	cadeia acrescentar: ['Content-Type: text/html; charset=UTF-8'] + quebra.
-	cadeia acrescentar: ['Content-Transfer-Encoding: 7bit'] + quebra.
+	cadeia acrescentar: ['Content-Transfer-Encoding: 8bit'] + quebra.
 	cadeia acrescentar: quebra.
 	cadeia acrescentar: prop corpo.
 	cadeia acrescentar: quebra.

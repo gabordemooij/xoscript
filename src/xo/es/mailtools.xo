@@ -61,6 +61,9 @@ Email al: ['generar'] hacer: {
 		cadena adjuntar: (yo cabezera: ['Bcc: '] + ( mi bcc unir: [','] )) + salto.
 	}.
 	cadena adjuntar: (yo cabezera: ['Subject: '] + mi asunto) + salto.
+	cadena adjuntar: ['MIME-Version: 1.0'] + salto.
+	cadena adjuntar: ['Content-Type: text/plain; charset=UTF-8'] + salto.
+	cadena adjuntar: ['Content-Transfer-Encoding: 8bit'] + salto.
 	cadena adjuntar: salto.
 	cadena adjuntar: mi cuerpo.
 	cadena adjuntar: salto. <- cadena.
@@ -77,10 +80,23 @@ HTML-Email al: ['iniciar'] hacer: {
 HTML-Email al: ['anexar:'] hacer: { :archivo
 	>> id := mi adjuntos contar.
 	>> blob := archivo blob.
+	>> nombre := (yo cabezera: ((archivo ruta partir: ['/']) último)) reemplazar: ['"'] con: [''].
+	>> opciones := Diccionario crear
+		poner: ['image/jpeg'] en: ['jpg'],
+		poner: ['image/png'] en: ['png'],
+		poner: ['image/gif'] en: ['gif'],
+		poner: ['image/webp'] en: ['webp'],
+		poner: ['image/svg+xml'] en: ['svg'],
+		poner: ['application/pdf'] en: ['pdf'],
+		poner: ['application/zip'] en: ['zip'],
+		poner: ['application/gzip'] en: ['gzip'],
+		poner: ['audio/mpeg'] en: ['mp3'],
+		poner: ['video/mp4'] en: ['mp4'],
+		poner: ['video/webm'] en: ['webm'].
 	mi adjuntos adjuntar: (
 		Diccionario crear
-			archivo: archivo ruta,
-			mime: ['image/'] + (Server tipo-mime: archivo ruta),
+			archivo: nombre,
+			mime: ((opciones en: (Server tipo-mime: archivo ruta)) otro: ['application/octet-stream']),
 			datos: blob codificación-base64
 	).
 	blob liberar. <- ['cid:attachment'] + id.
@@ -103,7 +119,7 @@ HTML-Email al: ['generar'] hacer: {
 	cadena adjuntar: salto.
 	cadena adjuntar: ['--'] + mi frontera + salto.
 	cadena adjuntar: ['Content-Type: text/html; charset=UTF-8'] + salto.
-	cadena adjuntar: ['Content-Transfer-Encoding: 7bit'] + salto.
+	cadena adjuntar: ['Content-Transfer-Encoding: 8bit'] + salto.
 	cadena adjuntar: salto.
 	cadena adjuntar: mi cuerpo.
 	cadena adjuntar: salto.

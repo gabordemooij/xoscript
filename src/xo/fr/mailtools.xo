@@ -61,6 +61,9 @@ E-mail quand: ['générer'] faire: {
 		chaîne ajouter: (soi en-tête: ['Bcc: '] + ( propre bcc joindre: [','] )) + saut.
 	}.
 	chaîne ajouter: (soi en-tête: ['Subject: '] + propre sujet) + saut.
+	chaîne ajouter: ['MIME-Version: 1.0'] + saut.
+	chaîne ajouter: ['Content-Type: text/plain; charset=UTF-8'] + saut.
+	chaîne ajouter: ['Content-Transfer-Encoding: 8bit'] + saut.
 	chaîne ajouter: saut.
 	chaîne ajouter: propre corps.
 	chaîne ajouter: saut. <- chaîne.
@@ -77,10 +80,23 @@ E-mail-HTML quand: ['initialiser'] faire: {
 E-mail-HTML quand: ['attacher:'] faire: { :fichier
 	>> id := propre pièces-jointes compter.
 	>> blob := fichier blob.
+	>> nom := (soi en-tête: ((fichier chemin diviser: ['/']) dernier)) remplacer: ['"'] par: [''].
+	>> options := Dictionnaire nouveau
+		mettre: ['image/jpeg'] à: ['jpg'],
+		mettre: ['image/png'] à: ['png'],
+		mettre: ['image/gif'] à: ['gif'],
+		mettre: ['image/webp'] à: ['webp'],
+		mettre: ['image/svg+xml'] à: ['svg'],
+		mettre: ['application/pdf'] à: ['pdf'],
+		mettre: ['application/zip'] à: ['zip'],
+		mettre: ['application/gzip'] à: ['gzip'],
+		mettre: ['audio/mpeg'] à: ['mp3'],
+		mettre: ['video/mp4'] à: ['mp4'],
+		mettre: ['video/webm'] à: ['webm'].
 	propre pièces-jointes ajouter: (
 		Dictionnaire nouveau
-			fichier: fichier chemin,
-			mime: ['image/'] + (Server mimetype: fichier chemin),
+			fichier: nom,
+			mime: ((options à: (Server mimetype: fichier chemin)) sinon: ['application/octet-stream']),
 			données: blob base64-encoder
 	).
 	blob libérer. <- ['cid:attachment'] + id.
@@ -103,7 +119,7 @@ E-mail-HTML quand: ['générer'] faire: {
 	chaîne ajouter: saut.
 	chaîne ajouter: ['--'] + propre frontière + saut.
 	chaîne ajouter: ['Content-Type: text/html; charset=UTF-8'] + saut.
-	chaîne ajouter: ['Content-Transfer-Encoding: 7bit'] + saut.
+	chaîne ajouter: ['Content-Transfer-Encoding: 8bit'] + saut.
 	chaîne ajouter: saut.
 	chaîne ajouter: propre corps.
 	chaîne ajouter: saut.

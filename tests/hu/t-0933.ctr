@@ -1,0 +1,34 @@
+# Mail: headers are sent as they are (UTF-8 too, no RFC 2047), the body has a charset, an attachment has only its file name and a MIME type
+Server inicializál.
+Program használ: ['../../../src/xo/hu/mailtools.xo'].
+>> mail := Email új.
+mail címzett: (Lista új ; ['a@example.invalid']).
+mail feladó: ['b@example.invalid'] név: ['Jürgen Müller'].
+mail tárgy: ['Grüße aus Zürich und Köln'].
+mail levéltörzs: ['Grüße'].
+Kimenet ír: mail generál.
+>> nyers := Email új.
+nyers címzett: (Lista új ; ['a@example.invalid']).
+nyers feladó: ['b@example.invalid'] név: ['Plain Name'].
+nyers tárgy: ['Héllo\r\nBcc: x@example.invalid'].
+nyers levéltörzs: ['x'].
+Kimenet ír: nyers generál.
+>> html := HTML-Email új.
+html címzett: (Lista új ; ['a@example.invalid']).
+html feladó: ['b@example.invalid'] név: ['xo'].
+html tárgy: ['Ünïcödé'].
+html levéltörzs: ['<p>Grüße</p>'].
+>> other := Fájl új: ['/tmp/test0933-we"ird.txt'].
+other ír: ['text'].
+Kimenet ír: (html csatol: (Fájl új: ['../../../examples/mail/poweredbyxo.png'])), újsor.
+Kimenet ír: (html csatol: other), újsor.
+>> g := html generál.
+>> check := { :label :text Kimenet ír: label + [': '] + ((g tartalmazza: text) vagy: ['yes'] vagy: ['no']), újsor. }.
+check alkalmaz: ['subject'] és: ['Subject: Ünïcödé'].
+check alkalmaz: ['8bit'] és: ['Content-Transfer-Encoding: 8bit'].
+check alkalmaz: ['png'] és: ['Content-Type: image/png'].
+check alkalmaz: ['png name'] és: ['filename="poweredbyxo.png"'].
+check alkalmaz: ['other type'] és: ['Content-Type: application/octet-stream'].
+check alkalmaz: ['other name'] és: ['filename="test0933-weird.txt"'].
+check alkalmaz: ['no path'] és: ['/tmp/'].
+other töröl.

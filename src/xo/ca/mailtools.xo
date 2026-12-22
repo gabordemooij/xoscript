@@ -61,6 +61,9 @@ Correu en: ['generar'] fes: {
 		cadena afegeix-al-final: (jo capçalera: ['Bcc: '] + ( propi bcc uneix: [','] )) + salt.
 	}.
 	cadena afegeix-al-final: (jo capçalera: ['Subject: '] + propi assumpte) + salt.
+	cadena afegeix-al-final: ['MIME-Version: 1.0'] + salt.
+	cadena afegeix-al-final: ['Content-Type: text/plain; charset=UTF-8'] + salt.
+	cadena afegeix-al-final: ['Content-Transfer-Encoding: 8bit'] + salt.
 	cadena afegeix-al-final: salt.
 	cadena afegeix-al-final: propi cos-missatge.
 	cadena afegeix-al-final: salt. <- cadena.
@@ -77,10 +80,23 @@ Correu-HTML en: ['inicialitzar'] fes: {
 Correu-HTML en: ['adjuntar:'] fes: { :fitxer
 	>> id := propi adjunts compta.
 	>> blob := fitxer blob.
+	>> nom := (jo capçalera: ((fitxer camí divideix: ['/']) últim)) substitueix: ['"'] per: [''].
+	>> opcions := Diccionari nou
+		posa: ['image/jpeg'] a: ['jpg'],
+		posa: ['image/png'] a: ['png'],
+		posa: ['image/gif'] a: ['gif'],
+		posa: ['image/webp'] a: ['webp'],
+		posa: ['image/svg+xml'] a: ['svg'],
+		posa: ['application/pdf'] a: ['pdf'],
+		posa: ['application/zip'] a: ['zip'],
+		posa: ['application/gzip'] a: ['gzip'],
+		posa: ['audio/mpeg'] a: ['mp3'],
+		posa: ['video/mp4'] a: ['mp4'],
+		posa: ['video/webm'] a: ['webm'].
 	propi adjunts afegeix-al-final: (
 		Diccionari nou
-			fitxer: fitxer camí,
-			mime: ['image/'] + (Server mimetype: fitxer camí),
+			fitxer: nom,
+			mime: ((opcions a: (Server mimetype: fitxer camí)) si-no: ['application/octet-stream']),
 			dades: blob base64-codifica
 	).
 	blob allibera. <- ['cid:attachment'] + id.
@@ -103,7 +119,7 @@ Correu-HTML en: ['generar'] fes: {
 	cadena afegeix-al-final: salt.
 	cadena afegeix-al-final: ['--'] + propi frontera + salt.
 	cadena afegeix-al-final: ['Content-Type: text/html; charset=UTF-8'] + salt.
-	cadena afegeix-al-final: ['Content-Transfer-Encoding: 7bit'] + salt.
+	cadena afegeix-al-final: ['Content-Transfer-Encoding: 8bit'] + salt.
 	cadena afegeix-al-final: salt.
 	cadena afegeix-al-final: propi cos-missatge.
 	cadena afegeix-al-final: salt.

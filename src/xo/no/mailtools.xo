@@ -61,6 +61,9 @@ E-post ved: ['generer'] gjør: {
 		tegnstreng legg-til-sist: (selv hode: ['Bcc: '] + ( egen bcc slå-sammen: [','] )) + linjeskift.
 	}.
 	tegnstreng legg-til-sist: (selv hode: ['Subject: '] + egen emne) + linjeskift.
+	tegnstreng legg-til-sist: ['MIME-Version: 1.0'] + linjeskift.
+	tegnstreng legg-til-sist: ['Content-Type: text/plain; charset=UTF-8'] + linjeskift.
+	tegnstreng legg-til-sist: ['Content-Transfer-Encoding: 8bit'] + linjeskift.
 	tegnstreng legg-til-sist: linjeskift.
 	tegnstreng legg-til-sist: egen meldingstekst.
 	tegnstreng legg-til-sist: linjeskift. <- tegnstreng.
@@ -77,10 +80,23 @@ HTML-E-post ved: ['initialiser'] gjør: {
 HTML-E-post ved: ['legg-ved:'] gjør: { :fil
 	>> id := egen vedlegg antall.
 	>> blob := fil blob.
+	>> navn := (selv hode: ((fil sti del: ['/']) siste)) erstatt: ['"'] med: [''].
+	>> alternativer := Ordbok ny
+		sett: ['image/jpeg'] ved: ['jpg'],
+		sett: ['image/png'] ved: ['png'],
+		sett: ['image/gif'] ved: ['gif'],
+		sett: ['image/webp'] ved: ['webp'],
+		sett: ['image/svg+xml'] ved: ['svg'],
+		sett: ['application/pdf'] ved: ['pdf'],
+		sett: ['application/zip'] ved: ['zip'],
+		sett: ['application/gzip'] ved: ['gzip'],
+		sett: ['audio/mpeg'] ved: ['mp3'],
+		sett: ['video/mp4'] ved: ['mp4'],
+		sett: ['video/webm'] ved: ['webm'].
 	egen vedlegg legg-til-sist: (
 		Ordbok ny
-			fil: fil sti,
-			mime: ['image/'] + (Server mimetype: fil sti),
+			fil: navn,
+			mime: ((alternativer ved: (Server mimetype: fil sti)) ellers: ['application/octet-stream']),
 			data: blob base64-kode
 	).
 	blob frigjør. <- ['cid:attachment'] + id.
@@ -103,7 +119,7 @@ HTML-E-post ved: ['generer'] gjør: {
 	tegnstreng legg-til-sist: linjeskift.
 	tegnstreng legg-til-sist: ['--'] + egen grense + linjeskift.
 	tegnstreng legg-til-sist: ['Content-Type: text/html; charset=UTF-8'] + linjeskift.
-	tegnstreng legg-til-sist: ['Content-Transfer-Encoding: 7bit'] + linjeskift.
+	tegnstreng legg-til-sist: ['Content-Transfer-Encoding: 8bit'] + linjeskift.
 	tegnstreng legg-til-sist: linjeskift.
 	tegnstreng legg-til-sist: egen meldingstekst.
 	tegnstreng legg-til-sist: linjeskift.

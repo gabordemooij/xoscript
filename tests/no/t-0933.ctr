@@ -1,0 +1,34 @@
+# Mail: headers are sent as they are (UTF-8 too, no RFC 2047), the body has a charset, an attachment has only its file name and a MIME type
+Server initialiser.
+Program benytt: ['../../../src/xo/no/mailtools.xo'].
+>> mail := E-post ny.
+mail til: (Liste ny ; ['a@example.invalid']).
+mail avsender: ['b@example.invalid'] navn: ['Jürgen Müller'].
+mail emne: ['Grüße aus Zürich und Köln'].
+mail meldingstekst: ['Grüße'].
+Utdata skriv: mail generer.
+>> rå := E-post ny.
+rå til: (Liste ny ; ['a@example.invalid']).
+rå avsender: ['b@example.invalid'] navn: ['Plain Name'].
+rå emne: ['Héllo\r\nBcc: x@example.invalid'].
+rå meldingstekst: ['x'].
+Utdata skriv: rå generer.
+>> html := HTML-E-post ny.
+html til: (Liste ny ; ['a@example.invalid']).
+html avsender: ['b@example.invalid'] navn: ['xo'].
+html emne: ['Ünïcödé'].
+html meldingstekst: ['<p>Grüße</p>'].
+>> other := Fil ny: ['/tmp/test0933-we"ird.txt'].
+other skriv: ['text'].
+Utdata skriv: (html legg-ved: (Fil ny: ['../../../examples/mail/poweredbyxo.png'])), stop.
+Utdata skriv: (html legg-ved: other), stop.
+>> g := html generer.
+>> check := { :label :text Utdata skriv: label + [': '] + ((g inneholder: text) enten: ['yes'] eller: ['no']), stop. }.
+check bruk: ['subject'] og: ['Subject: Ünïcödé'].
+check bruk: ['8bit'] og: ['Content-Transfer-Encoding: 8bit'].
+check bruk: ['png'] og: ['Content-Type: image/png'].
+check bruk: ['png name'] og: ['filename="poweredbyxo.png"'].
+check bruk: ['other type'] og: ['Content-Type: application/octet-stream'].
+check bruk: ['other name'] og: ['filename="test0933-weird.txt"'].
+check bruk: ['no path'] og: ['/tmp/'].
+other slett.

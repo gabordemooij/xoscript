@@ -1,0 +1,34 @@
+# Mail: headers are sent as they are (UTF-8 too, no RFC 2047), the body has a charset, an attachment has only its file name and a MIME type
+Server init.
+Program use: ['../../../src/xo/en/mailtools.xo'].
+>> mail := Email new.
+mail to: (List new ; ['a@example.invalid']).
+mail from: ['b@example.invalid'] name: ['Jürgen Müller'].
+mail subject: ['Grüße aus Zürich und Köln'].
+mail body: ['Grüße'].
+Out write: mail generate.
+>> plain := Email new.
+plain to: (List new ; ['a@example.invalid']).
+plain from: ['b@example.invalid'] name: ['Plain Name'].
+plain subject: ['Héllo\r\nBcc: x@example.invalid'].
+plain body: ['x'].
+Out write: plain generate.
+>> html := HTML-Email new.
+html to: (List new ; ['a@example.invalid']).
+html from: ['b@example.invalid'] name: ['xo'].
+html subject: ['Ünïcödé'].
+html body: ['<p>Grüße</p>'].
+>> other := File new: ['/tmp/test0933-we"ird.txt'].
+other write: ['text'].
+Out write: (html attach: (File new: ['../../../examples/mail/poweredbyxo.png'])), stop.
+Out write: (html attach: other), stop.
+>> g := html generate.
+>> check := { :label :text Out write: label + [': '] + ((g contains: text) either: ['yes'] or: ['no']), stop. }.
+check apply: ['subject'] and: ['Subject: Ünïcödé'].
+check apply: ['8bit'] and: ['Content-Transfer-Encoding: 8bit'].
+check apply: ['png'] and: ['Content-Type: image/png'].
+check apply: ['png name'] and: ['filename="poweredbyxo.png"'].
+check apply: ['other type'] and: ['Content-Type: application/octet-stream'].
+check apply: ['other name'] and: ['filename="test0933-weird.txt"'].
+check apply: ['no path'] and: ['/tmp/'].
+other delete.

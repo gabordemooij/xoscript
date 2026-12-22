@@ -61,6 +61,9 @@ Email on: ['generare'] fare: {
 		stringa aggiungere: (io intestazione: ['Bcc: '] + ( mio bcc aderire: [','] )) + acapo.
 	}.
 	stringa aggiungere: (io intestazione: ['Subject: '] + mio soggetto) + acapo.
+	stringa aggiungere: ['MIME-Version: 1.0'] + acapo.
+	stringa aggiungere: ['Content-Type: text/plain; charset=UTF-8'] + acapo.
+	stringa aggiungere: ['Content-Transfer-Encoding: 8bit'] + acapo.
 	stringa aggiungere: acapo.
 	stringa aggiungere: mio corpo.
 	stringa aggiungere: acapo. <- stringa.
@@ -77,10 +80,23 @@ Email-HTML on: ['inizializzare'] fare: {
 Email-HTML on: ['allegare:'] fare: { :file
 	>> id := mio allegati contare.
 	>> blob := file blob.
+	>> nome := (io intestazione: ((file sentiero diviso: ['/']) scorso)) sostituirlo: ['"'] con: [''].
+	>> opzioni := Elenco nuovo
+		met: ['image/jpeg'] a: ['jpg'],
+		met: ['image/png'] a: ['png'],
+		met: ['image/gif'] a: ['gif'],
+		met: ['image/webp'] a: ['webp'],
+		met: ['image/svg+xml'] a: ['svg'],
+		met: ['application/pdf'] a: ['pdf'],
+		met: ['application/zip'] a: ['zip'],
+		met: ['application/gzip'] a: ['gzip'],
+		met: ['audio/mpeg'] a: ['mp3'],
+		met: ['video/mp4'] a: ['mp4'],
+		met: ['video/webm'] a: ['webm'].
 	mio allegati aggiungere: (
 		Elenco nuovo
-			file: file sentiero,
-			mime: ['image/'] + (Server mimetype: file sentiero),
+			file: nome,
+			mime: ((opzioni a: (Server mimetype: file sentiero)) altro: ['application/octet-stream']),
 			dati: blob base64-codifica
 	).
 	blob libero. <- ['cid:attachment'] + id.
@@ -103,7 +119,7 @@ Email-HTML on: ['generare'] fare: {
 	stringa aggiungere: acapo.
 	stringa aggiungere: ['--'] + mio confine + acapo.
 	stringa aggiungere: ['Content-Type: text/html; charset=UTF-8'] + acapo.
-	stringa aggiungere: ['Content-Transfer-Encoding: 7bit'] + acapo.
+	stringa aggiungere: ['Content-Transfer-Encoding: 8bit'] + acapo.
 	stringa aggiungere: acapo.
 	stringa aggiungere: mio corpo.
 	stringa aggiungere: acapo.

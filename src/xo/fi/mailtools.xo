@@ -61,6 +61,9 @@ Sähköposti kun: ['luo'] tee: {
 		merkkijono lisää-loppuun: (itse otsake: ['Bcc: '] + ( oma bcc yhdistä: [','] )) + crlf.
 	}.
 	merkkijono lisää-loppuun: (itse otsake: ['Subject: '] + oma aihe) + crlf.
+	merkkijono lisää-loppuun: ['MIME-Version: 1.0'] + crlf.
+	merkkijono lisää-loppuun: ['Content-Type: text/plain; charset=UTF-8'] + crlf.
+	merkkijono lisää-loppuun: ['Content-Transfer-Encoding: 8bit'] + crlf.
 	merkkijono lisää-loppuun: crlf.
 	merkkijono lisää-loppuun: oma viestiteksti.
 	merkkijono lisää-loppuun: crlf. <- merkkijono.
@@ -77,10 +80,23 @@ HTML-Sähköposti kun: ['valmistele'] tee: {
 HTML-Sähköposti kun: ['liitä:'] tee: { :tiedosto
 	>> id := oma liitteet lukumäärä.
 	>> blob := tiedosto blob.
+	>> nimi := (itse otsake: ((tiedosto polku jaa: ['/']) viimeinen)) korvaa: ['"'] arvolla: [''].
+	>> valinnat := Sanakirja uusi
+		aseta: ['image/jpeg'] kohtaan: ['jpg'],
+		aseta: ['image/png'] kohtaan: ['png'],
+		aseta: ['image/gif'] kohtaan: ['gif'],
+		aseta: ['image/webp'] kohtaan: ['webp'],
+		aseta: ['image/svg+xml'] kohtaan: ['svg'],
+		aseta: ['application/pdf'] kohtaan: ['pdf'],
+		aseta: ['application/zip'] kohtaan: ['zip'],
+		aseta: ['application/gzip'] kohtaan: ['gzip'],
+		aseta: ['audio/mpeg'] kohtaan: ['mp3'],
+		aseta: ['video/mp4'] kohtaan: ['mp4'],
+		aseta: ['video/webm'] kohtaan: ['webm'].
 	oma liitteet lisää-loppuun: (
 		Sanakirja uusi
-			tiedosto: tiedosto polku,
-			mime: ['image/'] + (Server mimetype: tiedosto polku),
+			tiedosto: nimi,
+			mime: ((valinnat kohdassa: (Server mimetype: tiedosto polku)) muuten: ['application/octet-stream']),
 			data: blob base64-koodaa
 	).
 	blob vapauta. <- ['cid:attachment'] + id.
@@ -103,7 +119,7 @@ HTML-Sähköposti kun: ['luo'] tee: {
 	merkkijono lisää-loppuun: crlf.
 	merkkijono lisää-loppuun: ['--'] + oma raja + crlf.
 	merkkijono lisää-loppuun: ['Content-Type: text/html; charset=UTF-8'] + crlf.
-	merkkijono lisää-loppuun: ['Content-Transfer-Encoding: 7bit'] + crlf.
+	merkkijono lisää-loppuun: ['Content-Transfer-Encoding: 8bit'] + crlf.
 	merkkijono lisää-loppuun: crlf.
 	merkkijono lisää-loppuun: oma viestiteksti.
 	merkkijono lisää-loppuun: crlf.

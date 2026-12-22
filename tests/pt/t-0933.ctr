@@ -1,0 +1,34 @@
+# Mail: headers are sent as they are (UTF-8 too, no RFC 2047), the body has a charset, an attachment has only its file name and a MIME type
+Server inicializar.
+Programa usar: ['../../../src/xo/pt/mailtools.xo'].
+>> mail := Email novo.
+mail destinatário: (Listar novo ; ['a@example.invalid']).
+mail remetente: ['b@example.invalid'] nome: ['Jürgen Müller'].
+mail assunto: ['Grüße aus Zürich und Köln'].
+mail corpo: ['Grüße'].
+Saída escrever: mail gerar.
+>> cru := Email novo.
+cru destinatário: (Listar novo ; ['a@example.invalid']).
+cru remetente: ['b@example.invalid'] nome: ['Plain Name'].
+cru assunto: ['Héllo\r\nBcc: x@example.invalid'].
+cru corpo: ['x'].
+Saída escrever: cru gerar.
+>> html := Email-HTML novo.
+html destinatário: (Listar novo ; ['a@example.invalid']).
+html remetente: ['b@example.invalid'] nome: ['xo'].
+html assunto: ['Ünïcödé'].
+html corpo: ['<p>Grüße</p>'].
+>> other := Arquivo novo: ['/tmp/test0933-we"ird.txt'].
+other escrever: ['text'].
+Saída escrever: (html anexar: (Arquivo novo: ['../../../examples/mail/poweredbyxo.png'])), stop.
+Saída escrever: (html anexar: other), stop.
+>> g := html gerar.
+>> check := { :label :text Saída escrever: label + [': '] + ((g contem: text) outro: ['yes'] ou: ['no']), stop. }.
+check aplicar: ['subject'] e: ['Subject: Ünïcödé'].
+check aplicar: ['8bit'] e: ['Content-Transfer-Encoding: 8bit'].
+check aplicar: ['png'] e: ['Content-Type: image/png'].
+check aplicar: ['png name'] e: ['filename="poweredbyxo.png"'].
+check aplicar: ['other type'] e: ['Content-Type: application/octet-stream'].
+check aplicar: ['other name'] e: ['filename="test0933-weird.txt"'].
+check aplicar: ['no path'] e: ['/tmp/'].
+other apagar.

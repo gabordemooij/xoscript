@@ -1,0 +1,34 @@
+# Mail: headers are sent as they are (UTF-8 too, no RFC 2047), the body has a charset, an attachment has only its file name and a MIME type
+Server lähtesta.
+Programm kasuta: ['../../../src/xo/et/mailtools.xo'].
+>> mail := E-kiri uus.
+mail kellele: (Loend uus ; ['a@example.invalid']).
+mail saatja: ['b@example.invalid'] nimi: ['Jürgen Müller'].
+mail teema: ['Grüße aus Zürich und Köln'].
+mail kirja-sisu: ['Grüße'].
+Väljund kirjuta: mail genereeri.
+>> lihtne := E-kiri uus.
+lihtne kellele: (Loend uus ; ['a@example.invalid']).
+lihtne saatja: ['b@example.invalid'] nimi: ['Plain Name'].
+lihtne teema: ['Héllo\r\nBcc: x@example.invalid'].
+lihtne kirja-sisu: ['x'].
+Väljund kirjuta: lihtne genereeri.
+>> html := HTML-E-kiri uus.
+html kellele: (Loend uus ; ['a@example.invalid']).
+html saatja: ['b@example.invalid'] nimi: ['xo'].
+html teema: ['Ünïcödé'].
+html kirja-sisu: ['<p>Grüße</p>'].
+>> other := Fail uus: ['/tmp/test0933-we"ird.txt'].
+other kirjuta: ['text'].
+Väljund kirjuta: (html manusta: (Fail uus: ['../../../examples/mail/poweredbyxo.png'])), reavahetus.
+Väljund kirjuta: (html manusta: other), reavahetus.
+>> g := html genereeri.
+>> check := { :label :text Väljund kirjuta: label + [': '] + ((g hõlmab: text) kas: ['yes'] või: ['no']), reavahetus. }.
+check rakenda: ['subject'] ja: ['Subject: Ünïcödé'].
+check rakenda: ['8bit'] ja: ['Content-Transfer-Encoding: 8bit'].
+check rakenda: ['png'] ja: ['Content-Type: image/png'].
+check rakenda: ['png name'] ja: ['filename="poweredbyxo.png"'].
+check rakenda: ['other type'] ja: ['Content-Type: application/octet-stream'].
+check rakenda: ['other name'] ja: ['filename="test0933-weird.txt"'].
+check rakenda: ['no path'] ja: ['/tmp/'].
+other kustuta.

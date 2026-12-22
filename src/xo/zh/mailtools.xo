@@ -61,6 +61,9 @@
 		字符串文本 追加: (自身 头部: ['Bcc: '] + ( 拥有 bcc 连接: [','] )) + 换行符.
 	}.
 	字符串文本 追加: (自身 头部: ['Subject: '] + 拥有 主题) + 换行符.
+	字符串文本 追加: ['MIME-Version: 1.0'] + 换行符.
+	字符串文本 追加: ['Content-Type: text/plain; charset=UTF-8'] + 换行符.
+	字符串文本 追加: ['Content-Transfer-Encoding: 8bit'] + 换行符.
 	字符串文本 追加: 换行符.
 	字符串文本 追加: 拥有 正文.
 	字符串文本 追加: 换行符. <- 字符串文本.
@@ -77,10 +80,23 @@ HTML电子邮件 在: ['初始化'] 执行: {
 HTML电子邮件 在: ['附加:'] 执行: { :会话文件
 	>> id := 拥有 附件列表 计数.
 	>> 二进制对象 := 会话文件 二进制对象.
+	>> 名称 := (自身 头部: ((会话文件 路径 拆分: ['/']) 最后)) 替换: ['"'] 为: [''].
+	>> 选项 := 映射对象 新建
+		放: ['image/jpeg'] 在: ['jpg'],
+		放: ['image/png'] 在: ['png'],
+		放: ['image/gif'] 在: ['gif'],
+		放: ['image/webp'] 在: ['webp'],
+		放: ['image/svg+xml'] 在: ['svg'],
+		放: ['application/pdf'] 在: ['pdf'],
+		放: ['application/zip'] 在: ['zip'],
+		放: ['application/gzip'] 在: ['gzip'],
+		放: ['audio/mpeg'] 在: ['mp3'],
+		放: ['video/mp4'] 在: ['mp4'],
+		放: ['video/webm'] 在: ['webm'].
 	拥有 附件列表 追加: (
 		映射对象 新建
-			会话文件: 会话文件 路径,
-			mime: ['image/'] + (Server 内容类型: 会话文件 路径),
+			会话文件: 名称,
+			mime: ((选项 在: (Server 内容类型: 会话文件 路径)) 否则: ['application/octet-stream']),
 			数据: 二进制对象 互联网编码
 	).
 	二进制对象 释放. <- ['cid:attachment'] + id.
@@ -103,7 +119,7 @@ HTML电子邮件 在: ['生成'] 执行: {
 	字符串文本 追加: 换行符.
 	字符串文本 追加: ['--'] + 拥有 边界 + 换行符.
 	字符串文本 追加: ['Content-Type: text/html; charset=UTF-8'] + 换行符.
-	字符串文本 追加: ['Content-Transfer-Encoding: 7bit'] + 换行符.
+	字符串文本 追加: ['Content-Transfer-Encoding: 8bit'] + 换行符.
 	字符串文本 追加: 换行符.
 	字符串文本 追加: 拥有 正文.
 	字符串文本 追加: 换行符.
