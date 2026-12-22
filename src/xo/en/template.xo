@@ -23,11 +23,14 @@ Template on: ['cut:'] do: { :marker
 	# a marker that is not there: nothing to cut (prefix and suffix were both
 	# the whole content, it was doubled)
 	(parts count > 1) true: {
-		>> prefix := parts first.
-		>> parts2 := parts last split: endmarker.
-		>> suffix := parts2 last.
-		part := parts2 first.
-		own content := prefix + suffix.
+		# the first block: with the same name twice the text between the
+		# blocks was lost; no end marker: nothing to cut (the rest was doubled)
+		>> prefix := parts shift.
+		>> parts2 := (parts combine: startmarker) split: endmarker.
+		(parts2 count > 1) true: {
+			part := parts2 shift.
+			own content := prefix + (parts2 combine: endmarker).
+		}.
 	}.
 	<- Template new: part.
 }.
@@ -74,11 +77,9 @@ Template on: ['clean-cuts'] do: {
 		items append: part ? 1.
 	}.
 	items each: { :_ :id
-		own content :=
-			Pattern new: ( ['(?s)\\<\\!\\-\\- cut\\:'] + id + [' \\-\\-\\>.*\\<\\!\\-\\- \\/cut\\:'] + id + [' \\-\\-\\>']),
-			match: own content
-			do: { <- ['']. }.
-	 }.
+		# with cut: (no regex): a name with . + ( [ or $ was read as a pattern
+		self cut: id.
+	}.
 }.
 
 Template on: ['clean-space'] do: {

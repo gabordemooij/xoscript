@@ -19,11 +19,12 @@ Plantilla al: ['cortar:'] hacer: { :marcador
 	>> partes := mi contenido partir: empiece-de-marcador.
 	>> parte := [''].
 	(partes contar > 1) verdadero: {
-		>> prefijo := partes primero.
-		>> partes2 := partes último partir: fin-de-marcador.
-		>> sufijo := partes2 último.
-		parte := partes2 primero.
-		mi contenido := prefijo + sufijo.
+		>> prefijo := partes cortar-primero.
+		>> partes2 := (partes unir: empiece-de-marcador) partir: fin-de-marcador.
+		(partes2 contar > 1) verdadero: {
+			parte := partes2 cortar-primero.
+			mi contenido := prefijo + (partes2 unir: fin-de-marcador).
+		}.
 	}.
 	<- Plantilla crear: parte.
 }.
@@ -48,7 +49,7 @@ Plantilla al: ['responder:y:'] hacer: { :ranura :valor
 }.
 
 Plantilla al: ['nl2br'] hacer: {
-	mi contenido reemplazar: [''] con: ['<br>'].
+	mi contenido reemplazar: ['\n'] con: ['<br>'].
 }.
 
 Plantilla al: ['limpiar'] hacer: {
@@ -68,11 +69,8 @@ Plantilla al: ['limpiar-cortadores'] hacer: {
 		elementos adjuntar: part ? 1.
 	}.
 	elementos cada: { :_ :id
-		mi contenido :=
-			Patrón crear: ( ['(?s)\\<\\!\\-\\- cortar\\:'] + id + [' \\-\\-\\>.*\\<\\!\\-\\- \\/cortar\\:'] + id + [' \\-\\-\\>']),
-			coincidir: mi contenido
-			ejecutar: { <- ['']. }.
-	 }.
+		yo cortar: id.
+	}.
 }.
 
 Plantilla al: ['limpiar-espacio'] hacer: {
@@ -80,12 +78,12 @@ Plantilla al: ['limpiar-espacio'] hacer: {
 		Patrón
 		crear: ['\\s*\\n'],
 		coincidir: mi contenido
-		ejecutar: { <- ['']. }.
+		ejecutar: { <- ['\n']. }.
 	mi contenido :=
 		Patrón
-		crear: ['\n[\s\t]+'],
+		crear: ['\\n[\\s\\t]+'],
 		coincidir: mi contenido
-		ejecutar: { <- ['']. }.
+		ejecutar: { <- ['\n']. }.
 }.
 
 Plantilla al: ['limpiar-todo'] hacer: {
