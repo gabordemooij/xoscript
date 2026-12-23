@@ -2343,10 +2343,9 @@ ctr_object* ctr_block_run(ctr_object* myself, ctr_argument* argList, ctr_object*
 		if (my) result = my; else result = myself;
 	}
 	ctr_close_context();
-	/* assign result to lower context to prevent it from being GC'ed. */
-	if (ctr_in_message) {
-		ctr_gc_internal_pin( result );
-	}
+	/* the result is not pinned in the context of the caller: that pin was never
+	 * removed (one per run of a loop in an argument). The walker pins arguments
+	 * and receivers itself, natives protect what they keep while code runs */
 	/* Program end is not an error: except: must not catch it (the program went on) */
 	if (CtrStdFlow != NULL && CtrStdFlow != CtrStdBreak && CtrStdFlow != CtrStdContinue && CtrStdFlow != CtrStdExit) {
 		ctr_object* catchBlock = ctr_internal_create_object( CTR_OBJECT_TYPE_OTBLOCK );

@@ -203,8 +203,8 @@ ctr_object* ctr_gc_internal_pin( ctr_object* object ) {
  *
  * Removes exactly the pin with this key (returned by ctr_gc_internal_pin)
  * from the current context. All pin keys are empty strings, deleting by
- * value removes the newest pin, which may be another one (like the result
- * pin of ctr_block_run) and leaves this one until the context closes.
+ * value removes the newest pin, which may be another one (made during a
+ * send) and leaves this one until the context closes.
  */
 void ctr_gc_internal_unpin( ctr_object* key ) {
 	ctr_object* context = ctr_contexts[ctr_context_id];
@@ -218,6 +218,32 @@ void ctr_gc_internal_unpin( ctr_object* key ) {
 			return;
 		}
 		m = m->next;
+	}
+}
+
+/**
+ * @internal
+ *
+ * Removes the pins made after the pin with this key (in the current context),
+ * not the pin itself. Only pins (empty keys) are removed, not variables. If the
+ * key is not there nothing is removed.
+ */
+void ctr_gc_internal_unpin_after( ctr_object* key ) {
+	ctr_object* context = ctr_contexts[ctr_context_id];
+	ctr_mapitem* m = context->properties->head;
+	ctr_mapitem* next;
+	while( m && m->key != key ) m = m->next;
+	if ( !m ) return;
+	m = context->properties->head;
+	while( m->key != key ) {
+		next = m->next;
+		if ( m->key->info.type == CTR_OBJECT_TYPE_OTSTRING && m->key->value.svalue->vlen == 0 ) {
+			if ( m->prev ) m->prev->next = m->next; else context->properties->head = m->next;
+			if ( m->next ) m->next->prev = m->prev;
+			context->properties->size--;
+			ctr_heap_free( m );
+		}
+		m = next;
 	}
 }
  

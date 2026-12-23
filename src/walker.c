@@ -153,6 +153,10 @@ ctr_object* ctr_cwlk_message(ctr_tnode* paramNode) {
 			result = ctr_send_message(r, message, l, a);
 			r->info.sticky = sticky;
 			aItem = a;
+			/* the pins made during the send (left by natives, like the catch in
+			 * ctr_block_run) are not needed anymore: they stayed in the context
+			 * until it closed, at the top level that is never */
+			if (key_index > 0) ctr_gc_internal_unpin_after( keys[key_index - 1] );
 			if (CtrStdFlow == NULL || CtrStdFlow == CtrStdContinue || CtrStdFlow == CtrStdBreak) {
 				ctr_callstack_index --;
 			} else {
@@ -161,12 +165,12 @@ ctr_object* ctr_cwlk_message(ctr_tnode* paramNode) {
 			while(aItem->next) {
 				a = aItem;
 				aItem = aItem->next;
-				ctr_internal_object_delete_property(ctr_contexts[ctr_context_id], keys[--key_index], CTR_CATEGORY_PRIVATE_PROPERTY);
+				ctr_gc_internal_unpin( keys[--key_index] );
 				ctr_heap_free( a );
 			}
 			ctr_heap_free( aItem );
 			if (literal) {
-				ctr_internal_object_delete_property( ctr_contexts[ctr_context_id], keys[--key_index], CTR_CATEGORY_PRIVATE_PROPERTY );
+				ctr_gc_internal_unpin( keys[--key_index] );
 			}
 			r = result;
 			literal = 1; //treat as literal because not yet protected against gc

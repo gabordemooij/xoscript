@@ -156,7 +156,7 @@ void ctr_coretest_pin(void) {
 	ctr_object* c = ctr_build_empty_string();
 	ctr_object* pa = ctr_gc_internal_pin(a);
 	ctr_object* pb = ctr_gc_internal_pin(b);
-	ctr_object* pc = ctr_gc_internal_pin(c); /* newer pin, like the result pin of ctr_block_run */
+	ctr_object* pc = ctr_gc_internal_pin(c); /* newer pin, like a pin made during a send */
 	ctr_gc_internal_unpin(pa);
 	ctr_test(context->properties->size == before + 2);
 	ctr_test(context->properties->head->value == c); /* newest stays */
@@ -177,6 +177,24 @@ void ctr_coretest_pin(void) {
 	ctr_test(context->properties->size == before);
 	/* unknown key: nothing changes */
 	ctr_gc_internal_unpin(a);
+	ctr_test(context->properties->size == before);
+	/* unpin after: removes the newer pins, keeps the pin itself and variables */
+	ctr_object* pm = ctr_gc_internal_pin(a);
+	ctr_gc_internal_pin(b);
+	ctr_object* var = ctr_build_string_from_cstring("v");
+	ctr_internal_object_add_property(context, var, c, CTR_CATEGORY_PRIVATE_PROPERTY);
+	ctr_gc_internal_pin(c);
+	ctr_gc_internal_unpin_after(pm);
+	ctr_test(context->properties->size == before + 2);
+	ctr_test(context->properties->head->key == var);
+	ctr_test(context->properties->head->next->key == pm);
+	/* unknown key: nothing is removed */
+	ctr_gc_internal_pin(b);
+	ctr_gc_internal_unpin_after(a);
+	ctr_test(context->properties->size == before + 3);
+	ctr_gc_internal_unpin_after(pm);
+	ctr_internal_object_delete_property(context, var, CTR_CATEGORY_PRIVATE_PROPERTY);
+	ctr_gc_internal_unpin(pm);
 	ctr_test(context->properties->size == before);
 }
 
