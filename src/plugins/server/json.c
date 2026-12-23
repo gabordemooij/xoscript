@@ -404,7 +404,10 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 	if ( argumentList->object->info.type == CTR_OBJECT_TYPE_OTARRAY ) {
 		newArgumentList = ctr_heap_allocate( sizeof( ctr_argument ) );
 		string = ctr_build_string_from_cstring( "" );
+		/* pinned while it is built: a Moment (its zone) can run code */
+		ctr_object* pin_string = ctr_gc_internal_pin( string );
 		ctr_json_jsonify_array(myself, argumentList->object, string, newArgumentList);
+		ctr_gc_internal_unpin( pin_string );
 		ctr_heap_free( newArgumentList );
 		return string;
 	}
@@ -415,6 +418,7 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_json_depth++;
 	newArgumentList = ctr_heap_allocate( sizeof( ctr_argument ) );
 	string  = ctr_build_string_from_cstring( "{" );
+	ctr_object* pin_string = ctr_gc_internal_pin( string );
 	/* snapshot (same order): appending a number cast it to a string, that could
 	 * run code (Number on: string do:) that changes the dict, walking the dict
 	 * itself then read freed items (numbers are now written plain, kept as a defense) */
@@ -488,6 +492,7 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_gc_internal_unpin( pin_values );
 	newArgumentList->object = ctr_build_string_from_cstring( "}" );
 	ctr_string_append( string, newArgumentList );
+	ctr_gc_internal_unpin( pin_string );
 	ctr_heap_free( newArgumentList );
 	ctr_json_depth--;
 	return string;

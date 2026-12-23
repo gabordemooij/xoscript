@@ -1,0 +1,47 @@
+Server init.
+Program memory-management: 4.
+>> churn := { { :i >> junk := List new ; i ; ['x'] ; i. } × 200. }.
+>> evil := Object new.
+evil on: ['string'] do: { churn start. <- ['E']. }.
+evil on: ['code'] do: { churn start. <- ['1']. }.
+>> two := Object new.
+two on: ['a:b:'] do: { :p :q <- p + q. }.
+>> other := Object new.
+other on: ['make'] do: { churn start. <- ['M']. }.
+>> l := List new.
+{ :i l append: i. } × 3000.
+>> before := Program memory at: 3.
+l each: { :i :v v. }.
+>> after := Program memory at: 3.
+Out write: ((after - before) < 1000), stop.
+>> d := Dict new.
+{ :i d put: i at: ['k'] + i. } × 2000.
+>> before := Program memory at: 3.
+d each: { :k :v v. }.
+>> after := Program memory at: 3.
+Out write: ((after - before) < 1000), stop.
+>> s := List new.
+{ :i s append: ['item']. } × 2000.
+>> before := Program memory at: 3.
+>> j := JSON jsonify: s.
+j := None.
+>> after := Program memory at: 3.
+Out write: ((after - before) < 1000), stop.
+>> m := Moment new.
+m on: ['spoil'] do: { own zone := evil. }.
+m spoil.
+Out write: (JSON jsonify: (List new ; ['a'] ; m ; ['b'])) length > 0, stop.
+Out write: (JSON jsonify: ((Dict new) put: m at: ['m'], put: ['x'] at: ['y'])) length > 0, stop.
+Out write: ((Dict new) put: evil at: ['a'], put: ['v'] at: ['b']) code length > 0, stop.
+Out write: (List new ; evil ; ['q'] ; evil) code, stop.
+>> t := ['start'].
+t append: evil.
+Out write: t, stop.
+Out write: (two a: (['x'] copy append: evil) b: other make), stop.
+Out write: ((List new ; ['p'] ; evil ; ['r']) combine: [',']), stop.
+>> l2 := List new ; 1 ; 2 ; 3.
+l2 each: { :i :v churn start. l2 pop. }.
+Out write: l2 count, stop.
+>> dd := (Dict new) put: 1 at: ['a'], put: 2 at: ['b'].
+dd each: { :k :v churn start. dd - ['a']. }.
+Out write: dd count, stop.

@@ -1,7 +1,7 @@
 #!/bin/ksh
 ulimit -c 0 # avoid core dumps bc pledge/unveil
 
-MAXTIL=937
+MAXTIL=938
 
 # read env vars
 FROM=${FROM:-1}

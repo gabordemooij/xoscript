@@ -113,11 +113,16 @@ ctr_object* ctr_array_map(ctr_object* myself, ctr_argument* argumentList) {
 		argument3->object = myself;
 		arguments->next = argument2;
 		argument2->next = argument3;
-		/* keep receiver in block object otherwise, GC will destroy it */
-		ctr_gc_internal_pin(block);
-		ctr_gc_internal_pin(myself);
-		ctr_gc_internal_pin(argument2->object);
+		/* keep receiver in block object otherwise, GC will destroy it; unpinned
+		 * after the run: the pins stayed in the context of the caller, a loop
+		 * at the top level kept 3 pins per element (memory, every GC walked them) */
+		ctr_object* pin_block = ctr_gc_internal_pin(block);
+		ctr_object* pin_list = ctr_gc_internal_pin(myself);
+		ctr_object* pin_element = ctr_gc_internal_pin(argument2->object);
 		ctr_block_run(block, arguments, NULL);
+		ctr_gc_internal_unpin(pin_element);
+		ctr_gc_internal_unpin(pin_list);
+		ctr_gc_internal_unpin(pin_block);
 		ctr_heap_free( arguments );
 		ctr_heap_free( argument2 );
 		ctr_heap_free( argument3 );
@@ -618,7 +623,7 @@ ctr_object* ctr_array_to_string( ctr_object* myself, ctr_argument* argumentList 
 		return ctr_build_empty_string();
 	}
 	ctr_object* string = ctr_build_empty_string();
-	ctr_gc_internal_pin(string);
+	ctr_object* pin_string = ctr_gc_internal_pin(string);
 	newArgumentList = ctr_heap_allocate( sizeof( ctr_argument ) );
 	if ( myself->value.avalue->tail == myself->value.avalue->head ) {
 		newArgumentList->object = ctr_build_string_from_cstring( CTR_DICT_CODEGEN_ARRAY_NEW );
@@ -638,6 +643,7 @@ ctr_object* ctr_array_to_string( ctr_object* myself, ctr_argument* argumentList 
 		}
 	}
 	ctr_heap_free( newArgumentList );
+	ctr_gc_internal_unpin( pin_string );
 	call_depth--;
 	return string;
 }
@@ -888,13 +894,17 @@ ctr_object* ctr_map_each(ctr_object* myself, ctr_argument* argumentList) {
 		argument2->object = m->value;
 		argument3->object = copy;
 		/* keep receiver in block object otherwise, GC will destroy it */
-		ctr_gc_internal_pin(block);
-		ctr_gc_internal_pin(copy);
-		ctr_gc_internal_pin(argument2->object);
-		ctr_gc_internal_pin(argument3->object);
+		ctr_object* pin_block = ctr_gc_internal_pin(block);
+		ctr_object* pin_copy = ctr_gc_internal_pin(copy);
+		ctr_object* pin_value = ctr_gc_internal_pin(argument2->object);
+		ctr_object* pin_copy2 = ctr_gc_internal_pin(argument3->object);
 		arguments->next = argument2;
 		argument2->next = argument3;
 		ctr_block_run(block, arguments, NULL);
+		ctr_gc_internal_unpin(pin_copy2);
+		ctr_gc_internal_unpin(pin_value);
+		ctr_gc_internal_unpin(pin_copy);
+		ctr_gc_internal_unpin(pin_block);
 		if (CtrStdFlow == CtrStdContinue) CtrStdFlow = NULL;
 		m = m->next;
 		ctr_heap_free( arguments );
@@ -956,6 +966,8 @@ ctr_object* ctr_map_to_string( ctr_object* myself, ctr_argument* argumentList) {
 		return ctr_build_empty_string();
 	}
 	string  = ctr_build_string_from_cstring( CTR_DICT_CODEGEN_MAP_NEW );
+	/* pinned: code runs between the appends (code of keys and values) */
+	ctr_object* pin_string = ctr_gc_internal_pin( string );
 	/* snapshot (same order): code can run code that changes the dict, walking
 	 * the dict itself then read freed items */
 	keys = ctr_map_keys( myself, argumentList );
@@ -979,6 +991,7 @@ ctr_object* ctr_map_to_string( ctr_object* myself, ctr_argument* argumentList) {
 	}
 	ctr_gc_internal_unpin( pin_keys );
 	ctr_gc_internal_unpin( pin_values );
+	ctr_gc_internal_unpin( pin_string );
 	ctr_heap_free( newArgumentList );
 	call_depth--;
 	return string;

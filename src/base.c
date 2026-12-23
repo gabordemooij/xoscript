@@ -1516,8 +1516,11 @@ ctr_object* ctr_string_append(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_size n1;
 	ctr_size n2;
 	char* dest;
-	ctr_gc_internal_pin(myself);
+	/* pinned only during the cast (it can run code): the pin was never removed,
+	 * a native loop (like jsonify:) left one pin per append in the context */
+	ctr_object* pin = ctr_gc_internal_pin(myself);
 	strObject = ctr_internal_cast2string(argumentList->object);
+	ctr_gc_internal_unpin(pin);
 	n1 = myself->value.svalue->vlen;
 	n2 = strObject->value.svalue->vlen;
 	if ( n2 == 0 ) return myself;
