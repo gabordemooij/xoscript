@@ -406,6 +406,8 @@ ctr_object* ctr_array_from_length(ctr_object* myself, ctr_argument* argumentList
 ctr_object* ctr_array_splice(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* newArray = ctr_array_new(CtrStdArray, NULL);
 	//order is important, cast2number may trigger gc, so convert early!
+	/* (checked) a GC during the casts is harmless: this first newArray is
+	 * replaced before it is used and from is read before the second cast */
 	ctr_object* fromObject        = ctr_internal_cast2number(argumentList->object);
 	ctr_number from   = fromObject->value.nvalue;
 	ctr_object* lengthObject      = ctr_internal_cast2number(argumentList->next->object);

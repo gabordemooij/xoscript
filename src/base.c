@@ -259,6 +259,9 @@ ctr_object* ctr_number_copy( ctr_object* myself, ctr_argument* argumentList ) {
 	ctr_object* qual = ctr_internal_object_find_property( myself, ctr_build_string_from_cstring( CTR_DICT_QUALIFIER ), CTR_CATEGORY_PRIVATE_PROPERTY );
 	ctr_object* copy = ctr_build_number_from_float(myself->value.nvalue);
 	if ( qual != NULL ) {
+		/* not the compiler issue of ctr_number_qualify (checked): the qualifier
+		 * is always a String (cast when it was set), so this cast runs no code
+		 * and the new key and copy cannot be collected here */
 		ctr_internal_object_set_property( copy, ctr_build_string_from_cstring( CTR_DICT_QUALIFIER ),  ctr_internal_cast2string(qual), CTR_CATEGORY_PRIVATE_PROPERTY );
 	}
 	return copy;
@@ -995,6 +998,8 @@ ctr_object* ctr_block_procedure(ctr_object* myself, ctr_argument* argumentList) 
 	ctr_argument* arguments;
 	block->info.sticky = 1;
 	arguments = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
+	/* the new number needs no pin: ctr_block_run stores it as a parameter in
+	 * the context of the block before any code runs (checked, not a bug) */
 	arguments->object = ctr_build_number_from_float((ctr_number) 1);
 	ctr_block_run(block, arguments, NULL);
 	ctr_heap_free( arguments );
@@ -1117,7 +1122,13 @@ ctr_object* ctr_number_floor(ctr_object* myself, ctr_argument* argumentList) {
  * @test442
  */
 ctr_object* ctr_number_qualify(ctr_object* myself, ctr_argument* argumentList) {
-	ctr_internal_object_set_property( myself, ctr_build_string_from_cstring( CTR_DICT_QUALIFIER ), ctr_internal_cast2string( argumentList->object ), CTR_CATEGORY_PRIVATE_PROPERTY );
+	/* compiler issue: keep the cast in its own statement, before the key is
+	 * built. C does not define the order in which function arguments are
+	 * evaluated: gcc ran the cast first, clang (OpenBSD, macOS) built the key
+	 * string first, then the cast ran code (a string method) and the GC freed
+	 * that new key before it was stored (use after free) */
+	ctr_object* qualifier = ctr_internal_cast2string( argumentList->object );
+	ctr_internal_object_set_property( myself, ctr_build_string_from_cstring( CTR_DICT_QUALIFIER ), qualifier, CTR_CATEGORY_PRIVATE_PROPERTY );
 	return myself;
 }
 
@@ -1517,7 +1528,9 @@ ctr_object* ctr_string_append(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_size n2;
 	char* dest;
 	/* pinned only during the cast (it can run code): the pin was never removed,
-	 * a native loop (like jsonify:) left one pin per append in the context */
+	 * a native loop (like jsonify:) left one pin per append in the context.
+	 * An argument that is already a String is not cast (no code runs): callers
+	 * that append a fresh literal ("[", ", " etc.) need no pin for it (checked) */
 	ctr_object* pin = ctr_gc_internal_pin(myself);
 	strObject = ctr_internal_cast2string(argumentList->object);
 	ctr_gc_internal_unpin(pin);

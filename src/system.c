@@ -1203,7 +1203,13 @@ ctr_object* ctr_clock_set_time( ctr_object* myself, ctr_argument* argumentList, 
  * @test570
  */
 ctr_object* ctr_clock_set_zone( ctr_object* myself, ctr_argument* argumentList ) {
-	ctr_internal_object_set_property( myself, ctr_build_string_from_cstring(CTR_DICT_ZONE), ctr_internal_cast2string( argumentList->object ), CTR_CATEGORY_PRIVATE_PROPERTY );
+	/* compiler issue: keep the cast in its own statement, before the key is
+	 * built. C does not define the order in which function arguments are
+	 * evaluated: gcc ran the cast first, clang (OpenBSD, macOS) built the key
+	 * string first, then the cast ran code (a string method) and the GC freed
+	 * that new key before it was stored (use after free) */
+	ctr_object* zone = ctr_internal_cast2string( argumentList->object );
+	ctr_internal_object_set_property( myself, ctr_build_string_from_cstring(CTR_DICT_ZONE), zone, CTR_CATEGORY_PRIVATE_PROPERTY );
 	return myself;
 }
 
