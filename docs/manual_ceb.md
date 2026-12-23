@@ -1011,7 +1011,7 @@ Atong tipunon ang tanan:
 
 
 Ang paghimo og butang nga gibutang sa usa ka gihatag nga inisyal nga kahimtang, usa ka
-kasagarang problema. Ibutang ta nga kinahanglang maghimo og butang nga **Rectangle**,
+kasagarang problema. Ibutang ta nga kinahanglang maghimo og butang nga **Rektanggulo**,
 aron kuwentahon ang perimeter ug area. Usa ka posibleng paagi sa pagsulat mao kini:
 
 
@@ -1024,15 +1024,15 @@ Rektanggulo kon: ['luwang'] buhata: {
 ```
 
 Klaro nga ang pagtakda og gitas-on ug gilapdon usa ka kondisyon. Alang niana nga
-katuyoan, ang mga mensahe nga **gitas-on:** ug **width:** mahimong idugang:
+katuyoan, ang mga mensahe nga **gitas-on:** ug **gilapdon:** mahimong idugang:
 
 
 ```
-Rektanggulo kon: ['length:'] buhata: { :gitas-on
+Rektanggulo kon: ['gitas-on:'] buhata: { :gitas-on
 	akoa gitas-on := gitas-on.
 }.
 
-Rektanggulo kon: ['width:'] buhata: { :gilapdon
+Rektanggulo kon: ['gilapdon:'] buhata: { :gilapdon
 	akoa gilapdon := gilapdon.
 }.
 
@@ -1042,7 +1042,7 @@ Kini nga rectangle mahimo dayong gamiton sama niini:
 
 
 ```
->> rektanggulo := Rektanggulo bag-o length: 2, width: 3.
+>> rektanggulo := Rektanggulo bag-o gitas-on: 2, gilapdon: 3.
 Gawas isulat: rektanggulo luwang.
 ```
 
@@ -1172,17 +1172,8 @@ walay praktikal nga gamit.
 
 Pag-amping sa paggamit sa **ug:** ug **o:**
 
-```
-Gawas isulat: (Bakak or: Tinuod or: Tinuod), bag-ong-linya.
-Gawas isulat: (Bakak o: Tinuod, o: Tinuod), bag-ong-linya.
-```
+@test937
 
-Maghatag og
-
-```
-Bakak
-Tinuod
-```
 tungod kay ang mensahe nga **o:** modawat lang og 1 ka argumento. Ang unang mensahe
 nagpadala sa **o:o:** ngadto sa Bakak, nga wala maglungtad, busa ang butang mobalewala sa
 mensahe ug mobalik sa iyang kaugalingon (Bakak). Sa laing bahin, ang ikaduhang linya

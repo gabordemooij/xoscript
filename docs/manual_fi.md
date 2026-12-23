@@ -1010,7 +1010,7 @@ Kootaan kaikki yhteen:
 
 
 Olion luominen tiettyyn alkutilaan on
-usein toistuva ongelma. Oletetaan, että on luotava olio **Rectangle**
+usein toistuva ongelma. Oletetaan, että on luotava olio **Suorakulmio**
 piirin ja pinta-alan laskemiseksi. Mahdollinen merkintätapa olisi:
 
 
@@ -1023,15 +1023,15 @@ Suorakulmio kun: ['pinta-ala'] tee: {
 ```
 
 On selvää, että pituuden ja leveyden asettaminen on edellytys. Tätä
-varten voidaan lisätä viestit **pituus:** ja **width:**:
+varten voidaan lisätä viestit **pituus:** ja **leveys:**:
 
 
 ```
-Suorakulmio kun: ['length:'] tee: { :pituus
+Suorakulmio kun: ['pituus:'] tee: { :pituus
 	oma pituus := pituus.
 }.
 
-Suorakulmio kun: ['width:'] tee: { :leveys
+Suorakulmio kun: ['leveys:'] tee: { :leveys
 	oma leveys := leveys.
 }.
 
@@ -1041,7 +1041,7 @@ Tätä suorakulmiota voidaan sitten käyttää seuraavasti:
 
 
 ```
->> suorakulmio := Suorakulmio uusi length: 2, width: 3.
+>> suorakulmio := Suorakulmio uusi pituus: 2, leveys: 3.
 Tuloste kirjoita: suorakulmio pinta-ala.
 ```
 
@@ -1171,17 +1171,8 @@ ole käytännön sovelluksia.
 
 Ole varovainen käyttäessäsi viestejä **ja:** ja **tai:**
 
-```
-Tuloste kirjoita: (Epätosi or: Tosi or: Tosi), rivinvaihto.
-Tuloste kirjoita: (Epätosi tai: Tosi, tai: Tosi), rivinvaihto.
-```
+@test937
 
-Tuottaa
-
-```
-Epätosi
-Tosi
-```
 koska viesti **tai:** ottaa vain yhden argumentin. Ensimmäinen rivi
 lähettää viestin **tai:tai:** oliolle Epätosi, jota ei ole olemassa, joten olio ohittaa
 viestin ja palauttaa itsensä (Epätosi). Toinen rivi taas

@@ -1010,7 +1010,7 @@ Kom ons sit alles saam:
 
 
 Om 'n objek te skep wat in 'n gegewe begintoestand gestel is, is 'n
-algemene probleem. Gestel 'n objek **Rectangle** moet geskep word
+algemene probleem. Gestel 'n objek **Reghoek** moet geskep word
 om omtrek en oppervlakte te bereken. 'n Moontlike notasie sou wees:
 
 
@@ -1023,15 +1023,15 @@ Reghoek by: ['oppervlakte'] doen: {
 ```
 
 Dit is natuurlik 'n voorvereiste om 'n lengte en breedte te stel. Vir
-daardie doel kan die boodskappe **length:** en **width:** bygevoeg word:
+daardie doel kan die boodskappe **lengte:** en **breedte:** bygevoeg word:
 
 
 ```
-Reghoek by: ['length:'] doen: { :lengte
+Reghoek by: ['lengte:'] doen: { :lengte
 	eie lengte := lengte.
 }.
 
-Reghoek by: ['width:'] doen: { :breedte
+Reghoek by: ['breedte:'] doen: { :breedte
 	eie breedte := breedte.
 }.
 
@@ -1041,7 +1041,7 @@ Hierdie reghoek kan dan soos volg gebruik word:
 
 
 ```
->> reghoek := Reghoek nuut length: 2, width: 3.
+>> reghoek := Reghoek nuut lengte: 2, breedte: 3.
 Uitvoer skryf: reghoek oppervlakte.
 ```
 
@@ -1171,20 +1171,9 @@ geen praktiese toepassing nie.
 
 Wees versigtig met die gebruik van **en:** en **of:**
 
-```
-Uitvoer skryf: (Nee or: Ja or: Ja), nuwe-reël.
-Uitvoer skryf: (Nee of: Ja, of: Ja), nuwe-reël.
-```
+@test937
 
-Lewer
-
-```
-Nee
-Ja
-```
-omdat die boodskap **of:** slegs 1 argument neem. Die eerste reël
-stuur **of:of:** aan Nee, wat nie bestaan nie, dus ignoreer die objek
-die boodskap en gee homself (Nee) terug. Aan die ander kant stuur die tweede reël
+omdat albei dele sonder 'n komma saam een boodskap vorm: **of:of:**, die boodskap vir "óf … óf". Nee kies dan sy tweede argument (Nee). Aan die ander kant stuur die tweede reël
 **of:** gevolg deur nog 'n **of:** (met behulp van 'n kettingsimbool, d.w.s. 'n komma: ,).
 
 

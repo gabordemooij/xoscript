@@ -1010,7 +1010,7 @@ Sudėkime viską kartu:
 
 
 Objekto, nustatyto tam tikroje pradinėje būsenoje, kūrimas yra
-dažna problema. Tarkime, reikia sukurti objektą **Rectangle**
+dažna problema. Tarkime, reikia sukurti objektą **Stačiakampis**
 perimetrui ir plotui apskaičiuoti. Galimas užrašas būtų:
 
 
@@ -1023,15 +1023,15 @@ Stačiakampis kai: ['plotas'] daryti: {
 ```
 
 Akivaizdu, kad ilgio ir pločio nustatymas yra būtina sąlyga. Tam
-galima pridėti žinutes **ilgis:** ir **width:**:
+galima pridėti žinutes **ilgis:** ir **plotis:**:
 
 
 ```
-Stačiakampis kai: ['length:'] daryti: { :ilgis
+Stačiakampis kai: ['ilgis:'] daryti: { :ilgis
 	savas ilgis := ilgis.
 }.
 
-Stačiakampis kai: ['width:'] daryti: { :plotis
+Stačiakampis kai: ['plotis:'] daryti: { :plotis
 	savas plotis := plotis.
 }.
 
@@ -1041,7 +1041,7 @@ Tada šį stačiakampį galima naudoti taip:
 
 
 ```
->> stačiakampis := Stačiakampis naujas length: 2, width: 3.
+>> stačiakampis := Stačiakampis naujas ilgis: 2, plotis: 3.
 Išvestis rašyti: stačiakampis plotas.
 ```
 
@@ -1171,20 +1171,9 @@ neturi jokio praktinio pritaikymo.
 
 Būkite atsargūs naudodami **ir:** ir **arba:**
 
-```
-Išvestis rašyti: (Netiesa or: Tiesa or: Tiesa), nauja-eilutė.
-Išvestis rašyti: (Netiesa arba: Tiesa, arba: Tiesa), nauja-eilutė.
-```
+@test937
 
-Duoda
-
-```
-Netiesa
-Tiesa
-```
-nes žinutė **arba:** priima tik 1 argumentą. Pirmoji eilutė
-siunčia **arba:arba:** objektui Netiesa, o tokia žinutė neegzistuoja, todėl objektas ignoruoja
-žinutę ir grąžina save (Netiesa). Kita vertus, antroji eilutė
+nes be kablelio abi dalys sudaro vieną žinutę: **arba:arba:**, žinutę „arba … arba“. Tada Netiesa pasirenka savo antrąjį argumentą (Netiesa). Kita vertus, antroji eilutė
 siunčia **arba:**, o po jos – dar vieną **arba:** (naudojant grandinės simbolį, t. y. kablelį: ,).
 
 

@@ -1013,7 +1013,7 @@ Ka anyị chịkọta ya niile ọnụ:
 
 
 Imepụta ihe e tinyere n'ọnọdụ mbụ akọwapụtara na-ewetara
-nsogbu a na-ahụkarị. Ka e were ya na a ga-emepụta ihe **Rectangle**,
+nsogbu a na-ahụkarị. Ka e were ya na a ga-emepụta ihe **Akụkụ-anọ**,
 iji gbakọọ gburugburu (perimeter) na mpaghara (area). Ụzọ ide nwere ike ịbụ:
 
 
@@ -1026,15 +1026,15 @@ Akụkụ-anọ mgbe-ọbịara: ['ebe-ọ-kpuchiri'] mee: {
 ```
 
 O doro anya na ịtọ ogologo na obosara bụ ihe a chọrọ tupu. Maka
-ebumnuche ahụ, enwere ike ịgbakwunye ozi **ogologo:** na **width:**:
+ebumnuche ahụ, enwere ike ịgbakwunye ozi **ogologo:** na **obosara:**:
 
 
 ```
-Akụkụ-anọ mgbe-ọbịara: ['length:'] mee: { :ogologo
+Akụkụ-anọ mgbe-ọbịara: ['ogologo:'] mee: { :ogologo
 	nke-ya ogologo := ogologo.
 }.
 
-Akụkụ-anọ mgbe-ọbịara: ['width:'] mee: { :obosara
+Akụkụ-anọ mgbe-ọbịara: ['obosara:'] mee: { :obosara
 	nke-ya obosara := obosara.
 }.
 
@@ -1044,7 +1044,7 @@ Enwere ike iji rectangle a mee ihe dị ka ndị a:
 
 
 ```
->> akụkụ-anọ := Akụkụ-anọ ohuru length: 2, width: 3.
+>> akụkụ-anọ := Akụkụ-anọ ohuru ogologo: 2, obosara: 3.
 Mpụta dee: akụkụ-anọ ebe-ọ-kpuchiri.
 ```
 
@@ -1174,17 +1174,8 @@ anaghị enye ojiji ọ bụla bara uru.
 
 Kpachara anya mgbe ị na-eji **na:** na **ma-ọ-bụ:**
 
-```
-Mpụta dee: (Ụgha or: Eziokwu or: Eziokwu), ahịrị-ọhụrụ.
-Mpụta dee: (Ụgha ma-ọ-bụ: Eziokwu, ma-ọ-bụ: Eziokwu), ahịrị-ọhụrụ.
-```
+@test937
 
-Na-ebute
-
-```
-Ụgha
-Eziokwu
-```
 n'ihi na ozi **ma-ọ-bụ:** na-anabata naanị otu ntinye. Ozi mbụ
 na-eziga **ma-ọ-bụ:ma-ọ-bụ:** nye Ụgha, nke na-adịghị adị, ya mere ihe ahụ na-eleghara
 ozi ahụ anya ma laghachi onwe ya (Ụgha). N'aka nke ọzọ, ahịrị nke abụọ

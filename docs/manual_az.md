@@ -1011,7 +1011,7 @@ Hamısını bir yerə toplayaq:
 
 Verilmiş ilkin vəziyyətdə olan obyekt yaratmaq tez-tez
 rast gəlinən məsələdir. Tutaq ki, perimetri və sahəni hesablamaq
-üçün **Rectangle** obyekti yaratmaq lazımdır. Mümkün yazılış belə olardı:
+üçün **Düzbucaqlı** obyekti yaratmaq lazımdır. Mümkün yazılış belə olardı:
 
 
 ```
@@ -1023,15 +1023,15 @@ Düzbucaqlı olanda: ['sahə'] et: {
 ```
 
 Aydındır ki, uzunluğu və eni təyin etmək ilkin şərtdir. Bu
-məqsədlə **uzunluq:** və **width:** mesajlarını əlavə etmək olar:
+məqsədlə **uzunluq:** və **en:** mesajlarını əlavə etmək olar:
 
 
 ```
-Düzbucaqlı olanda: ['length:'] et: { :uzunluq
+Düzbucaqlı olanda: ['uzunluq:'] et: { :uzunluq
 	öz uzunluq := uzunluq.
 }.
 
-Düzbucaqlı olanda: ['width:'] et: { :en
+Düzbucaqlı olanda: ['en:'] et: { :en
 	öz en := en.
 }.
 
@@ -1041,7 +1041,7 @@ Bu düzbucaqlıdan sonra belə istifadə etmək olar:
 
 
 ```
->> yeniDüzbucaqlı := Düzbucaqlı yeni length: 2, width: 3.
+>> yeniDüzbucaqlı := Düzbucaqlı yeni uzunluq: 2, en: 3.
 Çıxış yaz: yeniDüzbucaqlı sahə.
 ```
 
@@ -1171,17 +1171,8 @@ heç bir praktik tətbiqi yoxdur.
 
 **və:** və **və-ya:** istifadə edərkən diqqətli olun
 
-```
-Çıxış yaz: (Yalan or: Doğru or: Doğru), yeni-sətir.
-Çıxış yaz: (Yalan və-ya: Doğru, və-ya: Doğru), yeni-sətir.
-```
+@test937
 
-Nəticə
-
-```
-Yalan
-Doğru
-```
 çünki **və-ya:** mesajı yalnız 1 arqument qəbul edir. Birinci sətir
 Yalan-a **və-ya:və-ya:** göndərir, bu isə mövcud deyil, buna görə obyekt
 mesajı nəzərə almır və özünü (Yalan) qaytarır. Digər tərəfdən, ikinci sətir

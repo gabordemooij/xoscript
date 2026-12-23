@@ -1010,7 +1010,7 @@ Le t'i bashkojmë të gjitha:
 
 
 Krijimi i një objekti që vendoset në një gjendje fillestare të caktuar paraqet një
-problem të shpeshtë. Supozoni se duhet krijuar një objekt **Rectangle**
+problem të shpeshtë. Supozoni se duhet krijuar një objekt **Drejtkëndësh**
 për të llogaritur perimetrin dhe sipërfaqen. Një shënim i mundshëm do të ishte:
 
 
@@ -1023,15 +1023,15 @@ Drejtkëndësh kur: ['sipërfaqja'] bëj: {
 ```
 
 Natyrisht, caktimi i një gjatësie dhe gjerësie është parakusht. Për këtë
-qëllim mund të shtohen mesazhet **gjatësi:** dhe **width:**:
+qëllim mund të shtohen mesazhet **gjatësi:** dhe **gjerësia:**:
 
 
 ```
-Drejtkëndësh kur: ['length:'] bëj: { :gjatësi
+Drejtkëndësh kur: ['gjatësi:'] bëj: { :gjatësi
 	vetjak gjatësi := gjatësi.
 }.
 
-Drejtkëndësh kur: ['width:'] bëj: { :gjerësia
+Drejtkëndësh kur: ['gjerësia:'] bëj: { :gjerësia
 	vetjak gjerësia := gjerësia.
 }.
 
@@ -1041,7 +1041,7 @@ Ky drejtkëndësh mund të përdoret më pas si më poshtë:
 
 
 ```
->> drejtkëndëshi := Drejtkëndësh ri length: 2, width: 3.
+>> drejtkëndëshi := Drejtkëndësh ri gjatësi: 2, gjerësia: 3.
 Dalje shkruaj: drejtkëndëshi sipërfaqja.
 ```
 
@@ -1171,20 +1171,9 @@ nuk ofron ndonjë përdorim praktik.
 
 Kini kujdes me përdorimin e **dhe:** dhe **ose:**
 
-```
-Dalje shkruaj: (Rreme or: Vërtetë or: Vërtetë), rresht-ri.
-Dalje shkruaj: (Rreme ose: Vërtetë, ose: Vërtetë), rresht-ri.
-```
+@test937
 
-Jep
-
-```
-Rreme
-Vërtetë
-```
-sepse mesazhi **ose:** merr vetëm 1 argument. Mesazhi i parë
-i dërgon **ose:ose:** objektit Rreme, i cili nuk ekziston, prandaj objekti e injoron
-mesazhin dhe kthen veten (Rreme). Nga ana tjetër, rreshti i dytë
+sepse pa presje të dyja pjesët formojnë një mesazh të vetëm: **ose:ose:**, mesazhin për «ose … ose». Rreme zgjedh atëherë argumentin e vet të dytë (Rreme). Nga ana tjetër, rreshti i dytë
 dërgon **ose:** pasuar nga një tjetër **ose:** (duke përdorur një simbol vargëzimi, d.m.th. një presje: ,).
 
 

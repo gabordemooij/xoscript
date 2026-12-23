@@ -1010,7 +1010,7 @@ Să punem totul laolaltă:
 
 
 Crearea unui obiect aflat într-o anumită stare inițială este o problemă
-frecventă. Să presupunem că trebuie creat un obiect **Rectangle**
+frecventă. Să presupunem că trebuie creat un obiect **Dreptunghi**
 pentru a calcula perimetrul și aria. O notație posibilă ar fi:
 
 
@@ -1023,15 +1023,15 @@ Dreptunghi la: ['arie'] execută: {
 ```
 
 Evident, stabilirea lungimii și lățimii este o condiție prealabilă. În acest
-scop pot fi adăugate mesajele **lungime:** și **width:**:
+scop pot fi adăugate mesajele **lungime:** și **lățime:**:
 
 
 ```
-Dreptunghi la: ['length:'] execută: { :lungime
+Dreptunghi la: ['lungime:'] execută: { :lungime
 	propriu lungime := lungime.
 }.
 
-Dreptunghi la: ['width:'] execută: { :lățime
+Dreptunghi la: ['lățime:'] execută: { :lățime
 	propriu lățime := lățime.
 }.
 
@@ -1041,7 +1041,7 @@ Acest dreptunghi poate fi apoi folosit astfel:
 
 
 ```
->> dreptunghi := Dreptunghi nou length: 2, width: 3.
+>> dreptunghi := Dreptunghi nou lungime: 2, lățime: 3.
 Ieșire scrie: dreptunghi arie.
 ```
 
@@ -1171,20 +1171,9 @@ nu are nicio aplicație practică.
 
 Aveți grijă când folosiți **și:** și **sau:**
 
-```
-Ieșire scrie: (Fals or: Adevărat or: Adevărat), rând-nou.
-Ieșire scrie: (Fals sau: Adevărat, sau: Adevărat), rând-nou.
-```
+@test937
 
-Produce
-
-```
-Fals
-Adevărat
-```
-deoarece mesajul **sau:** primește doar 1 argument. Primul rând
-trimite **sau:sau:** către Fals, mesaj care nu există, așa că obiectul ignoră
-mesajul și se returnează pe sine (Fals). Pe de altă parte, al doilea rând
+deoarece fără virgulă cele două părți formează un singur mesaj: **sau:sau:**, mesajul pentru „sau … sau”. Fals alege atunci al doilea argument (Fals). Pe de altă parte, al doilea rând
 trimite **sau:** urmat de un alt **sau:** (folosind un simbol de înlănțuire, adică o virgulă: ,).
 
 

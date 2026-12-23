@@ -1010,7 +1010,7 @@ Setjum þetta allt saman:
 
 
 Það er algengt viðfangsefni að búa til hlut sem er settur í tiltekið
-upphafsástand. Segjum að búa þurfi til hlutinn **Rectangle**
+upphafsástand. Segjum að búa þurfi til hlutinn **Rétthyrningur**
 til að reikna ummál og flatarmál. Mögulegur ritháttur væri:
 
 
@@ -1023,15 +1023,15 @@ Rétthyrningur við: ['flatarmál'] gera: {
 ```
 
 Augljóslega er forsenda að lengd og breidd séu stillt. Í
-þeim tilgangi má bæta við skilaboðunum **length:** og **width:**:
+þeim tilgangi má bæta við skilaboðunum **lengd:** og **breidd:**:
 
 
 ```
-Rétthyrningur við: ['length:'] gera: { :lengd
+Rétthyrningur við: ['lengd:'] gera: { :lengd
 	eigin lengd := lengd.
 }.
 
-Rétthyrningur við: ['width:'] gera: { :breidd
+Rétthyrningur við: ['breidd:'] gera: { :breidd
 	eigin breidd := breidd.
 }.
 
@@ -1041,7 +1041,7 @@ Rétthyrningur við: ['width:'] gera: { :breidd
 
 
 ```
->> rétthyrningur := Rétthyrningur nýtt length: 2, width: 3.
+>> rétthyrningur := Rétthyrningur nýtt lengd: 2, breidd: 3.
 Úttak skrifa: rétthyrningur flatarmál.
 ```
 
@@ -1171,17 +1171,8 @@ engin hagnýt not.
 
 Farðu varlega í notkun **og:** og **eða:**
 
-```
-Úttak skrifa: (Rangt or: Satt or: Satt), ný-lína.
-Úttak skrifa: (Rangt eða: Satt, eða: Satt), ný-lína.
-```
+@test937
 
-Gefur
-
-```
-Rangt
-Satt
-```
 vegna þess að skilaboðin **eða:** taka aðeins 1 viðfang. Fyrri skilaboðin
 senda **eða:eða:** til Rangt, sem eru ekki til, svo hluturinn hunsar
 skilaboðin og skilar sjálfum sér (Rangt). Seinni línan sendir hins vegar

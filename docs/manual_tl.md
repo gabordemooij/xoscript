@@ -1008,7 +1008,7 @@ Pagsamahin natin ang lahat:
 
 
 Ang paglikha ng object na nakatakda sa isang ibinigay na paunang estado ay
-isang madalas na suliranin. Ipagpalagay na kailangang lumikha ng object na **Rectangle**,
+isang madalas na suliranin. Ipagpalagay na kailangang lumikha ng object na **Parihaba**,
 upang kalkulahin ang perimeter at area. Isang posibleng notasyon ay:
 
 
@@ -1021,15 +1021,15 @@ Parihaba kapag: ['lawak'] gawin: {
 ```
 
 Malinaw na paunang kondisyon ang pagtatakda ng haba at lapad. Para sa
-layuning iyon, maaaring idagdag ang mga mensaheng **haba:** at **width:**:
+layuning iyon, maaaring idagdag ang mga mensaheng **haba:** at **lapad:**:
 
 
 ```
-Parihaba kapag: ['length:'] gawin: { :haba
+Parihaba kapag: ['haba:'] gawin: { :haba
 	sarili-ko haba := haba.
 }.
 
-Parihaba kapag: ['width:'] gawin: { :lapad
+Parihaba kapag: ['lapad:'] gawin: { :lapad
 	sarili-ko lapad := lapad.
 }.
 
@@ -1039,7 +1039,7 @@ Maaari nang gamitin ang rectangle na ito nang ganito:
 
 
 ```
->> parihaba := Parihaba bago length: 2, width: 3.
+>> parihaba := Parihaba bago haba: 2, lapad: 3.
 Labas isulat: parihaba lawak.
 ```
 
@@ -1169,17 +1169,8 @@ walang praktikal na gamit.
 
 Mag-ingat sa paggamit ng **at:** at **o:**
 
-```
-Labas isulat: (Mali or: Totoo or: Totoo), bagong-linya.
-Labas isulat: (Mali o: Totoo, o: Totoo), bagong-linya.
-```
+@test937
 
-Nagbibigay ng
-
-```
-Mali
-Totoo
-```
 dahil isang argumento lamang ang tinatanggap ng mensaheng **o:**. Ang unang mensahe ay
 nagpapadala ng **o:o:** sa Mali, na hindi umiiral, kaya binabalewala ng object ang
 mensahe at ibinabalik ang sarili nito (Mali). Sa kabilang banda, ang ikalawang linya ay

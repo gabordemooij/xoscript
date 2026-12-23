@@ -1173,19 +1173,10 @@ does not provide any practical application.
 
 Be careful with using **and:** and **or:**
 
-```
-Out write: (False or: True or: True), stop.
-Out write: (False or: True, or: True), stop.
-```
+@test937
 
-Yields
-
-```
-False
-True
-```
 because the message **or:** only takes 1 argument. The first message
-sends **or:or:** to False, which does not exists, so the object ignores
+sends **or:or:** to False, which does not exist, so the object ignores
 the message and returns itself (False). On the other hand, the second line
 sends **or:** followed by another **or:** (using a chain symbol, i.e. a comma: ,).
 

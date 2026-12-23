@@ -1008,7 +1008,7 @@ Andeha hatambarantsika avokoa:
 
 
 Ny famoronana zavatra iray napetraka amin'ny toe-javatra voalohany voafaritra dia
-olana matetika mitranga. Ataovy hoe tsy maintsy foronina ny zavatra **Rectangle**,
+olana matetika mitranga. Ataovy hoe tsy maintsy foronina ny zavatra **Mahitsizoro**,
 mba hikajiana ny manodidina sy ny velarana. Fomba fanoratra mety ho izao:
 
 
@@ -1021,15 +1021,15 @@ Mahitsizoro rehefa: ['velarana'] ataovy: {
 ```
 
 Mazava fa fepetra takiana ny fametrahana halavana sy sakany. Ho an'izany
-dia azo ampiana ny hafatra **halavany:** sy **width:**:
+dia azo ampiana ny hafatra **halavany:** sy **sakany:**:
 
 
 ```
-Mahitsizoro rehefa: ['length:'] ataovy: { :halavany
+Mahitsizoro rehefa: ['halavany:'] ataovy: { :halavany
 	azy halavany := halavany.
 }.
 
-Mahitsizoro rehefa: ['width:'] ataovy: { :sakany
+Mahitsizoro rehefa: ['sakany:'] ataovy: { :sakany
 	azy sakany := sakany.
 }.
 
@@ -1039,7 +1039,7 @@ Azo ampiasaina toy izao ilay rectangle avy eo:
 
 
 ```
->> mahitsizoro := Mahitsizoro vaovao length: 2, width: 3.
+>> mahitsizoro := Mahitsizoro vaovao halavany: 2, sakany: 3.
 Vokatra soraty: mahitsizoro velarana.
 ```
 
@@ -1169,17 +1169,8 @@ dia tsy manome fampiasana azo ampiharina.
 
 Mitandrema amin'ny fampiasana ny **ary:** sy **na:**
 
-```
-Vokatra soraty: (Diso or: Marina or: Marina), andalana-vaovao.
-Vokatra soraty: (Diso na: Marina, na: Marina), andalana-vaovao.
-```
+@test937
 
-Mamoaka
-
-```
-Diso
-Marina
-```
 satria fampidirana 1 ihany no raisin'ny hafatra **na:**. Ny hafatra voalohany
 dia mandefa **na:na:** any amin'ny Diso, izay tsy misy, ka tsy raharahian'ilay zavatra
 ilay hafatra ary mamerina ny tenany (Diso) izy. Etsy an-kilany, ny andalana faharoa

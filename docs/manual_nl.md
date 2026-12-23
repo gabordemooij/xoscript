@@ -1009,7 +1009,7 @@ Laten we alles samenvoegen:
 
 
 Een object maken dat zich in een bepaalde begintoestand bevindt, is een
-veelvoorkomend vraagstuk. Stel dat er een object **Rectangle** moet worden gemaakt
+veelvoorkomend vraagstuk. Stel dat er een object **Rechthoek** moet worden gemaakt
 om omtrek en oppervlakte te berekenen. Een mogelijke notatie zou zijn:
 
 
@@ -1022,15 +1022,15 @@ Rechthoek bij: ['oppervlakte'] doen: {
 ```
 
 Het instellen van een lengte en breedte is uiteraard een voorwaarde. Daarvoor
-kunnen de berichten **length:** en **width:** worden toegevoegd:
+kunnen de berichten **lengte:** en **breedte:** worden toegevoegd:
 
 
 ```
-Rechthoek bij: ['length:'] doen: { :lengte
+Rechthoek bij: ['lengte:'] doen: { :lengte
 	eigen lengte := lengte.
 }.
 
-Rechthoek bij: ['width:'] doen: { :breedte
+Rechthoek bij: ['breedte:'] doen: { :breedte
 	eigen breedte := breedte.
 }.
 
@@ -1040,7 +1040,7 @@ Deze rechthoek kan dan als volgt worden gebruikt:
 
 
 ```
->> rechthoek := Rechthoek nieuw length: 2, width: 3.
+>> rechthoek := Rechthoek nieuw lengte: 2, breedte: 3.
 Uit schrijf: rechthoek oppervlakte.
 ```
 
@@ -1170,20 +1170,11 @@ geen praktische toepassing.
 
 Wees voorzichtig met het gebruik van **en:** en **of:**
 
-```
-Uit schrijf: (Nee or: Ja or: Ja), stop.
-Uit schrijf: (Nee of: Ja, of: Ja), stop.
-```
+@test937
 
-Levert op
-
-```
-Nee
-Ja
-```
-omdat het bericht **of:** maar 1 argument aanneemt. Het eerste bericht
-stuurt **of:of:** naar Nee, dat niet bestaat, dus negeert het object
-het bericht en geeft het zichzelf terug (Nee). De tweede regel daarentegen
+omdat zonder komma beide delen samen één bericht vormen: **of:of:**,
+het bericht voor "of … of". Nee kiest daarbij zijn tweede argument
+(Nee). De tweede regel daarentegen
 stuurt **of:** gevolgd door nog een **of:** (met een schakelsymbool, namelijk een komma: ,).
 
 

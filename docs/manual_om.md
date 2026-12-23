@@ -1008,7 +1008,7 @@ Hunda walitti haa fiddu:
 
 
 Wanta haala jalqabaa murtaa'e keessa jiru uumuun rakkoo
-yeroo baay'ee mul'atu dha. Wanti **Rectangle** marsaa fi bal'ina lafaa herreguuf
+yeroo baay'ee mul'atu dha. Wanti **Reektaangilii** marsaa fi bal'ina lafaa herreguuf
 uumamuu qaba haa jennu. Barreeffamni danda'amu tokko:
 
 
@@ -1021,15 +1021,15 @@ Reektaangilii irratti: ['balʼina-iddoo'] godhi: {
 ```
 
 Ifatti, dheerina fi bal'ina kaa'uun ulaagaa duraa ti. Kanaaf
-jecha, ergaawwan **dheerina:** fi **width:** dabalamuu danda'u:
+jecha, ergaawwan **dheerina:** fi **balʼina:** dabalamuu danda'u:
 
 
 ```
-Reektaangilii irratti: ['length:'] godhi: { :dheerina
+Reektaangilii irratti: ['dheerina:'] godhi: { :dheerina
 	koo dheerina := dheerina.
 }.
 
-Reektaangilii irratti: ['width:'] godhi: { :balʼina
+Reektaangilii irratti: ['balʼina:'] godhi: { :balʼina
 	koo balʼina := balʼina.
 }.
 
@@ -1039,7 +1039,7 @@ Rektaangiliin kun sana booda akka armaan gadiitti fayyadamuu danda'a:
 
 
 ```
->> reektaangilii := Reektaangilii haaraa length: 2, width: 3.
+>> reektaangilii := Reektaangilii haaraa dheerina: 2, balʼina: 3.
 Baʼii barreessi: reektaangilii balʼina-iddoo.
 ```
 
@@ -1169,17 +1169,8 @@ fayyadama qabatamaa tokkollee hin kennu.
 
 **fi:** fi **ykn:** fayyadamuu irratti of eeggadhu
 
-```
-Baʼii barreessi: (Soba or: Dhugaa or: Dhugaa), dhaabi.
-Baʼii barreessi: (Soba ykn: Dhugaa, ykn: Dhugaa), dhaabi.
-```
+@test937
 
-Kana fida
-
-```
-Soba
-Dhugaa
-```
 sababni isaas ergaan **ykn:** falmii 1 qofa fudhata. Ergaan jalqabaa
 **ykn:ykn:** gara Soba tti erga, kunis hin jiru, kanaafuu wanticha ergaa
 sana dagatee mataa isaa (Soba) deebisa. Gama biraatiin, sararri lammaffaan

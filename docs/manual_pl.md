@@ -1010,7 +1010,7 @@ Złóżmy to wszystko razem:
 
 
 Częstym problemem jest tworzenie obiektu, który ma znajdować się
-w określonym stanie początkowym. Załóżmy, że trzeba utworzyć obiekt **Rectangle**,
+w określonym stanie początkowym. Załóżmy, że trzeba utworzyć obiekt **Prostokąt**,
 aby obliczyć obwód i pole. Możliwy zapis wyglądałby tak:
 
 
@@ -1023,15 +1023,15 @@ Prostokąt na: ['pole'] wykonaj: {
 ```
 
 Oczywiście warunkiem wstępnym jest ustawienie długości i szerokości. W tym
-celu można dodać wiadomości **długość:** i **width:**:
+celu można dodać wiadomości **długość:** i **szerokość:**:
 
 
 ```
-Prostokąt na: ['length:'] wykonaj: { :długość
+Prostokąt na: ['długość:'] wykonaj: { :długość
 	własny długość := długość.
 }.
 
-Prostokąt na: ['width:'] wykonaj: { :szerokość
+Prostokąt na: ['szerokość:'] wykonaj: { :szerokość
 	własny szerokość := szerokość.
 }.
 
@@ -1041,7 +1041,7 @@ Tego prostokąta można następnie używać w następujący sposób:
 
 
 ```
->> prostokąt := Prostokąt nowy length: 2, width: 3.
+>> prostokąt := Prostokąt nowy długość: 2, szerokość: 3.
 Wyjście pisz: prostokąt pole.
 ```
 
@@ -1171,17 +1171,8 @@ wywodzą się z tego obiektu bazowego. Sam obiekt Logiczny nie ma jednak
 
 Uważaj przy używaniu **i:** oraz **lub:**
 
-```
-Wyjście pisz: (Fałsz or: Prawda or: Prawda), nowa-linia.
-Wyjście pisz: (Fałsz lub: Prawda, lub: Prawda), nowa-linia.
-```
+@test937
 
-Daje
-
-```
-Fałsz
-Prawda
-```
 ponieważ wiadomość **lub:** przyjmuje tylko 1 argument. Pierwszy wiersz
 wysyła do Fałsz wiadomość **lub:lub:**, która nie istnieje, więc obiekt ignoruje
 wiadomość i zwraca samego siebie (Fałsz). Natomiast drugi wiersz

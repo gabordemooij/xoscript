@@ -1007,7 +1007,7 @@ Kia whakakotahitia tātou i ngā mea katoa:
 
 
 Ko te hanga i tētahi ahanoa kua whakaritea ki tētahi tūāhua tīmatanga, he
-raruraru auau. Me kī me hanga tētahi ahanoa **Rectangle**,
+raruraru auau. Me kī me hanga tētahi ahanoa **Tapawhā**,
 hei tātai i te paenga me te horahanga. Ko tētahi tuhinga e taea ana:
 
 
@@ -1020,15 +1020,15 @@ Tapawhā ina-tae: ['horahanga'] mahia: {
 ```
 
 Ko te tikanga, he herenga tōmua te tautuhi i te roa me te whānui. Mō
-tērā take, ka taea te tāpiri i ngā karere **length:** me **width:**:
+tērā take, ka taea te tāpiri i ngā karere **roa:** me **whānui:**:
 
 
 ```
-Tapawhā ina-tae: ['length:'] mahia: { :roa
+Tapawhā ina-tae: ['roa:'] mahia: { :roa
 	ake roa := roa.
 }.
 
-Tapawhā ina-tae: ['width:'] mahia: { :whānui
+Tapawhā ina-tae: ['whānui:'] mahia: { :whānui
 	ake whānui := whānui.
 }.
 
@@ -1038,7 +1038,7 @@ Ka taea te whakamahi i tēnei tapawhā hāngai pēnei:
 
 
 ```
->> tapawhā := Tapawhā hou length: 2, width: 3.
+>> tapawhā := Tapawhā hou roa: 2, whānui: 3.
 Huaputa tuhi: tapawhā horahanga.
 ```
 
@@ -1168,17 +1168,8 @@ kāore e whakarato he whakamahinga whaitake.
 
 Kia tūpato ki te whakamahi i **a:** me **ranei:**
 
-```
-Huaputa tuhi: (Teka or: Pono or: Pono), rārangi-hou.
-Huaputa tuhi: (Teka ranei: Pono, ranei: Pono), rārangi-hou.
-```
+@test937
 
-Ka puta
-
-```
-Teka
-Pono
-```
 nā te mea kotahi anake te tautohetohe ka tangohia e te karere **ranei:**. Ka tukuna e te karere tuatahi
 **ranei:ranei:** ki Teka, kāore e tīari ana, nā reira ka waiho e te ahanoa
 te karere, ā, ka whakahoki i a ia anō (Teka). Heoi, ko te rārangi tuarua

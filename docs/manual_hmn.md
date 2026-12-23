@@ -1013,7 +1013,7 @@ Cia peb muab txhua yam los ua ke:
 
 
 Kev tsim ib yam khoom uas teem rau hauv ib qho xwm txheej pib, yog ib qho
-teeb meem uas tshwm sim ntau. Xav tias yuav tsum tsim ib yam khoom **Rectangle**,
+teeb meem uas tshwm sim ntau. Xav tias yuav tsum tsim ib yam khoom **Duab-plaub-fab**,
 txhawm rau suav ncig ntug thiab thaj chaw. Ib txoj kev sau uas ua tau yuav yog:
 
 
@@ -1026,15 +1026,15 @@ Duab-plaub-fab thaum-tuaj: ['thaj-tsam'] ua: {
 ```
 
 Meej meej, kev teem qhov ntev thiab qhov dav yog ib qho mob uas yuav tsum muaj ua ntej. Rau
-lub hom phiaj ntawd, cov lus **ntev:** thiab **width:** ntxiv tau:
+lub hom phiaj ntawd, cov lus **qhov-ntev:** thiab **qhov-dav:** ntxiv tau:
 
 
 ```
-Duab-plaub-fab thaum-tuaj: ['length:'] ua: { :qhov-ntev
+Duab-plaub-fab thaum-tuaj: ['qhov-ntev:'] ua: { :qhov-ntev
 	nws-li qhov-ntev := qhov-ntev.
 }.
 
-Duab-plaub-fab thaum-tuaj: ['width:'] ua: { :qhov-dav
+Duab-plaub-fab thaum-tuaj: ['qhov-dav:'] ua: { :qhov-dav
 	nws-li qhov-dav := qhov-dav.
 }.
 
@@ -1044,7 +1044,7 @@ Lub rectangle no siv tau li no:
 
 
 ```
->> duab-plaub-fab := Duab-plaub-fab tshiab length: 2, width: 3.
+>> duab-plaub-fab := Duab-plaub-fab tshiab qhov-ntev: 2, qhov-dav: 3.
 Tawm sau-ntawv: duab-plaub-fab thaj-tsam.
 ```
 
@@ -1174,17 +1174,8 @@ tsis muaj kev siv tau tiag tiag.
 
 Ceev faj thaum siv **thiab:** thiab **lossis:**
 
-```
-Tawm sau-ntawv: (Cuav or: Tseeb or: Tseeb), kab-tshiab.
-Tawm sau-ntawv: (Cuav lossis: Tseeb, lossis: Tseeb), kab-tshiab.
-```
+@test937
 
-Muab
-
-```
-Cuav
-Tseeb
-```
 vim cov lus **lossis:** tsuas txais 1 qho argument xwb. Cov lus thawj
 xa **lossis:lossis:** mus rau Cuav, uas tsis muaj, yog li ntawd yam khoom tsis quav ntsej
 cov lus thiab xa nws tus kheej rov qab (Cuav). Ntawm qhov tod tes, kab thib ob

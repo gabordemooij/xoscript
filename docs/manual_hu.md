@@ -1008,7 +1008,7 @@ Rakjuk össze az egészet:
 
 
 Gyakori probléma egy adott kezdőállapotba állított objektum
-létrehozása. Tegyük fel, hogy egy **Rectangle** (téglalap) objektumot kell létrehozni
+létrehozása. Tegyük fel, hogy egy **Téglalap** (téglalap) objektumot kell létrehozni
 a kerület és a terület kiszámításához. Egy lehetséges jelölés:
 
 
@@ -1021,15 +1021,15 @@ Téglalap ha: ['terület'] tedd: {
 ```
 
 Nyilvánvaló, hogy a hossz és a szélesség megadása előfeltétel. Erre
-a célra hozzáadhatjuk a **length:** és a **width:** üzenetet:
+a célra hozzáadhatjuk a **hossz:** és a **szélesség:** üzenetet:
 
 
 ```
-Téglalap ha: ['length:'] tedd: { :hossz
+Téglalap ha: ['hossz:'] tedd: { :hossz
 	saját hossz := hossz.
 }.
 
-Téglalap ha: ['width:'] tedd: { :szélesség
+Téglalap ha: ['szélesség:'] tedd: { :szélesség
 	saját szélesség := szélesség.
 }.
 
@@ -1039,7 +1039,7 @@ Ez a téglalap ezután a következőképpen használható:
 
 
 ```
->> téglalap := Téglalap új length: 2, width: 3.
+>> téglalap := Téglalap új hossz: 2, szélesség: 3.
 Kimenet ír: téglalap terület.
 ```
 
@@ -1169,20 +1169,9 @@ nincs gyakorlati haszna.
 
 Legyen óvatos az **és:** és a **vagy:** használatával
 
-```
-Kimenet ír: (Hamis or: Igaz or: Igaz), újsor.
-Kimenet ír: (Hamis vagy: Igaz, vagy: Igaz), újsor.
-```
+@test937
 
-Eredménye
-
-```
-Hamis
-Igaz
-```
-mert a **vagy:** üzenet csak 1 argumentumot fogad. Az első sor
-a **vagy:vagy:** üzenetet küldi a Hamis objektumnak, amely nem létezik, így az objektum figyelmen kívül hagyja
-az üzenetet, és önmagát adja vissza (Hamis). A második sor ezzel szemben
+mert vessző nélkül a két rész egyetlen üzenetet alkot: **vagy:vagy:**, a „vagy … vagy” üzenetet. A Hamis ilyenkor a második argumentumát választja (Hamis). A második sor ezzel szemben
 a **vagy:** üzenetet küldi, majd egy újabb **vagy:** üzenetet (láncolási jellel, azaz vesszővel: ,).
 
 

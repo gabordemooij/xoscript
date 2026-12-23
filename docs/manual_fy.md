@@ -1010,7 +1010,7 @@ Litte wy alles byinoar sette:
 
 
 It meitsjen fan in objekt dat yn in bepaalde begjintastân set wurdt, is in
-faak foarkommend probleem. Stel dat der in objekt **Rectangle** makke wurde moat,
+faak foarkommend probleem. Stel dat der in objekt **Rjochthoek** makke wurde moat,
 om omtrek en oerflak te berekkenjen. In mooglike notaasje soe wêze:
 
 
@@ -1023,15 +1023,15 @@ Rjochthoek by: ['oerflak'] dwaan: {
 ```
 
 Fansels is it ynstellen fan in lingte en in breedte in betingst foarôf. Foar dat
-doel kinne de berjochten **lingte:** en **width:** tafoege wurde:
+doel kinne de berjochten **lingte:** en **breedte:** tafoege wurde:
 
 
 ```
-Rjochthoek by: ['length:'] dwaan: { :lingte
+Rjochthoek by: ['lingte:'] dwaan: { :lingte
 	eigen lingte := lingte.
 }.
 
-Rjochthoek by: ['width:'] dwaan: { :breedte
+Rjochthoek by: ['breedte:'] dwaan: { :breedte
 	eigen breedte := breedte.
 }.
 
@@ -1041,7 +1041,7 @@ Dizze rjochthoek kin dan as folget brûkt wurde:
 
 
 ```
->> rjochthoek := Rjochthoek nĳ length: 2, width: 3.
+>> rjochthoek := Rjochthoek nĳ lingte: 2, breedte: 3.
 Utfier skriuwe: rjochthoek oerflak.
 ```
 
@@ -1171,20 +1171,9 @@ gjin inkele praktyske tapassing.
 
 Wês foarsichtich mei it brûken fan **en:** en **of:**
 
-```
-Utfier skriuwe: (Nee or: Ja or: Ja), nije-rigel.
-Utfier skriuwe: (Nee of: Ja, of: Ja), nije-rigel.
-```
+@test937
 
-Jout
-
-```
-Nee
-Ja
-```
-om't it berjocht **of:** mar 1 argumint nimt. It earste berjocht
-stjoert **of:of:** nei Nee, dat net bestiet, dus it objekt negearret
-it berjocht en jout himsels werom (Nee). De twadde rigel
+om't sûnder komma beide dielen tegearre ien berjocht foarmje: **of:of:**, it berjocht foar "óf … óf". Nee kiest dan syn twadde argumint (Nee). De twadde rigel
 stjoert dêrfoaroer **of:** folge troch noch in **of:** (mei in keppelteken, dat wol sizze in komma: ,).
 
 

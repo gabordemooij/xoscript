@@ -1009,7 +1009,7 @@ Llapanta huñusun:
 
 
 Qallariy kaqpi churasqa objetota ruwayqa sapa kutim
-sasachakuyta apamun. Nisun huk **Rectangle** objetota ruwanapaq kaptin,
+sasachakuyta apamun. Nisun huk **Tawakuchu** objetota ruwanapaq kaptin,
 muyuyninta, hatun kayninta yupanapaq. Huk qillqanaqa kanmanmi:
 
 
@@ -1022,15 +1022,15 @@ Tawakuchu patapi: ['pampa-tupu'] ruway: {
 ```
 
 Sutillam, sunininta, kinrayninta churayqa ñawpaq necesitakuqmi. Chaypaqqa,
-**suni:** hinaspa **width:** willaykunatam yapayta atikun:
+**suni:** hinaspa **kinray:** willaykunatam yapayta atikun:
 
 
 ```
-Tawakuchu patapi: ['length:'] ruway: { :suni
+Tawakuchu patapi: ['suni:'] ruway: { :suni
 	ñuqap suni := suni.
 }.
 
-Tawakuchu patapi: ['width:'] ruway: { :kinray
+Tawakuchu patapi: ['kinray:'] ruway: { :kinray
 	ñuqap kinray := kinray.
 }.
 
@@ -1040,7 +1040,7 @@ Kay rectángulotaqa kayhinam llamkʼachiyta atikun:
 
 
 ```
->> tawakuchu := Tawakuchu musuq length: 2, width: 3.
+>> tawakuchu := Tawakuchu musuq suni: 2, kinray: 3.
 Lluqsiy qillqay: tawakuchu pampa-tupu.
 ```
 
@@ -1170,17 +1170,8 @@ manam ima llamkʼanapaq kaqtapas qunchu.
 
 Allinta qhaway **wan:** **utaq:**-wan llamkʼachispa
 
-```
-Lluqsiy qillqay: (Llulla or: Chiqap or: Chiqap), sayay.
-Lluqsiy qillqay: (Llulla utaq: Chiqap, utaq: Chiqap), sayay.
-```
+@test937
 
-Kaytam qun
-
-```
-Llulla
-Chiqap
-```
 imaraykuchus **utaq:** willayqa 1 hapinallatam chaskin. Ñawpaq willayqa
 **utaq:utaq:**-tam Llulla-man kachan, chaytaq mana kanchu, chaynaqa objetoqa
 willayta qunqan kikintataq kutichin (Llulla). Hukninpitaq, iskaykaq siqiqa

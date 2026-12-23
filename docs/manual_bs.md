@@ -1010,7 +1010,7 @@ Sastavimo sve zajedno:
 
 
 Pravljenje objekta koji je postavljen u određeno početno stanje predstavlja
-čest problem. Pretpostavimo da treba napraviti objekat **Rectangle**
+čest problem. Pretpostavimo da treba napraviti objekat **Pravougaonik**
 kako bi se izračunali obim i površina. Moguća notacija bila bi:
 
 
@@ -1023,15 +1023,15 @@ Pravougaonik na: ['površina'] uradi: {
 ```
 
 Očito je postavljanje dužine i širine preduslov. U tu
-svrhu mogu se dodati poruke **dužina:** i **width:**:
+svrhu mogu se dodati poruke **dužina:** i **širina:**:
 
 
 ```
-Pravougaonik na: ['length:'] uradi: { :dužina
+Pravougaonik na: ['dužina:'] uradi: { :dužina
 	svoj dužina := dužina.
 }.
 
-Pravougaonik na: ['width:'] uradi: { :širina
+Pravougaonik na: ['širina:'] uradi: { :širina
 	svoj širina := širina.
 }.
 
@@ -1041,7 +1041,7 @@ Ovaj pravougaonik se tada može koristiti na sljedeći način:
 
 
 ```
->> pravougaonik := Pravougaonik novi length: 2, width: 3.
+>> pravougaonik := Pravougaonik novi dužina: 2, širina: 3.
 Izlaz piši: pravougaonik površina.
 ```
 
@@ -1172,20 +1172,9 @@ nema nikakvu praktičnu primjenu.
 
 Budite oprezni s upotrebom **i:** i **ili:**
 
-```
-Izlaz piši: (Netačno or: Tačno or: Tačno), novi-red.
-Izlaz piši: (Netačno ili: Tačno, ili: Tačno), novi-red.
-```
+@test937
 
-Daje
-
-```
-Netačno
-Tačno
-```
-jer poruka **ili:** prima samo 1 argument. Prvi red
-šalje **ili:ili:** objektu Netačno, a ta poruka ne postoji, pa objekat ignoriše
-poruku i vraća samog sebe (Netačno). S druge strane, drugi red
+jer bez zareza oba dijela čine jednu poruku: **ili:ili:**, poruku za „ili … ili“. Netačno tada bira svoj drugi argument (Netačno). S druge strane, drugi red
 šalje **ili:**, a zatim još jedno **ili:** (koristeći simbol za ulančavanje, tj. zarez: ,).
 
 

@@ -1010,7 +1010,7 @@ Lad os samle det hele:
 
 
 At oprette et objekt, der skal være i en bestemt starttilstand, er et
-hyppigt problem. Antag, at der skal oprettes et objekt **Rectangle**
+hyppigt problem. Antag, at der skal oprettes et objekt **Rektangel**
 for at beregne omkreds og areal. En mulig notation ville være:
 
 
@@ -1023,15 +1023,15 @@ Rektangel ved: ['areal'] gør: {
 ```
 
 Det er naturligvis en forudsætning, at længde og bredde er angivet. Til det
-formål kan beskederne **længde:** og **width:** tilføjes:
+formål kan beskederne **længde:** og **bredde:** tilføjes:
 
 
 ```
-Rektangel ved: ['length:'] gør: { :længde
+Rektangel ved: ['længde:'] gør: { :længde
 	egen længde := længde.
 }.
 
-Rektangel ved: ['width:'] gør: { :bredde
+Rektangel ved: ['bredde:'] gør: { :bredde
 	egen bredde := bredde.
 }.
 
@@ -1041,7 +1041,7 @@ Dette rektangel kan derefter bruges som følger:
 
 
 ```
->> rektangel := Rektangel ny length: 2, width: 3.
+>> rektangel := Rektangel ny længde: 2, bredde: 3.
 Uddata skriv: rektangel areal.
 ```
 
@@ -1171,17 +1171,8 @@ ingen praktisk anvendelse.
 
 Vær forsigtig med at bruge **og:** og **eller:**
 
-```
-Uddata skriv: (Falsk or: Sand or: Sand), stop.
-Uddata skriv: (Falsk eller: Sand, eller: Sand), stop.
-```
+@test937
 
-Giver
-
-```
-Falsk
-Sand
-```
 fordi beskeden **eller:** kun tager 1 argument. Den første linje
 sender **eller:eller:** til Falsk, som ikke findes, så objektet ignorerer
 beskeden og returnerer sig selv (Falsk). Den anden linje

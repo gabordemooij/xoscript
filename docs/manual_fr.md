@@ -1023,15 +1023,15 @@ Rectangle quand: ['aire'] faire: {
 ```
 
 Il est évident que définir une longueur et une largeur est une condition préalable. Pour
-cela, on peut ajouter les messages **longueur:** et **width:** :
+cela, on peut ajouter les messages **longueur:** et **largeur:** :
 
 
 ```
-Rectangle quand: ['length:'] faire: { :longueur
+Rectangle quand: ['longueur:'] faire: { :longueur
 	propre longueur := longueur.
 }.
 
-Rectangle quand: ['width:'] faire: { :largeur
+Rectangle quand: ['largeur:'] faire: { :largeur
 	propre largeur := largeur.
 }.
 
@@ -1041,7 +1041,7 @@ Ce rectangle peut ensuite être utilisé comme suit :
 
 
 ```
->> rectangle := Rectangle nouveau length: 2, width: 3.
+>> rectangle := Rectangle nouveau longueur: 2, largeur: 3.
 Sortie écrire: rectangle aire.
 ```
 
@@ -1171,17 +1171,8 @@ aucune application pratique.
 
 Faites attention en utilisant **et:** et **ou:**
 
-```
-Sortie écrire: (Non or: Oui or: Oui), stop.
-Sortie écrire: (Non ou: Oui, ou: Oui), stop.
-```
+@test937
 
-Donne
-
-```
-Non
-Oui
-```
 car le message **ou:** ne prend qu'un seul argument. La première ligne
 envoie **ou:ou:** à Non, qui n'existe pas ; l'objet ignore donc
 le message et se renvoie lui-même (Non). La seconde ligne, en revanche,

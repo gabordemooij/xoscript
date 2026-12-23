@@ -1010,7 +1010,7 @@ Gadewch i ni roi'r cyfan at ei gilydd:
 
 
 Mae creu gwrthrych sydd wedi'i osod mewn cyflwr cychwynnol penodol yn
-broblem gyffredin. Tybiwch fod rhaid creu gwrthrych **Rectangle**,
+broblem gyffredin. Tybiwch fod rhaid creu gwrthrych **Petryal**,
 er mwyn cyfrifo perimedr ac arwynebedd. Nodiant posibl fyddai:
 
 
@@ -1023,15 +1023,15 @@ Petryal ar: ['arwynebedd'] gwneud: {
 ```
 
 Yn amlwg, mae gosod hyd a lled yn rhagamod. At y
-diben hwnnw, gellir ychwanegu'r negeseuon **length:** a **width:**:
+diben hwnnw, gellir ychwanegu'r negeseuon **hyd:** a **lled:**:
 
 
 ```
-Petryal ar: ['length:'] gwneud: { :hyd
+Petryal ar: ['hyd:'] gwneud: { :hyd
 	eiddo hyd := hyd.
 }.
 
-Petryal ar: ['width:'] gwneud: { :lled
+Petryal ar: ['lled:'] gwneud: { :lled
 	eiddo lled := lled.
 }.
 
@@ -1041,7 +1041,7 @@ Yna gellir defnyddio'r petryal hwn fel a ganlyn:
 
 
 ```
->> y-petryal := Petryal newydd length: 2, width: 3.
+>> y-petryal := Petryal newydd hyd: 2, lled: 3.
 Allbwn ysgrifennu: y-petryal arwynebedd.
 ```
 
@@ -1171,17 +1171,8 @@ unrhyw ddefnydd ymarferol.
 
 Byddwch yn ofalus wrth ddefnyddio **a:** a **neu:**
 
-```
-Allbwn ysgrifennu: (Gau or: Gwir or: Gwir), llinell-newydd.
-Allbwn ysgrifennu: (Gau neu: Gwir, neu: Gwir), llinell-newydd.
-```
+@test937
 
-Yn rhoi
-
-```
-Gau
-Gwir
-```
 oherwydd mai dim ond 1 ddadl y mae'r neges **neu:** yn ei chymryd. Mae'r neges gyntaf
 yn anfon **neu:neu:** at Gau, nad yw'n bodoli, felly mae'r gwrthrych yn anwybyddu'r
 neges ac yn dychwelyd ei hun (Gau). Ar y llaw arall, mae'r ail linell

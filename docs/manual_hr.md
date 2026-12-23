@@ -1010,7 +1010,7 @@ Spojimo sve zajedno:
 
 
 Stvaranje objekta koji je postavljen u zadano početno stanje čest je
-problem. Pretpostavimo da treba stvoriti objekt **Rectangle**
+problem. Pretpostavimo da treba stvoriti objekt **Pravokutnik**
 kako bi se izračunali opseg i površina. Mogući zapis bio bi:
 
 
@@ -1023,15 +1023,15 @@ Pravokutnik na: ['površina'] učini: {
 ```
 
 Očito je postavljanje duljine i širine preduvjet. U tu
-svrhu mogu se dodati poruke **duljina:** i **width:**:
+svrhu mogu se dodati poruke **duljina:** i **širina:**:
 
 
 ```
-Pravokutnik na: ['length:'] učini: { :duljina
+Pravokutnik na: ['duljina:'] učini: { :duljina
 	svoj duljina := duljina.
 }.
 
-Pravokutnik na: ['width:'] učini: { :širina
+Pravokutnik na: ['širina:'] učini: { :širina
 	svoj širina := širina.
 }.
 
@@ -1041,7 +1041,7 @@ Ovaj se pravokutnik tada može koristiti na sljedeći način:
 
 
 ```
->> pravokutnik := Pravokutnik novi length: 2, width: 3.
+>> pravokutnik := Pravokutnik novi duljina: 2, širina: 3.
 Izlaz piši: pravokutnik površina.
 ```
 
@@ -1171,20 +1171,9 @@ nema nikakvu praktičnu primjenu.
 
 Budite oprezni pri korištenju poruka **i:** i **ili:**
 
-```
-Izlaz piši: (Laž or: Istina or: Istina), novi-red.
-Izlaz piši: (Laž ili: Istina, ili: Istina), novi-red.
-```
+@test937
 
-Daje
-
-```
-Laž
-Istina
-```
-jer poruka **ili:** prima samo 1 argument. Prvi redak
-šalje **ili:ili:** objektu Laž, a ta poruka ne postoji, pa objekt zanemaruje
-poruku i vraća sebe (Laž). S druge strane, drugi redak
+jer bez zareza oba dijela čine jednu poruku: **ili:ili:**, poruku za „ili … ili”. Laž tada bira svoj drugi argument (Laž). S druge strane, drugi redak
 šalje **ili:**, a zatim još jednu poruku **ili:** (pomoću simbola ulančavanja, tj. zareza: ,).
 
 

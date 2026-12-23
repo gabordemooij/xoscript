@@ -1007,7 +1007,7 @@ Seʻi tuufaatasi mea uma:
 
 
 O le fausiaina o se mea ua tuu i se tulaga amata ua tuuina mai, o se
-faafitauli masani. Faapea e tatau ona fausia se mea **Rectangle**,
+faafitauli masani. Faapea e tatau ona fausia se mea **Faafaatafafa**,
 ina ia faatatau ai le pito i fafo (perimeter) ma le eria. O se tusitusiga e mafai ona:
 
 
@@ -1020,15 +1020,15 @@ Faafaatafafa pe-a-oo-mai: ['fua-eria'] fai: {
 ```
 
 E manino lava, o le tuuina o se umi ma se lautele o se tuutuuga muamua. Mo lena
-faamoemoe, e mafai ona faaopoopo feʻau **length:** ma le **width:**:
+faamoemoe, e mafai ona faaopoopo feʻau **umi:** ma le **lautele:**:
 
 
 ```
-Faafaatafafa pe-a-oo-mai: ['length:'] fai: { :umi
+Faafaatafafa pe-a-oo-mai: ['umi:'] fai: { :umi
 	lana-lava umi := umi.
 }.
 
-Faafaatafafa pe-a-oo-mai: ['width:'] fai: { :lautele
+Faafaatafafa pe-a-oo-mai: ['lautele:'] fai: { :lautele
 	lana-lava lautele := lautele.
 }.
 
@@ -1038,7 +1038,7 @@ E mafai ona faaaoga lenei faatafafa faapenei:
 
 
 ```
->> faafaatafafa := Faafaatafafa fou length: 2, width: 3.
+>> faafaatafafa := Faafaatafafa fou umi: 2, lautele: 3.
 Tuuina-atu tusi: faafaatafafa fua-eria.
 ```
 
@@ -1168,17 +1168,8 @@ e leai sona faaaogaga aoga.
 
 Ia faaeteete i le faaaogaina o le **ma:** ma le **poʻo:**
 
-```
-Tuuina-atu tusi: (Sese or: Moni or: Moni), laina-fou.
-Tuuina-atu tusi: (Sese poʻo: Moni, poʻo: Moni), laina-fou.
-```
+@test937
 
-E maua ai
-
-```
-Sese
-Moni
-```
 ona o le feʻau **poʻo:** e na o le 1 le finauga e taliaina. O le feʻau muamua
 e auina atu le **poʻo:poʻo:** i le Sese, lea e le o i ai, o lea e le amanaia e le mea
 le feʻau ma toe faafoi mai ia lava (Sese). I le isi itu, o le laina lona lua

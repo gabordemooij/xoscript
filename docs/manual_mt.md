@@ -1013,7 +1013,7 @@ Ejja ngħaqqdu kollox flimkien:
 
 
 Il-ħolqien ta' oġġett li jkun f'stat inizjali partikolari huwa
-problema frekwenti. Ejja ngħidu li jrid jinħoloq oġġett **Rectangle**,
+problema frekwenti. Ejja ngħidu li jrid jinħoloq oġġett **Rettangolu**,
 sabiex jiġu kkalkulati l-perimetru u l-erja. Notazzjoni possibbli tkun:
 
 
@@ -1026,15 +1026,15 @@ Rettangolu meta: ['superfiċje'] agħmel: {
 ```
 
 Ovvjament, l-issettjar ta' tul u wisa' huwa prekundizzjoni. Għal dak
-l-iskop, jistgħu jiżdiedu l-messaġġi **tul:** u **width:**:
+l-iskop, jistgħu jiżdiedu l-messaġġi **tul:** u **wisa:**:
 
 
 ```
-Rettangolu meta: ['length:'] agħmel: { :tul
+Rettangolu meta: ['tul:'] agħmel: { :tul
 	proprju tul := tul.
 }.
 
-Rettangolu meta: ['width:'] agħmel: { :wisa
+Rettangolu meta: ['wisa:'] agħmel: { :wisa
 	proprju wisa := wisa.
 }.
 
@@ -1044,7 +1044,7 @@ Dan ir-rettangolu mbagħad jista' jintuża kif ġej:
 
 
 ```
->> rettangolu := Rettangolu ġdid length: 2, width: 3.
+>> rettangolu := Rettangolu ġdid tul: 2, wisa: 3.
 Ħruġ ikteb: rettangolu superfiċje.
 ```
 
@@ -1174,20 +1174,9 @@ ma jipprovdi ebda applikazzjoni prattika.
 
 Oqgħod attent meta tuża **u:** u **jew:**
 
-```
-Ħruġ ikteb: (Falz or: Veru or: Veru), linja-ġdida.
-Ħruġ ikteb: (Falz jew: Veru, jew: Veru), linja-ġdida.
-```
+@test937
 
-Jagħti
-
-```
-Falz
-Veru
-```
-għax il-messaġġ **jew:** jieħu argument wieħed biss. L-ewwel messaġġ
-jibgħat **jew:jew:** lil Falz, li ma jeżistix, għalhekk l-oġġett jinjora
-l-messaġġ u jirritorna lilu nnifsu (Falz). Min-naħa l-oħra, it-tieni linja
+għax mingħajr virgola ż-żewġ partijiet jiffurmaw messaġġ wieħed: **jew:jew:**, il-messaġġ għal "jew … jew". Falz imbagħad jagħżel it-tieni argument tiegħu (Falz). Min-naħa l-oħra, it-tieni linja
 tibgħat **jew:** segwit minn **jew:** ieħor (bl-użu ta' simbolu tal-katina, jiġifieri virgola: ,).
 
 

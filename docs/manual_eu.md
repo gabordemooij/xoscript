@@ -1010,7 +1010,7 @@ Jar dezagun dena batera:
 
 
 Hasierako egoera jakin batean ezarrita dagoen objektu bat sortzeak
-arazo ohiko bat dakar. Demagun **Rectangle** objektu bat sortu behar dela,
+arazo ohiko bat dakar. Demagun **Laukizuzena** objektu bat sortu behar dela,
 perimetroa eta azalera kalkulatzeko. Idazkera posible bat hau litzateke:
 
 
@@ -1023,15 +1023,15 @@ Laukizuzena noiz: ['azalera'] egin: {
 ```
 
 Jakina, luzera eta zabalera ezartzea aurrebaldintza da. Horretarako,
-**luzera:** eta **width:** mezuak gehi daitezke:
+**luzera:** eta **zabalera:** mezuak gehi daitezke:
 
 
 ```
-Laukizuzena noiz: ['length:'] egin: { :luzera
+Laukizuzena noiz: ['luzera:'] egin: { :luzera
 	berezko luzera := luzera.
 }.
 
-Laukizuzena noiz: ['width:'] egin: { :zabalera
+Laukizuzena noiz: ['zabalera:'] egin: { :zabalera
 	berezko zabalera := zabalera.
 }.
 
@@ -1041,7 +1041,7 @@ Laukizuzen hau honela erabil daiteke orduan:
 
 
 ```
->> laukizuzena := Laukizuzena berria length: 2, width: 3.
+>> laukizuzena := Laukizuzena berria luzera: 2, zabalera: 3.
 Irteera idatzi: laukizuzena azalera.
 ```
 
@@ -1171,20 +1171,9 @@ ez du aplikazio praktikorik eskaintzen.
 
 Kontuz ibili **eta:** eta **edo:** erabiltzean
 
-```
-Irteera idatzi: (Faltsua or: Egia or: Egia), lerro-jauzia.
-Irteera idatzi: (Faltsua edo: Egia, edo: Egia), lerro-jauzia.
-```
+@test937
 
-Emaitza
-
-```
-Faltsua
-Egia
-```
-**edo:** mezuak argumentu bakarra hartzen duelako. Lehen mezuak
-**edo:edo:** bidaltzen dio Faltsua objektuari, eta hori ez da existitzen; beraz, objektuak ez ikusi egiten dio
-mezuari eta bere burua itzultzen du (Faltsua). Bestalde, bigarren lerroak
+koma barik bi zatiek mezu bakarra osatzen dutelako: **edo:edo:**, «edo … edo» adierazteko mezua. Faltsua objektuak bere bigarren argumentua aukeratzen du orduan (Faltsua). Bestalde, bigarren lerroak
 **edo:** bidaltzen du eta ondoren beste **edo:** bat (kate-ikur bat erabiliz, hau da, koma bat: ,).
 
 

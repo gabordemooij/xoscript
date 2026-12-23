@@ -1013,7 +1013,7 @@ Ha re kopanye tsohle:
 
 
 Ho theha ntho e behiloeng boemong bo itseng ba pele, ke bothata bo
-hlahang khafetsa. Ha re re ntho ea **Rectangle** e tlameha ho thehoa,
+hlahang khafetsa. Ha re re ntho ea **Khutlonnetsepa** e tlameha ho thehoa,
 e le ho bala potoloho le sebaka. Mokhoa o mong oa ho ngola e ka ba:
 
 
@@ -1026,15 +1026,15 @@ Khutlonnetsepa ha-ho-fihla: ['bokaholimo'] etsa: {
 ```
 
 Ho hlakile hore ho beha bolelele le bophara ke tlhoko ea pele. Bakeng
-sa morero oo, melaetsa **bolelele:** le **width:** e ka eketsoa:
+sa morero oo, melaetsa **bolelele:** le **bophara:** e ka eketsoa:
 
 
 ```
-Khutlonnetsepa ha-ho-fihla: ['length:'] etsa: { :bolelele
+Khutlonnetsepa ha-ho-fihla: ['bolelele:'] etsa: { :bolelele
 	ea-hao bolelele := bolelele.
 }.
 
-Khutlonnetsepa ha-ho-fihla: ['width:'] etsa: { :bophara
+Khutlonnetsepa ha-ho-fihla: ['bophara:'] etsa: { :bophara
 	ea-hao bophara := bophara.
 }.
 
@@ -1044,7 +1044,7 @@ Joale rectangle ena e ka sebelisoa tjena:
 
 
 ```
->> khutlonnetsepa := Khutlonnetsepa ncha length: 2, width: 3.
+>> khutlonnetsepa := Khutlonnetsepa ncha bolelele: 2, bophara: 3.
 Sephetho ngola: khutlonnetsepa bokaholimo.
 ```
 
@@ -1174,17 +1174,8 @@ ha e na ts'ebeliso e sebetsang.
 
 Ela hloko ha u sebelisa **le:** le **kapa:**
 
-```
-Sephetho ngola: (Leshano or: Nnete or: Nnete), mola-o-mocha.
-Sephetho ngola: (Leshano kapa: Nnete, kapa: Nnete), mola-o-mocha.
-```
+@test937
 
-E hlahisa
-
-```
-Leshano
-Nnete
-```
 hobane molaetsa **kapa:** o nka kenyo e le 'ngoe feela. Molaetsa oa pele
 o romela **kapa:kapa:** ho Leshano, o seng teng, kahoo ntho e hlokomoloha
 molaetsa 'me e ikhutlise (Leshano). Ka lehlakoreng le leng, mola oa bobeli

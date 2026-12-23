@@ -1013,7 +1013,7 @@ Loosse mer alles zesummesetzen:
 
 
 En Objet ze erstellen, deen an engem bestëmmten Ufankszoustand ass, ass e
-heefegt Problem. Gesot, en Objet **Rectangle** muss erstallt ginn,
+heefegt Problem. Gesot, en Objet **Rechteck** muss erstallt ginn,
 fir Ëmfang a Fläch ze berechnen. Eng méiglech Notatioun wier:
 
 
@@ -1026,15 +1026,15 @@ Rechteck bei: ['fläch'] maachen: {
 ```
 
 Natierlech ass et eng Viraussetzung, eng Längt an eng Breet festzeleeën. Fir dësen
-Zweck kënnen d'Noriichten **längt:** a **width:** dobäigesat ginn:
+Zweck kënnen d'Noriichten **längt:** a **breet:** dobäigesat ginn:
 
 
 ```
-Rechteck bei: ['length:'] maachen: { :längt
+Rechteck bei: ['längt:'] maachen: { :längt
 	eegen längt := längt.
 }.
 
-Rechteck bei: ['width:'] maachen: { :breet
+Rechteck bei: ['breet:'] maachen: { :breet
 	eegen breet := breet.
 }.
 
@@ -1044,7 +1044,7 @@ Dëse Rechteck kann dann esou benotzt ginn:
 
 
 ```
->> rechteck := Rechteck nei length: 2, width: 3.
+>> rechteck := Rechteck nei längt: 2, breet: 3.
 Ausgab schreiwen: rechteck fläch.
 ```
 
@@ -1174,17 +1174,8 @@ keng praktesch Uwendung.
 
 Passt op beim Benotze vun **an:** an **oder:**
 
-```
-Ausgab schreiwen: (Falsch or: Wouer or: Wouer), nei-zeil.
-Ausgab schreiwen: (Falsch oder: Wouer, oder: Wouer), nei-zeil.
-```
+@test937
 
-Ergëtt
-
-```
-Falsch
-Wouer
-```
 well d'Noriicht **oder:** just 1 Argument hëlt. Déi éischt Noriicht
 schéckt **oder:oder:** u Falsch, wat net existéiert, also ignoréiert den Objet
 d'Noriicht a gëtt sech selwer zréck (Falsch). Déi zweet Zeil dogéint

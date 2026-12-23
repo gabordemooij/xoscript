@@ -1008,7 +1008,7 @@ E hoʻohui kākou i nā mea a pau:
 
 
 ʻO ka hana ʻana i kekahi mea i hoʻonohonoho ʻia i kekahi kūlana mua, he pilikia
-maʻamau ia. Inā paha pono e hana ʻia kekahi mea **Rectangle**,
+maʻamau ia. Inā paha pono e hana ʻia kekahi mea **Huinahā-Lōʻihi**,
 e helu ai i ke anapuni a me ka ʻili. ʻO kekahi ʻano kākau hiki:
 
 
@@ -1021,15 +1021,15 @@ Huinahā-Lōʻihi i: ['ʻili-laulā'] hana: {
 ```
 
 Maopopo, he koina mua ka hoʻonohonoho ʻana i ka lōʻihi a me ka laulā. No ia
-kumu, hiki ke hoʻohui ʻia nā leka **lōʻihi:** a me **width:**:
+kumu, hiki ke hoʻohui ʻia nā leka **lōʻihi:** a me **laulā:**:
 
 
 ```
-Huinahā-Lōʻihi i: ['length:'] hana: { :lōʻihi
+Huinahā-Lōʻihi i: ['lōʻihi:'] hana: { :lōʻihi
 	ponoʻī lōʻihi := lōʻihi.
 }.
 
-Huinahā-Lōʻihi i: ['width:'] hana: { :laulā
+Huinahā-Lōʻihi i: ['laulā:'] hana: { :laulā
 	ponoʻī laulā := laulā.
 }.
 
@@ -1039,7 +1039,7 @@ Hiki ke hoʻohana ʻia kēia huinahā lōʻihi pēnei:
 
 
 ```
->> huinahā-lōʻihi := Huinahā-Lōʻihi hou length: 2, width: 3.
+>> huinahā-lōʻihi := Huinahā-Lōʻihi hou lōʻihi: 2, laulā: 3.
 Huapuka kākau: huinahā-lōʻihi ʻili-laulā.
 ```
 
@@ -1168,17 +1168,8 @@ ponoʻī.
 
 E makaʻala i ka hoʻohana ʻana iā **a:** a me **a-i-ʻole:**
 
-```
-Huapuka kākau: (Wahaheʻe or: ʻOiaʻiʻo or: ʻOiaʻiʻo), laina-hou.
-Huapuka kākau: (Wahaheʻe a-i-ʻole: ʻOiaʻiʻo, a-i-ʻole: ʻOiaʻiʻo), laina-hou.
-```
+@test937
 
-Loaʻa
-
-```
-Wahaheʻe
-ʻOiaʻiʻo
-```
 no ka mea hoʻokahi wale nō hoʻopaʻapaʻa o ka leka **a-i-ʻole:**. Hoʻouna ka leka mua
 iā **a-i-ʻole:a-i-ʻole:** iā Wahaheʻe, ʻaʻole ia i loaʻa, no laila haʻalele ka mea i
 ka leka a hoʻihoʻi iā ia iho (Wahaheʻe). Ma kekahi ʻaoʻao, ʻo ka laina ʻelua

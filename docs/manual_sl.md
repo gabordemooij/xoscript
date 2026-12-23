@@ -1008,7 +1008,7 @@ Združimo vse skupaj:
 
 
 Ustvarjanje objekta, ki je postavljen v dano začetno stanje, je
-pogosta težava. Recimo, da je treba ustvariti objekt **Rectangle**
+pogosta težava. Recimo, da je treba ustvariti objekt **Pravokotnik**
 za izračun obsega in ploščine. Možen zapis bi bil:
 
 
@@ -1021,15 +1021,15 @@ Pravokotnik ob: ['ploščina'] izvedi: {
 ```
 
 Očitno je nastavitev dolžine in širine predpogoj. V ta
-namen lahko dodamo sporočili **dolžina:** in **width:**:
+namen lahko dodamo sporočili **dolžina:** in **širina:**:
 
 
 ```
-Pravokotnik ob: ['length:'] izvedi: { :dolžina
+Pravokotnik ob: ['dolžina:'] izvedi: { :dolžina
 	svoj dolžina := dolžina.
 }.
 
-Pravokotnik ob: ['width:'] izvedi: { :širina
+Pravokotnik ob: ['širina:'] izvedi: { :širina
 	svoj širina := širina.
 }.
 
@@ -1039,7 +1039,7 @@ Ta pravokotnik lahko nato uporabimo takole:
 
 
 ```
->> pravokotnik := Pravokotnik nov length: 2, width: 3.
+>> pravokotnik := Pravokotnik nov dolžina: 2, širina: 3.
 Izhod piši: pravokotnik ploščina.
 ```
 
@@ -1169,20 +1169,9 @@ nima nobene praktične uporabe.
 
 Bodite previdni pri uporabi **in:** in **ali:**
 
-```
-Izhod piši: (Neresnično or: Resnično or: Resnično), nova-vrstica.
-Izhod piši: (Neresnično ali: Resnično, ali: Resnično), nova-vrstica.
-```
+@test937
 
-Vrne
-
-```
-Neresnično
-Resnično
-```
-ker sporočilo **ali:** sprejme le 1 argument. Prvo sporočilo
-objektu Neresnično pošlje **ali:ali:**, ki ne obstaja, zato objekt
-sporočilo prezre in vrne samega sebe (Neresnično). Druga vrstica pa
+ker brez vejice oba dela tvorita eno sporočilo: **ali:ali:**, sporočilo za »ali … ali«. Neresnično nato izbere svoj drugi argument (Neresnično). Druga vrstica pa
 pošlje **ali:**, ki mu sledi še en **ali:** (z uporabo simbola za veriženje, tj. vejice: ,).
 
 

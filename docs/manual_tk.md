@@ -1011,7 +1011,7 @@ Geliň, ählisini birleşdireliň:
 
 Berlen başlangyç ýagdaýda bellenen obýekti döretmek
 ýygy-ýygydan duş gelýän meseledir. Perimetri we meýdany hasaplamak üçin
-**Rectangle** obýektini döretmeli diýeliň.
+**Gönüburçluk** obýektini döretmeli diýeliň.
 Mümkin bolan ýazgy şeýle bolardy:
 
 
@@ -1024,15 +1024,15 @@ Gönüburçluk gelende: ['meýdan'] et: {
 ```
 
 Elbetde, uzynlygy we ini bellemek şertdir. Şu
-maksat bilen **uzynlyk:** we **width:** habarlaryny goşup bolýar:
+maksat bilen **uzynlyk:** we **giňlik:** habarlaryny goşup bolýar:
 
 
 ```
-Gönüburçluk gelende: ['length:'] et: { :uzynlyk
+Gönüburçluk gelende: ['uzynlyk:'] et: { :uzynlyk
 	öz uzynlyk := uzynlyk.
 }.
 
-Gönüburçluk gelende: ['width:'] et: { :giňlik
+Gönüburçluk gelende: ['giňlik:'] et: { :giňlik
 	öz giňlik := giňlik.
 }.
 
@@ -1042,7 +1042,7 @@ Soňra bu gönüburçlugy şeýle ulanyp bolýar:
 
 
 ```
->> gönüburçluk := Gönüburçluk täze length: 2, width: 3.
+>> gönüburçluk := Gönüburçluk täze uzynlyk: 2, giňlik: 3.
 Çykyş ýaz: gönüburçluk meýdan.
 ```
 
@@ -1171,17 +1171,8 @@ hiç hili amaly ulanylyşy hödürlemeýär.
 
 **we:** we **ýa-da:** ulananyňyzda seresap boluň
 
-```
-Çykyş ýaz: (Ýalňyş or: Dogry or: Dogry), täze-setir.
-Çykyş ýaz: (Ýalňyş ýa-da: Dogry, ýa-da: Dogry), täze-setir.
-```
+@test937
 
-Netije
-
-```
-Ýalňyş
-Dogry
-```
 sebäbi **ýa-da:** habary diňe 1 argument alýar. Birinji habar
 Ýalňyş-a **ýa-da:ýa-da:** iberýär, ol bar däl, şonuň üçin obýekt
 habary äsgermeýär we özüni (Ýalňyş) gaýtarýar. Beýleki tarapdan, ikinji setir

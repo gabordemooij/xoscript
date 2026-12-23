@@ -1011,7 +1011,7 @@ Reka tubishyire hamwe byose:
 
 
 Kurema ikintu gishyizwe mu mimerere runaka y'intangiriro, ni
-ikibazo gikunze kubaho. Tuvuge ko ikintu **Rectangle** kigomba kuremwa,
+ikibazo gikunze kubaho. Tuvuge ko ikintu **Urukiramende** kigomba kuremwa,
 kugira ngo hamenyekane umuzenguruko n'ubuso. Imyandikire ishoboka yaba:
 
 
@@ -1024,15 +1024,15 @@ Urukiramende bigeze: ['ubuso'] kora: {
 ```
 
 Biragaragara ko gushyiraho uburebure n'ubugari ari ngombwa mbere. Kubera
-iyo mpamvu, ubutumwa **uburebure:** na **width:** bushobora kongerwaho:
+iyo mpamvu, ubutumwa **uburebure:** na **ubugari:** bushobora kongerwaho:
 
 
 ```
-Urukiramende bigeze: ['length:'] kora: { :uburebure
+Urukiramende bigeze: ['uburebure:'] kora: { :uburebure
 	icyacyo uburebure := uburebure.
 }.
 
-Urukiramende bigeze: ['width:'] kora: { :ubugari
+Urukiramende bigeze: ['ubugari:'] kora: { :ubugari
 	icyacyo ubugari := ubugari.
 }.
 
@@ -1042,7 +1042,7 @@ Uru rukiramende rushobora noneho gukoreshwa bitya:
 
 
 ```
->> urukiramende := Urukiramende gishya length: 2, width: 3.
+>> urukiramende := Urukiramende gishya uburebure: 2, ubugari: 3.
 Ibisohoka andika: urukiramende ubuso.
 ```
 
@@ -1172,17 +1172,8 @@ nta mikoreshereze ifatika gitanga.
 
 Witondere gukoresha **na:** na **cyangwa:**
 
-```
-Ibisohoka andika: (Ikinyoma or: Ukuri or: Ukuri), umurongo-mushya.
-Ibisohoka andika: (Ikinyoma cyangwa: Ukuri, cyangwa: Ukuri), umurongo-mushya.
-```
+@test937
 
-Bitanga
-
-```
-Ikinyoma
-Ukuri
-```
 kuko ubutumwa **cyangwa:** bwakira icyinjizwa kimwe gusa. Ubutumwa bwa mbere
 bwohereza **cyangwa:cyangwa:** kuri Ikinyoma, kandi ubwo butumwa ntibubaho, bityo ikintu kirengagiza
 ubutumwa kikisubiza ubwacyo (Ikinyoma). Ku rundi ruhande, umurongo wa kabiri

@@ -1008,7 +1008,7 @@ Saliksim visu kopā:
 
 
 Objekta izveide noteiktā sākotnējā stāvoklī ir
-bieži sastopama problēma. Pieņemsim, ka jāizveido objekts **Rectangle**,
+bieži sastopama problēma. Pieņemsim, ka jāizveido objekts **Taisnstūris**,
 lai aprēķinātu perimetru un laukumu. Iespējamais pieraksts būtu:
 
 
@@ -1021,15 +1021,15 @@ Taisnstūris kad: ['laukums'] darīt: {
 ```
 
 Acīmredzot garuma un platuma iestatīšana ir priekšnosacījums. Šim
-nolūkam var pievienot ziņojumus **garums:** un **width:**:
+nolūkam var pievienot ziņojumus **garums:** un **platums:**:
 
 
 ```
-Taisnstūris kad: ['length:'] darīt: { :garums
+Taisnstūris kad: ['garums:'] darīt: { :garums
 	savs garums := garums.
 }.
 
-Taisnstūris kad: ['width:'] darīt: { :platums
+Taisnstūris kad: ['platums:'] darīt: { :platums
 	savs platums := platums.
 }.
 
@@ -1039,7 +1039,7 @@ Taisnstūris kad: ['width:'] darīt: { :platums
 
 
 ```
->> taisnstūris := Taisnstūris jauns length: 2, width: 3.
+>> taisnstūris := Taisnstūris jauns garums: 2, platums: 3.
 Izvade rakstīt: taisnstūris laukums.
 ```
 
@@ -1169,20 +1169,9 @@ nav nekāda praktiska pielietojuma.
 
 Esiet uzmanīgi, lietojot **un:** un **vai:**
 
-```
-Izvade rakstīt: (Aplams or: Patiess or: Patiess), jauna-rinda.
-Izvade rakstīt: (Aplams vai: Patiess, vai: Patiess), jauna-rinda.
-```
+@test937
 
-Dod
-
-```
-Aplams
-Patiess
-```
-jo ziņojums **vai:** pieņem tikai 1 argumentu. Pirmais ziņojums
-nosūta **vai:vai:** objektam Aplams, bet tāda ziņojuma nav, tāpēc objekts ignorē
-ziņojumu un atgriež pats sevi (Aplams). Savukārt otrā rinda
+jo bez komata abas daļas veido vienu ziņojumu: **vai:vai:**, ziņojumu “vai … vai”. Aplams tad izvēlas savu otro argumentu (Aplams). Savukārt otrā rinda
 nosūta **vai:**, kam seko vēl viens **vai:** (izmantojot ķēdes simbolu, t. i., komatu: ,).
 
 

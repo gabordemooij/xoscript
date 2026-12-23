@@ -1012,7 +1012,7 @@ Werin em hemûyan bi hev re deynin:
 
 
 Çêkirina tiştekî ku di rewşeke destpêkê ya diyarkirî de ye, pirsgirêkeke
-pir caran derdixe holê. Bifikire ku divê tişteke **Rectangle** were çêkirin,
+pir caran derdixe holê. Bifikire ku divê tişteke **Çargoşe** were çêkirin,
 da ku dorhêl û rûber werin hesabkirin. Nîşandaneke mimkun dê ev be:
 
 
@@ -1025,15 +1025,15 @@ da ku dorhêl û rûber werin hesabkirin. Nîşandaneke mimkun dê ev be:
 ```
 
 Eşkere ye, danîna dirêjî û firehiyê şertekî pêşîn e. Ji bo vê
-armancê, peyamên **dirêjî:** û **width:** dikarin werin zêdekirin:
+armancê, peyamên **dirêjî:** û **pehnahî:** dikarin werin zêdekirin:
 
 
 ```
-Çargoşe gava: ['length:'] bike: { :dirêjî
+Çargoşe gava: ['dirêjî:'] bike: { :dirêjî
 	xweyî dirêjî := dirêjî.
 }.
 
-Çargoşe gava: ['width:'] bike: { :pehnahî
+Çargoşe gava: ['pehnahî:'] bike: { :pehnahî
 	xweyî pehnahî := pehnahî.
 }.
 
@@ -1043,7 +1043,7 @@ Ev çargoşe wê demê dikare weha were bikaranîn:
 
 
 ```
->> çargoşe := Çargoşe nû length: 2, width: 3.
+>> çargoşe := Çargoşe nû dirêjî: 2, pehnahî: 3.
 Derketin binivîse: çargoşe rûber.
 ```
 
@@ -1173,17 +1173,8 @@ ti bikaranîneke pratîk peyda nake.
 
 Di bikaranîna **û:** û **an:** de hişyar be
 
-```
-Derketin binivîse: (Şaş or: Rast or: Rast), rêza-nû.
-Derketin binivîse: (Şaş an: Rast, an: Rast), rêza-nû.
-```
+@test937
 
-Encam dide
-
-```
-Şaş
-Rast
-```
 ji ber ku peyama **an:** tenê 1 argûmanê digire. Peyama yekem
 **an:an:** ji Şaş re dişîne, ku tune ye, ji ber vê yekê tişt
 peyamê paşguh dike û xwe vedigerîne (Şaş). Li aliyê din, rêza duyem

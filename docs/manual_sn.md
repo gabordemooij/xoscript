@@ -1013,7 +1013,7 @@ Ngatiisei zvese pamwe chete:
 
 
 Kugadzira chinhu chakaiswa mumamiriro ekutanga akapiwa, kunounza
-dambudziko rinowanzoitika. Ngatiti chinhu **Rectangle** chinofanira kugadzirwa,
+dambudziko rinowanzoitika. Ngatiti chinhu **Rekitengo** chinofanira kugadzirwa,
 kuitira kuverenga perimeter nenzvimbo (area). Manyorerwo angangoita
 angave:
 
@@ -1027,15 +1027,15 @@ Rekitengo kana-zvasvika: ['nharaunda'] ita: {
 ```
 
 Pachena, kuisa kureba nehupamhi chinhu chinofanira kutanga chaitwa. Nokuda
-kwechinangwa ichocho, mameseji **kureba:** ne **width:** anogona kuwedzerwa:
+kwechinangwa ichocho, mameseji **kureba:** ne **upamhi:** anogona kuwedzerwa:
 
 
 ```
-Rekitengo kana-zvasvika: ['length:'] ita: { :kureba
+Rekitengo kana-zvasvika: ['kureba:'] ita: { :kureba
 	zvako kureba := kureba.
 }.
 
-Rekitengo kana-zvasvika: ['width:'] ita: { :upamhi
+Rekitengo kana-zvasvika: ['upamhi:'] ita: { :upamhi
 	zvako upamhi := upamhi.
 }.
 
@@ -1045,7 +1045,7 @@ Rectangle iyi inogona kuzoshandiswa seizvi:
 
 
 ```
->> rekitengo := Rekitengo nyowani length: 2, width: 3.
+>> rekitengo := Rekitengo nyowani kureba: 2, upamhi: 3.
 Zvabuda nyora: rekitengo nharaunda.
 ```
 
@@ -1175,17 +1175,8 @@ hachipi mashandisirwo anobatsira.
 
 Chenjera pakushandisa **uye:** ne **kana:**
 
-```
-Zvabuda nyora: (Nhema or: Chokwadi or: Chokwadi), mutsara-mutsva.
-Zvabuda nyora: (Nhema kana: Chokwadi, kana: Chokwadi), mutsara-mutsva.
-```
+@test937
 
-Zvinopa
-
-```
-Nhema
-Chokwadi
-```
 nekuti meseji **kana:** inotora chipinzwa 1 chete. Meseji yekutanga
 inotumira **kana:kana:** kuNhema, iyo isipo, saka chinhu chinofuratira
 meseji uye chodzosa chimene (Nhema). Kune rimwe divi, mutsara wechipiri

@@ -1009,7 +1009,7 @@ Paneme kõik kokku:
 
 
 Objekti loomine, mis seatakse kindlasse algolekusse, on
-sage probleem. Oletame, et tuleb luua objekt **Rectangle**,
+sage probleem. Oletame, et tuleb luua objekt **Ristkülik**,
 et arvutada ümbermõõtu ja pindala. Üks võimalik kirjutusviis oleks:
 
 
@@ -1022,15 +1022,15 @@ Ristkülik kui: ['pindala'] tee: {
 ```
 
 Ilmselgelt on pikkuse ja laiuse määramine eeltingimus. Selleks
-saab lisada teated **pikkus:** ja **width:**:
+saab lisada teated **pikkus:** ja **laius:**:
 
 
 ```
-Ristkülik kui: ['length:'] tee: { :pikkus
+Ristkülik kui: ['pikkus:'] tee: { :pikkus
 	oma pikkus := pikkus.
 }.
 
-Ristkülik kui: ['width:'] tee: { :laius
+Ristkülik kui: ['laius:'] tee: { :laius
 	oma laius := laius.
 }.
 
@@ -1040,7 +1040,7 @@ Seda ristkülikut saab seejärel kasutada järgmiselt:
 
 
 ```
->> ristkülik := Ristkülik uus length: 2, width: 3.
+>> ristkülik := Ristkülik uus pikkus: 2, laius: 3.
 Väljund kirjuta: ristkülik pindala.
 ```
 
@@ -1170,17 +1170,8 @@ praktilist rakendust.
 
 Ole ettevaatlik teadete **ja:** ja **või:** kasutamisel
 
-```
-Väljund kirjuta: (Vale or: Tõsi or: Tõsi), reavahetus.
-Väljund kirjuta: (Vale või: Tõsi, või: Tõsi), reavahetus.
-```
+@test937
 
-Annab tulemuseks
-
-```
-Vale
-Tõsi
-```
 sest teade **või:** võtab ainult 1 argumendi. Esimene avaldis
 saadab objektile Vale teate **või:või:**, mida ei ole olemas, seega objekt eirab
 teadet ja tagastab iseenda (Vale). Teine rida aga

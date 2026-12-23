@@ -1012,7 +1012,7 @@ Bari mu haɗa komai tare:
 
 
 Ƙirƙirar abu da aka saita a wani yanayi na farko, yana haifar da
-matsala da ake yawan fuskanta. A ce dole ne a ƙirƙiri abin **Rectangle**,
+matsala da ake yawan fuskanta. A ce dole ne a ƙirƙiri abin **Murabba-Mai-Tsawo**,
 domin lissafin kewaye da faɗin fili. Rubutu mai yiwuwa zai zama:
 
 
@@ -1025,15 +1025,15 @@ Murabba-Mai-Tsawo idan: ['fili'] yi: {
 ```
 
 A bayyane yake, saita tsawo da faɗi sharaɗi ne na farko. Don wannan
-dalili, ana iya ƙara saƙonnin **tsawo:** da **width:**:
+dalili, ana iya ƙara saƙonnin **tsawo:** da **faɗi:**:
 
 
 ```
-Murabba-Mai-Tsawo idan: ['length:'] yi: { :tsawo
+Murabba-Mai-Tsawo idan: ['tsawo:'] yi: { :tsawo
 	nasa tsawo := tsawo.
 }.
 
-Murabba-Mai-Tsawo idan: ['width:'] yi: { :faɗi
+Murabba-Mai-Tsawo idan: ['faɗi:'] yi: { :faɗi
 	nasa faɗi := faɗi.
 }.
 
@@ -1043,7 +1043,7 @@ Sannan ana iya amfani da wannan rectangle kamar haka:
 
 
 ```
->> murabba-mai-tsawo := Murabba-Mai-Tsawo sabo length: 2, width: 3.
+>> murabba-mai-tsawo := Murabba-Mai-Tsawo sabo tsawo: 2, faɗi: 3.
 Fitarwa rubuta: murabba-mai-tsawo fili.
 ```
 
@@ -1173,17 +1173,8 @@ ba ya bayar da wani amfani a aikace.
 
 Ku yi hankali da amfani da **da:** da **ko:**
 
-```
-Fitarwa rubuta: (Ƙarya or: Gaskiya or: Gaskiya), sabon-layi.
-Fitarwa rubuta: (Ƙarya ko: Gaskiya, ko: Gaskiya), sabon-layi.
-```
+@test937
 
-Yana bayarwa
-
-```
-Ƙarya
-Gaskiya
-```
 domin saƙon **ko:** yana ɗaukar hujja 1 kawai. Saƙon farko
 yana aika **ko:ko:** zuwa Ƙarya, wanda babu shi, don haka abin yana watsi da
 saƙon kuma ya mayar da kansa (Ƙarya). A gefe guda kuma, layi na biyu

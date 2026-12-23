@@ -1011,7 +1011,7 @@ Aan wada isku darno:
 
 
 Abuurista walax lagu dejiyay xaalad bilow ah oo la cayimay, waxay keentaa
-dhibaato marar badan dhacda. Ka soo qaad in walax **Rectangle** ay tahay in la abuuro,
+dhibaato marar badan dhacda. Ka soo qaad in walax **Leydi** ay tahay in la abuuro,
 si loo xisaabiyo wareegga iyo bedka. Qoraal suurtagal ah wuxuu noqon karaa:
 
 
@@ -1024,15 +1024,15 @@ Leydi marka: ['bed'] samee: {
 ```
 
 Sida cad, dejinta dherer iyo ballac waa shuruud hore. Ujeeddadaas
-darteed, farriimaha **dherer:** iyo **width:** ayaa lagu dari karaa:
+darteed, farriimaha **dherer:** iyo **ballac:** ayaa lagu dari karaa:
 
 
 ```
-Leydi marka: ['length:'] samee: { :dherer
+Leydi marka: ['dherer:'] samee: { :dherer
 	iska-leh dherer := dherer.
 }.
 
-Leydi marka: ['width:'] samee: { :ballac
+Leydi marka: ['ballac:'] samee: { :ballac
 	iska-leh ballac := ballac.
 }.
 
@@ -1042,7 +1042,7 @@ Laydigan (rectangle) waxaa markaas loo isticmaali karaa sidan:
 
 
 ```
->> leydi := Leydi cusub length: 2, width: 3.
+>> leydi := Leydi cusub dherer: 2, ballac: 3.
 Soo-saar qor: leydi bed.
 ```
 
@@ -1172,17 +1172,8 @@ ma bixiso wax adeegsi wax ku ool ah.
 
 Ka taxaddar isticmaalka **iyo:** iyo **ama:**
 
-```
-Soo-saar qor: (Been or: Run or: Run), sadar-cusub.
-Soo-saar qor: (Been ama: Run, ama: Run), sadar-cusub.
-```
+@test937
 
-Waxay keentaa
-
-```
-Been
-Run
-```
 maxaa yeelay farriinta **ama:** waxay qaadataa 1 dood oo keliya. Farriinta koowaad
 waxay u dirtaa **ama:ama:** Been, taasoo aan jirin, sidaas darteed walaxdu way iska indha-tirtaa
 farriinta waxayna soo celisaa nafteeda (Been). Dhinaca kale, sadarka labaad

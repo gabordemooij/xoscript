@@ -1010,7 +1010,7 @@ Hammasini birlashtiraylik:
 
 Berilgan boshlangʻich holatga oʻrnatilgan obyekt yaratish
 tez-tez uchraydigan muammodir. Faraz qilaylik, perimetr va yuzani hisoblash uchun
-**Rectangle** obyektini yaratish kerak. Mumkin boʻlgan yozuv:
+**Toʻrtburchak** obyektini yaratish kerak. Mumkin boʻlgan yozuv:
 
 
 ```
@@ -1022,15 +1022,15 @@ Toʻrtburchak kelganda: ['yuza'] bajar: {
 ```
 
 Albatta, uzunlik va kenglikni belgilash oldindan zarur shart. Shu
-maqsadda **length:** va **width:** xabarlarini qoʻshish mumkin:
+maqsadda **uzunlik:** va **kenglik:** xabarlarini qoʻshish mumkin:
 
 
 ```
-Toʻrtburchak kelganda: ['length:'] bajar: { :uzunlik
+Toʻrtburchak kelganda: ['uzunlik:'] bajar: { :uzunlik
 	oʻzining uzunlik := uzunlik.
 }.
 
-Toʻrtburchak kelganda: ['width:'] bajar: { :kenglik
+Toʻrtburchak kelganda: ['kenglik:'] bajar: { :kenglik
 	oʻzining kenglik := kenglik.
 }.
 
@@ -1040,7 +1040,7 @@ Keyin bu toʻrtburchakdan quyidagicha foydalanish mumkin:
 
 
 ```
->> toʻrtburchak := Toʻrtburchak yangi length: 2, width: 3.
+>> toʻrtburchak := Toʻrtburchak yangi uzunlik: 2, kenglik: 3.
 Chiqish yozish: toʻrtburchak yuza.
 ```
 
@@ -1170,17 +1170,8 @@ Biroq Boolean obyektining oʻzi hech qanday amaliy qoʻllanishga ega emas.
 
 **va:** va **yoki:** dan foydalanishda ehtiyot boʻling
 
-```
-Chiqish yozish: (Yolgʻon or: Rost or: Rost), yangi-qator.
-Chiqish yozish: (Yolgʻon yoki: Rost, yoki: Rost), yangi-qator.
-```
+@test937
 
-Natija
-
-```
-Yolgʻon
-Rost
-```
 chunki **yoki:** xabari faqat 1 ta argument oladi. Birinchi qator
 Yolgʻon ga **yoki:yoki:** ni yuboradi, bunday xabar mavjud emas, shuning uchun obyekt
 xabarni eʼtiborsiz qoldiradi va oʻzini (Yolgʻon) qaytaradi. Boshqa tomondan, ikkinchi qator

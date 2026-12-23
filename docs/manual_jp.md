@@ -1048,16 +1048,7 @@ True := False.
 ## Gotchas
 
 **and:** と **or:** の使用には注意してください。
-```
-Out write: (False or: True or: True), stop.
-Out write: (False or: True, or: True), stop.
-```
-
-結果：
-```
-False
-True
-```
+@test937
 
 これは、**or:** メッセージが1つの引数しか受け取らないためです。
 最初のメッセージは False に対して **or:or:** を送信しますが、これは存在しないため、オブジェクトはそのメッセージを無視して自身（False）を返します。

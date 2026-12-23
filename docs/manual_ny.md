@@ -1011,7 +1011,7 @@ Tiyeni tiphatikize zonse pamodzi:
 
 
 Kupanga chinthu chomwe chili m'mkhalidwe woyamba wodziwika, ndi
-vuto lomwe limachitika kawirikawiri. Tiyerekeze kuti chinthu **Rectangle** chiyenera kupangidwa,
+vuto lomwe limachitika kawirikawiri. Tiyerekeze kuti chinthu **Rekitango** chiyenera kupangidwa,
 kuti chiwerengere mzere wozungulira (perimeter) ndi dera (area). Kalembedwe kotheka kangakhale:
 
 
@@ -1024,15 +1024,15 @@ Rekitango chikafika: ['dera'] chitani: {
 ```
 
 Mwachiwonekere, kukhazikitsa kutalika ndi m'lifupi n'kofunikira poyamba. Pa
-cholinga chimenecho, mauthenga **kutalika:** ndi **width:** angathe kuwonjezedwa:
+cholinga chimenecho, mauthenga **kutalika:** ndi **mulifupi:** angathe kuwonjezedwa:
 
 
 ```
-Rekitango chikafika: ['length:'] chitani: { :kutalika
+Rekitango chikafika: ['kutalika:'] chitani: { :kutalika
 	zake kutalika := kutalika.
 }.
 
-Rekitango chikafika: ['width:'] chitani: { :mulifupi
+Rekitango chikafika: ['mulifupi:'] chitani: { :mulifupi
 	zake mulifupi := mulifupi.
 }.
 
@@ -1042,7 +1042,7 @@ Rectangle iyi ingathe kugwiritsidwa ntchito motere:
 
 
 ```
->> rekitango := Rekitango chatsopano length: 2, width: 3.
+>> rekitango := Rekitango chatsopano kutalika: 2, mulifupi: 3.
 Zotuluka lembani: rekitango dera.
 ```
 
@@ -1172,17 +1172,8 @@ sichipereka ntchito iliyonse yothandiza.
 
 Samalani pogwiritsa ntchito **ndi:** ndi **kapena:**
 
-```
-Zotuluka lembani: (Zabodza or: Zoona or: Zoona), mzere-watsopano.
-Zotuluka lembani: (Zabodza kapena: Zoona, kapena: Zoona), mzere-watsopano.
-```
+@test937
 
-Zimapereka
-
-```
-Zabodza
-Zoona
-```
 chifukwa uthenga **kapena:** umatenga cholowetsa chimodzi chokha. Uthenga woyamba
 umatumiza **kapena:kapena:** ku Zabodza, womwe kulibe, choncho chinthucho chimanyalanyaza
 uthengawo ndi kudzibweza chokha (Zabodza). Mbali inayi, mzere wachiwiri

@@ -1013,7 +1013,7 @@ A lè dán èyí wò ní ìrọ̀rùn nípa fífi method ọrọ kan kún un:
 
 
 Ṣíṣẹ̀dá nǹkan tí a gbé kalẹ̀ ní ipò ìbẹ̀rẹ̀ kan pàtó jẹ́
-ìṣòro tí ó máa ń wáyé lọ́pọ̀ ìgbà. Ká sọ pé a gbọ́dọ̀ ṣẹ̀dá nǹkan **Rectangle** kan,
+ìṣòro tí ó máa ń wáyé lọ́pọ̀ ìgbà. Ká sọ pé a gbọ́dọ̀ ṣẹ̀dá nǹkan **Onigun-Mẹrin** kan,
 láti ṣírò àyíká (perimeter) àti àgbègbè (area). Ìkọsílẹ̀ kan tí ó ṣeé ṣe ni:
 
 
@@ -1026,15 +1026,15 @@ Onigun-Mẹrin nigbati: ['iwọn-ilẹ'] ṣe: {
 ```
 
 Ó hàn gbangba pé ṣíṣètò gígùn àti fífẹ̀ jẹ́ ohun àkọ́kọ́ tí ó pọn dandan. Fún
-ìdí yẹn, a lè fi àwọn ìfiránṣẹ́ **gigun:** àti **width:** kún un:
+ìdí yẹn, a lè fi àwọn ìfiránṣẹ́ **gigun:** àti **ibu:** kún un:
 
 
 ```
-Onigun-Mẹrin nigbati: ['length:'] ṣe: { :gigun
+Onigun-Mẹrin nigbati: ['gigun:'] ṣe: { :gigun
 	tirẹ gigun := gigun.
 }.
 
-Onigun-Mẹrin nigbati: ['width:'] ṣe: { :ibu
+Onigun-Mẹrin nigbati: ['ibu:'] ṣe: { :ibu
 	tirẹ ibu := ibu.
 }.
 
@@ -1044,7 +1044,7 @@ A lè lo onígun-mẹ́rin yìí báyìí:
 
 
 ```
->> onigun-mẹrin := Onigun-Mẹrin tuntun length: 2, width: 3.
+>> onigun-mẹrin := Onigun-Mẹrin tuntun gigun: 2, ibu: 3.
 Ijade kọ: onigun-mẹrin iwọn-ilẹ.
 ```
 
@@ -1174,17 +1174,8 @@ kò ní ìlò gidi kankan.
 
 Ṣọ́ra nígbà tí o bá ń lo **ati:** àti **tabi:**
 
-```
-Ijade kọ: (Irọ or: Otitọ or: Otitọ), ila-tuntun.
-Ijade kọ: (Irọ tabi: Otitọ, tabi: Otitọ), ila-tuntun.
-```
+@test937
 
-Ń fún wa ní
-
-```
-Irọ
-Otitọ
-```
 nítorí pé ìfiránṣẹ́ **tabi:** ń gba apá-ìfiránṣẹ́ kan ṣoṣo. Ìfiránṣẹ́ àkọ́kọ́
 ń fi **tabi:tabi:** ránṣẹ́ sí Irọ, èyí tí kò sí, nítorí náà nǹkan náà fojú fo
 ìfiránṣẹ́ náà ó sì dá ara rẹ̀ padà (Irọ). Ní ọwọ́ kejì, ìlà kejì

@@ -1013,7 +1013,7 @@ Laga nos pone tur kos huntu:
 
 
 Krea un opheto ku ta wòrdu poné den un estado inisial duná ta presentá un
-problema frekuente. Suponé ku un opheto **Rectangle** mester wòrdu krea,
+problema frekuente. Suponé ku un opheto **Rektángulo** mester wòrdu krea,
 pa kalkulá perímetro i área. Un notashon posibel lo ta:
 
 
@@ -1026,15 +1026,15 @@ Rektángulo ora: ['área'] hasi: {
 ```
 
 Obviamente, fiha un largura i un hanchura ta un kondishon previo. Pa e
-propósito ei, e mensahenan **largura:** i **width:** por wòrdu agregá:
+propósito ei, e mensahenan **largura:** i **hanchura:** por wòrdu agregá:
 
 
 ```
-Rektángulo ora: ['length:'] hasi: { :largura
+Rektángulo ora: ['largura:'] hasi: { :largura
 	propio largura := largura.
 }.
 
-Rektángulo ora: ['width:'] hasi: { :hanchura
+Rektángulo ora: ['hanchura:'] hasi: { :hanchura
 	propio hanchura := hanchura.
 }.
 
@@ -1044,7 +1044,7 @@ E rektángulo aki por wòrdu usá anto asin'aki:
 
 
 ```
->> rektángulo := Rektángulo nobo length: 2, width: 3.
+>> rektángulo := Rektángulo nobo largura: 2, hanchura: 3.
 Salida skirbi: rektángulo área.
 ```
 
@@ -1174,17 +1174,8 @@ no ta ofresé ningun aplikashon práktiko.
 
 Tene kuidou ku uso di **i:** i **òf:**
 
-```
-Salida skirbi: (Falsu or: Bèrdat or: Bèrdat), liña-nobo.
-Salida skirbi: (Falsu òf: Bèrdat, òf: Bèrdat), liña-nobo.
-```
+@test937
 
-Ta duna
-
-```
-Falsu
-Bèrdat
-```
 pasobra e mensahe **òf:** ta tuma solamente 1 argumento. E promé mensahe
 ta manda **òf:òf:** na Falsu, kual no ta eksistí, pues e opheto ta ignorá
 e mensahe i ta duna su mes bek (Falsu). Na otro banda, e di dos liña

@@ -1010,7 +1010,7 @@ Vamos juntar tudo:
 
 
 Criar um objeto que é colocado num determinado estado inicial é um
-problema frequente. Suponha que é preciso criar um objeto **Rectangle**
+problema frequente. Suponha que é preciso criar um objeto **Retângulo**
 para calcular o perímetro e a área. Uma notação possível seria:
 
 
@@ -1023,15 +1023,15 @@ Retângulo em: ['área'] fazer: {
 ```
 
 Obviamente, definir um comprimento e uma largura é uma condição prévia. Para esse
-fim, podem ser adicionadas as mensagens **comprimento:** e **width:**:
+fim, podem ser adicionadas as mensagens **comprimento:** e **largura:**:
 
 
 ```
-Retângulo em: ['length:'] fazer: { :comprimento
+Retângulo em: ['comprimento:'] fazer: { :comprimento
 	prop comprimento := comprimento.
 }.
 
-Retângulo em: ['width:'] fazer: { :largura
+Retângulo em: ['largura:'] fazer: { :largura
 	prop largura := largura.
 }.
 
@@ -1041,7 +1041,7 @@ Este retângulo pode então ser utilizado da seguinte forma:
 
 
 ```
->> retângulo := Retângulo novo length: 2, width: 3.
+>> retângulo := Retângulo novo comprimento: 2, largura: 3.
 Saída escrever: retângulo área.
 ```
 
@@ -1171,17 +1171,8 @@ não tem qualquer aplicação prática.
 
 Tenha cuidado ao usar **e:** e **ou:**
 
-```
-Saída escrever: (Não or: Sim or: Sim), stop.
-Saída escrever: (Não ou: Sim, ou: Sim), stop.
-```
+@test937
 
-Dá
-
-```
-Não
-Sim
-```
 porque a mensagem **ou:** aceita apenas 1 argumento. A primeira mensagem
 envia **ou:ou:** a Não, que não existe, pelo que o objeto ignora
 a mensagem e devolve-se a si próprio (Não). Por outro lado, a segunda linha

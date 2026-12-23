@@ -1012,7 +1012,7 @@ Cuiridh sinn a h-uile càil ri chèile:
 
 
 Tha cruthachadh oibseict a tha air a chur ann an staid thùsail shònraichte na
-dhuilgheadas cumanta. Abair gum feumar oibseact **Rectangle** a chruthachadh,
+dhuilgheadas cumanta. Abair gum feumar oibseact **Ceart-cheàrnach** a chruthachadh,
 gus an iomall agus an fharsaingeachd obrachadh a-mach. Dh'fhaodadh comharrachadh mar seo a bhith ann:
 
 
@@ -1025,15 +1025,15 @@ Ceart-cheàrnach air: ['farsaingeachd'] dèan: {
 ```
 
 Gu follaiseach, tha suidheachadh faid agus leud riatanach ro làimh. Airson an
-adhbhair sin, faodar na teachdaireachdan **faid:** agus **width:** a chur ris:
+adhbhair sin, faodar na teachdaireachdan **faid:** agus **leud:** a chur ris:
 
 
 ```
-Ceart-cheàrnach air: ['length:'] dèan: { :faid
+Ceart-cheàrnach air: ['faid:'] dèan: { :faid
 	leis faid := faid.
 }.
 
-Ceart-cheàrnach air: ['width:'] dèan: { :leud
+Ceart-cheàrnach air: ['leud:'] dèan: { :leud
 	leis leud := leud.
 }.
 
@@ -1043,7 +1043,7 @@ Faodar an ceart-cheàrnach seo a chleachdadh an uair sin mar seo:
 
 
 ```
->> ceart-cheàrnach := Ceart-cheàrnach ùr length: 2, width: 3.
+>> ceart-cheàrnach := Ceart-cheàrnach ùr faid: 2, leud: 3.
 Às-chur sgrìobh: ceart-cheàrnach farsaingeachd.
 ```
 
@@ -1173,17 +1173,8 @@ aig an oibseact Boole fhèin.
 
 Bi faiceallach le bhith a' cleachdadh **agus:** agus **no:**
 
-```
-Às-chur sgrìobh: (Breugach or: Fìor or: Fìor), loidhne-ùr.
-Às-chur sgrìobh: (Breugach no: Fìor, no: Fìor), loidhne-ùr.
-```
+@test937
 
-Bheir seo
-
-```
-Breugach
-Fìor
-```
 oir chan eil an teachdaireachd **no:** a' gabhail ach aon argamaid. Cuiridh a' chiad teachdaireachd
 **no:no:** gu Breugach, nach eil ann, agus mar sin leigidh an t-oibseact seachad an
 teachdaireachd agus tillidh e e fhèin (Breugach). Air an làimh eile, cuiridh an dàrna loidhne

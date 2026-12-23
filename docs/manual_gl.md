@@ -1010,7 +1010,7 @@ Xuntémolo todo:
 
 
 Crear un obxecto que estea nun estado inicial determinado é un problema
-frecuente. Supón que hai que crear un obxecto **Rectangle**
+frecuente. Supón que hai que crear un obxecto **Rectángulo**
 para calcular o perímetro e a área. Unha notación posible sería:
 
 
@@ -1023,15 +1023,15 @@ Rectángulo en: ['área'] facer: {
 ```
 
 Obviamente, establecer unha lonxitude e unha anchura é unha condición previa. Con ese
-fin, pódense engadir as mensaxes **lonxitude:** e **width:**:
+fin, pódense engadir as mensaxes **lonxitude:** e **anchura:**:
 
 
 ```
-Rectángulo en: ['length:'] facer: { :lonxitude
+Rectángulo en: ['lonxitude:'] facer: { :lonxitude
 	propio lonxitude := lonxitude.
 }.
 
-Rectángulo en: ['width:'] facer: { :anchura
+Rectángulo en: ['anchura:'] facer: { :anchura
 	propio anchura := anchura.
 }.
 
@@ -1041,7 +1041,7 @@ Este rectángulo pódese usar entón do seguinte xeito:
 
 
 ```
->> rectángulo := Rectángulo novo length: 2, width: 3.
+>> rectángulo := Rectángulo novo lonxitude: 2, anchura: 3.
 Saída escribir: rectángulo área.
 ```
 
@@ -1171,20 +1171,9 @@ non ten ningunha aplicación práctica.
 
 Ten coidado ao usar **e:** e **ou:**
 
-```
-Saída escribir: (Falso or: Certo or: Certo), salto-de-liña.
-Saída escribir: (Falso ou: Certo, ou: Certo), salto-de-liña.
-```
+@test937
 
-Produce
-
-```
-Falso
-Certo
-```
-porque a mensaxe **ou:** só admite 1 argumento. A primeira mensaxe
-envía **ou:ou:** a Falso, que non existe, polo que o obxecto ignora
-a mensaxe e devólvese a si mesmo (Falso). Pola contra, a segunda liña
+porque sen coma as dúas partes forman unha soa mensaxe: **ou:ou:**, a mensaxe para «ou … ou». Falso escolle entón o seu segundo argumento (Falso). Pola contra, a segunda liña
 envía **ou:** seguida doutra **ou:** (usando un símbolo de encadeamento, é dicir, unha coma: ,).
 
 

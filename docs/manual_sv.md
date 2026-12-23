@@ -1010,7 +1010,7 @@ Låt oss sätta ihop allt:
 
 
 Att skapa ett objekt som försätts i ett givet utgångsläge är ett
-vanligt problem. Anta att ett objekt **Rectangle** ska skapas
+vanligt problem. Anta att ett objekt **Rektangel** ska skapas
 för att beräkna omkrets och area. En möjlig notation vore:
 
 
@@ -1023,15 +1023,15 @@ Rektangel vid: ['area'] gör: {
 ```
 
 Att ange en längd och en bredd är uppenbarligen en förutsättning. För det
-ändamålet kan meddelandena **längd:** och **width:** läggas till:
+ändamålet kan meddelandena **längd:** och **bredd:** läggas till:
 
 
 ```
-Rektangel vid: ['length:'] gör: { :längd
+Rektangel vid: ['längd:'] gör: { :längd
 	egen längd := längd.
 }.
 
-Rektangel vid: ['width:'] gör: { :bredd
+Rektangel vid: ['bredd:'] gör: { :bredd
 	egen bredd := bredd.
 }.
 
@@ -1041,7 +1041,7 @@ Denna rektangel kan sedan användas på följande sätt:
 
 
 ```
->> rektangel := Rektangel ny length: 2, width: 3.
+>> rektangel := Rektangel ny längd: 2, bredd: 3.
 Utdata skriv: rektangel area.
 ```
 
@@ -1171,17 +1171,8 @@ ingen praktisk tillämpning.
 
 Var försiktig när du använder **och:** och **eller:**
 
-```
-Utdata skriv: (Falsk or: Sann or: Sann), stop.
-Utdata skriv: (Falsk eller: Sann, eller: Sann), stop.
-```
+@test937
 
-Ger
-
-```
-Falsk
-Sann
-```
 eftersom meddelandet **eller:** bara tar 1 argument. Det första meddelandet
 skickar **eller:eller:** till Falsk, vilket inte finns, så objektet ignorerar
 meddelandet och returnerar sig självt (Falsk). Den andra raden

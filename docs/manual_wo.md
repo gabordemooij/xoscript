@@ -1012,7 +1012,7 @@ Nanu boole lépp:
 
 
 Sos ab denc bu ñu teg ci benn anam bu njëkk, dafay indi
-jafe-jafe bu ñu faral di gis. Nanu jàpp ne war nañu sos denc **Rectangle**,
+jafe-jafe bu ñu faral di gis. Nanu jàpp ne war nañu sos denc **Rektaŋgal**,
 ngir waññ wërwërlaayam ak yaatuwaayam. Benn bindin bu mën a am mooy:
 
 
@@ -1025,15 +1025,15 @@ Rektaŋgal bu: ['sirfaas'] def: {
 ```
 
 Leer na ne teg ab guddaay ak ab yaatuwaay dafa war ci kanam. Ngir
-loolu, mën nañu yokk bataaxal yi **guddaay:** ak **width:**:
+loolu, mën nañu yokk bataaxal yi **guddaay:** ak **yaatuwaay:**:
 
 
 ```
-Rektaŋgal bu: ['length:'] def: { :guddaay
+Rektaŋgal bu: ['guddaay:'] def: { :guddaay
 	sama guddaay := guddaay.
 }.
 
-Rektaŋgal bu: ['width:'] def: { :yaatuwaay
+Rektaŋgal bu: ['yaatuwaay:'] def: { :yaatuwaay
 	sama yaatuwaay := yaatuwaay.
 }.
 
@@ -1043,7 +1043,7 @@ Rectangle bii, mën nañu ko jëfandikoo ni nii:
 
 
 ```
->> rektaŋgal := Rektaŋgal xees length: 2, width: 3.
+>> rektaŋgal := Rektaŋgal xees guddaay: 2, yaatuwaay: 3.
 Génn bind: rektaŋgal sirfaas.
 ```
 
@@ -1173,17 +1173,8 @@ amul benn jëfandikoo bu am njariñ.
 
 Moytu bu baax bu ngay jëfandikoo **ak:** ak **walla:**
 
-```
-Génn bind: (Dëkkul or: Dëgg or: Dëgg), taxaw.
-Génn bind: (Dëkkul walla: Dëgg, walla: Dëgg), taxaw.
-```
+@test937
 
-Dafay génne
-
-```
-Dëkkul
-Dëgg
-```
 ndax bataaxal **walla:** benn laaj rekk lay jël. Bataaxal bu njëkk bi
 dafay yónne **walla:walla:** ci Dëkkul, te loolu amul, kon denc bi dafay sàggane
 bataaxal bi te delloo boppam (Dëkkul). Ci beneen wàll, rëdd bu ñaareel bi

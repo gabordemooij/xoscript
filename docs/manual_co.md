@@ -1013,7 +1013,7 @@ Mettimu tuttu inseme:
 
 
 Creà un ughjettu chì hè messu in un statu iniziale datu hè un prublema
-frequente. Suppunimu chì ci vole à creà un ughjettu **Rectangle**,
+frequente. Suppunimu chì ci vole à creà un ughjettu **Rettangulu**,
 per calculà u perimetru è a superficia. Una nutazione pussibule seria:
 
 
@@ -1026,15 +1026,15 @@ Rettangulu quandu: ['area'] fà: {
 ```
 
 Benintesa, definisce una lunghezza è una larghezza hè una cundizione preliminare. Per
-quessa, si ponu aghjunghje i messaghji **lunghezza:** è **width:**:
+quessa, si ponu aghjunghje i messaghji **lunghezza:** è **larghezza:**:
 
 
 ```
-Rettangulu quandu: ['length:'] fà: { :lunghezza
+Rettangulu quandu: ['lunghezza:'] fà: { :lunghezza
 	propiu lunghezza := lunghezza.
 }.
 
-Rettangulu quandu: ['width:'] fà: { :larghezza
+Rettangulu quandu: ['larghezza:'] fà: { :larghezza
 	propiu larghezza := larghezza.
 }.
 
@@ -1044,7 +1044,7 @@ Stu rettangulu pò allora esse adupratu cusì:
 
 
 ```
->> rettangulu := Rettangulu novu length: 2, width: 3.
+>> rettangulu := Rettangulu novu lunghezza: 2, larghezza: 3.
 Esciuta scrive: rettangulu area.
 ```
 
@@ -1174,20 +1174,9 @@ sò derivati di st'ughjettu radica. L'ughjettu Booleanu stessu, però,
 
 Attenti quandu vo aduprate **è:** è **o:**
 
-```
-Esciuta scrive: (Falsu or: Veru or: Veru), linea-nova.
-Esciuta scrive: (Falsu o: Veru, o: Veru), linea-nova.
-```
+@test937
 
-Dà
-
-```
-Falsu
-Veru
-```
-perchè u messaghju **o:** piglia solu 1 argumentu. U primu messaghju
-manda **o:o:** à Falsu, chì ùn esiste micca, dunque l'ughjettu ignora
-u messaghju è rende sè stessu (Falsu). D'altra parte, a seconda linea
+perchè senza virgula e duie parte facenu un solu messaghju: **o:o:**, u messaghju per « o … o ». Falsu sceglie tandu u so secondu argumentu (Falsu). D'altra parte, a seconda linea
 manda **o:** seguitu da un altru **o:** (aduprendu un simbulu di catena, vale à dì una virgula: ,).
 
 

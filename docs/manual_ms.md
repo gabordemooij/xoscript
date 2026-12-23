@@ -1010,7 +1010,7 @@ Mari kita gabungkan semuanya:
 
 
 Mencipta objek yang ditetapkan dalam keadaan awal tertentu ialah
-masalah yang kerap berlaku. Katakan objek **Rectangle** perlu dicipta
+masalah yang kerap berlaku. Katakan objek **SegiEmpat** perlu dicipta
 untuk mengira perimeter dan luas. Tatatanda yang mungkin ialah:
 
 
@@ -1023,15 +1023,15 @@ SegiEmpat apabila: ['luas'] lakukan: {
 ```
 
 Jelas sekali, menetapkan panjang dan lebar ialah prasyarat. Untuk
-tujuan itu, mesej **panjang:** dan **width:** boleh ditambah:
+tujuan itu, mesej **panjang:** dan **lebar:** boleh ditambah:
 
 
 ```
-SegiEmpat apabila: ['length:'] lakukan: { :panjang
+SegiEmpat apabila: ['panjang:'] lakukan: { :panjang
 	milik panjang := panjang.
 }.
 
-SegiEmpat apabila: ['width:'] lakukan: { :lebar
+SegiEmpat apabila: ['lebar:'] lakukan: { :lebar
 	milik lebar := lebar.
 }.
 
@@ -1041,7 +1041,7 @@ Segi empat tepat ini kemudian boleh digunakan seperti berikut:
 
 
 ```
->> segiEmpat := SegiEmpat baharu length: 2, width: 3.
+>> segiEmpat := SegiEmpat baharu panjang: 2, lebar: 3.
 Keluaran tulis: segiEmpat luas.
 ```
 
@@ -1173,17 +1173,8 @@ tidak mempunyai sebarang kegunaan praktikal.
 
 Berhati-hati apabila menggunakan **dan:** dan **atau:**
 
-```
-Keluaran tulis: (Palsu or: Benar or: Benar), baris-baharu.
-Keluaran tulis: (Palsu atau: Benar, atau: Benar), baris-baharu.
-```
+@test937
 
-Menghasilkan
-
-```
-Palsu
-Benar
-```
 kerana mesej **atau:** hanya menerima 1 argumen. Baris pertama
 menghantar **atau:atau:** kepada Palsu, yang tidak wujud, jadi objek itu mengabaikan
 mesej tersebut dan mengembalikan dirinya sendiri (Palsu). Sebaliknya, baris kedua

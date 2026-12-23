@@ -1004,7 +1004,7 @@ Hepsini bir araya getirelim:
 
 Belirli bir başlangıç durumuna ayarlanmış bir nesne oluşturmak sık
 karşılaşılan bir sorundur. Çevre ve alan hesaplamak için bir
-**Rectangle** nesnesinin oluşturulması gerektiğini varsayalım.
+**Dikdörtgen** nesnesinin oluşturulması gerektiğini varsayalım.
 Olası bir gösterim şöyle olabilir:
 
 
@@ -1017,15 +1017,15 @@ Dikdörtgen olunca: ['alan'] yap: {
 ```
 
 Açıktır ki bir uzunluk ve genişlik belirlemek bir ön koşuldur. Bu amaçla
-**uzunluk:** ve **width:** iletileri eklenebilir:
+**uzunluk:** ve **genişlik:** iletileri eklenebilir:
 
 
 ```
-Dikdörtgen olunca: ['length:'] yap: { :uzunluk
+Dikdörtgen olunca: ['uzunluk:'] yap: { :uzunluk
 	öz uzunluk := uzunluk.
 }.
 
-Dikdörtgen olunca: ['width:'] yap: { :genişlik
+Dikdörtgen olunca: ['genişlik:'] yap: { :genişlik
 	öz genişlik := genişlik.
 }.
 
@@ -1035,7 +1035,7 @@ Bu dikdörtgen daha sonra şöyle kullanılabilir:
 
 
 ```
->> dikdörtgen := Dikdörtgen yeni length: 2, width: 3.
+>> dikdörtgen := Dikdörtgen yeni uzunluk: 2, genişlik: 3.
 Çıktı yaz: dikdörtgen alan.
 ```
 
@@ -1165,17 +1165,8 @@ nesnesinin kendisinin pratik bir kullanımı yoktur.
 
 **ve:** ile **veya:** iletilerini kullanırken dikkatli olun
 
-```
-Çıktı yaz: (Yanlış or: Doğru or: Doğru), yeni-satır.
-Çıktı yaz: (Yanlış veya: Doğru, veya: Doğru), yeni-satır.
-```
+@test937
 
-Şunu verir
-
-```
-Yanlış
-Doğru
-```
 çünkü **veya:** iletisi yalnızca 1 argüman alır. İlk satır
 Yanlış nesnesine **veya:veya:** gönderir; bu ileti var olmadığı için nesne
 iletiyi yok sayar ve kendisini (Yanlış) döndürür. Öte yandan ikinci satır

@@ -1009,7 +1009,7 @@ Dajme to všetko dokopy:
 
 
 Vytvorenie objektu, ktorý je nastavený do daného počiatočného stavu, predstavuje
-častý problém. Predpokladajme, že treba vytvoriť objekt **Rectangle**
+častý problém. Predpokladajme, že treba vytvoriť objekt **Obdĺžnik**
 na výpočet obvodu a obsahu. Možný zápis by bol:
 
 
@@ -1022,15 +1022,15 @@ Obdĺžnik pri: ['rozloha'] urobiť: {
 ```
 
 Nastavenie dĺžky a šírky je zjavne predpokladom. Na tento
-účel možno pridať správy **dĺžka:** a **width:**:
+účel možno pridať správy **dĺžka:** a **šírka:**:
 
 
 ```
-Obdĺžnik pri: ['length:'] urobiť: { :dĺžka
+Obdĺžnik pri: ['dĺžka:'] urobiť: { :dĺžka
 	vlastný dĺžka := dĺžka.
 }.
 
-Obdĺžnik pri: ['width:'] urobiť: { :šírka
+Obdĺžnik pri: ['šírka:'] urobiť: { :šírka
 	vlastný šírka := šírka.
 }.
 
@@ -1040,7 +1040,7 @@ Tento obdĺžnik potom možno použiť takto:
 
 
 ```
->> obdĺžnik := Obdĺžnik nový length: 2, width: 3.
+>> obdĺžnik := Obdĺžnik nový dĺžka: 2, šírka: 3.
 Výstup písať: obdĺžnik rozloha.
 ```
 
@@ -1170,17 +1170,8 @@ nemá žiadne praktické využitie.
 
 Pri používaní **a:** a **alebo:** buďte opatrní
 
-```
-Výstup písať: (Nepravda or: Pravda or: Pravda), nový-riadok.
-Výstup písať: (Nepravda alebo: Pravda, alebo: Pravda), nový-riadok.
-```
+@test937
 
-Výsledkom je
-
-```
-Nepravda
-Pravda
-```
 pretože správa **alebo:** prijíma iba 1 argument. Prvý riadok
 posiela objektu Nepravda správu **alebo:alebo:**, ktorá neexistuje, takže objekt
 správu ignoruje a vráti sám seba (Nepravda). Druhý riadok naopak

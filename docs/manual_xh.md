@@ -1013,7 +1013,7 @@ Masikudibanise konke:
 
 
 Ukwenza into emiselwe kwimeko ethile yokuqala, kudala
-ingxaki eqhelekileyo. Masithi into ethi **Rectangle** kufuneka yenziwe,
+ingxaki eqhelekileyo. Masithi into ethi **Uxande** kufuneka yenziwe,
 ukuze kubalwe umjikelezo nommandla. Indlela enokwenzeka yokubhala ibiya kuba:
 
 
@@ -1026,15 +1026,15 @@ Uxande xa-kufika: ['umphezulu'] yenza: {
 ```
 
 Ngokucacileyo, ukumisela ubude nobubanzi kuyimfuneko kwangaphambili. Ngenxa
-yaloo njongo, imiyalezo **ubude:** kunye **width:** inokongezwa:
+yaloo njongo, imiyalezo **ubude:** kunye **ububanzi:** inokongezwa:
 
 
 ```
-Uxande xa-kufika: ['length:'] yenza: { :ubude
+Uxande xa-kufika: ['ubude:'] yenza: { :ubude
 	eyakho ubude := ubude.
 }.
 
-Uxande xa-kufika: ['width:'] yenza: { :ububanzi
+Uxande xa-kufika: ['ububanzi:'] yenza: { :ububanzi
 	eyakho ububanzi := ububanzi.
 }.
 
@@ -1044,7 +1044,7 @@ Lo xande ke unokusetyenziswa ngolu hlobo:
 
 
 ```
->> uxande := Uxande entsha length: 2, width: 3.
+>> uxande := Uxande entsha ubude: 2, ububanzi: 3.
 Imveliso bhala: uxande umphezulu.
 ```
 
@@ -1174,17 +1174,8 @@ ayinikezeli ngakusetyenziswa kuthile okusebenzayo.
 
 Lumka xa usebenzisa **kwaye:** kunye **okanye:**
 
-```
-Imveliso bhala: (Ubuxoki or: Inyaniso or: Inyaniso), umgca-omtsha.
-Imveliso bhala: (Ubuxoki okanye: Inyaniso, okanye: Inyaniso), umgca-omtsha.
-```
+@test937
 
-Kunika
-
-```
-Ubuxoki
-Inyaniso
-```
 kuba umyalezo **okanye:** uthatha isifakwa esi-1 kuphela. Umyalezo wokuqala
 uthumela **okanye:okanye:** ku-Ubuxoki, ongekhoyo, ngoko ke into iyawutyeshela
 umyalezo kwaye ibuyise yona ngokwayo (Ubuxoki). Kwelinye icala, umgca wesibini

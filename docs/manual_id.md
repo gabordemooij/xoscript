@@ -1010,7 +1010,7 @@ Mari kita gabungkan semuanya:
 
 
 Membuat objek yang berada dalam keadaan awal tertentu merupakan
-masalah yang sering muncul. Misalkan objek **Rectangle** harus dibuat
+masalah yang sering muncul. Misalkan objek **PersegiPanjang** harus dibuat
 untuk menghitung keliling dan luas. Notasi yang mungkin adalah:
 
 
@@ -1023,15 +1023,15 @@ PersegiPanjang saat: ['luas'] lakukan: {
 ```
 
 Tentu saja, menetapkan panjang dan lebar merupakan prasyarat. Untuk
-itu, pesan **panjang:** dan **width:** dapat ditambahkan:
+itu, pesan **panjang:** dan **lebar:** dapat ditambahkan:
 
 
 ```
-PersegiPanjang saat: ['length:'] lakukan: { :panjang
+PersegiPanjang saat: ['panjang:'] lakukan: { :panjang
 	milik panjang := panjang.
 }.
 
-PersegiPanjang saat: ['width:'] lakukan: { :lebar
+PersegiPanjang saat: ['lebar:'] lakukan: { :lebar
 	milik lebar := lebar.
 }.
 
@@ -1041,7 +1041,7 @@ Persegi panjang ini kemudian dapat digunakan sebagai berikut:
 
 
 ```
->> persegiPanjang := PersegiPanjang baru length: 2, width: 3.
+>> persegiPanjang := PersegiPanjang baru panjang: 2, lebar: 3.
 Keluaran tulis: persegiPanjang luas.
 ```
 
@@ -1171,17 +1171,8 @@ tidak memiliki penerapan praktis apa pun.
 
 Berhati-hatilah saat menggunakan **dan:** dan **atau:**
 
-```
-Keluaran tulis: (Salah or: Benar or: Benar), baris-baru.
-Keluaran tulis: (Salah atau: Benar, atau: Benar), baris-baru.
-```
+@test937
 
-Menghasilkan
-
-```
-Salah
-Benar
-```
 karena pesan **atau:** hanya menerima 1 argumen. Pesan pertama
 mengirim **atau:atau:** ke Salah, yang tidak ada, sehingga objek mengabaikan
 pesan tersebut dan mengembalikan dirinya sendiri (Salah). Di sisi lain, baris kedua

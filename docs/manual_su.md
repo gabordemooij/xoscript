@@ -1013,7 +1013,7 @@ Hayu urang gabungkeun sadayana:
 
 
 Nyieun obyék anu disetél dina kaayaan awal anu tangtu mangrupa
-masalah anu sering kapanggih. Upamana obyék **Rectangle** kudu dijieun,
+masalah anu sering kapanggih. Upamana obyék **PersegiPanjang** kudu dijieun,
 pikeun ngitung kuriling jeung legana. Notasi anu mungkin nyaéta:
 
 
@@ -1026,15 +1026,15 @@ PersegiPanjang nalika: ['legana'] lakukeun: {
 ```
 
 Jelas, nangtukeun panjang jeung rubak téh sarat. Pikeun
-kaperluan éta, pesen **panjang:** jeung **width:** bisa ditambahkeun:
+kaperluan éta, pesen **panjang:** jeung **rubak:** bisa ditambahkeun:
 
 
 ```
-PersegiPanjang nalika: ['length:'] lakukeun: { :panjang
+PersegiPanjang nalika: ['panjang:'] lakukeun: { :panjang
 	milik panjang := panjang.
 }.
 
-PersegiPanjang nalika: ['width:'] lakukeun: { :rubak
+PersegiPanjang nalika: ['rubak:'] lakukeun: { :rubak
 	milik rubak := rubak.
 }.
 
@@ -1044,7 +1044,7 @@ Persagi panjang ieu saterusna bisa dipaké saperti kieu:
 
 
 ```
->> persegiPanjang := PersegiPanjang anyar length: 2, width: 3.
+>> persegiPanjang := PersegiPanjang anyar panjang: 2, rubak: 3.
 Kaluaran tulis: persegiPanjang legana.
 ```
 
@@ -1174,17 +1174,8 @@ teu boga kagunaan praktis.
 
 Sing ati-ati dina maké **jeung:** jeung **atawa:**
 
-```
-Kaluaran tulis: (Salah or: Bener or: Bener), baris-anyar.
-Kaluaran tulis: (Salah atawa: Bener, atawa: Bener), baris-anyar.
-```
+@test937
 
-Ngahasilkeun
-
-```
-Salah
-Bener
-```
 sabab pesen **atawa:** ngan narima 1 argumén. Pesen kahiji
 ngirim **atawa:atawa:** ka Salah, anu teu aya, ku kituna obyékna malire
 pesen éta sarta mulangkeun dirina sorangan (Salah). Di sisi séjén, baris kadua

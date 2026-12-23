@@ -1010,7 +1010,7 @@ Mettiamo tutto insieme:
 
 
 Creare un oggetto che si trovi in un determinato stato iniziale è un
-problema frequente. Supponete di dover creare un oggetto **Rectangle**
+problema frequente. Supponete di dover creare un oggetto **Rettangolo**
 per calcolarne perimetro e area. Una possibile notazione sarebbe:
 
 
@@ -1023,15 +1023,15 @@ Rettangolo on: ['area'] fare: {
 ```
 
 Ovviamente impostare lunghezza e larghezza è un prerequisito. A tale
-scopo si possono aggiungere i messaggi **lunghezza:** e **width:**:
+scopo si possono aggiungere i messaggi **lunghezza:** e **larghezza:**:
 
 
 ```
-Rettangolo on: ['length:'] fare: { :lunghezza
+Rettangolo on: ['lunghezza:'] fare: { :lunghezza
 	mio lunghezza := lunghezza.
 }.
 
-Rettangolo on: ['width:'] fare: { :larghezza
+Rettangolo on: ['larghezza:'] fare: { :larghezza
 	mio larghezza := larghezza.
 }.
 
@@ -1041,7 +1041,7 @@ Questo rettangolo può poi essere utilizzato come segue:
 
 
 ```
->> rettangolo := Rettangolo nuovo length: 2, width: 3.
+>> rettangolo := Rettangolo nuovo lunghezza: 2, larghezza: 3.
 Uscita scrivi: rettangolo area.
 ```
 
@@ -1171,20 +1171,9 @@ non ha alcuna applicazione pratica.
 
 Fate attenzione nell'uso di **e:** e **o:**
 
-```
-Uscita scrivi: (Falso or: Vero or: Vero), stop.
-Uscita scrivi: (Falso o: Vero, o: Vero), stop.
-```
+@test937
 
-Produce
-
-```
-Falso
-Vero
-```
-perché il messaggio **o:** accetta un solo argomento. Il primo messaggio
-invia **o:o:** a Falso, che non esiste, quindi l'oggetto ignora
-il messaggio e restituisce sé stesso (Falso). La seconda riga invece
+perché senza virgola le due parti formano un solo messaggio: **o:o:**, il messaggio per «o … o». Falso sceglie allora il suo secondo argomento (Falso). La seconda riga invece
 invia **o:** seguito da un altro **o:** (usando un simbolo di concatenazione, cioè una virgola: ,).
 
 

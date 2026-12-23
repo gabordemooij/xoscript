@@ -1023,15 +1023,15 @@ Rectangle en: ['àrea'] fes: {
 ```
 
 Evidentment, establir una longitud i una amplada és una condició prèvia. Amb aquesta
-finalitat, es poden afegir els missatges **longitud:** i **width:**:
+finalitat, es poden afegir els missatges **longitud:** i **amplada:**:
 
 
 ```
-Rectangle en: ['length:'] fes: { :longitud
+Rectangle en: ['longitud:'] fes: { :longitud
 	propi longitud := longitud.
 }.
 
-Rectangle en: ['width:'] fes: { :amplada
+Rectangle en: ['amplada:'] fes: { :amplada
 	propi amplada := amplada.
 }.
 
@@ -1041,7 +1041,7 @@ Aquest rectangle es pot utilitzar de la manera següent:
 
 
 ```
->> rectangle := Rectangle nou length: 2, width: 3.
+>> rectangle := Rectangle nou longitud: 2, amplada: 3.
 Sortida escriu: rectangle àrea.
 ```
 
@@ -1171,17 +1171,8 @@ no té cap aplicació pràctica.
 
 Aneu amb compte en utilitzar **i:** i **o:**
 
-```
-Sortida escriu: (Fals or: Cert or: Cert), salt-de-línia.
-Sortida escriu: (Fals o: Cert, o: Cert), salt-de-línia.
-```
+@test937
 
-Dona
-
-```
-Fals
-Cert
-```
 perquè el missatge **o:** només admet 1 argument. La primera línia
 envia **o:o:** a Fals, que no existeix, de manera que l'objecte ignora
 el missatge i es retorna a si mateix (Fals). En canvi, la segona línia

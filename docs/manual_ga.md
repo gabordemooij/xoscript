@@ -1012,7 +1012,7 @@ Cuirimis le chéile é ar fad:
 
 
 Fadhb choitianta is ea réad a chruthú atá socraithe i staid tosaigh
-áirithe. Cuir i gcás go gcaithfear réad **Rectangle** a chruthú,
+áirithe. Cuir i gcás go gcaithfear réad **Dronuilleog** a chruthú,
 chun imlíne agus achar a ríomh. Seo nodaireacht a d'fhéadfadh a bheith ann:
 
 
@@ -1025,15 +1025,15 @@ Dronuilleog ar: ['achar'] déan: {
 ```
 
 Ar ndóigh, is réamhchoinníoll é fad agus leithead a shocrú. Chuige
-sin, is féidir na teachtaireachtaí **length:** agus **width:** a chur leis:
+sin, is féidir na teachtaireachtaí **fad:** agus **leithead:** a chur leis:
 
 
 ```
-Dronuilleog ar: ['length:'] déan: { :fad
+Dronuilleog ar: ['fad:'] déan: { :fad
 	dílis fad := fad.
 }.
 
-Dronuilleog ar: ['width:'] déan: { :leithead
+Dronuilleog ar: ['leithead:'] déan: { :leithead
 	dílis leithead := leithead.
 }.
 
@@ -1043,7 +1043,7 @@ Is féidir an dronuilleog seo a úsáid ansin mar seo a leanas:
 
 
 ```
->> dronuilleog := Dronuilleog nua length: 2, width: 3.
+>> dronuilleog := Dronuilleog nua fad: 2, leithead: 3.
 Aschur scríobh: dronuilleog achar.
 ```
 
@@ -1173,17 +1173,8 @@ aon fheidhm phraiticiúil.
 
 Bí cúramach agus **agus:** agus **nó:** á n-úsáid agat
 
-```
-Aschur scríobh: (Bréagach or: Fíor or: Fíor), líne-nua.
-Aschur scríobh: (Bréagach nó: Fíor, nó: Fíor), líne-nua.
-```
+@test937
 
-Tugann sé
-
-```
-Bréagach
-Fíor
-```
 mar nach nglacann an teachtaireacht **nó:** ach argóint amháin. Seolann an chéad líne
 **nó:nó:** chuig Bréagach, teachtaireacht nach ann di, mar sin déanann an réad neamhaird den
 teachtaireacht agus tugann sé é féin ar ais (Bréagach). Os a choinne sin, seolann an dara líne

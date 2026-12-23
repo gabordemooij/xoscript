@@ -1010,7 +1010,7 @@ Hebu tuunganishe yote pamoja:
 
 
 Kuunda kipengee kilichowekwa katika hali fulani ya awali, ni tatizo
-linalojitokeza mara kwa mara. Tuseme kipengee **Rectangle** kinapaswa kuundwa,
+linalojitokeza mara kwa mara. Tuseme kipengee **Mstatili** kinapaswa kuundwa,
 ili kukokotoa mzingo na eneo. Mtindo unaowezekana ungekuwa:
 
 
@@ -1023,15 +1023,15 @@ Mstatili ikija: ['eneo'] fanya: {
 ```
 
 Ni wazi, kuweka urefu na upana ni sharti la awali. Kwa
-madhumuni hayo, jumbe **urefu:** na **width:** zinaweza kuongezwa:
+madhumuni hayo, jumbe **urefu:** na **upana:** zinaweza kuongezwa:
 
 
 ```
-Mstatili ikija: ['length:'] fanya: { :urefu
+Mstatili ikija: ['urefu:'] fanya: { :urefu
 	yangu urefu := urefu.
 }.
 
-Mstatili ikija: ['width:'] fanya: { :upana
+Mstatili ikija: ['upana:'] fanya: { :upana
 	yangu upana := upana.
 }.
 
@@ -1041,7 +1041,7 @@ Mstatili huu unaweza kisha kutumika kama ifuatavyo:
 
 
 ```
->> mstatili := Mstatili mpya length: 2, width: 3.
+>> mstatili := Mstatili mpya urefu: 2, upana: 3.
 Towe andika: mstatili eneo.
 ```
 
@@ -1171,17 +1171,8 @@ hakina matumizi yoyote ya vitendo.
 
 Kuwa mwangalifu unapotumia **na:** na **au:**
 
-```
-Towe andika: (Uongo or: Kweli or: Kweli), mstari-mpya.
-Towe andika: (Uongo au: Kweli, au: Kweli), mstari-mpya.
-```
+@test937
 
-Inatoa
-
-```
-Uongo
-Kweli
-```
 kwa sababu ujumbe **au:** unachukua hoja 1 tu. Ujumbe wa kwanza
 unatuma **au:au:** kwa Uongo, ambao haupo, kwa hiyo kipengee kinapuuza
 ujumbe na kujirudisha chenyewe (Uongo). Kwa upande mwingine, mstari wa pili

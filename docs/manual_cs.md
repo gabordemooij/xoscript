@@ -1009,7 +1009,7 @@ Dejme to všechno dohromady:
 
 
 Vytvoření objektu, který je nastaven do daného počátečního stavu, představuje
-častý problém. Předpokládejme, že je třeba vytvořit objekt **Rectangle**
+častý problém. Předpokládejme, že je třeba vytvořit objekt **Obdélník**
 pro výpočet obvodu a obsahu. Možný zápis by byl:
 
 
@@ -1022,15 +1022,15 @@ Obdélník při: ['plocha'] udělat: {
 ```
 
 Nastavení délky a šířky je zjevně předpokladem. Za tímto
-účelem lze přidat zprávy **délka:** a **width:**:
+účelem lze přidat zprávy **délka:** a **šířka:**:
 
 
 ```
-Obdélník při: ['length:'] udělat: { :délka
+Obdélník při: ['délka:'] udělat: { :délka
 	vlastní délka := délka.
 }.
 
-Obdélník při: ['width:'] udělat: { :šířka
+Obdélník při: ['šířka:'] udělat: { :šířka
 	vlastní šířka := šířka.
 }.
 
@@ -1040,7 +1040,7 @@ Tento obdélník pak lze použít takto:
 
 
 ```
->> obdélník := Obdélník nový length: 2, width: 3.
+>> obdélník := Obdélník nový délka: 2, šířka: 3.
 Výstup psát: obdélník plocha.
 ```
 
@@ -1170,17 +1170,8 @@ nemá žádné praktické použití.
 
 Buďte opatrní při používání **a:** a **nebo:**
 
-```
-Výstup psát: (Nepravda or: Pravda or: Pravda), nový-řádek.
-Výstup psát: (Nepravda nebo: Pravda, nebo: Pravda), nový-řádek.
-```
+@test937
 
-Vrátí
-
-```
-Nepravda
-Pravda
-```
 protože zpráva **nebo:** přijímá jen 1 parametr. První řádek
 posílá objektu Nepravda zprávu **nebo:nebo:**, která neexistuje, takže objekt
 zprávu ignoruje a vrátí sám sebe (Nepravda). Naproti tomu druhý řádek

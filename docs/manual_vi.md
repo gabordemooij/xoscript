@@ -1010,7 +1010,7 @@ Hãy ghép tất cả lại với nhau:
 
 
 Việc tạo một đối tượng ở một trạng thái ban đầu cho trước là một
-vấn đề thường gặp. Giả sử cần tạo một đối tượng **Rectangle**
+vấn đề thường gặp. Giả sử cần tạo một đối tượng **Hình-chữ-nhật**
 để tính chu vi và diện tích. Một cách viết có thể là:
 
 
@@ -1023,15 +1023,15 @@ Hình-chữ-nhật khi: ['diện-tích'] làm: {
 ```
 
 Hiển nhiên, việc thiết lập chiều dài và chiều rộng là điều kiện tiên quyết. Vì
-mục đích đó, có thể thêm các thông điệp **độ-dài:** và **width:**:
+mục đích đó, có thể thêm các thông điệp **độ-dài:** và **chiều-rộng:**:
 
 
 ```
-Hình-chữ-nhật khi: ['length:'] làm: { :độ-dài
+Hình-chữ-nhật khi: ['độ-dài:'] làm: { :độ-dài
 	riêng độ-dài := độ-dài.
 }.
 
-Hình-chữ-nhật khi: ['width:'] làm: { :chiều-rộng
+Hình-chữ-nhật khi: ['chiều-rộng:'] làm: { :chiều-rộng
 	riêng chiều-rộng := chiều-rộng.
 }.
 
@@ -1041,7 +1041,7 @@ Hình chữ nhật này sau đó có thể được sử dụng như sau:
 
 
 ```
->> hình-chữ-nhật := Hình-chữ-nhật mới length: 2, width: 3.
+>> hình-chữ-nhật := Hình-chữ-nhật mới độ-dài: 2, chiều-rộng: 3.
 Xuất ghi: hình-chữ-nhật diện-tích.
 ```
 
@@ -1171,17 +1171,8 @@ không có ứng dụng thực tế nào.
 
 Hãy cẩn thận khi dùng **và:** và **hoặc:**
 
-```
-Xuất ghi: (Sai or: Đúng or: Đúng), xuống-dòng.
-Xuất ghi: (Sai hoặc: Đúng, hoặc: Đúng), xuống-dòng.
-```
+@test937
 
-Cho ra
-
-```
-Sai
-Đúng
-```
 vì thông điệp **hoặc:** chỉ nhận 1 đối số. Thông điệp thứ nhất
 gửi **hoặc:hoặc:** đến Sai, một thông điệp không tồn tại, vì vậy đối tượng bỏ qua
 thông điệp và trả về chính nó (Sai). Mặt khác, dòng thứ hai

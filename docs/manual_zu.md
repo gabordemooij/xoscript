@@ -1013,7 +1013,7 @@ Ake sihlanganise konke:
 
 
 Ukwakha into esesimweni sokuqala esinikeziwe, kuyinkinga
-evamile. Ake sithi into ethi **Rectangle** kufanele yakhiwe,
+evamile. Ake sithi into ethi **Unxande** kufanele yakhiwe,
 ukuze kubalwe umjikelezo nendawo. Indlela engaba khona yokubhala ingaba:
 
 
@@ -1026,15 +1026,15 @@ Unxande uma-kufika: ['indawo-yonke'] yenza: {
 ```
 
 Ngokusobala, ukusetha ubude nobubanzi kuyimfuneko. Ngaleyo
-njongo, imiyalezo ethi **ubude:** kanye ne-**width:** ingengezwa:
+njongo, imiyalezo ethi **ubude:** kanye ne-**ububanzi:** ingengezwa:
 
 
 ```
-Unxande uma-kufika: ['length:'] yenza: { :ubude
+Unxande uma-kufika: ['ubude:'] yenza: { :ubude
 	okwakho ubude := ubude.
 }.
 
-Unxande uma-kufika: ['width:'] yenza: { :ububanzi
+Unxande uma-kufika: ['ububanzi:'] yenza: { :ububanzi
 	okwakho ububanzi := ububanzi.
 }.
 
@@ -1044,7 +1044,7 @@ Le rectangle ingasetshenziswa kanje:
 
 
 ```
->> unxande := Unxande okusha length: 2, width: 3.
+>> unxande := Unxande okusha ubude: 2, ububanzi: 3.
 Okuphumayo bhala: unxande indawo-yonke.
 ```
 
@@ -1174,17 +1174,8 @@ ayinikezi ukusetshenziswa okuwusizo.
 
 Qaphela uma usebenzisa **futhi:** kanye ne-**noma:**
 
-```
-Okuphumayo bhala: (Amanga or: Iqiniso or: Iqiniso), umugqa-omusha.
-Okuphumayo bhala: (Amanga noma: Iqiniso, noma: Iqiniso), umugqa-omusha.
-```
+@test937
 
-Kunikeza
-
-```
-Amanga
-Iqiniso
-```
 ngoba umyalezo othi **noma:** uthatha okufakwayo okukodwa kuphela. Umyalezo wokuqala
 uthumela **noma:noma:** ku-Amanga, ongekho, ngakho-ke into iwushaya indiva
 umyalezo futhi ibuyisele yona uqobo (Amanga). Ngakolunye uhlangothi, umugqa wesibili

@@ -1010,7 +1010,7 @@ Juntémoslo todo:
 
 
 Crear un objeto que se encuentre en un estado inicial determinado plantea un
-problema frecuente. Supongamos que hay que crear un objeto **Rectangle**
+problema frecuente. Supongamos que hay que crear un objeto **Rectángulo**
 para calcular el perímetro y el área. Una posible notación sería:
 
 
@@ -1023,15 +1023,15 @@ Rectángulo al: ['área'] hacer: {
 ```
 
 Evidentemente, establecer una longitud y una anchura es un requisito previo. Para ello
-se pueden añadir los mensajes **longitud:** y **width:**:
+se pueden añadir los mensajes **longitud:** y **anchura:**:
 
 
 ```
-Rectángulo al: ['length:'] hacer: { :longitud
+Rectángulo al: ['longitud:'] hacer: { :longitud
 	mi longitud := longitud.
 }.
 
-Rectángulo al: ['width:'] hacer: { :anchura
+Rectángulo al: ['anchura:'] hacer: { :anchura
 	mi anchura := anchura.
 }.
 
@@ -1041,7 +1041,7 @@ Este rectángulo se puede utilizar entonces de la siguiente manera:
 
 
 ```
->> rectángulo := Rectángulo crear length: 2, width: 3.
+>> rectángulo := Rectángulo crear longitud: 2, anchura: 3.
 Salida escribir: rectángulo área.
 ```
 
@@ -1171,20 +1171,9 @@ no tiene ninguna aplicación práctica.
 
 Ten cuidado al usar **y:** y **o:**
 
-```
-Salida escribir: (Falso or: Verdadero or: Verdadero), detener.
-Salida escribir: (Falso o: Verdadero, o: Verdadero), detener.
-```
+@test937
 
-Da como resultado
-
-```
-Falso
-Verdadero
-```
-porque el mensaje **o:** solo acepta 1 argumento. La primera línea
-envía **o:o:** a Falso, que no existe, por lo que el objeto ignora
-el mensaje y se devuelve a sí mismo (Falso). En cambio, la segunda línea
+porque sin coma ambas partes forman un solo mensaje: **o:o:**, el mensaje para «o … o». Falso elige entonces su segundo argumento (Falso). En cambio, la segunda línea
 envía **o:** seguido de otro **o:** (usando un símbolo de encadenamiento, es decir, una coma: ,).
 
 

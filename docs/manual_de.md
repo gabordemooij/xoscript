@@ -1010,7 +1010,7 @@ Fügen wir alles zusammen:
 
 
 Ein häufiges Problem ist das Erstellen eines Objekts, das sich in einem bestimmten
-Anfangszustand befindet. Angenommen, es soll ein Objekt **Rectangle** erstellt werden,
+Anfangszustand befindet. Angenommen, es soll ein Objekt **Rechteck** erstellt werden,
 um Umfang und Fläche zu berechnen. Eine mögliche Schreibweise wäre:
 
 
@@ -1023,15 +1023,15 @@ Rechteck wenn: ['fläche'] tun: {
 ```
 
 Offensichtlich ist das Festlegen von Länge und Breite eine Voraussetzung. Zu diesem
-Zweck können die Nachrichten **länge:** und **width:** hinzugefügt werden:
+Zweck können die Nachrichten **länge:** und **breite:** hinzugefügt werden:
 
 
 ```
-Rechteck wenn: ['length:'] tun: { :länge
+Rechteck wenn: ['länge:'] tun: { :länge
 	eigen länge := länge.
 }.
 
-Rechteck wenn: ['width:'] tun: { :breite
+Rechteck wenn: ['breite:'] tun: { :breite
 	eigen breite := breite.
 }.
 
@@ -1041,7 +1041,7 @@ Dieses Rechteck kann dann so verwendet werden:
 
 
 ```
->> rechteck := Rechteck neu length: 2, width: 3.
+>> rechteck := Rechteck neu länge: 2, breite: 3.
 Ausgabe schreiben: rechteck fläche.
 ```
 
@@ -1171,17 +1171,8 @@ keinen praktischen Nutzen.
 
 Seien Sie vorsichtig beim Verwenden von **und:** und **oder:**
 
-```
-Ausgabe schreiben: (Nein or: Ja or: Ja), stopp.
-Ausgabe schreiben: (Nein oder: Ja, oder: Ja), stopp.
-```
+@test937
 
-ergibt
-
-```
-Nein
-Ja
-```
 weil die Nachricht **oder:** nur 1 Argument annimmt. Die erste Zeile
 sendet **oder:oder:** an Nein; diese Nachricht existiert nicht, also ignoriert das Objekt
 die Nachricht und gibt sich selbst (Nein) zurück. Die zweite Zeile dagegen
