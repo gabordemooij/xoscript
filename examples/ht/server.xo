@@ -1,0 +1,141 @@
+# Demo sèvè tout-an-yon
+#
+# - Jesyon demann HTTP
+# - Jesyon sesyon debaz
+# - Objè baz done (MariaDB)
+# - CURL
+# - JSON
+# - Chifreman
+#
+# Egzanp SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Pwogram jesyon-memwa: 4.
+
+# ~ Demann HTTP ~
+Server prepare.
+>> rq := Demann-HTTP nouvo.
+Sòti ekri: ['HTTP-GET a='] + ( rq get: ['a'] ), nouvo-liy. # GET
+Sòti ekri: ['HTTP-POST c='] + ( rq post: ['c'] ), nouvo-liy. # POST
+
+
+# ~ Baz done ~
+>> db := Maria-DB nouvo lame: ['localhost'],
+	non-itilizatè: ['xo'], modpas: ['pass123'], non-baz: ['xobase'], konekte.
+
+>> paramèt-rechèch := db rekèt: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], paramèt-yo: ( Lis nouvo ; ['abc'] ; 12.35 ; 6 ). # demann ak paramèt
+
+{  paramèt-rechèch egzekite. db konfime. } trape: { :e db anile.  }, lanse. # tranzaksyon
+Sòti ekri: ['ENSERE: '] + paramèt-rechèch insert-id, nouvo-liy. # id ensèsyon
+
+>> paramèt-rechèch :=
+db rekèt: ['SELECT * FROM book order by id desc limit 2'], 
+chache: { :row 
+	Sòti ekri: row id + [' '] + row description + [': '] + row price, nouvo-liy.
+	#True break.
+}. # chache ranje yo
+
+>> paramèt-rechèch :=
+db rekèt: ['SELECT * FROM book order by id desc limit 2'], 
+chache: { :row 
+	Sòti ekri: row id + [' '] + row description + [': '] + row price, nouvo-liy.
+	#True break.
+}. # chache ranje yo
+
+
+# ~ CURL ~
+Sòti ekri: ( Rezo post: Anyen bay: ['https://xoscript.com'] ) longè, nouvo-liy. # post anyen = GET
+
+# ~ JSON ~
+>> json := (JSON jsonify: (Diksyonè nouvo mete: (Lis nouvo ; 1 ; 2 ; 3) nan: ['abc'])).
+Sòti ekri: json, nouvo-liy.
+Sòti ekri: ((JSON objè: json) abc ? 1), nouvo-liy.
+
+# ~ Chifreman ~
+>> vault := Kòfrefò nouvo: ['Encryptor'].
+Sòti ekri: ['chifre:'], nouvo-liy.
+>> x := Kòfrefò chifre: ['hello'] kle: ['world'].
+Sòti ekri: x, nouvo-liy.
+Sòti ekri: ['dechifre:'], nouvo-liy.
+Sòti ekri: (Kòfrefò dechifre: x kle: ['world']), nouvo-liy.
+
+
+# ~ Jesyon sesyon (pa defo sere nan /tmp) ~
+Pwogram itilize: ['ht/webtools.xo'].
+>> web := Dokiman-Wèb nouvo.
+>> x := web kòmanse-sesyon.
+Sòti ekri: x, nouvo-liy.
+x user: 123.
+web detwi-sesyon.
+web ale-nan: ['/'].
+
+# ~ Modèl ~
+Pwogram itilize: ['ht/template.xo'].
+>> html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tpl := Gabari nouvo kontni: html.
+>> greeting := tpl koupe: ['greeting'], kopye greeting: ['Bonjou Mond!'].
+tpl kole: greeting nan: ['greetings'].
+
+Sòti ekri: ['========================='], nouvo-liy.
+>> web := Dokiman-Wèb nouvo.
+web soti: tpl ranje-tout.
+
+# ~ Regex ~
+>> subject := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> pattern := Modèl nouvo: ['href="([^"]+)" target="([^"]+)"'].
+>> result := pattern koresponn: subject fè: { :m :x
+	Sòti ekri: m, nouvo-liy.
+	Sòti ekri: x, nouvo-liy. <- ['XXX'].
+}.
+Sòti ekri: result, nouvo-liy.
+
+# ~ Zouti ~
+Sòti ekri: (Server html-kode: ['<&"' hello '"&>']), nouvo-liy.
+Sòti ekri: (Server url-kode: ['https://example.com?a=6&b=1 2']), nouvo-liy.
+Sòti ekri: (Fòma nouvo: ['Number format: %06.0f \n'], aplike: 56), nouvo-liy.
+Sòti ekri: (Kòfrefò jeton: 20), nouvo-liy.
+Sòti ekri: (Moman nouvo fòma: ['%a, %d %b %Y %H:%M:%S']), nouvo-liy.
+>> a := Server base64-kode: ['abc123'].
+Sòti ekri: a, nouvo-liy.
+Sòti ekri: (Server base64-dekode: a), nouvo-liy.
+
+>> u := URL nouvo.
+u pwotokòl: ['http'], lame: ['example.com'], chemen-fichye: ['path'], paramèt-url: (
+	Diksyonè nouvo
+	a: ['1+'],
+	b: 2
+).
+Sòti ekri: u, nouvo-liy.

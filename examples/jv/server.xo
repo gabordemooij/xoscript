@@ -1,0 +1,141 @@
+# Demo server kabeh-dadi-siji
+#
+# - Pangolah panjalukan HTTP
+# - Pangolah sesi dhasar
+# - Obyek basis data (MariaDB)
+# - CURL
+# - JSON
+# - Enkripsi
+#
+# Conto SQL:
+# CREATE DATABASE xobase;
+# CREATE USER 'xo'@'localhost' IDENTIFIED BY 'pass123';
+# GRANT ALL PRIVILEGES ON xobase.* TO 'xo'@'localhost';
+# FLUSH PRIVILEGES;
+# ALTER DATABASE xobase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+# CREATE TABLE book ( id INT PRIMARY KEY AUTO_INCREMENT, description VARCHAR(255), price DECIMAL(10,2), rating INT(10) ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+Program manajemen-memori: 4.
+
+# ~ Panjalukan HTTP ~
+Server siapake.
+>> rq := Panjaluk-HTTP anyar.
+Wetonan tulis: ['HTTP-GET a='] + ( rq get: ['a'] ), baris-anyar. # GET
+Wetonan tulis: ['HTTP-POST c='] + ( rq post: ['c'] ), baris-anyar. # POST
+
+
+# ~ Basis data ~
+>> db := Maria-DB anyar hos: ['localhost'],
+	jeneng-panganggo: ['xo'], sandhi: ['pass123'], jeneng-basis-data: ['xobase'], sambung.
+
+>> parameter-panggolekan := db kueri: ['
+	INSERT INTO book (id, description, price, rating) 
+	VALUES (NULL, ?, ?, ?)
+'], parameter: ( Dhaptar anyar ; ['abc'] ; 12.35 ; 6 ). # query nganggo parameter
+
+{  parameter-panggolekan lakokna. db tetepna. } cekel: { :e db batalna.  }, wiwiti. # transaksi
+Wetonan tulis: ['DILEBOKAKE: '] + parameter-panggolekan insert-id, baris-anyar. # id sisipan
+
+>> parameter-panggolekan :=
+db kueri: ['SELECT * FROM book order by id desc limit 2'], 
+jupuk: { :row 
+	Wetonan tulis: row id + [' '] + row description + [': '] + row price, baris-anyar.
+	#True break.
+}. # njupuk baris
+
+>> parameter-panggolekan :=
+db kueri: ['SELECT * FROM book order by id desc limit 2'], 
+jupuk: { :row 
+	Wetonan tulis: row id + [' '] + row description + [': '] + row price, baris-anyar.
+	#True break.
+}. # njupuk baris
+
+
+# ~ CURL ~
+Wetonan tulis: ( Jaringan post: Kosong menyang: ['https://xoscript.com'] ) dawa, baris-anyar. # post ora ana = GET
+
+# ~ JSON ~
+>> json := (JSON jsonify: (Kamus anyar seleh: (Dhaptar anyar ; 1 ; 2 ; 3) ing: ['abc'])).
+Wetonan tulis: json, baris-anyar.
+Wetonan tulis: ((JSON obyek: json) abc ? 1), baris-anyar.
+
+# ~ Enkripsi ~
+>> vault := Brankas anyar: ['Encryptor'].
+Wetonan tulis: ['enkripsi:'], baris-anyar.
+>> x := Brankas enkripsi: ['hello'] kunci: ['world'].
+Wetonan tulis: x, baris-anyar.
+Wetonan tulis: ['dekripsi:'], baris-anyar.
+Wetonan tulis: (Brankas dekripsi: x kunci: ['world']), baris-anyar.
+
+
+# ~ Pangolah sesi (standare disimpen ing /tmp) ~
+Program gunakna: ['jv/webtools.xo'].
+>> web := Dokumen-Web anyar.
+>> x := web wiwiti-sesi.
+Wetonan tulis: x, baris-anyar.
+x user: 123.
+web rusak-sesi.
+web menyang: ['/'].
+
+# ~ Cithakan ~
+Program gunakna: ['jv/template.xo'].
+>> html := ['
+	<!-- cut:garbage -->
+	<trash>
+	<!-- /cut:garbage -->
+	
+	<p>
+		
+		<!-- cut:greeting -->
+			<b><!-- slot:greeting --></b>
+		<!-- /cut:greeting -->
+		<!-- paste:greetings -->
+		
+		
+    </p>
+    
+    <!-- cut:unused -->
+    <span>remove this</span>
+		<!-- cut:also -->
+		<also>
+		<!-- /cut:also -->
+    <!-- /cut:unused -->
+'].
+
+>> tpl := Cithakan anyar isi: html.
+>> greeting := tpl potong: ['greeting'], salin greeting: ['Halo Donya!'].
+tpl tempel: greeting ing: ['greetings'].
+
+Wetonan tulis: ['========================='], baris-anyar.
+>> web := Dokumen-Web anyar.
+web wetokake: tpl tata-kabeh.
+
+# ~ Regex ~
+>> subject := ['<html>
+	<a href="http://link1" target="_blank">
+	<a href="http://link2" target="_blank">
+</html>'].
+>> pattern := Pola anyar: ['href="([^"]+)" target="([^"]+)"'].
+>> result := pattern cocog: subject tindakna: { :m :x
+	Wetonan tulis: m, baris-anyar.
+	Wetonan tulis: x, baris-anyar. <- ['XXX'].
+}.
+Wetonan tulis: result, baris-anyar.
+
+# ~ Piranti ~
+Wetonan tulis: (Server html-enkode: ['<&"' hello '"&>']), baris-anyar.
+Wetonan tulis: (Server url-enkode: ['https://example.com?a=6&b=1 2']), baris-anyar.
+Wetonan tulis: (Format anyar: ['Number format: %06.0f \n'], trapna: 56), baris-anyar.
+Wetonan tulis: (Brankas token: 20), baris-anyar.
+Wetonan tulis: (Wektu anyar format: ['%a, %d %b %Y %H:%M:%S']), baris-anyar.
+>> a := Server base64-enkode: ['abc123'].
+Wetonan tulis: a, baris-anyar.
+Wetonan tulis: (Server base64-dekode: a), baris-anyar.
+
+>> u := URL anyar.
+u protokol: ['http'], hos: ['example.com'], dalan: ['path'], parameter-url: (
+	Kamus anyar
+	a: ['1+'],
+	b: 2
+).
+Wetonan tulis: u, baris-anyar.
