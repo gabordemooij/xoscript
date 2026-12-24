@@ -82,6 +82,18 @@ On OpenBSD:
 ./runtests_obsd.sh nobuild
 ```
 
+To run a subset:
+
+```
+FROM=10 TIL=20 ./runtests.sh
+```
+
+To run a subset over several languages:
+
+```
+FROM=10 TIL=20 LANGS="es nl" ./runtests.sh build multi
+```
+
 Binary distributions are available from the website:
 https://xoscript.com
 
