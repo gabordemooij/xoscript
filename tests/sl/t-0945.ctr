@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program upravljanje-pomnilnika: 4.
+>> churn := { { :i >> j := Seznam nov ; i ; ['x']. } × 200. }.
+>> l := Seznam nov.
+{ :i l dodaj-na-konec: i. } × 300.
+>> n := 0.
+>> prvi := 0.
+>> zadnji := 0.
+>> b := { :x 3 ÷ 0. } ujemi: { :e
+	n prištej: 1.
+	(n = 1) resnično: { prvi := Program pomnilnik na: 3. }.
+	zadnji := Program pomnilnik na: 3.
+}.
+l vsak: b.
+Izhod piši: n, nova-vrstica.
+Izhod piši: ((zadnji - prvi) < 100), nova-vrstica.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } ujemi: { :e churn zaženi. ta-naloga napaka: e. }, zaženi. } ujemi: { :e churn zaženi. Izhod piši: ['outer: '] + e, nova-vrstica. }, zaženi.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Seznam nov ; 42.
+{ ta-naloga napaka: obj. } ujemi: { :e { 1 / 0. } ujemi: { :e2 churn zaženi. }, zaženi. churn zaženi. }, zaženi.
+churn zaženi.
+Izhod piši: obj, nova-vrstica.
+# throw a prototype (sticky before) and use it afterwards
+{ ta-naloga napaka: Trenutek. } ujemi: { :e { ta-naloga napaka: ['x']. } ujemi: { :e2 churn zaženi. }, zaženi. churn zaženi. }, zaženi.
+churn zaženi.
+Izhod piši: (Trenutek nov leto: 2020) leto, nova-vrstica.
+# the same object thrown again inside a method, caught outside
+>> o := Objekt nov.
+o ob: ['boom'] izvedi: { { ta-naloga napaka: obj. } ujemi: { :e churn zaženi. ta-naloga napaka: obj. }, zaženi. }.
+{ o boom. } ujemi: { :e churn zaženi. Izhod piši: ['caught again'], nova-vrstica. }, zaženi.
+churn zaženi.
+Izhod piši: obj, nova-vrstica.
+{ :i { ta-naloga napaka: (Seznam nov ; i). } ujemi: { :e churn zaženi. }, zaženi. } × 200.
+Izhod piši: ['done'], nova-vrstica.

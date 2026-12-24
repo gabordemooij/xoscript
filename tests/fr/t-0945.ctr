@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programme gestion-mémoire: 4.
+>> churn := { { :i >> j := Liste nouveau ; i ; ['x']. } × 200. }.
+>> l := Liste nouveau.
+{ :i l ajouter: i. } × 300.
+>> n := 0.
+>> premier := 0.
+>> dernier := 0.
+>> b := { :x 3 ÷ 0. } intercepter: { :e
+	n additionner: 1.
+	(n = 1) oui: { premier := Programme mémoire à: 3. }.
+	dernier := Programme mémoire à: 3.
+}.
+l chaque: b.
+Sortie écrire: n, stop.
+Sortie écrire: ((dernier - premier) < 100), stop.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } intercepter: { :e churn démarrer. cette-tâche erreur: e. }, démarrer. } intercepter: { :e churn démarrer. Sortie écrire: ['outer: '] + e, stop. }, démarrer.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Liste nouveau ; 42.
+{ cette-tâche erreur: obj. } intercepter: { :e { 1 / 0. } intercepter: { :e2 churn démarrer. }, démarrer. churn démarrer. }, démarrer.
+churn démarrer.
+Sortie écrire: obj, stop.
+# throw a prototype (sticky before) and use it afterwards
+{ cette-tâche erreur: Moment. } intercepter: { :e { cette-tâche erreur: ['x']. } intercepter: { :e2 churn démarrer. }, démarrer. churn démarrer. }, démarrer.
+churn démarrer.
+Sortie écrire: (Moment nouveau année: 2020) année, stop.
+# the same object thrown again inside a method, caught outside
+>> o := Objet nouveau.
+o quand: ['boom'] faire: { { cette-tâche erreur: obj. } intercepter: { :e churn démarrer. cette-tâche erreur: obj. }, démarrer. }.
+{ o boom. } intercepter: { :e churn démarrer. Sortie écrire: ['caught again'], stop. }, démarrer.
+churn démarrer.
+Sortie écrire: obj, stop.
+{ :i { cette-tâche erreur: (Liste nouveau ; i). } intercepter: { :e churn démarrer. }, démarrer. } × 200.
+Sortie écrire: ['done'], stop.

@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programa atminties-valdymas: 4.
+>> churn := { { :i >> j := Sąrašas naujas ; i ; ['x']. } × 200. }.
+>> l := Sąrašas naujas.
+{ :i l pridėti: i. } × 300.
+>> n := 0.
+>> pirmas := 0.
+>> paskutinis := 0.
+>> b := { :x 3 ÷ 0. } pagauti: { :e
+	n sudėti: 1.
+	(n = 1) tiesa: { pirmas := Programa atmintis vietoje: 3. }.
+	paskutinis := Programa atmintis vietoje: 3.
+}.
+l kiekvienas: b.
+Išvestis rašyti: n, nauja-eilutė.
+Išvestis rašyti: ((paskutinis - pirmas) < 100), nauja-eilutė.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } pagauti: { :e churn paleisti. ši-užduotis klaida: e. }, paleisti. } pagauti: { :e churn paleisti. Išvestis rašyti: ['outer: '] + e, nauja-eilutė. }, paleisti.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Sąrašas naujas ; 42.
+{ ši-užduotis klaida: obj. } pagauti: { :e { 1 / 0. } pagauti: { :e2 churn paleisti. }, paleisti. churn paleisti. }, paleisti.
+churn paleisti.
+Išvestis rašyti: obj, nauja-eilutė.
+# throw a prototype (sticky before) and use it afterwards
+{ ši-užduotis klaida: Momentas. } pagauti: { :e { ši-užduotis klaida: ['x']. } pagauti: { :e2 churn paleisti. }, paleisti. churn paleisti. }, paleisti.
+churn paleisti.
+Išvestis rašyti: (Momentas naujas metai: 2020) metai, nauja-eilutė.
+# the same object thrown again inside a method, caught outside
+>> o := Objektas naujas.
+o kai: ['boom'] daryti: { { ši-užduotis klaida: obj. } pagauti: { :e churn paleisti. ši-užduotis klaida: obj. }, paleisti. }.
+{ o boom. } pagauti: { :e churn paleisti. Išvestis rašyti: ['caught again'], nauja-eilutė. }, paleisti.
+churn paleisti.
+Išvestis rašyti: obj, nauja-eilutė.
+{ :i { ši-užduotis klaida: (Sąrašas naujas ; i). } pagauti: { :e churn paleisti. }, paleisti. } × 200.
+Išvestis rašyti: ['done'], nauja-eilutė.

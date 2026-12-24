@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+ፕሮግራም የትውስታ-አስተዳደር: 4.
+>> churn := { { :i >> j := ሰልፍ አዲስ ; i ; ['x']. } × 200. }.
+>> l := ሰልፍ አዲስ.
+{ :i l መጨረሻ-ላይ-ጨምር: i. } × 300.
+>> n := 0.
+>> የመጀመሪያ := 0.
+>> የመጨረሻ := 0.
+>> b := { :x 3 ÷ 0. } ያዝ: { :e
+	n ደምር: 1.
+	(n = 1) እውነት-ከሆነ: { የመጀመሪያ := ፕሮግራም ማህደረ-ትውስታ በቦታ: 3. }.
+	የመጨረሻ := ፕሮግራም ማህደረ-ትውስታ በቦታ: 3.
+}.
+l እያንዳንዱ: b.
+ውጤት ፃፍ: n, አዲስ-መስመር.
+ውጤት ፃፍ: ((የመጨረሻ - የመጀመሪያ) < 100), አዲስ-መስመር.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } ያዝ: { :e churn ጀምር. ይህ-ሥራ ስህተት: e. }, ጀምር. } ያዝ: { :e churn ጀምር. ውጤት ፃፍ: ['outer: '] + e, አዲስ-መስመር. }, ጀምር.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := ሰልፍ አዲስ ; 42.
+{ ይህ-ሥራ ስህተት: obj. } ያዝ: { :e { 1 / 0. } ያዝ: { :e2 churn ጀምር. }, ጀምር. churn ጀምር. }, ጀምር.
+churn ጀምር.
+ውጤት ፃፍ: obj, አዲስ-መስመር.
+# throw a prototype (sticky before) and use it afterwards
+{ ይህ-ሥራ ስህተት: አፍታ. } ያዝ: { :e { ይህ-ሥራ ስህተት: ['x']. } ያዝ: { :e2 churn ጀምር. }, ጀምር. churn ጀምር. }, ጀምር.
+churn ጀምር.
+ውጤት ፃፍ: (አፍታ አዲስ አመት: 2020) አመት, አዲስ-መስመር.
+# the same object thrown again inside a method, caught outside
+>> o := ነገር አዲስ.
+o ሲደርስ: ['boom'] አድርግ: { { ይህ-ሥራ ስህተት: obj. } ያዝ: { :e churn ጀምር. ይህ-ሥራ ስህተት: obj. }, ጀምር. }.
+{ o boom. } ያዝ: { :e churn ጀምር. ውጤት ፃፍ: ['caught again'], አዲስ-መስመር. }, ጀምር.
+churn ጀምር.
+ውጤት ፃፍ: obj, አዲስ-መስመር.
+{ :i { ይህ-ሥራ ስህተት: (ሰልፍ አዲስ ; i). } ያዝ: { :e churn ጀምር. }, ጀምር. } × 200.
+ውጤት ፃፍ: ['done'], አዲስ-መስመር.

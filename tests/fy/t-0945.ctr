@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programma geheugenbehear: 4.
+>> churn := { { :i >> j := Rige nĳ ; i ; ['x']. } × 200. }.
+>> l := Rige nĳ.
+{ :i l tafoegje: i. } × 300.
+>> n := 0.
+>> earste := 0.
+>> lêste := 0.
+>> b := { :x 3 ÷ 0. } fange: { :e
+	n optelle: 1.
+	(n = 1) ja: { earste := Programma ûnthâld by: 3. }.
+	lêste := Programma ûnthâld by: 3.
+}.
+l elk: b.
+Utfier skriuwe: n, nije-rigel.
+Utfier skriuwe: ((lêste - earste) < 100), nije-rigel.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } fange: { :e churn begjinne. dizze-taak flater: e. }, begjinne. } fange: { :e churn begjinne. Utfier skriuwe: ['outer: '] + e, nije-rigel. }, begjinne.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Rige nĳ ; 42.
+{ dizze-taak flater: obj. } fange: { :e { 1 / 0. } fange: { :e2 churn begjinne. }, begjinne. churn begjinne. }, begjinne.
+churn begjinne.
+Utfier skriuwe: obj, nije-rigel.
+# throw a prototype (sticky before) and use it afterwards
+{ dizze-taak flater: Momint. } fange: { :e { dizze-taak flater: ['x']. } fange: { :e2 churn begjinne. }, begjinne. churn begjinne. }, begjinne.
+churn begjinne.
+Utfier skriuwe: (Momint nĳ jier: 2020) jier, nije-rigel.
+# the same object thrown again inside a method, caught outside
+>> o := Objekt nĳ.
+o by: ['boom'] dwaan: { { dizze-taak flater: obj. } fange: { :e churn begjinne. dizze-taak flater: obj. }, begjinne. }.
+{ o boom. } fange: { :e churn begjinne. Utfier skriuwe: ['caught again'], nije-rigel. }, begjinne.
+churn begjinne.
+Utfier skriuwe: obj, nije-rigel.
+{ :i { dizze-taak flater: (Rige nĳ ; i). } fange: { :e churn begjinne. }, begjinne. } × 200.
+Utfier skriuwe: ['done'], nije-rigel.

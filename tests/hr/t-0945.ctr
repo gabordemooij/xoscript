@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program upravljanje-memorijom: 4.
+>> churn := { { :i >> j := Popis novi ; i ; ['x']. } × 200. }.
+>> l := Popis novi.
+{ :i l dodaj-na-kraj: i. } × 300.
+>> n := 0.
+>> prvi := 0.
+>> posljednji := 0.
+>> b := { :x 3 ÷ 0. } uhvati: { :e
+	n dodaj: 1.
+	(n = 1) istina: { prvi := Program memorija na: 3. }.
+	posljednji := Program memorija na: 3.
+}.
+l svaki: b.
+Izlaz piši: n, novi-red.
+Izlaz piši: ((posljednji - prvi) < 100), novi-red.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } uhvati: { :e churn pokreni. ovaj-zadatak pogreška: e. }, pokreni. } uhvati: { :e churn pokreni. Izlaz piši: ['outer: '] + e, novi-red. }, pokreni.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Popis novi ; 42.
+{ ovaj-zadatak pogreška: obj. } uhvati: { :e { 1 / 0. } uhvati: { :e2 churn pokreni. }, pokreni. churn pokreni. }, pokreni.
+churn pokreni.
+Izlaz piši: obj, novi-red.
+# throw a prototype (sticky before) and use it afterwards
+{ ovaj-zadatak pogreška: Trenutak. } uhvati: { :e { ovaj-zadatak pogreška: ['x']. } uhvati: { :e2 churn pokreni. }, pokreni. churn pokreni. }, pokreni.
+churn pokreni.
+Izlaz piši: (Trenutak novi godina: 2020) godina, novi-red.
+# the same object thrown again inside a method, caught outside
+>> o := Objekt novi.
+o na: ['boom'] učini: { { ovaj-zadatak pogreška: obj. } uhvati: { :e churn pokreni. ovaj-zadatak pogreška: obj. }, pokreni. }.
+{ o boom. } uhvati: { :e churn pokreni. Izlaz piši: ['caught again'], novi-red. }, pokreni.
+churn pokreni.
+Izlaz piši: obj, novi-red.
+{ :i { ovaj-zadatak pogreška: (Popis novi ; i). } uhvati: { :e churn pokreni. }, pokreni. } × 200.
+Izlaz piši: ['done'], novi-red.

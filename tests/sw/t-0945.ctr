@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programu usimamizi-wa-kumbukumbu: 4.
+>> churn := { { :i >> j := Orodha mpya ; i ; ['x']. } × 200. }.
+>> l := Orodha mpya.
+{ :i l ongeza-mwishoni: i. } × 300.
+>> n := 0.
+>> wa-kwanza := 0.
+>> wa-mwisho := 0.
+>> b := { :x 3 ÷ 0. } nasa: { :e
+	n ongeza: 1.
+	(n = 1) kweli: { wa-kwanza := Programu kumbukumbu katika: 3. }.
+	wa-mwisho := Programu kumbukumbu katika: 3.
+}.
+l kila: b.
+Towe andika: n, mstari-mpya.
+Towe andika: ((wa-mwisho - wa-kwanza) < 100), mstari-mpya.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } nasa: { :e churn anza. jukumu-hili kosa: e. }, anza. } nasa: { :e churn anza. Towe andika: ['outer: '] + e, mstari-mpya. }, anza.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Orodha mpya ; 42.
+{ jukumu-hili kosa: obj. } nasa: { :e { 1 / 0. } nasa: { :e2 churn anza. }, anza. churn anza. }, anza.
+churn anza.
+Towe andika: obj, mstari-mpya.
+# throw a prototype (sticky before) and use it afterwards
+{ jukumu-hili kosa: Muda. } nasa: { :e { jukumu-hili kosa: ['x']. } nasa: { :e2 churn anza. }, anza. churn anza. }, anza.
+churn anza.
+Towe andika: (Muda mpya mwaka: 2020) mwaka, mstari-mpya.
+# the same object thrown again inside a method, caught outside
+>> o := Kipengee mpya.
+o ikija: ['boom'] fanya: { { jukumu-hili kosa: obj. } nasa: { :e churn anza. jukumu-hili kosa: obj. }, anza. }.
+{ o boom. } nasa: { :e churn anza. Towe andika: ['caught again'], mstari-mpya. }, anza.
+churn anza.
+Towe andika: obj, mstari-mpya.
+{ :i { jukumu-hili kosa: (Orodha mpya ; i). } nasa: { :e churn anza. }, anza. } × 200.
+Towe andika: ['done'], mstari-mpya.

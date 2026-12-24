@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+프로그램 메모리관리: 4.
+>> churn := { { :i >> j := 리스트 새로 ; i ; ['x']. } × 200. }.
+>> l := 리스트 새로.
+{ :i l 뒤에추가: i. } × 300.
+>> n := 0.
+>> 첫번째 := 0.
+>> 마지막 := 0.
+>> b := { :x 3 ÷ 0. } 예외시: { :e
+	n 더하기: 1.
+	(n = 1) 참이면: { 첫번째 := 프로그램 메모리 위치에서: 3. }.
+	마지막 := 프로그램 메모리 위치에서: 3.
+}.
+l 각각: b.
+출력 쓰기: n, 줄바꿈.
+출력 쓰기: ((마지막 - 첫번째) < 100), 줄바꿈.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } 예외시: { :e churn 시작. 이작업 오류: e. }, 시작. } 예외시: { :e churn 시작. 출력 쓰기: ['outer: '] + e, 줄바꿈. }, 시작.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := 리스트 새로 ; 42.
+{ 이작업 오류: obj. } 예외시: { :e { 1 / 0. } 예외시: { :e2 churn 시작. }, 시작. churn 시작. }, 시작.
+churn 시작.
+출력 쓰기: obj, 줄바꿈.
+# throw a prototype (sticky before) and use it afterwards
+{ 이작업 오류: 시점. } 예외시: { :e { 이작업 오류: ['x']. } 예외시: { :e2 churn 시작. }, 시작. churn 시작. }, 시작.
+churn 시작.
+출력 쓰기: (시점 새로 연도: 2020) 연도, 줄바꿈.
+# the same object thrown again inside a method, caught outside
+>> o := 객체 새로.
+o 받으면: ['boom'] 실행: { { 이작업 오류: obj. } 예외시: { :e churn 시작. 이작업 오류: obj. }, 시작. }.
+{ o boom. } 예외시: { :e churn 시작. 출력 쓰기: ['caught again'], 줄바꿈. }, 시작.
+churn 시작.
+출력 쓰기: obj, 줄바꿈.
+{ :i { 이작업 오류: (리스트 새로 ; i). } 예외시: { :e churn 시작. }, 시작. } × 200.
+출력 쓰기: ['done'], 줄바꿈.

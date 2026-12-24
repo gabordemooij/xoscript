@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program minneshantering: 4.
+>> churn := { { :i >> j := Lista ny ; i ; ['x']. } × 200. }.
+>> l := Lista ny.
+{ :i l lägg-till-sist: i. } × 300.
+>> n := 0.
+>> första := 0.
+>> sista := 0.
+>> b := { :x 3 ÷ 0. } fånga: { :e
+	n lägg-till: 1.
+	(n = 1) sann: { första := Program minne vid: 3. }.
+	sista := Program minne vid: 3.
+}.
+l varje: b.
+Utdata skriv: n, stop.
+Utdata skriv: ((sista - första) < 100), stop.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } fånga: { :e churn starta. denna-uppgift fel: e. }, starta. } fånga: { :e churn starta. Utdata skriv: ['outer: '] + e, stop. }, starta.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Lista ny ; 42.
+{ denna-uppgift fel: obj. } fånga: { :e { 1 / 0. } fånga: { :e2 churn starta. }, starta. churn starta. }, starta.
+churn starta.
+Utdata skriv: obj, stop.
+# throw a prototype (sticky before) and use it afterwards
+{ denna-uppgift fel: Moment. } fånga: { :e { denna-uppgift fel: ['x']. } fånga: { :e2 churn starta. }, starta. churn starta. }, starta.
+churn starta.
+Utdata skriv: (Moment ny år: 2020) år, stop.
+# the same object thrown again inside a method, caught outside
+>> o := Objekt ny.
+o vid: ['boom'] gör: { { denna-uppgift fel: obj. } fånga: { :e churn starta. denna-uppgift fel: obj. }, starta. }.
+{ o boom. } fånga: { :e churn starta. Utdata skriv: ['caught again'], stop. }, starta.
+churn starta.
+Utdata skriv: obj, stop.
+{ :i { denna-uppgift fel: (Lista ny ; i). } fånga: { :e churn starta. }, starta. } × 200.
+Utdata skriv: ['done'], stop.

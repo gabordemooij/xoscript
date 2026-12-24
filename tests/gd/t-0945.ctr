@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Prògram stiùireadh-cuimhne: 4.
+>> churn := { { :i >> j := Liosta ùr ; i ; ['x']. } × 200. }.
+>> l := Liosta ùr.
+{ :i l cuir-ris: i. } × 300.
+>> n := 0.
+>> ciad := 0.
+>> deireannach := 0.
+>> b := { :x 3 ÷ 0. } glac: { :e
+	n cuir-ris-àireamh: 1.
+	(n = 1) fìor: { ciad := Prògram cuimhne aig: 3. }.
+	deireannach := Prògram cuimhne aig: 3.
+}.
+l gach: b.
+Às-chur sgrìobh: n, loidhne-ùr.
+Às-chur sgrìobh: ((deireannach - ciad) < 100), loidhne-ùr.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } glac: { :e churn tòisich. an-obair-seo mearachd: e. }, tòisich. } glac: { :e churn tòisich. Às-chur sgrìobh: ['outer: '] + e, loidhne-ùr. }, tòisich.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Liosta ùr ; 42.
+{ an-obair-seo mearachd: obj. } glac: { :e { 1 / 0. } glac: { :e2 churn tòisich. }, tòisich. churn tòisich. }, tòisich.
+churn tòisich.
+Às-chur sgrìobh: obj, loidhne-ùr.
+# throw a prototype (sticky before) and use it afterwards
+{ an-obair-seo mearachd: Àm. } glac: { :e { an-obair-seo mearachd: ['x']. } glac: { :e2 churn tòisich. }, tòisich. churn tòisich. }, tòisich.
+churn tòisich.
+Às-chur sgrìobh: (Àm ùr bliadhna: 2020) bliadhna, loidhne-ùr.
+# the same object thrown again inside a method, caught outside
+>> o := Oibseact ùr.
+o air: ['boom'] dèan: { { an-obair-seo mearachd: obj. } glac: { :e churn tòisich. an-obair-seo mearachd: obj. }, tòisich. }.
+{ o boom. } glac: { :e churn tòisich. Às-chur sgrìobh: ['caught again'], loidhne-ùr. }, tòisich.
+churn tòisich.
+Às-chur sgrìobh: obj, loidhne-ùr.
+{ :i { an-obair-seo mearachd: (Liosta ùr ; i). } glac: { :e churn tòisich. }, tòisich. } × 200.
+Às-chur sgrìobh: ['done'], loidhne-ùr.

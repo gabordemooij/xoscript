@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Бағдарлама жадты-басқару: 4.
+>> churn := { { :i >> j := Тізім жаңа ; i ; ['x']. } × 200. }.
+>> l := Тізім жаңа.
+{ :i l соңына-қосу: i. } × 300.
+>> n := 0.
+>> бірінші := 0.
+>> соңғы := 0.
+>> b := { :x 3 ÷ 0. } ұстау: { :e
+	n қосу: 1.
+	(n = 1) ақиқат-болса: { бірінші := Бағдарлама жад орнында: 3. }.
+	соңғы := Бағдарлама жад орнында: 3.
+}.
+l әрбір: b.
+Шығыс жазу: n, жаңа-жол.
+Шығыс жазу: ((соңғы - бірінші) < 100), жаңа-жол.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } ұстау: { :e churn іске-қосу. осы-тапсырма қате: e. }, іске-қосу. } ұстау: { :e churn іске-қосу. Шығыс жазу: ['outer: '] + e, жаңа-жол. }, іске-қосу.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Тізім жаңа ; 42.
+{ осы-тапсырма қате: obj. } ұстау: { :e { 1 / 0. } ұстау: { :e2 churn іске-қосу. }, іске-қосу. churn іске-қосу. }, іске-қосу.
+churn іске-қосу.
+Шығыс жазу: obj, жаңа-жол.
+# throw a prototype (sticky before) and use it afterwards
+{ осы-тапсырма қате: Сәт. } ұстау: { :e { осы-тапсырма қате: ['x']. } ұстау: { :e2 churn іске-қосу. }, іске-қосу. churn іске-қосу. }, іске-қосу.
+churn іске-қосу.
+Шығыс жазу: (Сәт жаңа жыл: 2020) жыл, жаңа-жол.
+# the same object thrown again inside a method, caught outside
+>> o := Нысан жаңа.
+o келгенде: ['boom'] орында: { { осы-тапсырма қате: obj. } ұстау: { :e churn іске-қосу. осы-тапсырма қате: obj. }, іске-қосу. }.
+{ o boom. } ұстау: { :e churn іске-қосу. Шығыс жазу: ['caught again'], жаңа-жол. }, іске-қосу.
+churn іске-қосу.
+Шығыс жазу: obj, жаңа-жол.
+{ :i { осы-тапсырма қате: (Тізім жаңа ; i). } ұстау: { :e churn іске-қосу. }, іске-қосу. } × 200.
+Шығыс жазу: ['done'], жаңа-жол.

@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Eto iṣakoso-iranti: 4.
+>> churn := { { :i >> j := Akojọ tuntun ; i ; ['x']. } × 200. }.
+>> l := Akojọ tuntun.
+{ :i l fi-kun-opin: i. } × 300.
+>> n := 0.
+>> akọkọ := 0.
+>> ikẹhin := 0.
+>> b := { :x 3 ÷ 0. } mu: { :e
+	n fi-kun: 1.
+	(n = 1) otitọ: { akọkọ := Eto iranti ni: 3. }.
+	ikẹhin := Eto iranti ni: 3.
+}.
+l kọọkan: b.
+Ijade kọ: n, ila-tuntun.
+Ijade kọ: ((ikẹhin - akọkọ) < 100), ila-tuntun.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } mu: { :e churn bẹrẹ. iṣẹ-ṣiṣe-yii aṣiṣe: e. }, bẹrẹ. } mu: { :e churn bẹrẹ. Ijade kọ: ['outer: '] + e, ila-tuntun. }, bẹrẹ.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Akojọ tuntun ; 42.
+{ iṣẹ-ṣiṣe-yii aṣiṣe: obj. } mu: { :e { 1 / 0. } mu: { :e2 churn bẹrẹ. }, bẹrẹ. churn bẹrẹ. }, bẹrẹ.
+churn bẹrẹ.
+Ijade kọ: obj, ila-tuntun.
+# throw a prototype (sticky before) and use it afterwards
+{ iṣẹ-ṣiṣe-yii aṣiṣe: Akoko. } mu: { :e { iṣẹ-ṣiṣe-yii aṣiṣe: ['x']. } mu: { :e2 churn bẹrẹ. }, bẹrẹ. churn bẹrẹ. }, bẹrẹ.
+churn bẹrẹ.
+Ijade kọ: (Akoko tuntun ọdun: 2020) ọdun, ila-tuntun.
+# the same object thrown again inside a method, caught outside
+>> o := Nkan tuntun.
+o nigbati: ['boom'] ṣe: { { iṣẹ-ṣiṣe-yii aṣiṣe: obj. } mu: { :e churn bẹrẹ. iṣẹ-ṣiṣe-yii aṣiṣe: obj. }, bẹrẹ. }.
+{ o boom. } mu: { :e churn bẹrẹ. Ijade kọ: ['caught again'], ila-tuntun. }, bẹrẹ.
+churn bẹrẹ.
+Ijade kọ: obj, ila-tuntun.
+{ :i { iṣẹ-ṣiṣe-yii aṣiṣe: (Akojọ tuntun ; i). } mu: { :e churn bẹrẹ. }, bẹrẹ. } × 200.
+Ijade kọ: ['done'], ila-tuntun.

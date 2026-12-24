@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Uhlelo ukuphathwa-kwenkumbulo: 4.
+>> churn := { { :i >> j := Uhlu okusha ; i ; ['x']. } × 200. }.
+>> l := Uhlu okusha.
+{ :i l engeza-ekugcineni: i. } × 300.
+>> n := 0.
+>> okokuqala := 0.
+>> okokugcina := 0.
+>> b := { :x 3 ÷ 0. } bamba: { :e
+	n engeza: 1.
+	(n = 1) iqiniso: { okokuqala := Uhlelo inkumbulo endaweni: 3. }.
+	okokugcina := Uhlelo inkumbulo endaweni: 3.
+}.
+l ngamunye: b.
+Okuphumayo bhala: n, umugqa-omusha.
+Okuphumayo bhala: ((okokugcina - okokuqala) < 100), umugqa-omusha.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } bamba: { :e churn qala. lo-msebenzi iphutha: e. }, qala. } bamba: { :e churn qala. Okuphumayo bhala: ['outer: '] + e, umugqa-omusha. }, qala.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Uhlu okusha ; 42.
+{ lo-msebenzi iphutha: obj. } bamba: { :e { 1 / 0. } bamba: { :e2 churn qala. }, qala. churn qala. }, qala.
+churn qala.
+Okuphumayo bhala: obj, umugqa-omusha.
+# throw a prototype (sticky before) and use it afterwards
+{ lo-msebenzi iphutha: Isikhathi. } bamba: { :e { lo-msebenzi iphutha: ['x']. } bamba: { :e2 churn qala. }, qala. churn qala. }, qala.
+churn qala.
+Okuphumayo bhala: (Isikhathi okusha unyaka: 2020) unyaka, umugqa-omusha.
+# the same object thrown again inside a method, caught outside
+>> o := Into okusha.
+o uma-kufika: ['boom'] yenza: { { lo-msebenzi iphutha: obj. } bamba: { :e churn qala. lo-msebenzi iphutha: obj. }, qala. }.
+{ o boom. } bamba: { :e churn qala. Okuphumayo bhala: ['caught again'], umugqa-omusha. }, qala.
+churn qala.
+Okuphumayo bhala: obj, umugqa-omusha.
+{ :i { lo-msebenzi iphutha: (Uhlu okusha ; i). } bamba: { :e churn qala. }, qala. } × 200.
+Okuphumayo bhala: ['done'], umugqa-omusha.

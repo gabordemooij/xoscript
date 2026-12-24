@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Atur-cara pengurusan-ingatan: 4.
+>> churn := { { :i >> j := Senarai baharu ; i ; ['x']. } × 200. }.
+>> l := Senarai baharu.
+{ :i l tambah-di-hujung: i. } × 300.
+>> n := 0.
+>> pertama := 0.
+>> terakhir := 0.
+>> b := { :x 3 ÷ 0. } tangkap: { :e
+	n tambah: 1.
+	(n = 1) benar: { pertama := Atur-cara ingatan di: 3. }.
+	terakhir := Atur-cara ingatan di: 3.
+}.
+l setiap: b.
+Keluaran tulis: n, baris-baharu.
+Keluaran tulis: ((terakhir - pertama) < 100), baris-baharu.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } tangkap: { :e churn mula. tugas-ini ralat: e. }, mula. } tangkap: { :e churn mula. Keluaran tulis: ['outer: '] + e, baris-baharu. }, mula.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Senarai baharu ; 42.
+{ tugas-ini ralat: obj. } tangkap: { :e { 1 / 0. } tangkap: { :e2 churn mula. }, mula. churn mula. }, mula.
+churn mula.
+Keluaran tulis: obj, baris-baharu.
+# throw a prototype (sticky before) and use it afterwards
+{ tugas-ini ralat: Detik. } tangkap: { :e { tugas-ini ralat: ['x']. } tangkap: { :e2 churn mula. }, mula. churn mula. }, mula.
+churn mula.
+Keluaran tulis: (Detik baharu tahun: 2020) tahun, baris-baharu.
+# the same object thrown again inside a method, caught outside
+>> o := Objek baharu.
+o apabila: ['boom'] lakukan: { { tugas-ini ralat: obj. } tangkap: { :e churn mula. tugas-ini ralat: obj. }, mula. }.
+{ o boom. } tangkap: { :e churn mula. Keluaran tulis: ['caught again'], baris-baharu. }, mula.
+churn mula.
+Keluaran tulis: obj, baris-baharu.
+{ :i { tugas-ini ralat: (Senarai baharu ; i). } tangkap: { :e churn mula. }, mula. } × 200.
+Keluaran tulis: ['done'], baris-baharu.

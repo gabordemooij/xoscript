@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+โปรแกรม จัดการหน่วยความจำ: 4.
+>> churn := { { :i >> j := ลิสต์ สร้างใหม่ ; i ; ['x']. } × 200. }.
+>> l := ลิสต์ สร้างใหม่.
+{ :i l ต่อท้าย: i. } × 300.
+>> n := 0.
+>> ตัวแรก := 0.
+>> ตัวสุดท้าย := 0.
+>> b := { :x 3 ÷ 0. } ดักจับ: { :e
+	n บวก: 1.
+	(n = 1) ถ้าจริง: { ตัวแรก := โปรแกรม หน่วยความจำ ที่: 3. }.
+	ตัวสุดท้าย := โปรแกรม หน่วยความจำ ที่: 3.
+}.
+l แต่ละตัว: b.
+แสดงผล เขียน: n, ขึ้นบรรทัดใหม่.
+แสดงผล เขียน: ((ตัวสุดท้าย - ตัวแรก) < 100), ขึ้นบรรทัดใหม่.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } ดักจับ: { :e churn เริ่ม. งานนี้ ข้อผิดพลาด: e. }, เริ่ม. } ดักจับ: { :e churn เริ่ม. แสดงผล เขียน: ['outer: '] + e, ขึ้นบรรทัดใหม่. }, เริ่ม.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := ลิสต์ สร้างใหม่ ; 42.
+{ งานนี้ ข้อผิดพลาด: obj. } ดักจับ: { :e { 1 / 0. } ดักจับ: { :e2 churn เริ่ม. }, เริ่ม. churn เริ่ม. }, เริ่ม.
+churn เริ่ม.
+แสดงผล เขียน: obj, ขึ้นบรรทัดใหม่.
+# throw a prototype (sticky before) and use it afterwards
+{ งานนี้ ข้อผิดพลาด: ช่วงเวลา. } ดักจับ: { :e { งานนี้ ข้อผิดพลาด: ['x']. } ดักจับ: { :e2 churn เริ่ม. }, เริ่ม. churn เริ่ม. }, เริ่ม.
+churn เริ่ม.
+แสดงผล เขียน: (ช่วงเวลา สร้างใหม่ ปี: 2020) ปี, ขึ้นบรรทัดใหม่.
+# the same object thrown again inside a method, caught outside
+>> o := ออบเจกต์ สร้างใหม่.
+o เมื่อ: ['boom'] ทำ: { { งานนี้ ข้อผิดพลาด: obj. } ดักจับ: { :e churn เริ่ม. งานนี้ ข้อผิดพลาด: obj. }, เริ่ม. }.
+{ o boom. } ดักจับ: { :e churn เริ่ม. แสดงผล เขียน: ['caught again'], ขึ้นบรรทัดใหม่. }, เริ่ม.
+churn เริ่ม.
+แสดงผล เขียน: obj, ขึ้นบรรทัดใหม่.
+{ :i { งานนี้ ข้อผิดพลาด: (ลิสต์ สร้างใหม่ ; i). } ดักจับ: { :e churn เริ่ม. }, เริ่ม. } × 200.
+แสดงผล เขียน: ['done'], ขึ้นบรรทัดใหม่.

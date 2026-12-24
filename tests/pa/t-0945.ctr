@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+ਪ੍ਰੋਗਰਾਮ ਮੈਮੋਰੀ-ਪ੍ਰਬੰਧ: 4.
+>> churn := { { :i >> j := ਲਿਸਟ ਨਵਾਂ ; i ; ['x']. } × 200. }.
+>> l := ਲਿਸਟ ਨਵਾਂ.
+{ :i l ਅੰਤ-ਵਿੱਚ-ਜੋੜੋ: i. } × 300.
+>> n := 0.
+>> ਪਹਿਲਾ := 0.
+>> ਆਖਰੀ := 0.
+>> b := { :x 3 ÷ 0. } ਫੜੋ: { :e
+	n ਜਮ੍ਹਾਂ: 1.
+	(n = 1) ਸੱਚ-ਹੋਵੇ-ਤਾਂ: { ਪਹਿਲਾ := ਪ੍ਰੋਗਰਾਮ ਮੈਮੋਰੀ ਉੱਤੇ: 3. }.
+	ਆਖਰੀ := ਪ੍ਰੋਗਰਾਮ ਮੈਮੋਰੀ ਉੱਤੇ: 3.
+}.
+l ਹਰੇਕ: b.
+ਆਉਟਪੁੱਟ ਲਿਖੋ: n, ਨਵੀਂ-ਲਾਈਨ.
+ਆਉਟਪੁੱਟ ਲਿਖੋ: ((ਆਖਰੀ - ਪਹਿਲਾ) < 100), ਨਵੀਂ-ਲਾਈਨ.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } ਫੜੋ: { :e churn ਚਲਾਓ. ਇਹ-ਕੰਮ ਗਲਤੀ: e. }, ਚਲਾਓ. } ਫੜੋ: { :e churn ਚਲਾਓ. ਆਉਟਪੁੱਟ ਲਿਖੋ: ['outer: '] + e, ਨਵੀਂ-ਲਾਈਨ. }, ਚਲਾਓ.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := ਲਿਸਟ ਨਵਾਂ ; 42.
+{ ਇਹ-ਕੰਮ ਗਲਤੀ: obj. } ਫੜੋ: { :e { 1 / 0. } ਫੜੋ: { :e2 churn ਚਲਾਓ. }, ਚਲਾਓ. churn ਚਲਾਓ. }, ਚਲਾਓ.
+churn ਚਲਾਓ.
+ਆਉਟਪੁੱਟ ਲਿਖੋ: obj, ਨਵੀਂ-ਲਾਈਨ.
+# throw a prototype (sticky before) and use it afterwards
+{ ਇਹ-ਕੰਮ ਗਲਤੀ: ਪਲ. } ਫੜੋ: { :e { ਇਹ-ਕੰਮ ਗਲਤੀ: ['x']. } ਫੜੋ: { :e2 churn ਚਲਾਓ. }, ਚਲਾਓ. churn ਚਲਾਓ. }, ਚਲਾਓ.
+churn ਚਲਾਓ.
+ਆਉਟਪੁੱਟ ਲਿਖੋ: (ਪਲ ਨਵਾਂ ਸਾਲ: 2020) ਸਾਲ, ਨਵੀਂ-ਲਾਈਨ.
+# the same object thrown again inside a method, caught outside
+>> o := ਵਸਤੂ ਨਵਾਂ.
+o ਜਦੋਂ: ['boom'] ਕਰੋ: { { ਇਹ-ਕੰਮ ਗਲਤੀ: obj. } ਫੜੋ: { :e churn ਚਲਾਓ. ਇਹ-ਕੰਮ ਗਲਤੀ: obj. }, ਚਲਾਓ. }.
+{ o boom. } ਫੜੋ: { :e churn ਚਲਾਓ. ਆਉਟਪੁੱਟ ਲਿਖੋ: ['caught again'], ਨਵੀਂ-ਲਾਈਨ. }, ਚਲਾਓ.
+churn ਚਲਾਓ.
+ਆਉਟਪੁੱਟ ਲਿਖੋ: obj, ਨਵੀਂ-ਲਾਈਨ.
+{ :i { ਇਹ-ਕੰਮ ਗਲਤੀ: (ਲਿਸਟ ਨਵਾਂ ; i). } ਫੜੋ: { :e churn ਚਲਾਓ. }, ਚਲਾਓ. } × 200.
+ਆਉਟਪੁੱਟ ਲਿਖੋ: ['done'], ਨਵੀਂ-ਲਾਈਨ.

@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+程序 GC模式: 4.
+>> churn := { { :i >> j := 数组对象 新建 ; i ; ['x']. } × 200. }.
+>> l := 数组对象 新建.
+{ :i l 追加: i. } × 300.
+>> n := 0.
+>> 第一个 := 0.
+>> 最后 := 0.
+>> b := { :x 3 ÷ 0. } 捕获: { :e
+	n 加: 1.
+	(n = 1) 是: { 第一个 := 程序 内存 在: 3. }.
+	最后 := 程序 内存 在: 3.
+}.
+l 每个: b.
+输出 写入: n, 停止.
+输出 写入: ((最后 - 第一个) < 100), 停止.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } 捕获: { :e churn 运行. 当前任务 错误: e. }, 运行. } 捕获: { :e churn 运行. 输出 写入: ['outer: '] + e, 停止. }, 运行.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := 数组对象 新建 ; 42.
+{ 当前任务 错误: obj. } 捕获: { :e { 1 / 0. } 捕获: { :e2 churn 运行. }, 运行. churn 运行. }, 运行.
+churn 运行.
+输出 写入: obj, 停止.
+# throw a prototype (sticky before) and use it afterwards
+{ 当前任务 错误: 时间对象. } 捕获: { :e { 当前任务 错误: ['x']. } 捕获: { :e2 churn 运行. }, 运行. churn 运行. }, 运行.
+churn 运行.
+输出 写入: (时间对象 新建 年: 2020) 年份, 停止.
+# the same object thrown again inside a method, caught outside
+>> o := 对象 新建.
+o 在: ['boom'] 执行: { { 当前任务 错误: obj. } 捕获: { :e churn 运行. 当前任务 错误: obj. }, 运行. }.
+{ o boom. } 捕获: { :e churn 运行. 输出 写入: ['caught again'], 停止. }, 运行.
+churn 运行.
+输出 写入: obj, 停止.
+{ :i { 当前任务 错误: (数组对象 新建 ; i). } 捕获: { :e churn 运行. }, 运行. } × 200.
+输出 写入: ['done'], 停止.

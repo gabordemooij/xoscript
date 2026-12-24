@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Chương-trình quản-lý-bộ-nhớ: 4.
+>> churn := { { :i >> j := Danh-sách mới ; i ; ['x']. } × 200. }.
+>> l := Danh-sách mới.
+{ :i l thêm-cuối: i. } × 300.
+>> n := 0.
+>> đầu := 0.
+>> cuối := 0.
+>> b := { :x 3 ÷ 0. } bắt-lỗi: { :e
+	n cộng: 1.
+	(n = 1) đúng: { đầu := Chương-trình bộ-nhớ tại: 3. }.
+	cuối := Chương-trình bộ-nhớ tại: 3.
+}.
+l mỗi: b.
+Xuất ghi: n, xuống-dòng.
+Xuất ghi: ((cuối - đầu) < 100), xuống-dòng.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } bắt-lỗi: { :e churn chạy. tác-vụ-này lỗi: e. }, chạy. } bắt-lỗi: { :e churn chạy. Xuất ghi: ['outer: '] + e, xuống-dòng. }, chạy.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Danh-sách mới ; 42.
+{ tác-vụ-này lỗi: obj. } bắt-lỗi: { :e { 1 / 0. } bắt-lỗi: { :e2 churn chạy. }, chạy. churn chạy. }, chạy.
+churn chạy.
+Xuất ghi: obj, xuống-dòng.
+# throw a prototype (sticky before) and use it afterwards
+{ tác-vụ-này lỗi: Thời-điểm. } bắt-lỗi: { :e { tác-vụ-này lỗi: ['x']. } bắt-lỗi: { :e2 churn chạy. }, chạy. churn chạy. }, chạy.
+churn chạy.
+Xuất ghi: (Thời-điểm mới năm: 2020) năm, xuống-dòng.
+# the same object thrown again inside a method, caught outside
+>> o := Đối-tượng mới.
+o khi: ['boom'] làm: { { tác-vụ-này lỗi: obj. } bắt-lỗi: { :e churn chạy. tác-vụ-này lỗi: obj. }, chạy. }.
+{ o boom. } bắt-lỗi: { :e churn chạy. Xuất ghi: ['caught again'], xuống-dòng. }, chạy.
+churn chạy.
+Xuất ghi: obj, xuống-dòng.
+{ :i { tác-vụ-này lỗi: (Danh-sách mới ; i). } bắt-lỗi: { :e churn chạy. }, chạy. } × 200.
+Xuất ghi: ['done'], xuống-dòng.

@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+ໂປຣແກຣມ ຈັດການໜ່ວຍຄວາມຈຳ: 4.
+>> churn := { { :i >> j := ລິສ ໃໝ່ ; i ; ['x']. } × 200. }.
+>> l := ລິສ ໃໝ່.
+{ :i l ຕໍ່ທ້າຍ: i. } × 300.
+>> n := 0.
+>> ຕົວທຳອິດ := 0.
+>> ຕົວສຸດທ້າຍ := 0.
+>> b := { :x 3 ÷ 0. } ຈັບ: { :e
+	n ບວກ: 1.
+	(n = 1) ຖ້າຈິງ: { ຕົວທຳອິດ := ໂປຣແກຣມ ໜ່ວຍຄວາມຈຳ ທີ່: 3. }.
+	ຕົວສຸດທ້າຍ := ໂປຣແກຣມ ໜ່ວຍຄວາມຈຳ ທີ່: 3.
+}.
+l ແຕ່ລະຕົວ: b.
+ຜົນອອກ ຂຽນ: n, ຂຶ້ນແຖວໃໝ່.
+ຜົນອອກ ຂຽນ: ((ຕົວສຸດທ້າຍ - ຕົວທຳອິດ) < 100), ຂຶ້ນແຖວໃໝ່.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } ຈັບ: { :e churn ເລີ່ມ. ວຽກນີ້ ຂໍ້ຜິດພາດ: e. }, ເລີ່ມ. } ຈັບ: { :e churn ເລີ່ມ. ຜົນອອກ ຂຽນ: ['outer: '] + e, ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := ລິສ ໃໝ່ ; 42.
+{ ວຽກນີ້ ຂໍ້ຜິດພາດ: obj. } ຈັບ: { :e { 1 / 0. } ຈັບ: { :e2 churn ເລີ່ມ. }, ເລີ່ມ. churn ເລີ່ມ. }, ເລີ່ມ.
+churn ເລີ່ມ.
+ຜົນອອກ ຂຽນ: obj, ຂຶ້ນແຖວໃໝ່.
+# throw a prototype (sticky before) and use it afterwards
+{ ວຽກນີ້ ຂໍ້ຜິດພາດ: ຂະນະ. } ຈັບ: { :e { ວຽກນີ້ ຂໍ້ຜິດພາດ: ['x']. } ຈັບ: { :e2 churn ເລີ່ມ. }, ເລີ່ມ. churn ເລີ່ມ. }, ເລີ່ມ.
+churn ເລີ່ມ.
+ຜົນອອກ ຂຽນ: (ຂະນະ ໃໝ່ ປີ: 2020) ປີ, ຂຶ້ນແຖວໃໝ່.
+# the same object thrown again inside a method, caught outside
+>> o := ວັດຖຸ ໃໝ່.
+o ເມື່ອ: ['boom'] ເຮັດ: { { ວຽກນີ້ ຂໍ້ຜິດພາດ: obj. } ຈັບ: { :e churn ເລີ່ມ. ວຽກນີ້ ຂໍ້ຜິດພາດ: obj. }, ເລີ່ມ. }.
+{ o boom. } ຈັບ: { :e churn ເລີ່ມ. ຜົນອອກ ຂຽນ: ['caught again'], ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+churn ເລີ່ມ.
+ຜົນອອກ ຂຽນ: obj, ຂຶ້ນແຖວໃໝ່.
+{ :i { ວຽກນີ້ ຂໍ້ຜິດພາດ: (ລິສ ໃໝ່ ; i). } ຈັບ: { :e churn ເລີ່ມ. }, ເລີ່ມ. } × 200.
+ຜົນອອກ ຂຽນ: ['done'], ຂຶ້ນແຖວໃໝ່.

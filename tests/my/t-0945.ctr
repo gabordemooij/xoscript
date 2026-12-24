@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+ပရိုဂရမ် မှတ်ဉာဏ်စီမံ: 4.
+>> churn := { { :i >> j := အစီအစဉ် အသစ် ; i ; ['x']. } × 200. }.
+>> l := အစီအစဉ် အသစ်.
+{ :i l အဆုံးတွင်ထည့်: i. } × 300.
+>> n := 0.
+>> ပထမ := 0.
+>> နောက်ဆုံး := 0.
+>> b := { :x 3 ÷ 0. } ဖမ်း: { :e
+	n ပေါင်း: 1.
+	(n = 1) မှန်လျှင်: { ပထမ := ပရိုဂရမ် မှတ်ဉာဏ် တွင်: 3. }.
+	နောက်ဆုံး := ပရိုဂရမ် မှတ်ဉာဏ် တွင်: 3.
+}.
+l တစ်ခုစီ: b.
+အထွက် ရေး: n, စာကြောင်းသစ်.
+အထွက် ရေး: ((နောက်ဆုံး - ပထမ) < 100), စာကြောင်းသစ်.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } ဖမ်း: { :e churn စတင်. ဤလုပ်ငန်း အမှား: e. }, စတင်. } ဖမ်း: { :e churn စတင်. အထွက် ရေး: ['outer: '] + e, စာကြောင်းသစ်. }, စတင်.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := အစီအစဉ် အသစ် ; 42.
+{ ဤလုပ်ငန်း အမှား: obj. } ဖမ်း: { :e { 1 / 0. } ဖမ်း: { :e2 churn စတင်. }, စတင်. churn စတင်. }, စတင်.
+churn စတင်.
+အထွက် ရေး: obj, စာကြောင်းသစ်.
+# throw a prototype (sticky before) and use it afterwards
+{ ဤလုပ်ငန်း အမှား: အချိန်မှတ်. } ဖမ်း: { :e { ဤလုပ်ငန်း အမှား: ['x']. } ဖမ်း: { :e2 churn စတင်. }, စတင်. churn စတင်. }, စတင်.
+churn စတင်.
+အထွက် ရေး: (အချိန်မှတ် အသစ် နှစ်: 2020) နှစ်, စာကြောင်းသစ်.
+# the same object thrown again inside a method, caught outside
+>> o := အရာဝတ္ထု အသစ်.
+o ရလျှင်: ['boom'] လုပ်: { { ဤလုပ်ငန်း အမှား: obj. } ဖမ်း: { :e churn စတင်. ဤလုပ်ငန်း အမှား: obj. }, စတင်. }.
+{ o boom. } ဖမ်း: { :e churn စတင်. အထွက် ရေး: ['caught again'], စာကြောင်းသစ်. }, စတင်.
+churn စတင်.
+အထွက် ရေး: obj, စာကြောင်းသစ်.
+{ :i { ဤလုပ်ငန်း အမှား: (အစီအစဉ် အသစ် ; i). } ဖမ်း: { :e churn စတင်. }, စတင်. } × 200.
+အထွက် ရေး: ['done'], စာကြောင်းသစ်.

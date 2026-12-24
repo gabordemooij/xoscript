@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program geheuebestuur: 4.
+>> churn := { { :i >> j := Lys nuut ; i ; ['x']. } × 200. }.
+>> l := Lys nuut.
+{ :i l voeg-agter: i. } × 300.
+>> n := 0.
+>> eerste := 0.
+>> laaste := 0.
+>> b := { :x 3 ÷ 0. } vang: { :e
+	n tel-by: 1.
+	(n = 1) ja: { eerste := Program geheue by: 3. }.
+	laaste := Program geheue by: 3.
+}.
+l elk: b.
+Uitvoer skryf: n, nuwe-reël.
+Uitvoer skryf: ((laaste - eerste) < 100), nuwe-reël.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } vang: { :e churn begin. hierdie-taak fout: e. }, begin. } vang: { :e churn begin. Uitvoer skryf: ['outer: '] + e, nuwe-reël. }, begin.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Lys nuut ; 42.
+{ hierdie-taak fout: obj. } vang: { :e { 1 / 0. } vang: { :e2 churn begin. }, begin. churn begin. }, begin.
+churn begin.
+Uitvoer skryf: obj, nuwe-reël.
+# throw a prototype (sticky before) and use it afterwards
+{ hierdie-taak fout: Oomblik. } vang: { :e { hierdie-taak fout: ['x']. } vang: { :e2 churn begin. }, begin. churn begin. }, begin.
+churn begin.
+Uitvoer skryf: (Oomblik nuut jaar: 2020) jaar, nuwe-reël.
+# the same object thrown again inside a method, caught outside
+>> o := Objek nuut.
+o by: ['boom'] doen: { { hierdie-taak fout: obj. } vang: { :e churn begin. hierdie-taak fout: obj. }, begin. }.
+{ o boom. } vang: { :e churn begin. Uitvoer skryf: ['caught again'], nuwe-reël. }, begin.
+churn begin.
+Uitvoer skryf: obj, nuwe-reël.
+{ :i { hierdie-taak fout: (Lys nuut ; i). } vang: { :e churn begin. }, begin. } × 200.
+Uitvoer skryf: ['done'], nuwe-reël.

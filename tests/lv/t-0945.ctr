@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programma atmiņas-pārvaldība: 4.
+>> churn := { { :i >> j := Saraksts jauns ; i ; ['x']. } × 200. }.
+>> l := Saraksts jauns.
+{ :i l pievienot-beigās: i. } × 300.
+>> n := 0.
+>> pirmais := 0.
+>> pēdējais := 0.
+>> b := { :x 3 ÷ 0. } tvert: { :e
+	n pieskaitīt: 1.
+	(n = 1) patiess: { pirmais := Programma atmiņa pie: 3. }.
+	pēdējais := Programma atmiņa pie: 3.
+}.
+l katrs: b.
+Izvade rakstīt: n, jauna-rinda.
+Izvade rakstīt: ((pēdējais - pirmais) < 100), jauna-rinda.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } tvert: { :e churn palaist. šis-uzdevums kļūda: e. }, palaist. } tvert: { :e churn palaist. Izvade rakstīt: ['outer: '] + e, jauna-rinda. }, palaist.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Saraksts jauns ; 42.
+{ šis-uzdevums kļūda: obj. } tvert: { :e { 1 / 0. } tvert: { :e2 churn palaist. }, palaist. churn palaist. }, palaist.
+churn palaist.
+Izvade rakstīt: obj, jauna-rinda.
+# throw a prototype (sticky before) and use it afterwards
+{ šis-uzdevums kļūda: Brīdis. } tvert: { :e { šis-uzdevums kļūda: ['x']. } tvert: { :e2 churn palaist. }, palaist. churn palaist. }, palaist.
+churn palaist.
+Izvade rakstīt: (Brīdis jauns gads: 2020) gads, jauna-rinda.
+# the same object thrown again inside a method, caught outside
+>> o := Objekts jauns.
+o kad: ['boom'] darīt: { { šis-uzdevums kļūda: obj. } tvert: { :e churn palaist. šis-uzdevums kļūda: obj. }, palaist. }.
+{ o boom. } tvert: { :e churn palaist. Izvade rakstīt: ['caught again'], jauna-rinda. }, palaist.
+churn palaist.
+Izvade rakstīt: obj, jauna-rinda.
+{ :i { šis-uzdevums kļūda: (Saraksts jauns ; i). } tvert: { :e churn palaist. }, palaist. } × 200.
+Izvade rakstīt: ['done'], jauna-rinda.

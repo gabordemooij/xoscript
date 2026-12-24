@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programm speicherverwaltung: 4.
+>> churn := { { :i >> j := Liste neu ; i ; ['x']. } × 200. }.
+>> l := Liste neu.
+{ :i l anhängen: i. } × 300.
+>> n := 0.
+>> erstes := 0.
+>> letztes := 0.
+>> b := { :x 3 ÷ 0. } abfangen: { :e
+	n hinzufügen: 1.
+	(n = 1) ja: { erstes := Programm speicher bei: 3. }.
+	letztes := Programm speicher bei: 3.
+}.
+l jedes: b.
+Ausgabe schreiben: n, stopp.
+Ausgabe schreiben: ((letztes - erstes) < 100), stopp.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } abfangen: { :e churn starten. diese-aufgabe fehler: e. }, starten. } abfangen: { :e churn starten. Ausgabe schreiben: ['outer: '] + e, stopp. }, starten.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Liste neu ; 42.
+{ diese-aufgabe fehler: obj. } abfangen: { :e { 1 / 0. } abfangen: { :e2 churn starten. }, starten. churn starten. }, starten.
+churn starten.
+Ausgabe schreiben: obj, stopp.
+# throw a prototype (sticky before) and use it afterwards
+{ diese-aufgabe fehler: Moment. } abfangen: { :e { diese-aufgabe fehler: ['x']. } abfangen: { :e2 churn starten. }, starten. churn starten. }, starten.
+churn starten.
+Ausgabe schreiben: (Moment neu jahr: 2020) jahr, stopp.
+# the same object thrown again inside a method, caught outside
+>> o := Objekt neu.
+o wenn: ['boom'] tun: { { diese-aufgabe fehler: obj. } abfangen: { :e churn starten. diese-aufgabe fehler: obj. }, starten. }.
+{ o boom. } abfangen: { :e churn starten. Ausgabe schreiben: ['caught again'], stopp. }, starten.
+churn starten.
+Ausgabe schreiben: obj, stopp.
+{ :i { diese-aufgabe fehler: (Liste neu ; i). } abfangen: { :e churn starten. }, starten. } × 200.
+Ausgabe schreiben: ['done'], stopp.

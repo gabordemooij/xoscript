@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+ప్రోగ్రామ్ మెమరీ-నిర్వహణ: 4.
+>> churn := { { :i >> j := వరుస కొత్త ; i ; ['x']. } × 200. }.
+>> l := వరుస కొత్త.
+{ :i l చివర-చేర్చు: i. } × 300.
+>> n := 0.
+>> మొదటి := 0.
+>> చివరి := 0.
+>> b := { :x 3 ÷ 0. } పట్టుకో: { :e
+	n కూడు: 1.
+	(n = 1) నిజమైతే: { మొదటి := ప్రోగ్రామ్ మెమరీ వద్ద: 3. }.
+	చివరి := ప్రోగ్రామ్ మెమరీ వద్ద: 3.
+}.
+l ప్రతి: b.
+అవుట్-పుట్ రాయి: n, కొత్త-పంక్తి.
+అవుట్-పుట్ రాయి: ((చివరి - మొదటి) < 100), కొత్త-పంక్తి.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } పట్టుకో: { :e churn నడుపు. ఈ-పని లోపం: e. }, నడుపు. } పట్టుకో: { :e churn నడుపు. అవుట్-పుట్ రాయి: ['outer: '] + e, కొత్త-పంక్తి. }, నడుపు.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := వరుస కొత్త ; 42.
+{ ఈ-పని లోపం: obj. } పట్టుకో: { :e { 1 / 0. } పట్టుకో: { :e2 churn నడుపు. }, నడుపు. churn నడుపు. }, నడుపు.
+churn నడుపు.
+అవుట్-పుట్ రాయి: obj, కొత్త-పంక్తి.
+# throw a prototype (sticky before) and use it afterwards
+{ ఈ-పని లోపం: క్షణం. } పట్టుకో: { :e { ఈ-పని లోపం: ['x']. } పట్టుకో: { :e2 churn నడుపు. }, నడుపు. churn నడుపు. }, నడుపు.
+churn నడుపు.
+అవుట్-పుట్ రాయి: (క్షణం కొత్త సంవత్సరం: 2020) సంవత్సరం, కొత్త-పంక్తి.
+# the same object thrown again inside a method, caught outside
+>> o := వస్తువు కొత్త.
+o అందినప్పుడు: ['boom'] చేయి: { { ఈ-పని లోపం: obj. } పట్టుకో: { :e churn నడుపు. ఈ-పని లోపం: obj. }, నడుపు. }.
+{ o boom. } పట్టుకో: { :e churn నడుపు. అవుట్-పుట్ రాయి: ['caught again'], కొత్త-పంక్తి. }, నడుపు.
+churn నడుపు.
+అవుట్-పుట్ రాయి: obj, కొత్త-పంక్తి.
+{ :i { ఈ-పని లోపం: (వరుస కొత్త ; i). } పట్టుకో: { :e churn నడుపు. }, నడుపు. } × 200.
+అవుట్-పుట్ రాయి: ['done'], కొత్త-పంక్తి.

@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Праграма кіраванне-памяццю: 4.
+>> churn := { { :i >> j := Спіс новы ; i ; ['x']. } × 200. }.
+>> l := Спіс новы.
+{ :i l дадаць-у-канец: i. } × 300.
+>> n := 0.
+>> першы := 0.
+>> апошні := 0.
+>> b := { :x 3 ÷ 0. } перахапіць: { :e
+	n дадаць: 1.
+	(n = 1) праўда: { першы := Праграма памяць на: 3. }.
+	апошні := Праграма памяць на: 3.
+}.
+l кожны: b.
+Вывад пісаць: n, новы-радок.
+Вывад пісаць: ((апошні - першы) < 100), новы-радок.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } перахапіць: { :e churn запусціць. гэта-задача памылка: e. }, запусціць. } перахапіць: { :e churn запусціць. Вывад пісаць: ['outer: '] + e, новы-радок. }, запусціць.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Спіс новы ; 42.
+{ гэта-задача памылка: obj. } перахапіць: { :e { 1 / 0. } перахапіць: { :e2 churn запусціць. }, запусціць. churn запусціць. }, запусціць.
+churn запусціць.
+Вывад пісаць: obj, новы-радок.
+# throw a prototype (sticky before) and use it afterwards
+{ гэта-задача памылка: Момант. } перахапіць: { :e { гэта-задача памылка: ['x']. } перахапіць: { :e2 churn запусціць. }, запусціць. churn запусціць. }, запусціць.
+churn запусціць.
+Вывад пісаць: (Момант новы год: 2020) год, новы-радок.
+# the same object thrown again inside a method, caught outside
+>> o := Абʼект новы.
+o пры: ['boom'] выканаць: { { гэта-задача памылка: obj. } перахапіць: { :e churn запусціць. гэта-задача памылка: obj. }, запусціць. }.
+{ o boom. } перахапіць: { :e churn запусціць. Вывад пісаць: ['caught again'], новы-радок. }, запусціць.
+churn запусціць.
+Вывад пісаць: obj, новы-радок.
+{ :i { гэта-задача памылка: (Спіс новы ; i). } перахапіць: { :e churn запусціць. }, запусціць. } × 200.
+Вывад пісаць: ['done'], новы-радок.

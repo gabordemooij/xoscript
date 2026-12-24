@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program manajemen-memori: 4.
+>> churn := { { :i >> j := Dhaptar anyar ; i ; ['x']. } × 200. }.
+>> l := Dhaptar anyar.
+{ :i l tambah-ing-mburi: i. } × 300.
+>> n := 0.
+>> pisanan := 0.
+>> pungkasan := 0.
+>> b := { :x 3 ÷ 0. } cekel: { :e
+	n tambah: 1.
+	(n = 1) bener: { pisanan := Program memori ing: 3. }.
+	pungkasan := Program memori ing: 3.
+}.
+l saben: b.
+Wetonan tulis: n, baris-anyar.
+Wetonan tulis: ((pungkasan - pisanan) < 100), baris-anyar.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } cekel: { :e churn wiwiti. tugas-iki kesalahan: e. }, wiwiti. } cekel: { :e churn wiwiti. Wetonan tulis: ['outer: '] + e, baris-anyar. }, wiwiti.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Dhaptar anyar ; 42.
+{ tugas-iki kesalahan: obj. } cekel: { :e { 1 / 0. } cekel: { :e2 churn wiwiti. }, wiwiti. churn wiwiti. }, wiwiti.
+churn wiwiti.
+Wetonan tulis: obj, baris-anyar.
+# throw a prototype (sticky before) and use it afterwards
+{ tugas-iki kesalahan: Wektu. } cekel: { :e { tugas-iki kesalahan: ['x']. } cekel: { :e2 churn wiwiti. }, wiwiti. churn wiwiti. }, wiwiti.
+churn wiwiti.
+Wetonan tulis: (Wektu anyar taun: 2020) taun, baris-anyar.
+# the same object thrown again inside a method, caught outside
+>> o := Obyek anyar.
+o nalika: ['boom'] tindakna: { { tugas-iki kesalahan: obj. } cekel: { :e churn wiwiti. tugas-iki kesalahan: obj. }, wiwiti. }.
+{ o boom. } cekel: { :e churn wiwiti. Wetonan tulis: ['caught again'], baris-anyar. }, wiwiti.
+churn wiwiti.
+Wetonan tulis: obj, baris-anyar.
+{ :i { tugas-iki kesalahan: (Dhaptar anyar ; i). } cekel: { :e churn wiwiti. }, wiwiti. } × 200.
+Wetonan tulis: ['done'], baris-anyar.

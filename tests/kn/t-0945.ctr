@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+ಪ್ರೋಗ್ರಾಂ ಮೆಮೊರಿ-ನಿರ್ವಹಣೆ: 4.
+>> churn := { { :i >> j := ಸರಣಿ ಹೊಸ ; i ; ['x']. } × 200. }.
+>> l := ಸರಣಿ ಹೊಸ.
+{ :i l ಕೊನೆಗೆ-ಸೇರಿಸು: i. } × 300.
+>> n := 0.
+>> ಮೊದಲ := 0.
+>> ಕೊನೆಯ := 0.
+>> b := { :x 3 ÷ 0. } ಹಿಡಿ: { :e
+	n ಕೂಡಿಸು: 1.
+	(n = 1) ಸತ್ಯವಾದರೆ: { ಮೊದಲ := ಪ್ರೋಗ್ರಾಂ ಮೆಮೊರಿ ಅಲ್ಲಿ: 3. }.
+	ಕೊನೆಯ := ಪ್ರೋಗ್ರಾಂ ಮೆಮೊರಿ ಅಲ್ಲಿ: 3.
+}.
+l ಪ್ರತಿಯೊಂದು: b.
+ಔಟ್-ಪುಟ್ ಬರೆ: n, ಹೊಸ-ಸಾಲು.
+ಔಟ್-ಪುಟ್ ಬರೆ: ((ಕೊನೆಯ - ಮೊದಲ) < 100), ಹೊಸ-ಸಾಲು.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } ಹಿಡಿ: { :e churn ಚಲಾಯಿಸು. ಈ-ಕಾರ್ಯ ದೋಷ: e. }, ಚಲಾಯಿಸು. } ಹಿಡಿ: { :e churn ಚಲಾಯಿಸು. ಔಟ್-ಪುಟ್ ಬರೆ: ['outer: '] + e, ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := ಸರಣಿ ಹೊಸ ; 42.
+{ ಈ-ಕಾರ್ಯ ದೋಷ: obj. } ಹಿಡಿ: { :e { 1 / 0. } ಹಿಡಿ: { :e2 churn ಚಲಾಯಿಸು. }, ಚಲಾಯಿಸು. churn ಚಲಾಯಿಸು. }, ಚಲಾಯಿಸು.
+churn ಚಲಾಯಿಸು.
+ಔಟ್-ಪುಟ್ ಬರೆ: obj, ಹೊಸ-ಸಾಲು.
+# throw a prototype (sticky before) and use it afterwards
+{ ಈ-ಕಾರ್ಯ ದೋಷ: ಕ್ಷಣ. } ಹಿಡಿ: { :e { ಈ-ಕಾರ್ಯ ದೋಷ: ['x']. } ಹಿಡಿ: { :e2 churn ಚಲಾಯಿಸು. }, ಚಲಾಯಿಸು. churn ಚಲಾಯಿಸು. }, ಚಲಾಯಿಸು.
+churn ಚಲಾಯಿಸು.
+ಔಟ್-ಪುಟ್ ಬರೆ: (ಕ್ಷಣ ಹೊಸ ವರ್ಷ: 2020) ವರ್ಷ, ಹೊಸ-ಸಾಲು.
+# the same object thrown again inside a method, caught outside
+>> o := ವಸ್ತು ಹೊಸ.
+o ಬಂದಾಗ: ['boom'] ಮಾಡು: { { ಈ-ಕಾರ್ಯ ದೋಷ: obj. } ಹಿಡಿ: { :e churn ಚಲಾಯಿಸು. ಈ-ಕಾರ್ಯ ದೋಷ: obj. }, ಚಲಾಯಿಸು. }.
+{ o boom. } ಹಿಡಿ: { :e churn ಚಲಾಯಿಸು. ಔಟ್-ಪುಟ್ ಬರೆ: ['caught again'], ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+churn ಚಲಾಯಿಸು.
+ಔಟ್-ಪುಟ್ ಬರೆ: obj, ಹೊಸ-ಸಾಲು.
+{ :i { ಈ-ಕಾರ್ಯ ದೋಷ: (ಸರಣಿ ಹೊಸ ; i). } ಹಿಡಿ: { :e churn ಚಲಾಯಿಸು. }, ಚಲಾಯಿಸು. } × 200.
+ಔಟ್-ಪುಟ್ ಬರೆ: ['done'], ಹೊಸ-ಸಾಲು.

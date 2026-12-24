@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Программа режим-памяти: 4.
+>> churn := { { :i >> j := Список новый ; i ; ['x']. } × 200. }.
+>> l := Список новый.
+{ :i l добавить-в-конец: i. } × 300.
+>> n := 0.
+>> первый := 0.
+>> последний := 0.
+>> b := { :x 3 ÷ 0. } впоймать: { :e
+	n добавить: 1.
+	(n = 1) истина: { первый := Программа лимит в: 3. }.
+	последний := Программа лимит в: 3.
+}.
+l каждый: b.
+Выход написать: n, стоп.
+Выход написать: ((последний - первый) < 100), стоп.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } впоймать: { :e churn запуск. этот-блок-кода ошибка: e. }, запуск. } впоймать: { :e churn запуск. Выход написать: ['outer: '] + e, стоп. }, запуск.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Список новый ; 42.
+{ этот-блок-кода ошибка: obj. } впоймать: { :e { 1 / 0. } впоймать: { :e2 churn запуск. }, запуск. churn запуск. }, запуск.
+churn запуск.
+Выход написать: obj, стоп.
+# throw a prototype (sticky before) and use it afterwards
+{ этот-блок-кода ошибка: Момент. } впоймать: { :e { этот-блок-кода ошибка: ['x']. } впоймать: { :e2 churn запуск. }, запуск. churn запуск. }, запуск.
+churn запуск.
+Выход написать: (Момент новый год: 2020) год, стоп.
+# the same object thrown again inside a method, caught outside
+>> o := Объект новый.
+o в: ['boom'] сделать: { { этот-блок-кода ошибка: obj. } впоймать: { :e churn запуск. этот-блок-кода ошибка: obj. }, запуск. }.
+{ o boom. } впоймать: { :e churn запуск. Выход написать: ['caught again'], стоп. }, запуск.
+churn запуск.
+Выход написать: obj, стоп.
+{ :i { этот-блок-кода ошибка: (Список новый ; i). } впоймать: { :e churn запуск. }, запуск. } × 200.
+Выход написать: ['done'], стоп.

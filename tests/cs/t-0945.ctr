@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program správa-paměti: 4.
+>> churn := { { :i >> j := Seznam nový ; i ; ['x']. } × 200. }.
+>> l := Seznam nový.
+{ :i l připojit: i. } × 300.
+>> n := 0.
+>> první := 0.
+>> poslední := 0.
+>> b := { :x 3 ÷ 0. } chytit: { :e
+	n přičíst: 1.
+	(n = 1) pravda: { první := Program paměť na: 3. }.
+	poslední := Program paměť na: 3.
+}.
+l každý: b.
+Výstup psát: n, nový-řádek.
+Výstup psát: ((poslední - první) < 100), nový-řádek.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } chytit: { :e churn spustit. tato-úloha chyba: e. }, spustit. } chytit: { :e churn spustit. Výstup psát: ['outer: '] + e, nový-řádek. }, spustit.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Seznam nový ; 42.
+{ tato-úloha chyba: obj. } chytit: { :e { 1 / 0. } chytit: { :e2 churn spustit. }, spustit. churn spustit. }, spustit.
+churn spustit.
+Výstup psát: obj, nový-řádek.
+# throw a prototype (sticky before) and use it afterwards
+{ tato-úloha chyba: Okamžik. } chytit: { :e { tato-úloha chyba: ['x']. } chytit: { :e2 churn spustit. }, spustit. churn spustit. }, spustit.
+churn spustit.
+Výstup psát: (Okamžik nový rok: 2020) rok, nový-řádek.
+# the same object thrown again inside a method, caught outside
+>> o := Objekt nový.
+o při: ['boom'] udělat: { { tato-úloha chyba: obj. } chytit: { :e churn spustit. tato-úloha chyba: obj. }, spustit. }.
+{ o boom. } chytit: { :e churn spustit. Výstup psát: ['caught again'], nový-řádek. }, spustit.
+churn spustit.
+Výstup psát: obj, nový-řádek.
+{ :i { tato-úloha chyba: (Seznam nový ; i). } chytit: { :e churn spustit. }, spustit. } × 200.
+Výstup psát: ['done'], nový-řádek.

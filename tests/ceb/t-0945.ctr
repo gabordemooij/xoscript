@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programa pagdumala-sa-panumduman: 4.
+>> churn := { { :i >> j := Lista bag-o ; i ; ['x']. } × 200. }.
+>> l := Lista bag-o.
+{ :i l idugang-sa-tumoy: i. } × 300.
+>> n := 0.
+>> una := 0.
+>> katapusan := 0.
+>> b := { :x 3 ÷ 0. } dakpon: { :e
+	n idugang: 1.
+	(n = 1) tinuod: { una := Programa panumduman sa: 3. }.
+	katapusan := Programa panumduman sa: 3.
+}.
+l matag: b.
+Gawas isulat: n, bag-ong-linya.
+Gawas isulat: ((katapusan - una) < 100), bag-ong-linya.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } dakpon: { :e churn padagana. kining-buluhaton sayup: e. }, padagana. } dakpon: { :e churn padagana. Gawas isulat: ['outer: '] + e, bag-ong-linya. }, padagana.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Lista bag-o ; 42.
+{ kining-buluhaton sayup: obj. } dakpon: { :e { 1 / 0. } dakpon: { :e2 churn padagana. }, padagana. churn padagana. }, padagana.
+churn padagana.
+Gawas isulat: obj, bag-ong-linya.
+# throw a prototype (sticky before) and use it afterwards
+{ kining-buluhaton sayup: Gutlo. } dakpon: { :e { kining-buluhaton sayup: ['x']. } dakpon: { :e2 churn padagana. }, padagana. churn padagana. }, padagana.
+churn padagana.
+Gawas isulat: (Gutlo bag-o tuig: 2020) tuig, bag-ong-linya.
+# the same object thrown again inside a method, caught outside
+>> o := Butang bag-o.
+o kon: ['boom'] buhata: { { kining-buluhaton sayup: obj. } dakpon: { :e churn padagana. kining-buluhaton sayup: obj. }, padagana. }.
+{ o boom. } dakpon: { :e churn padagana. Gawas isulat: ['caught again'], bag-ong-linya. }, padagana.
+churn padagana.
+Gawas isulat: obj, bag-ong-linya.
+{ :i { kining-buluhaton sayup: (Lista bag-o ; i). } dakpon: { :e churn padagana. }, padagana. } × 200.
+Gawas isulat: ['done'], bag-ong-linya.

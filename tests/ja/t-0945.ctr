@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+プログラム メモリ管理: 4.
+>> churn := { { :i >> j := リスト 新規 ; i ; ['x']. } × 200. }.
+>> l := リスト 新規.
+{ :i l 末尾に追加: i. } × 300.
+>> n := 0.
+>> 最初 := 0.
+>> 最後 := 0.
+>> b := { :x 3 ÷ 0. } 例外時: { :e
+	n 加算: 1.
+	(n = 1) 真なら: { 最初 := プログラム メモリ 位置で: 3. }.
+	最後 := プログラム メモリ 位置で: 3.
+}.
+l 各要素: b.
+出力 書く: n, 改行.
+出力 書く: ((最後 - 最初) < 100), 改行.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } 例外時: { :e churn 開始. このタスク エラー: e. }, 開始. } 例外時: { :e churn 開始. 出力 書く: ['outer: '] + e, 改行. }, 開始.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := リスト 新規 ; 42.
+{ このタスク エラー: obj. } 例外時: { :e { 1 / 0. } 例外時: { :e2 churn 開始. }, 開始. churn 開始. }, 開始.
+churn 開始.
+出力 書く: obj, 改行.
+# throw a prototype (sticky before) and use it afterwards
+{ このタスク エラー: 時点. } 例外時: { :e { このタスク エラー: ['x']. } 例外時: { :e2 churn 開始. }, 開始. churn 開始. }, 開始.
+churn 開始.
+出力 書く: (時点 新規 年値: 2020) 年値, 改行.
+# the same object thrown again inside a method, caught outside
+>> o := オブジェクト 新規.
+o 受信時: ['boom'] 実行: { { このタスク エラー: obj. } 例外時: { :e churn 開始. このタスク エラー: obj. }, 開始. }.
+{ o boom. } 例外時: { :e churn 開始. 出力 書く: ['caught again'], 改行. }, 開始.
+churn 開始.
+出力 書く: obj, 改行.
+{ :i { このタスク エラー: (リスト 新規 ; i). } 例外時: { :e churn 開始. }, 開始. } × 200.
+出力 書く: ['done'], 改行.

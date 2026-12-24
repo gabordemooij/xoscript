@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Proqram yaddaş-idarəsi: 4.
+>> churn := { { :i >> j := Siyahı yeni ; i ; ['x']. } × 200. }.
+>> l := Siyahı yeni.
+{ :i l sona-əlavə-et: i. } × 300.
+>> n := 0.
+>> birinci := 0.
+>> sonuncu := 0.
+>> b := { :x 3 ÷ 0. } tut: { :e
+	n əlavə-et: 1.
+	(n = 1) doğru: { birinci := Proqram yaddaş yerdə: 3. }.
+	sonuncu := Proqram yaddaş yerdə: 3.
+}.
+l hər: b.
+Çıxış yaz: n, yeni-sətir.
+Çıxış yaz: ((sonuncu - birinci) < 100), yeni-sətir.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } tut: { :e churn başlat. bu-tapşırıq səhv: e. }, başlat. } tut: { :e churn başlat. Çıxış yaz: ['outer: '] + e, yeni-sətir. }, başlat.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Siyahı yeni ; 42.
+{ bu-tapşırıq səhv: obj. } tut: { :e { 1 / 0. } tut: { :e2 churn başlat. }, başlat. churn başlat. }, başlat.
+churn başlat.
+Çıxış yaz: obj, yeni-sətir.
+# throw a prototype (sticky before) and use it afterwards
+{ bu-tapşırıq səhv: An. } tut: { :e { bu-tapşırıq səhv: ['x']. } tut: { :e2 churn başlat. }, başlat. churn başlat. }, başlat.
+churn başlat.
+Çıxış yaz: (An yeni il: 2020) il, yeni-sətir.
+# the same object thrown again inside a method, caught outside
+>> o := Obyekt yeni.
+o olanda: ['boom'] et: { { bu-tapşırıq səhv: obj. } tut: { :e churn başlat. bu-tapşırıq səhv: obj. }, başlat. }.
+{ o boom. } tut: { :e churn başlat. Çıxış yaz: ['caught again'], yeni-sətir. }, başlat.
+churn başlat.
+Çıxış yaz: obj, yeni-sətir.
+{ :i { bu-tapşırıq səhv: (Siyahı yeni ; i). } tut: { :e churn başlat. }, başlat. } × 200.
+Çıxış yaz: ['done'], yeni-sətir.

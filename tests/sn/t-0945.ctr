@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Chirongwa kutonga-ndangariro: 4.
+>> churn := { { :i >> j := Rondedzero nyowani ; i ; ['x']. } × 200. }.
+>> l := Rondedzero nyowani.
+{ :i l wedzera-kumagumo: i. } × 300.
+>> n := 0.
+>> chekutanga := 0.
+>> chekupedzisira := 0.
+>> b := { :x 3 ÷ 0. } bata: { :e
+	n wedzera: 1.
+	(n = 1) chokwadi: { chekutanga := Chirongwa ndangariro pa: 3. }.
+	chekupedzisira := Chirongwa ndangariro pa: 3.
+}.
+l chimwe-nechimwe: b.
+Zvabuda nyora: n, mutsara-mutsva.
+Zvabuda nyora: ((chekupedzisira - chekutanga) < 100), mutsara-mutsva.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } bata: { :e churn tanga. basa-iri chikanganiso: e. }, tanga. } bata: { :e churn tanga. Zvabuda nyora: ['outer: '] + e, mutsara-mutsva. }, tanga.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Rondedzero nyowani ; 42.
+{ basa-iri chikanganiso: obj. } bata: { :e { 1 / 0. } bata: { :e2 churn tanga. }, tanga. churn tanga. }, tanga.
+churn tanga.
+Zvabuda nyora: obj, mutsara-mutsva.
+# throw a prototype (sticky before) and use it afterwards
+{ basa-iri chikanganiso: Nguva-chaiyo. } bata: { :e { basa-iri chikanganiso: ['x']. } bata: { :e2 churn tanga. }, tanga. churn tanga. }, tanga.
+churn tanga.
+Zvabuda nyora: (Nguva-chaiyo nyowani gore: 2020) gore, mutsara-mutsva.
+# the same object thrown again inside a method, caught outside
+>> o := Chinhu nyowani.
+o kana-zvasvika: ['boom'] ita: { { basa-iri chikanganiso: obj. } bata: { :e churn tanga. basa-iri chikanganiso: obj. }, tanga. }.
+{ o boom. } bata: { :e churn tanga. Zvabuda nyora: ['caught again'], mutsara-mutsva. }, tanga.
+churn tanga.
+Zvabuda nyora: obj, mutsara-mutsva.
+{ :i { basa-iri chikanganiso: (Rondedzero nyowani ; i). } bata: { :e churn tanga. }, tanga. } × 200.
+Zvabuda nyora: ['done'], mutsara-mutsva.

@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Программа хәтер-идарәсе: 4.
+>> churn := { { :i >> j := Тезмә яңа ; i ; ['x']. } × 200. }.
+>> l := Тезмә яңа.
+{ :i l ахырга-өстә: i. } × 300.
+>> n := 0.
+>> беренче := 0.
+>> соңгы := 0.
+>> b := { :x 3 ÷ 0. } тот: { :e
+	n өстә: 1.
+	(n = 1) дөрес: { беренче := Программа хәтер урында: 3. }.
+	соңгы := Программа хәтер урында: 3.
+}.
+l һәрбер: b.
+Чыгыш яз: n, яңа-юл.
+Чыгыш яз: ((соңгы - беренче) < 100), яңа-юл.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } тот: { :e churn җибәр. бу-бирем хата: e. }, җибәр. } тот: { :e churn җибәр. Чыгыш яз: ['outer: '] + e, яңа-юл. }, җибәр.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Тезмә яңа ; 42.
+{ бу-бирем хата: obj. } тот: { :e { 1 / 0. } тот: { :e2 churn җибәр. }, җибәр. churn җибәр. }, җибәр.
+churn җибәр.
+Чыгыш яз: obj, яңа-юл.
+# throw a prototype (sticky before) and use it afterwards
+{ бу-бирем хата: Мизгел. } тот: { :e { бу-бирем хата: ['x']. } тот: { :e2 churn җибәр. }, җибәр. churn җибәр. }, җибәр.
+churn җибәр.
+Чыгыш яз: (Мизгел яңа ел: 2020) ел, яңа-юл.
+# the same object thrown again inside a method, caught outside
+>> o := Объект яңа.
+o килгәндә: ['boom'] эшлә: { { бу-бирем хата: obj. } тот: { :e churn җибәр. бу-бирем хата: obj. }, җибәр. }.
+{ o boom. } тот: { :e churn җибәр. Чыгыш яз: ['caught again'], яңа-юл. }, җибәр.
+churn җибәр.
+Чыгыш яз: obj, яңа-юл.
+{ :i { бу-бирем хата: (Тезмә яңа ; i). } тот: { :e churn җибәр. }, җибәр. } × 200.
+Чыгыш яз: ['done'], яңа-юл.

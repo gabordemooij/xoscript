@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+ପ୍ରୋଗ୍ରାମ୍ ମେମୋରୀ-ପରିଚାଳନା: 4.
+>> churn := { { :i >> j := ସାରଣୀ ନୂତନ ; i ; ['x']. } × 200. }.
+>> l := ସାରଣୀ ନୂତନ.
+{ :i l ଶେଷରେ-ଯୋଡ଼: i. } × 300.
+>> n := 0.
+>> ପ୍ରଥମ := 0.
+>> ଶେଷଟି := 0.
+>> b := { :x 3 ÷ 0. } ଧର: { :e
+	n ମିଶାଅ: 1.
+	(n = 1) ସତ୍ୟ-ହେଲେ: { ପ୍ରଥମ := ପ୍ରୋଗ୍ରାମ୍ ମେମୋରୀ ଠାରେ: 3. }.
+	ଶେଷଟି := ପ୍ରୋଗ୍ରାମ୍ ମେମୋରୀ ଠାରେ: 3.
+}.
+l ପ୍ରତ୍ୟେକ: b.
+ଆଉଟପୁଟ୍ ଲେଖ: n, ନୂଆ-ଧାଡ଼ି.
+ଆଉଟପୁଟ୍ ଲେଖ: ((ଶେଷଟି - ପ୍ରଥମ) < 100), ନୂଆ-ଧାଡ଼ି.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } ଧର: { :e churn ଚଲାଅ. ଏହି-କାର୍ଯ୍ୟ ତ୍ରୁଟି: e. }, ଚଲାଅ. } ଧର: { :e churn ଚଲାଅ. ଆଉଟପୁଟ୍ ଲେଖ: ['outer: '] + e, ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := ସାରଣୀ ନୂତନ ; 42.
+{ ଏହି-କାର୍ଯ୍ୟ ତ୍ରୁଟି: obj. } ଧର: { :e { 1 / 0. } ଧର: { :e2 churn ଚଲାଅ. }, ଚଲାଅ. churn ଚଲାଅ. }, ଚଲାଅ.
+churn ଚଲାଅ.
+ଆଉଟପୁଟ୍ ଲେଖ: obj, ନୂଆ-ଧାଡ଼ି.
+# throw a prototype (sticky before) and use it afterwards
+{ ଏହି-କାର୍ଯ୍ୟ ତ୍ରୁଟି: ମୁହୂର୍ତ୍ତ. } ଧର: { :e { ଏହି-କାର୍ଯ୍ୟ ତ୍ରୁଟି: ['x']. } ଧର: { :e2 churn ଚଲାଅ. }, ଚଲାଅ. churn ଚଲାଅ. }, ଚଲାଅ.
+churn ଚଲାଅ.
+ଆଉଟପୁଟ୍ ଲେଖ: (ମୁହୂର୍ତ୍ତ ନୂତନ ବର୍ଷ: 2020) ବର୍ଷ, ନୂଆ-ଧାଡ଼ି.
+# the same object thrown again inside a method, caught outside
+>> o := ବସ୍ତୁ ନୂତନ.
+o ଯେବେ: ['boom'] କର: { { ଏହି-କାର୍ଯ୍ୟ ତ୍ରୁଟି: obj. } ଧର: { :e churn ଚଲାଅ. ଏହି-କାର୍ଯ୍ୟ ତ୍ରୁଟି: obj. }, ଚଲାଅ. }.
+{ o boom. } ଧର: { :e churn ଚଲାଅ. ଆଉଟପୁଟ୍ ଲେଖ: ['caught again'], ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+churn ଚଲାଅ.
+ଆଉଟପୁଟ୍ ଲେଖ: obj, ନୂଆ-ଧାଡ଼ି.
+{ :i { ଏହି-କାର୍ଯ୍ୟ ତ୍ରୁଟି: (ସାରଣୀ ନୂତନ ; i). } ଧର: { :e churn ଚଲାଅ. }, ଚଲାଅ. } × 200.
+ଆଉଟପୁଟ୍ ଲେଖ: ['done'], ନୂଆ-ଧାଡ଼ି.

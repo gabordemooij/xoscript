@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programa pamamahala-ng-memorya: 4.
+>> churn := { { :i >> j := Listahan bago ; i ; ['x']. } × 200. }.
+>> l := Listahan bago.
+{ :i l idagdag-sa-dulo: i. } × 300.
+>> n := 0.
+>> una := 0.
+>> huli := 0.
+>> b := { :x 3 ÷ 0. } saluhin: { :e
+	n idagdag: 1.
+	(n = 1) totoo: { una := Programa memorya sa: 3. }.
+	huli := Programa memorya sa: 3.
+}.
+l bawat: b.
+Labas isulat: n, bagong-linya.
+Labas isulat: ((huli - una) < 100), bagong-linya.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } saluhin: { :e churn patakbuhin. gawaing-ito mali-sa-labas: e. }, patakbuhin. } saluhin: { :e churn patakbuhin. Labas isulat: ['outer: '] + e, bagong-linya. }, patakbuhin.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Listahan bago ; 42.
+{ gawaing-ito mali-sa-labas: obj. } saluhin: { :e { 1 / 0. } saluhin: { :e2 churn patakbuhin. }, patakbuhin. churn patakbuhin. }, patakbuhin.
+churn patakbuhin.
+Labas isulat: obj, bagong-linya.
+# throw a prototype (sticky before) and use it afterwards
+{ gawaing-ito mali-sa-labas: Sandali. } saluhin: { :e { gawaing-ito mali-sa-labas: ['x']. } saluhin: { :e2 churn patakbuhin. }, patakbuhin. churn patakbuhin. }, patakbuhin.
+churn patakbuhin.
+Labas isulat: (Sandali bago taon: 2020) taon, bagong-linya.
+# the same object thrown again inside a method, caught outside
+>> o := Bagay bago.
+o kapag: ['boom'] gawin: { { gawaing-ito mali-sa-labas: obj. } saluhin: { :e churn patakbuhin. gawaing-ito mali-sa-labas: obj. }, patakbuhin. }.
+{ o boom. } saluhin: { :e churn patakbuhin. Labas isulat: ['caught again'], bagong-linya. }, patakbuhin.
+churn patakbuhin.
+Labas isulat: obj, bagong-linya.
+{ :i { gawaing-ito mali-sa-labas: (Listahan bago ; i). } saluhin: { :e churn patakbuhin. }, patakbuhin. } × 200.
+Labas isulat: ['done'], bagong-linya.

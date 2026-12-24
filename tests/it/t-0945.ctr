@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programma gcmode: 4.
+>> churn := { { :i >> j := Serie nuovo ; i ; ['x']. } × 200. }.
+>> l := Serie nuovo.
+{ :i l aggiungere: i. } × 300.
+>> n := 0.
+>> primo := 0.
+>> scorso := 0.
+>> b := { :x 3 ÷ 0. } catturare: { :e
+	n inserisci: 1.
+	(n = 1) vero: { primo := Programma memoria a: 3. }.
+	scorso := Programma memoria a: 3.
+}.
+l ogni: b.
+Uscita scrivi: n, stop.
+Uscita scrivi: ((scorso - primo) < 100), stop.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } catturare: { :e churn correre. questo-compito errore: e. }, correre. } catturare: { :e churn correre. Uscita scrivi: ['outer: '] + e, stop. }, correre.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Serie nuovo ; 42.
+{ questo-compito errore: obj. } catturare: { :e { 1 / 0. } catturare: { :e2 churn correre. }, correre. churn correre. }, correre.
+churn correre.
+Uscita scrivi: obj, stop.
+# throw a prototype (sticky before) and use it afterwards
+{ questo-compito errore: Momento. } catturare: { :e { questo-compito errore: ['x']. } catturare: { :e2 churn correre. }, correre. churn correre. }, correre.
+churn correre.
+Uscita scrivi: (Momento nuovo anno: 2020) anno, stop.
+# the same object thrown again inside a method, caught outside
+>> o := Oggetto nuovo.
+o on: ['boom'] fare: { { questo-compito errore: obj. } catturare: { :e churn correre. questo-compito errore: obj. }, correre. }.
+{ o boom. } catturare: { :e churn correre. Uscita scrivi: ['caught again'], stop. }, correre.
+churn correre.
+Uscita scrivi: obj, stop.
+{ :i { questo-compito errore: (Serie nuovo ; i). } catturare: { :e churn correre. }, correre. } × 200.
+Uscita scrivi: ['done'], stop.

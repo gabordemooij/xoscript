@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Барнома идораи-хотира: 4.
+>> churn := { { :i >> j := Феҳрист нав ; i ; ['x']. } × 200. }.
+>> l := Феҳрист нав.
+{ :i l ба-охир-илова: i. } × 300.
+>> n := 0.
+>> якум := 0.
+>> охирин := 0.
+>> b := { :x 3 ÷ 0. } дошта-гир: { :e
+	n ҷамъ: 1.
+	(n = 1) агар-рост: { якум := Барнома хотира дар: 3. }.
+	охирин := Барнома хотира дар: 3.
+}.
+l ҳар-як: b.
+Баромад навис: n, сатри-нав.
+Баромад навис: ((охирин - якум) < 100), сатри-нав.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } дошта-гир: { :e churn оғоз. ин-вазифа хато: e. }, оғоз. } дошта-гир: { :e churn оғоз. Баромад навис: ['outer: '] + e, сатри-нав. }, оғоз.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Феҳрист нав ; 42.
+{ ин-вазифа хато: obj. } дошта-гир: { :e { 1 / 0. } дошта-гир: { :e2 churn оғоз. }, оғоз. churn оғоз. }, оғоз.
+churn оғоз.
+Баромад навис: obj, сатри-нав.
+# throw a prototype (sticky before) and use it afterwards
+{ ин-вазифа хато: Лаҳза. } дошта-гир: { :e { ин-вазифа хато: ['x']. } дошта-гир: { :e2 churn оғоз. }, оғоз. churn оғоз. }, оғоз.
+churn оғоз.
+Баромад навис: (Лаҳза нав сол: 2020) сол, сатри-нав.
+# the same object thrown again inside a method, caught outside
+>> o := Объект нав.
+o ҳангоми: ['boom'] иҷро: { { ин-вазифа хато: obj. } дошта-гир: { :e churn оғоз. ин-вазифа хато: obj. }, оғоз. }.
+{ o boom. } дошта-гир: { :e churn оғоз. Баромад навис: ['caught again'], сатри-нав. }, оғоз.
+churn оғоз.
+Баромад навис: obj, сатри-нав.
+{ :i { ин-вазифа хато: (Феҳрист нав ; i). } дошта-гир: { :e churn оғоз. }, оғоз. } × 200.
+Баромад навис: ['done'], сатри-нав.

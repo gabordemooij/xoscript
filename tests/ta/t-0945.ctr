@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+நிரல் நினைவக-மேலாண்மை: 4.
+>> churn := { { :i >> j := வரிசை புதிய ; i ; ['x']. } × 200. }.
+>> l := வரிசை புதிய.
+{ :i l இறுதியில்-சேர்: i. } × 300.
+>> n := 0.
+>> முதல் := 0.
+>> கடைசி := 0.
+>> b := { :x 3 ÷ 0. } பிடி: { :e
+	n கூட்டு: 1.
+	(n = 1) உண்மையெனில்: { முதல் := நிரல் நினைவகம் இடத்தில்: 3. }.
+	கடைசி := நிரல் நினைவகம் இடத்தில்: 3.
+}.
+l ஒவ்வொன்றும்: b.
+வெளியீடு எழுது: n, புதிய-வரி.
+வெளியீடு எழுது: ((கடைசி - முதல்) < 100), புதிய-வரி.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } பிடி: { :e churn இயக்கு. இந்தப்-பணி பிழை: e. }, இயக்கு. } பிடி: { :e churn இயக்கு. வெளியீடு எழுது: ['outer: '] + e, புதிய-வரி. }, இயக்கு.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := வரிசை புதிய ; 42.
+{ இந்தப்-பணி பிழை: obj. } பிடி: { :e { 1 / 0. } பிடி: { :e2 churn இயக்கு. }, இயக்கு. churn இயக்கு. }, இயக்கு.
+churn இயக்கு.
+வெளியீடு எழுது: obj, புதிய-வரி.
+# throw a prototype (sticky before) and use it afterwards
+{ இந்தப்-பணி பிழை: கணம். } பிடி: { :e { இந்தப்-பணி பிழை: ['x']. } பிடி: { :e2 churn இயக்கு. }, இயக்கு. churn இயக்கு. }, இயக்கு.
+churn இயக்கு.
+வெளியீடு எழுது: (கணம் புதிய ஆண்டு: 2020) ஆண்டு, புதிய-வரி.
+# the same object thrown again inside a method, caught outside
+>> o := பொருள் புதிய.
+o பெறும்போது: ['boom'] செய்: { { இந்தப்-பணி பிழை: obj. } பிடி: { :e churn இயக்கு. இந்தப்-பணி பிழை: obj. }, இயக்கு. }.
+{ o boom. } பிடி: { :e churn இயக்கு. வெளியீடு எழுது: ['caught again'], புதிய-வரி. }, இயக்கு.
+churn இயக்கு.
+வெளியீடு எழுது: obj, புதிய-வரி.
+{ :i { இந்தப்-பணி பிழை: (வரிசை புதிய ; i). } பிடி: { :e churn இயக்கு. }, இயக்கு. } × 200.
+வெளியீடு எழுது: ['done'], புதிய-வரி.

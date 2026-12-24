@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Dastur xotira-boshqaruvi: 4.
+>> churn := { { :i >> j := Roʻyxat yangi ; i ; ['x']. } × 200. }.
+>> l := Roʻyxat yangi.
+{ :i l oxiriga-qoʻshish: i. } × 300.
+>> n := 0.
+>> birinchi := 0.
+>> oxirgi := 0.
+>> b := { :x 3 ÷ 0. } ushlash: { :e
+	n qoʻshish: 1.
+	(n = 1) rost-boʻlsa: { birinchi := Dastur xotira oʻrnida: 3. }.
+	oxirgi := Dastur xotira oʻrnida: 3.
+}.
+l har-bir: b.
+Chiqish yozish: n, yangi-qator.
+Chiqish yozish: ((oxirgi - birinchi) < 100), yangi-qator.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } ushlash: { :e churn ishga-tushirish. shu-vazifa xato: e. }, ishga-tushirish. } ushlash: { :e churn ishga-tushirish. Chiqish yozish: ['outer: '] + e, yangi-qator. }, ishga-tushirish.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Roʻyxat yangi ; 42.
+{ shu-vazifa xato: obj. } ushlash: { :e { 1 / 0. } ushlash: { :e2 churn ishga-tushirish. }, ishga-tushirish. churn ishga-tushirish. }, ishga-tushirish.
+churn ishga-tushirish.
+Chiqish yozish: obj, yangi-qator.
+# throw a prototype (sticky before) and use it afterwards
+{ shu-vazifa xato: Lahza. } ushlash: { :e { shu-vazifa xato: ['x']. } ushlash: { :e2 churn ishga-tushirish. }, ishga-tushirish. churn ishga-tushirish. }, ishga-tushirish.
+churn ishga-tushirish.
+Chiqish yozish: (Lahza yangi yil: 2020) yil, yangi-qator.
+# the same object thrown again inside a method, caught outside
+>> o := Obyekt yangi.
+o kelganda: ['boom'] bajar: { { shu-vazifa xato: obj. } ushlash: { :e churn ishga-tushirish. shu-vazifa xato: obj. }, ishga-tushirish. }.
+{ o boom. } ushlash: { :e churn ishga-tushirish. Chiqish yozish: ['caught again'], yangi-qator. }, ishga-tushirish.
+churn ishga-tushirish.
+Chiqish yozish: obj, yangi-qator.
+{ :i { shu-vazifa xato: (Roʻyxat yangi ; i). } ushlash: { :e churn ishga-tushirish. }, ishga-tushirish. } × 200.
+Chiqish yozish: ['done'], yangi-qator.

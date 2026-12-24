@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Papatono whakahaere-pūmahara: 4.
+>> churn := { { :i >> j := Rārangi hou ; i ; ['x']. } × 200. }.
+>> l := Rārangi hou.
+{ :i l tāpiri-muri: i. } × 300.
+>> n := 0.
+>> tuatahi := 0.
+>> whakamutunga := 0.
+>> b := { :x 3 ÷ 0. } hopu: { :e
+	n tāpiri: 1.
+	(n = 1) pono: { tuatahi := Papatono pūmahara kei: 3. }.
+	whakamutunga := Papatono pūmahara kei: 3.
+}.
+l ia: b.
+Huaputa tuhi: n, rārangi-hou.
+Huaputa tuhi: ((whakamutunga - tuatahi) < 100), rārangi-hou.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } hopu: { :e churn tīmata. tēnei-mahi hapa: e. }, tīmata. } hopu: { :e churn tīmata. Huaputa tuhi: ['outer: '] + e, rārangi-hou. }, tīmata.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Rārangi hou ; 42.
+{ tēnei-mahi hapa: obj. } hopu: { :e { 1 / 0. } hopu: { :e2 churn tīmata. }, tīmata. churn tīmata. }, tīmata.
+churn tīmata.
+Huaputa tuhi: obj, rārangi-hou.
+# throw a prototype (sticky before) and use it afterwards
+{ tēnei-mahi hapa: Wā. } hopu: { :e { tēnei-mahi hapa: ['x']. } hopu: { :e2 churn tīmata. }, tīmata. churn tīmata. }, tīmata.
+churn tīmata.
+Huaputa tuhi: (Wā hou tau-maramataka: 2020) tau-maramataka, rārangi-hou.
+# the same object thrown again inside a method, caught outside
+>> o := Ahanoa hou.
+o ina-tae: ['boom'] mahia: { { tēnei-mahi hapa: obj. } hopu: { :e churn tīmata. tēnei-mahi hapa: obj. }, tīmata. }.
+{ o boom. } hopu: { :e churn tīmata. Huaputa tuhi: ['caught again'], rārangi-hou. }, tīmata.
+churn tīmata.
+Huaputa tuhi: obj, rārangi-hou.
+{ :i { tēnei-mahi hapa: (Rārangi hou ; i). } hopu: { :e churn tīmata. }, tīmata. } × 200.
+Huaputa tuhi: ['done'], rārangi-hou.

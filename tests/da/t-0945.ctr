@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program hukommelsesstyring: 4.
+>> churn := { { :i >> j := Liste ny ; i ; ['x']. } × 200. }.
+>> l := Liste ny.
+{ :i l tilføj: i. } × 300.
+>> n := 0.
+>> første := 0.
+>> sidste := 0.
+>> b := { :x 3 ÷ 0. } fang: { :e
+	n læg-til: 1.
+	(n = 1) sand: { første := Program hukommelse ved: 3. }.
+	sidste := Program hukommelse ved: 3.
+}.
+l hver: b.
+Uddata skriv: n, stop.
+Uddata skriv: ((sidste - første) < 100), stop.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } fang: { :e churn start. denne-opgave fejl: e. }, start. } fang: { :e churn start. Uddata skriv: ['outer: '] + e, stop. }, start.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Liste ny ; 42.
+{ denne-opgave fejl: obj. } fang: { :e { 1 / 0. } fang: { :e2 churn start. }, start. churn start. }, start.
+churn start.
+Uddata skriv: obj, stop.
+# throw a prototype (sticky before) and use it afterwards
+{ denne-opgave fejl: Øjeblik. } fang: { :e { denne-opgave fejl: ['x']. } fang: { :e2 churn start. }, start. churn start. }, start.
+churn start.
+Uddata skriv: (Øjeblik ny år: 2020) år, stop.
+# the same object thrown again inside a method, caught outside
+>> o := Objekt ny.
+o ved: ['boom'] gør: { { denne-opgave fejl: obj. } fang: { :e churn start. denne-opgave fejl: obj. }, start. }.
+{ o boom. } fang: { :e churn start. Uddata skriv: ['caught again'], stop. }, start.
+churn start.
+Uddata skriv: obj, stop.
+{ :i { denne-opgave fejl: (Liste ny ; i). } fang: { :e churn start. }, start. } × 200.
+Uddata skriv: ['done'], stop.

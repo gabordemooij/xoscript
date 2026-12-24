@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programm ġestjoni-memorja: 4.
+>> churn := { { :i >> j := Lista ġdid ; i ; ['x']. } × 200. }.
+>> l := Lista ġdid.
+{ :i l żid-fit-tmiem: i. } × 300.
+>> n := 0.
+>> ewwel := 0.
+>> aħħar := 0.
+>> b := { :x 3 ÷ 0. } aqbad: { :e
+	n żid: 1.
+	(n = 1) veru: { ewwel := Programm memorja fi: 3. }.
+	aħħar := Programm memorja fi: 3.
+}.
+l kull: b.
+Ħruġ ikteb: n, linja-ġdida.
+Ħruġ ikteb: ((aħħar - ewwel) < 100), linja-ġdida.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } aqbad: { :e churn ibda. dan-il-kompitu żball: e. }, ibda. } aqbad: { :e churn ibda. Ħruġ ikteb: ['outer: '] + e, linja-ġdida. }, ibda.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Lista ġdid ; 42.
+{ dan-il-kompitu żball: obj. } aqbad: { :e { 1 / 0. } aqbad: { :e2 churn ibda. }, ibda. churn ibda. }, ibda.
+churn ibda.
+Ħruġ ikteb: obj, linja-ġdida.
+# throw a prototype (sticky before) and use it afterwards
+{ dan-il-kompitu żball: Mument. } aqbad: { :e { dan-il-kompitu żball: ['x']. } aqbad: { :e2 churn ibda. }, ibda. churn ibda. }, ibda.
+churn ibda.
+Ħruġ ikteb: (Mument ġdid sena: 2020) sena, linja-ġdida.
+# the same object thrown again inside a method, caught outside
+>> o := Oġġett ġdid.
+o meta: ['boom'] agħmel: { { dan-il-kompitu żball: obj. } aqbad: { :e churn ibda. dan-il-kompitu żball: obj. }, ibda. }.
+{ o boom. } aqbad: { :e churn ibda. Ħruġ ikteb: ['caught again'], linja-ġdida. }, ibda.
+churn ibda.
+Ħruġ ikteb: obj, linja-ġdida.
+{ :i { dan-il-kompitu żball: (Lista ġdid ; i). } aqbad: { :e churn ibda. }, ibda. } × 200.
+Ħruġ ikteb: ['done'], linja-ġdida.

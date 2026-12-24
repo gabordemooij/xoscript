@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programa arranjo: 4.
+>> churn := { { :i >> j := Listar novo ; i ; ['x']. } × 200. }.
+>> l := Listar novo.
+{ :i l acrescentar: i. } × 300.
+>> n := 0.
+>> primeiro := 0.
+>> último := 0.
+>> b := { :x 3 ÷ 0. } pegar: { :e
+	n adicionar: 1.
+	(n = 1) sim: { primeiro := Programa memoria em: 3. }.
+	último := Programa memoria em: 3.
+}.
+l cada-um: b.
+Saída escrever: n, stop.
+Saída escrever: ((último - primeiro) < 100), stop.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } pegar: { :e churn iniciar. este-bloco-de-código erro: e. }, iniciar. } pegar: { :e churn iniciar. Saída escrever: ['outer: '] + e, stop. }, iniciar.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Listar novo ; 42.
+{ este-bloco-de-código erro: obj. } pegar: { :e { 1 / 0. } pegar: { :e2 churn iniciar. }, iniciar. churn iniciar. }, iniciar.
+churn iniciar.
+Saída escrever: obj, stop.
+# throw a prototype (sticky before) and use it afterwards
+{ este-bloco-de-código erro: Momento. } pegar: { :e { este-bloco-de-código erro: ['x']. } pegar: { :e2 churn iniciar. }, iniciar. churn iniciar. }, iniciar.
+churn iniciar.
+Saída escrever: (Momento novo ano: 2020) ano, stop.
+# the same object thrown again inside a method, caught outside
+>> o := Objeto novo.
+o em: ['boom'] fazer: { { este-bloco-de-código erro: obj. } pegar: { :e churn iniciar. este-bloco-de-código erro: obj. }, iniciar. }.
+{ o boom. } pegar: { :e churn iniciar. Saída escrever: ['caught again'], stop. }, iniciar.
+churn iniciar.
+Saída escrever: obj, stop.
+{ :i { este-bloco-de-código erro: (Listar novo ; i). } pegar: { :e churn iniciar. }, iniciar. } × 200.
+Saída escrever: ['done'], stop.

@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+برنامه مدیریت-حافظه: 4.
+>> churn := ⎬ ⎬ :i >> j := لیست جدید ; i ; ⌝'x'⌜. ⎨ × 200. ⎨.
+>> l := لیست جدید.
+⎬ :i l بیفزا-به-پایان: i. ⎨ × 300.
+>> n := 0.
+>> نخست := 0.
+>> آخری := 0.
+>> b := ⎬ :x 3 ÷ 0. ⎨ بگیر: ⎬ :e
+	n بیفزا: 1.
+	﴿n = 1﴾ اگر-درست: ⎬ نخست := برنامه حافظه در: 3. ⎨.
+	آخری := برنامه حافظه در: 3.
+⎨.
+l هرکدام: b.
+خروجی بنویس: n, سطر-نو.
+خروجی بنویس: ﴿﴿آخری - نخست﴾ < 100﴾, سطر-نو.
+# rethrow the caught message, caught one level up
+⎬ ⎬ 1 / 0. ⎨ بگیر: ⎬ :e churn اجرا. این-کار خطا: e. ⎨, اجرا. ⎨ بگیر: ⎬ :e churn اجرا. خروجی بنویس: ⌝'outer: '⌜ + e, سطر-نو. ⎨, اجرا.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := لیست جدید ; 42.
+⎬ این-کار خطا: obj. ⎨ بگیر: ⎬ :e ⎬ 1 / 0. ⎨ بگیر: ⎬ :e2 churn اجرا. ⎨, اجرا. churn اجرا. ⎨, اجرا.
+churn اجرا.
+خروجی بنویس: obj, سطر-نو.
+# throw a prototype (sticky before) and use it afterwards
+⎬ این-کار خطا: لحظه. ⎨ بگیر: ⎬ :e ⎬ این-کار خطا: ⌝'x'⌜. ⎨ بگیر: ⎬ :e2 churn اجرا. ⎨, اجرا. churn اجرا. ⎨, اجرا.
+churn اجرا.
+خروجی بنویس: ﴿لحظه جدید سال: 2020﴾ سال, سطر-نو.
+# the same object thrown again inside a method, caught outside
+>> o := شیء جدید.
+o هنگام: ⌝'boom'⌜ انجام: ⎬ ⎬ این-کار خطا: obj. ⎨ بگیر: ⎬ :e churn اجرا. این-کار خطا: obj. ⎨, اجرا. ⎨.
+⎬ o boom. ⎨ بگیر: ⎬ :e churn اجرا. خروجی بنویس: ⌝'caught again'⌜, سطر-نو. ⎨, اجرا.
+churn اجرا.
+خروجی بنویس: obj, سطر-نو.
+⎬ :i ⎬ این-کار خطا: ﴿لیست جدید ; i﴾. ⎨ بگیر: ⎬ :e churn اجرا. ⎨, اجرا. ⎨ × 200.
+خروجی بنویس: ⌝'done'⌜, سطر-نو.

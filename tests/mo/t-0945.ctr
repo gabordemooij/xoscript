@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program gestiune-memorie: 4.
+>> churn := { { :i >> j := Listă nou ; i ; ['x']. } × 200. }.
+>> l := Listă nou.
+{ :i l adaugă-la-sfârșit: i. } × 300.
+>> n := 0.
+>> primul := 0.
+>> ultimul := 0.
+>> b := { :x 3 ÷ 0. } prinde: { :e
+	n adaugă: 1.
+	(n = 1) adevărat: { primul := Program memorie la: 3. }.
+	ultimul := Program memorie la: 3.
+}.
+l fiecare: b.
+Ieșire scrie: n, rând-nou.
+Ieșire scrie: ((ultimul - primul) < 100), rând-nou.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } prinde: { :e churn pornește. această-sarcină eroare: e. }, pornește. } prinde: { :e churn pornește. Ieșire scrie: ['outer: '] + e, rând-nou. }, pornește.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Listă nou ; 42.
+{ această-sarcină eroare: obj. } prinde: { :e { 1 / 0. } prinde: { :e2 churn pornește. }, pornește. churn pornește. }, pornește.
+churn pornește.
+Ieșire scrie: obj, rând-nou.
+# throw a prototype (sticky before) and use it afterwards
+{ această-sarcină eroare: Moment. } prinde: { :e { această-sarcină eroare: ['x']. } prinde: { :e2 churn pornește. }, pornește. churn pornește. }, pornește.
+churn pornește.
+Ieșire scrie: (Moment nou an: 2020) an, rând-nou.
+# the same object thrown again inside a method, caught outside
+>> o := Obiect nou.
+o la: ['boom'] execută: { { această-sarcină eroare: obj. } prinde: { :e churn pornește. această-sarcină eroare: obj. }, pornește. }.
+{ o boom. } prinde: { :e churn pornește. Ieșire scrie: ['caught again'], rând-nou. }, pornește.
+churn pornește.
+Ieșire scrie: obj, rând-nou.
+{ :i { această-sarcină eroare: (Listă nou ; i). } prinde: { :e churn pornește. }, pornește. } × 200.
+Ieșire scrie: ['done'], rând-nou.

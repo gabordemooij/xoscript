@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+প্রোগ্রাম মেমরি-ব্যবস্থাপনা: 4.
+>> churn := { { :i >> j := লিস্ট নতুন ; i ; ['x']. } × 200. }.
+>> l := লিস্ট নতুন.
+{ :i l শেষে-যোগ: i. } × 300.
+>> n := 0.
+>> প্রথম := 0.
+>> শেষ-উপাদান := 0.
+>> b := { :x 3 ÷ 0. } ধরো: { :e
+	n যোগ: 1.
+	(n = 1) সত্য-হলে: { প্রথম := প্রোগ্রাম মেমরি এ: 3. }.
+	শেষ-উপাদান := প্রোগ্রাম মেমরি এ: 3.
+}.
+l প্রতিটি: b.
+আউটপুট লেখো: n, নতুন-লাইন.
+আউটপুট লেখো: ((শেষ-উপাদান - প্রথম) < 100), নতুন-লাইন.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } ধরো: { :e churn চালাও. এই-কাজ ত্রুটি: e. }, চালাও. } ধরো: { :e churn চালাও. আউটপুট লেখো: ['outer: '] + e, নতুন-লাইন. }, চালাও.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := লিস্ট নতুন ; 42.
+{ এই-কাজ ত্রুটি: obj. } ধরো: { :e { 1 / 0. } ধরো: { :e2 churn চালাও. }, চালাও. churn চালাও. }, চালাও.
+churn চালাও.
+আউটপুট লেখো: obj, নতুন-লাইন.
+# throw a prototype (sticky before) and use it afterwards
+{ এই-কাজ ত্রুটি: মুহূর্ত. } ধরো: { :e { এই-কাজ ত্রুটি: ['x']. } ধরো: { :e2 churn চালাও. }, চালাও. churn চালাও. }, চালাও.
+churn চালাও.
+আউটপুট লেখো: (মুহূর্ত নতুন বছর: 2020) বছর, নতুন-লাইন.
+# the same object thrown again inside a method, caught outside
+>> o := বস্তু নতুন.
+o যখন: ['boom'] করো: { { এই-কাজ ত্রুটি: obj. } ধরো: { :e churn চালাও. এই-কাজ ত্রুটি: obj. }, চালাও. }.
+{ o boom. } ধরো: { :e churn চালাও. আউটপুট লেখো: ['caught again'], নতুন-লাইন. }, চালাও.
+churn চালাও.
+আউটপুট লেখো: obj, নতুন-লাইন.
+{ :i { এই-কাজ ত্রুটি: (লিস্ট নতুন ; i). } ধরো: { :e churn চালাও. }, চালাও. } × 200.
+আউটপুট লেখো: ['done'], নতুন-লাইন.

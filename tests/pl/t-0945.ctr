@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program zarządzanie-pamięcią: 4.
+>> churn := { { :i >> j := Lista nowy ; i ; ['x']. } × 200. }.
+>> l := Lista nowy.
+{ :i l dołącz: i. } × 300.
+>> n := 0.
+>> pierwszy := 0.
+>> ostatni := 0.
+>> b := { :x 3 ÷ 0. } przechwyć: { :e
+	n dodaj: 1.
+	(n = 1) prawda: { pierwszy := Program pamięć w: 3. }.
+	ostatni := Program pamięć w: 3.
+}.
+l każdy: b.
+Wyjście pisz: n, nowa-linia.
+Wyjście pisz: ((ostatni - pierwszy) < 100), nowa-linia.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } przechwyć: { :e churn uruchom. to-zadanie błąd: e. }, uruchom. } przechwyć: { :e churn uruchom. Wyjście pisz: ['outer: '] + e, nowa-linia. }, uruchom.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Lista nowy ; 42.
+{ to-zadanie błąd: obj. } przechwyć: { :e { 1 / 0. } przechwyć: { :e2 churn uruchom. }, uruchom. churn uruchom. }, uruchom.
+churn uruchom.
+Wyjście pisz: obj, nowa-linia.
+# throw a prototype (sticky before) and use it afterwards
+{ to-zadanie błąd: Moment. } przechwyć: { :e { to-zadanie błąd: ['x']. } przechwyć: { :e2 churn uruchom. }, uruchom. churn uruchom. }, uruchom.
+churn uruchom.
+Wyjście pisz: (Moment nowy rok: 2020) rok, nowa-linia.
+# the same object thrown again inside a method, caught outside
+>> o := Obiekt nowy.
+o na: ['boom'] wykonaj: { { to-zadanie błąd: obj. } przechwyć: { :e churn uruchom. to-zadanie błąd: obj. }, uruchom. }.
+{ o boom. } przechwyć: { :e churn uruchom. Wyjście pisz: ['caught again'], nowa-linia. }, uruchom.
+churn uruchom.
+Wyjście pisz: obj, nowa-linia.
+{ :i { to-zadanie błąd: (Lista nowy ; i). } przechwyć: { :e churn uruchom. }, uruchom. } × 200.
+Wyjście pisz: ['done'], nowa-linia.

@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+प्रोग्राम मेमोरी-प्रबंधन: 4.
+>> churn := { { :i >> j := सूची नया ; i ; ['x']. } × 200. }.
+>> l := सूची नया.
+{ :i l अंत-में-जोड़ो: i. } × 300.
+>> n := 0.
+>> पहला := 0.
+>> अंतिम := 0.
+>> b := { :x 3 ÷ 0. } पकड़ो: { :e
+	n जमा: 1.
+	(n = 1) सत्य-हो-तो: { पहला := प्रोग्राम मेमोरी पर: 3. }.
+	अंतिम := प्रोग्राम मेमोरी पर: 3.
+}.
+l प्रत्येक: b.
+निर्गम लिखो: n, नई-पंक्ति.
+निर्गम लिखो: ((अंतिम - पहला) < 100), नई-पंक्ति.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } पकड़ो: { :e churn चलाओ. यह-कार्य त्रुटि: e. }, चलाओ. } पकड़ो: { :e churn चलाओ. निर्गम लिखो: ['outer: '] + e, नई-पंक्ति. }, चलाओ.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := सूची नया ; 42.
+{ यह-कार्य त्रुटि: obj. } पकड़ो: { :e { 1 / 0. } पकड़ो: { :e2 churn चलाओ. }, चलाओ. churn चलाओ. }, चलाओ.
+churn चलाओ.
+निर्गम लिखो: obj, नई-पंक्ति.
+# throw a prototype (sticky before) and use it afterwards
+{ यह-कार्य त्रुटि: क्षण. } पकड़ो: { :e { यह-कार्य त्रुटि: ['x']. } पकड़ो: { :e2 churn चलाओ. }, चलाओ. churn चलाओ. }, चलाओ.
+churn चलाओ.
+निर्गम लिखो: (क्षण नया वर्ष: 2020) वर्ष, नई-पंक्ति.
+# the same object thrown again inside a method, caught outside
+>> o := वस्तु नया.
+o जब: ['boom'] करो: { { यह-कार्य त्रुटि: obj. } पकड़ो: { :e churn चलाओ. यह-कार्य त्रुटि: obj. }, चलाओ. }.
+{ o boom. } पकड़ो: { :e churn चलाओ. निर्गम लिखो: ['caught again'], नई-पंक्ति. }, चलाओ.
+churn चलाओ.
+निर्गम लिखो: obj, नई-पंक्ति.
+{ :i { यह-कार्य त्रुटि: (सूची नया ; i). } पकड़ो: { :e churn चलाओ. }, चलाओ. } × 200.
+निर्गम लिखो: ['done'], नई-पंक्ति.

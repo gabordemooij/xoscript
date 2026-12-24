@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programa memoria-kudeaketa: 4.
+>> churn := { { :i >> j := Zerrenda berria ; i ; ['x']. } × 200. }.
+>> l := Zerrenda berria.
+{ :i l erantsi: i. } × 300.
+>> n := 0.
+>> lehena := 0.
+>> azkena := 0.
+>> b := { :x 3 ÷ 0. } harrapatu: { :e
+	n gehitu: 1.
+	(n = 1) egia: { lehena := Programa memoria non: 3. }.
+	azkena := Programa memoria non: 3.
+}.
+l bakoitza: b.
+Irteera idatzi: n, lerro-jauzia.
+Irteera idatzi: ((azkena - lehena) < 100), lerro-jauzia.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } harrapatu: { :e churn hasi. ataza-hau errorea: e. }, hasi. } harrapatu: { :e churn hasi. Irteera idatzi: ['outer: '] + e, lerro-jauzia. }, hasi.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Zerrenda berria ; 42.
+{ ataza-hau errorea: obj. } harrapatu: { :e { 1 / 0. } harrapatu: { :e2 churn hasi. }, hasi. churn hasi. }, hasi.
+churn hasi.
+Irteera idatzi: obj, lerro-jauzia.
+# throw a prototype (sticky before) and use it afterwards
+{ ataza-hau errorea: Unea. } harrapatu: { :e { ataza-hau errorea: ['x']. } harrapatu: { :e2 churn hasi. }, hasi. churn hasi. }, hasi.
+churn hasi.
+Irteera idatzi: (Unea berria urtea: 2020) urtea, lerro-jauzia.
+# the same object thrown again inside a method, caught outside
+>> o := Objektua berria.
+o noiz: ['boom'] egin: { { ataza-hau errorea: obj. } harrapatu: { :e churn hasi. ataza-hau errorea: obj. }, hasi. }.
+{ o boom. } harrapatu: { :e churn hasi. Irteera idatzi: ['caught again'], lerro-jauzia. }, hasi.
+churn hasi.
+Irteera idatzi: obj, lerro-jauzia.
+{ :i { ataza-hau errorea: (Zerrenda berria ; i). } harrapatu: { :e churn hasi. }, hasi. } × 200.
+Irteera idatzi: ['done'], lerro-jauzia.

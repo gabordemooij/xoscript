@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Ծրագիր հիշողության-կառավարում: 4.
+>> churn := { { :i >> j := Ցուցակ նոր ; i ; ['x']. } × 200. }.
+>> l := Ցուցակ նոր.
+{ :i l ավելացնել-վերջում: i. } × 300.
+>> n := 0.
+>> առաջին := 0.
+>> վերջին := 0.
+>> b := { :x 3 ÷ 0. } որսալ: { :e
+	n գումարել: 1.
+	(n = 1) եթե-ճիշտ: { առաջին := Ծրագիր հիշողություն դիրքում: 3. }.
+	վերջին := Ծրագիր հիշողություն դիրքում: 3.
+}.
+l յուրաքանչյուր: b.
+Ելք գրել: n, նոր-տող.
+Ելք գրել: ((վերջին - առաջին) < 100), նոր-տող.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } որսալ: { :e churn գործարկել. այս-առաջադրանքը սխալի-ելք: e. }, գործարկել. } որսալ: { :e churn գործարկել. Ելք գրել: ['outer: '] + e, նոր-տող. }, գործարկել.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Ցուցակ նոր ; 42.
+{ այս-առաջադրանքը սխալի-ելք: obj. } որսալ: { :e { 1 / 0. } որսալ: { :e2 churn գործարկել. }, գործարկել. churn գործարկել. }, գործարկել.
+churn գործարկել.
+Ելք գրել: obj, նոր-տող.
+# throw a prototype (sticky before) and use it afterwards
+{ այս-առաջադրանքը սխալի-ելք: Պահ. } որսալ: { :e { այս-առաջադրանքը սխալի-ելք: ['x']. } որսալ: { :e2 churn գործարկել. }, գործարկել. churn գործարկել. }, գործարկել.
+churn գործարկել.
+Ելք գրել: (Պահ նոր տարի: 2020) տարի, նոր-տող.
+# the same object thrown again inside a method, caught outside
+>> o := Օբյեկտ նոր.
+o ստանալիս: ['boom'] կատարել: { { այս-առաջադրանքը սխալի-ելք: obj. } որսալ: { :e churn գործարկել. այս-առաջադրանքը սխալի-ելք: obj. }, գործարկել. }.
+{ o boom. } որսալ: { :e churn գործարկել. Ելք գրել: ['caught again'], նոր-տող. }, գործարկել.
+churn գործարկել.
+Ելք գրել: obj, նոր-տող.
+{ :i { այս-առաջադրանքը սխալի-ելք: (Ցուցակ նոր ; i). } որսալ: { :e churn գործարկել. }, գործարկել. } × 200.
+Ելք գրել: ['done'], նոր-տող.

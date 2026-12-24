@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+პროგრამა მეხსიერების-მართვა: 4.
+>> churn := { { :i >> j := სია ახალი ; i ; ['x']. } × 200. }.
+>> l := სია ახალი.
+{ :i l ბოლოში-დამატება: i. } × 300.
+>> n := 0.
+>> პირველი := 0.
+>> ბოლო := 0.
+>> b := { :x 3 ÷ 0. } დაჭერა: { :e
+	n დამატება: 1.
+	(n = 1) ჭეშმარიტი: { პირველი := პროგრამა მეხსიერება ადგილზე: 3. }.
+	ბოლო := პროგრამა მეხსიერება ადგილზე: 3.
+}.
+l თითოეული: b.
+გამოტანა დაწერე: n, ახალი-ხაზი.
+გამოტანა დაწერე: ((ბოლო - პირველი) < 100), ახალი-ხაზი.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } დაჭერა: { :e churn გაშვება. ეს-ამოცანა შეცდომა: e. }, გაშვება. } დაჭერა: { :e churn გაშვება. გამოტანა დაწერე: ['outer: '] + e, ახალი-ხაზი. }, გაშვება.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := სია ახალი ; 42.
+{ ეს-ამოცანა შეცდომა: obj. } დაჭერა: { :e { 1 / 0. } დაჭერა: { :e2 churn გაშვება. }, გაშვება. churn გაშვება. }, გაშვება.
+churn გაშვება.
+გამოტანა დაწერე: obj, ახალი-ხაზი.
+# throw a prototype (sticky before) and use it afterwards
+{ ეს-ამოცანა შეცდომა: მომენტი. } დაჭერა: { :e { ეს-ამოცანა შეცდომა: ['x']. } დაჭერა: { :e2 churn გაშვება. }, გაშვება. churn გაშვება. }, გაშვება.
+churn გაშვება.
+გამოტანა დაწერე: (მომენტი ახალი წელი: 2020) წელი, ახალი-ხაზი.
+# the same object thrown again inside a method, caught outside
+>> o := ობიექტი ახალი.
+o როცა: ['boom'] გააკეთე: { { ეს-ამოცანა შეცდომა: obj. } დაჭერა: { :e churn გაშვება. ეს-ამოცანა შეცდომა: obj. }, გაშვება. }.
+{ o boom. } დაჭერა: { :e churn გაშვება. გამოტანა დაწერე: ['caught again'], ახალი-ხაზი. }, გაშვება.
+churn გაშვება.
+გამოტანა დაწერე: obj, ახალი-ხაზი.
+{ :i { ეს-ამოცანა შეცდომა: (სია ახალი ; i). } დაჭერა: { :e churn გაშვება. }, გაშვება. } × 200.
+გამოტანა დაწერე: ['done'], ახალი-ხაზი.

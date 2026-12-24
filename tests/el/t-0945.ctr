@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Πρόγραμμα διαχείριση-μνήμης: 4.
+>> churn := { { :i >> j := Λίστα νέο ; i ; ['x']. } × 200. }.
+>> l := Λίστα νέο.
+{ :i l προσθήκη-στο-τέλος: i. } × 300.
+>> n := 0.
+>> πρώτο := 0.
+>> τελευταίο := 0.
+>> b := { :x 3 ÷ 0. } σύλληψη: { :e
+	n πρόσθεση: 1.
+	(n = 1) αληθές: { πρώτο := Πρόγραμμα μνήμη στο: 3. }.
+	τελευταίο := Πρόγραμμα μνήμη στο: 3.
+}.
+l κάθε: b.
+Έξοδος γράψε: n, νέα-γραμμή.
+Έξοδος γράψε: ((τελευταίο - πρώτο) < 100), νέα-γραμμή.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } σύλληψη: { :e churn εκκίνηση. αυτή-η-εργασία λάθος: e. }, εκκίνηση. } σύλληψη: { :e churn εκκίνηση. Έξοδος γράψε: ['outer: '] + e, νέα-γραμμή. }, εκκίνηση.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Λίστα νέο ; 42.
+{ αυτή-η-εργασία λάθος: obj. } σύλληψη: { :e { 1 / 0. } σύλληψη: { :e2 churn εκκίνηση. }, εκκίνηση. churn εκκίνηση. }, εκκίνηση.
+churn εκκίνηση.
+Έξοδος γράψε: obj, νέα-γραμμή.
+# throw a prototype (sticky before) and use it afterwards
+{ αυτή-η-εργασία λάθος: Στιγμή. } σύλληψη: { :e { αυτή-η-εργασία λάθος: ['x']. } σύλληψη: { :e2 churn εκκίνηση. }, εκκίνηση. churn εκκίνηση. }, εκκίνηση.
+churn εκκίνηση.
+Έξοδος γράψε: (Στιγμή νέο έτος: 2020) έτος, νέα-γραμμή.
+# the same object thrown again inside a method, caught outside
+>> o := Αντικείμενο νέο.
+o όταν: ['boom'] κάνε: { { αυτή-η-εργασία λάθος: obj. } σύλληψη: { :e churn εκκίνηση. αυτή-η-εργασία λάθος: obj. }, εκκίνηση. }.
+{ o boom. } σύλληψη: { :e churn εκκίνηση. Έξοδος γράψε: ['caught again'], νέα-γραμμή. }, εκκίνηση.
+churn εκκίνηση.
+Έξοδος γράψε: obj, νέα-γραμμή.
+{ :i { αυτή-η-εργασία λάθος: (Λίστα νέο ; i). } σύλληψη: { :e churn εκκίνηση. }, εκκίνηση. } × 200.
+Έξοδος γράψε: ['done'], νέα-γραμμή.

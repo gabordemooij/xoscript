@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programa gestió-memòria: 4.
+>> churn := { { :i >> j := Llista nou ; i ; ['x']. } × 200. }.
+>> l := Llista nou.
+{ :i l afegeix-al-final: i. } × 300.
+>> n := 0.
+>> primer := 0.
+>> últim := 0.
+>> b := { :x 3 ÷ 0. } captura: { :e
+	n suma: 1.
+	(n = 1) cert: { primer := Programa memòria a: 3. }.
+	últim := Programa memòria a: 3.
+}.
+l cada: b.
+Sortida escriu: n, salt-de-línia.
+Sortida escriu: ((últim - primer) < 100), salt-de-línia.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } captura: { :e churn inicia. aquesta-tasca error: e. }, inicia. } captura: { :e churn inicia. Sortida escriu: ['outer: '] + e, salt-de-línia. }, inicia.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Llista nou ; 42.
+{ aquesta-tasca error: obj. } captura: { :e { 1 / 0. } captura: { :e2 churn inicia. }, inicia. churn inicia. }, inicia.
+churn inicia.
+Sortida escriu: obj, salt-de-línia.
+# throw a prototype (sticky before) and use it afterwards
+{ aquesta-tasca error: Moment. } captura: { :e { aquesta-tasca error: ['x']. } captura: { :e2 churn inicia. }, inicia. churn inicia. }, inicia.
+churn inicia.
+Sortida escriu: (Moment nou any: 2020) any, salt-de-línia.
+# the same object thrown again inside a method, caught outside
+>> o := Objecte nou.
+o en: ['boom'] fes: { { aquesta-tasca error: obj. } captura: { :e churn inicia. aquesta-tasca error: obj. }, inicia. }.
+{ o boom. } captura: { :e churn inicia. Sortida escriu: ['caught again'], salt-de-línia. }, inicia.
+churn inicia.
+Sortida escriu: obj, salt-de-línia.
+{ :i { aquesta-tasca error: (Llista nou ; i). } captura: { :e churn inicia. }, inicia. } × 200.
+Sortida escriu: ['done'], salt-de-línia.

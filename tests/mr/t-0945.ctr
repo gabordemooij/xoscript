@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+प्रोग्राम मेमरी-व्यवस्थापन: 4.
+>> churn := { { :i >> j := सूची नवीन ; i ; ['x']. } × 200. }.
+>> l := सूची नवीन.
+{ :i l शेवटी-जोडा: i. } × 300.
+>> n := 0.
+>> पहिला := 0.
+>> शेवटचा := 0.
+>> b := { :x 3 ÷ 0. } पकडा: { :e
+	n बेरीज: 1.
+	(n = 1) खरे-असल्यास: { पहिला := प्रोग्राम मेमरी येथे: 3. }.
+	शेवटचा := प्रोग्राम मेमरी येथे: 3.
+}.
+l प्रत्येक: b.
+आउटपुट लिहा: n, नवी-ओळ.
+आउटपुट लिहा: ((शेवटचा - पहिला) < 100), नवी-ओळ.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } पकडा: { :e churn चालवा. हे-कार्य त्रुटी: e. }, चालवा. } पकडा: { :e churn चालवा. आउटपुट लिहा: ['outer: '] + e, नवी-ओळ. }, चालवा.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := सूची नवीन ; 42.
+{ हे-कार्य त्रुटी: obj. } पकडा: { :e { 1 / 0. } पकडा: { :e2 churn चालवा. }, चालवा. churn चालवा. }, चालवा.
+churn चालवा.
+आउटपुट लिहा: obj, नवी-ओळ.
+# throw a prototype (sticky before) and use it afterwards
+{ हे-कार्य त्रुटी: क्षण. } पकडा: { :e { हे-कार्य त्रुटी: ['x']. } पकडा: { :e2 churn चालवा. }, चालवा. churn चालवा. }, चालवा.
+churn चालवा.
+आउटपुट लिहा: (क्षण नवीन वर्ष: 2020) वर्ष, नवी-ओळ.
+# the same object thrown again inside a method, caught outside
+>> o := वस्तू नवीन.
+o जेव्हा: ['boom'] करा: { { हे-कार्य त्रुटी: obj. } पकडा: { :e churn चालवा. हे-कार्य त्रुटी: obj. }, चालवा. }.
+{ o boom. } पकडा: { :e churn चालवा. आउटपुट लिहा: ['caught again'], नवी-ओळ. }, चालवा.
+churn चालवा.
+आउटपुट लिहा: obj, नवी-ओळ.
+{ :i { हे-कार्य त्रुटी: (सूची नवीन ; i). } पकडा: { :e churn चालवा. }, चालवा. } × 200.
+आउटपुट लिहा: ['done'], नवी-ओळ.

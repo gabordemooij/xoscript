@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Mmemme njikwa-ebe-nchekwa: 4.
+>> churn := { { :i >> j := Ndepụta ohuru ; i ; ['x']. } × 200. }.
+>> l := Ndepụta ohuru.
+{ :i l tinye-na-njedebe: i. } × 300.
+>> n := 0.
+>> mbụ := 0.
+>> nke-ikpeazụ := 0.
+>> b := { :x 3 ÷ 0. } jide: { :e
+	n gbakwunye: 1.
+	(n = 1) eziokwu: { mbụ := Mmemme ebe-nchekwa ebe: 3. }.
+	nke-ikpeazụ := Mmemme ebe-nchekwa ebe: 3.
+}.
+l nke-ọ-bụla: b.
+Mpụta dee: n, ahịrị-ọhụrụ.
+Mpụta dee: ((nke-ikpeazụ - mbụ) < 100), ahịrị-ọhụrụ.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } jide: { :e churn bido. ọrụ-a njehie: e. }, bido. } jide: { :e churn bido. Mpụta dee: ['outer: '] + e, ahịrị-ọhụrụ. }, bido.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Ndepụta ohuru ; 42.
+{ ọrụ-a njehie: obj. } jide: { :e { 1 / 0. } jide: { :e2 churn bido. }, bido. churn bido. }, bido.
+churn bido.
+Mpụta dee: obj, ahịrị-ọhụrụ.
+# throw a prototype (sticky before) and use it afterwards
+{ ọrụ-a njehie: Oge. } jide: { :e { ọrụ-a njehie: ['x']. } jide: { :e2 churn bido. }, bido. churn bido. }, bido.
+churn bido.
+Mpụta dee: (Oge ohuru afọ: 2020) afọ, ahịrị-ọhụrụ.
+# the same object thrown again inside a method, caught outside
+>> o := Ihe ohuru.
+o mgbe-ọbịara: ['boom'] mee: { { ọrụ-a njehie: obj. } jide: { :e churn bido. ọrụ-a njehie: obj. }, bido. }.
+{ o boom. } jide: { :e churn bido. Mpụta dee: ['caught again'], ahịrị-ọhụrụ. }, bido.
+churn bido.
+Mpụta dee: obj, ahịrị-ọhụrụ.
+{ :i { ọrụ-a njehie: (Ndepụta ohuru ; i). } jide: { :e churn bido. }, bido. } × 200.
+Mpụta dee: ['done'], ahịrị-ọhụrụ.

@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program memóriakezelés: 4.
+>> churn := { { :i >> j := Lista új ; i ; ['x']. } × 200. }.
+>> l := Lista új.
+{ :i l hozzáfűz: i. } × 300.
+>> n := 0.
+>> első := 0.
+>> utolsó := 0.
+>> b := { :x 3 ÷ 0. } elkap: { :e
+	n hozzáad: 1.
+	(n = 1) igaz: { első := Program memória itt: 3. }.
+	utolsó := Program memória itt: 3.
+}.
+l mindegyik: b.
+Kimenet ír: n, újsor.
+Kimenet ír: ((utolsó - első) < 100), újsor.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } elkap: { :e churn indít. ez-a-feladat hiba: e. }, indít. } elkap: { :e churn indít. Kimenet ír: ['outer: '] + e, újsor. }, indít.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Lista új ; 42.
+{ ez-a-feladat hiba: obj. } elkap: { :e { 1 / 0. } elkap: { :e2 churn indít. }, indít. churn indít. }, indít.
+churn indít.
+Kimenet ír: obj, újsor.
+# throw a prototype (sticky before) and use it afterwards
+{ ez-a-feladat hiba: Pillanat. } elkap: { :e { ez-a-feladat hiba: ['x']. } elkap: { :e2 churn indít. }, indít. churn indít. }, indít.
+churn indít.
+Kimenet ír: (Pillanat új év: 2020) év, újsor.
+# the same object thrown again inside a method, caught outside
+>> o := Objektum új.
+o ha: ['boom'] tedd: { { ez-a-feladat hiba: obj. } elkap: { :e churn indít. ez-a-feladat hiba: obj. }, indít. }.
+{ o boom. } elkap: { :e churn indít. Kimenet ír: ['caught again'], újsor. }, indít.
+churn indít.
+Kimenet ír: obj, újsor.
+{ :i { ez-a-feladat hiba: (Lista új ; i). } elkap: { :e churn indít. }, indít. } × 200.
+Kimenet ír: ['done'], újsor.

@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programa orden: 4.
+>> churn := { { :i >> j := Lista crear ; i ; ['x']. } × 200. }.
+>> l := Lista crear.
+{ :i l adjuntar: i. } × 300.
+>> n := 0.
+>> primero := 0.
+>> último := 0.
+>> b := { :x 3 ÷ 0. } capturar: { :e
+	n añadir: 1.
+	(n = 1) verdadero: { primero := Programa memoria en: 3. }.
+	último := Programa memoria en: 3.
+}.
+l cada: b.
+Salida escribir: n, detener.
+Salida escribir: ((último - primero) < 100), detener.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } capturar: { :e churn empezar. la-tarea-actual error: e. }, empezar. } capturar: { :e churn empezar. Salida escribir: ['outer: '] + e, detener. }, empezar.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Lista crear ; 42.
+{ la-tarea-actual error: obj. } capturar: { :e { 1 / 0. } capturar: { :e2 churn empezar. }, empezar. churn empezar. }, empezar.
+churn empezar.
+Salida escribir: obj, detener.
+# throw a prototype (sticky before) and use it afterwards
+{ la-tarea-actual error: Momento. } capturar: { :e { la-tarea-actual error: ['x']. } capturar: { :e2 churn empezar. }, empezar. churn empezar. }, empezar.
+churn empezar.
+Salida escribir: (Momento crear año: 2020) año, detener.
+# the same object thrown again inside a method, caught outside
+>> o := Objeto crear.
+o al: ['boom'] hacer: { { la-tarea-actual error: obj. } capturar: { :e churn empezar. la-tarea-actual error: obj. }, empezar. }.
+{ o boom. } capturar: { :e churn empezar. Salida escribir: ['caught again'], detener. }, empezar.
+churn empezar.
+Salida escribir: obj, detener.
+{ :i { la-tarea-actual error: (Lista crear ; i). } capturar: { :e churn empezar. }, empezar. } × 200.
+Salida escribir: ['done'], detener.

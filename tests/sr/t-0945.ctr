@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Програм управљање-меморијом: 4.
+>> churn := { { :i >> j := Листа нови ; i ; ['x']. } × 200. }.
+>> l := Листа нови.
+{ :i l додај-на-крај: i. } × 300.
+>> n := 0.
+>> први := 0.
+>> последњи := 0.
+>> b := { :x 3 ÷ 0. } ухвати: { :e
+	n додај: 1.
+	(n = 1) тачно: { први := Програм меморија на: 3. }.
+	последњи := Програм меморија на: 3.
+}.
+l сваки: b.
+Излаз пиши: n, нови-ред.
+Излаз пиши: ((последњи - први) < 100), нови-ред.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } ухвати: { :e churn покрени. овај-задатак грешка: e. }, покрени. } ухвати: { :e churn покрени. Излаз пиши: ['outer: '] + e, нови-ред. }, покрени.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Листа нови ; 42.
+{ овај-задатак грешка: obj. } ухвати: { :e { 1 / 0. } ухвати: { :e2 churn покрени. }, покрени. churn покрени. }, покрени.
+churn покрени.
+Излаз пиши: obj, нови-ред.
+# throw a prototype (sticky before) and use it afterwards
+{ овај-задатак грешка: Тренутак. } ухвати: { :e { овај-задатак грешка: ['x']. } ухвати: { :e2 churn покрени. }, покрени. churn покрени. }, покрени.
+churn покрени.
+Излаз пиши: (Тренутак нови година: 2020) година, нови-ред.
+# the same object thrown again inside a method, caught outside
+>> o := Објекат нови.
+o на: ['boom'] уради: { { овај-задатак грешка: obj. } ухвати: { :e churn покрени. овај-задатак грешка: obj. }, покрени. }.
+{ o boom. } ухвати: { :e churn покрени. Излаз пиши: ['caught again'], нови-ред. }, покрени.
+churn покрени.
+Излаз пиши: obj, нови-ред.
+{ :i { овај-задатак грешка: (Листа нови ; i). } ухвати: { :e churn покрени. }, покрени. } × 200.
+Излаз пиши: ['done'], нови-ред.

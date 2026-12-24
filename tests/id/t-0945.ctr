@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program manajemen-memori: 4.
+>> churn := { { :i >> j := Daftar baru ; i ; ['x']. } × 200. }.
+>> l := Daftar baru.
+{ :i l tambah-di-akhir: i. } × 300.
+>> n := 0.
+>> pertama := 0.
+>> terakhir := 0.
+>> b := { :x 3 ÷ 0. } tangkap: { :e
+	n tambah: 1.
+	(n = 1) benar: { pertama := Program memori di: 3. }.
+	terakhir := Program memori di: 3.
+}.
+l setiap: b.
+Keluaran tulis: n, baris-baru.
+Keluaran tulis: ((terakhir - pertama) < 100), baris-baru.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } tangkap: { :e churn mulai. tugas-ini galat: e. }, mulai. } tangkap: { :e churn mulai. Keluaran tulis: ['outer: '] + e, baris-baru. }, mulai.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Daftar baru ; 42.
+{ tugas-ini galat: obj. } tangkap: { :e { 1 / 0. } tangkap: { :e2 churn mulai. }, mulai. churn mulai. }, mulai.
+churn mulai.
+Keluaran tulis: obj, baris-baru.
+# throw a prototype (sticky before) and use it afterwards
+{ tugas-ini galat: Momen. } tangkap: { :e { tugas-ini galat: ['x']. } tangkap: { :e2 churn mulai. }, mulai. churn mulai. }, mulai.
+churn mulai.
+Keluaran tulis: (Momen baru tahun: 2020) tahun, baris-baru.
+# the same object thrown again inside a method, caught outside
+>> o := Objek baru.
+o saat: ['boom'] lakukan: { { tugas-ini galat: obj. } tangkap: { :e churn mulai. tugas-ini galat: obj. }, mulai. }.
+{ o boom. } tangkap: { :e churn mulai. Keluaran tulis: ['caught again'], baris-baru. }, mulai.
+churn mulai.
+Keluaran tulis: obj, baris-baru.
+{ :i { tugas-ini galat: (Daftar baru ; i). } tangkap: { :e churn mulai. }, mulai. } × 200.
+Keluaran tulis: ['done'], baris-baru.

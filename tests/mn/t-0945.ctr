@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Програм санах-ойн-удирдлага: 4.
+>> churn := { { :i >> j := Жагсаалт шинэ ; i ; ['x']. } × 200. }.
+>> l := Жагсаалт шинэ.
+{ :i l төгсгөлд-нэмэх: i. } × 300.
+>> n := 0.
+>> эхний := 0.
+>> сүүлийн := 0.
+>> b := { :x 3 ÷ 0. } барих: { :e
+	n нэмэх: 1.
+	(n = 1) үнэн-бол: { эхний := Програм санах-ой байрлалд: 3. }.
+	сүүлийн := Програм санах-ой байрлалд: 3.
+}.
+l бүр: b.
+Гаралт бичих: n, шинэ-мөр.
+Гаралт бичих: ((сүүлийн - эхний) < 100), шинэ-мөр.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } барих: { :e churn ажиллуулах. энэ-даалгавар алдаа: e. }, ажиллуулах. } барих: { :e churn ажиллуулах. Гаралт бичих: ['outer: '] + e, шинэ-мөр. }, ажиллуулах.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Жагсаалт шинэ ; 42.
+{ энэ-даалгавар алдаа: obj. } барих: { :e { 1 / 0. } барих: { :e2 churn ажиллуулах. }, ажиллуулах. churn ажиллуулах. }, ажиллуулах.
+churn ажиллуулах.
+Гаралт бичих: obj, шинэ-мөр.
+# throw a prototype (sticky before) and use it afterwards
+{ энэ-даалгавар алдаа: Агшин. } барих: { :e { энэ-даалгавар алдаа: ['x']. } барих: { :e2 churn ажиллуулах. }, ажиллуулах. churn ажиллуулах. }, ажиллуулах.
+churn ажиллуулах.
+Гаралт бичих: (Агшин шинэ жил: 2020) жил, шинэ-мөр.
+# the same object thrown again inside a method, caught outside
+>> o := Объект шинэ.
+o ирэхэд: ['boom'] гүйцэтгэ: { { энэ-даалгавар алдаа: obj. } барих: { :e churn ажиллуулах. энэ-даалгавар алдаа: obj. }, ажиллуулах. }.
+{ o boom. } барих: { :e churn ажиллуулах. Гаралт бичих: ['caught again'], шинэ-мөр. }, ажиллуулах.
+churn ажиллуулах.
+Гаралт бичих: obj, шинэ-мөр.
+{ :i { энэ-даалгавар алдаа: (Жагсаалт шинэ ; i). } барих: { :e churn ажиллуулах. }, ажиллуулах. } × 200.
+Гаралт бичих: ['done'], шинэ-мөр.

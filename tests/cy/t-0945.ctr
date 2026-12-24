@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Rhaglen rheoli-cof: 4.
+>> churn := { { :i >> j := Rhestr newydd ; i ; ['x']. } × 200. }.
+>> l := Rhestr newydd.
+{ :i l atodi: i. } × 300.
+>> n := 0.
+>> cyntaf := 0.
+>> olaf := 0.
+>> b := { :x 3 ÷ 0. } dal: { :e
+	n ychwanegu: 1.
+	(n = 1) gwir: { cyntaf := Rhaglen cof yn: 3. }.
+	olaf := Rhaglen cof yn: 3.
+}.
+l pob: b.
+Allbwn ysgrifennu: n, llinell-newydd.
+Allbwn ysgrifennu: ((olaf - cyntaf) < 100), llinell-newydd.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } dal: { :e churn cychwyn. y-dasg-hon gwall: e. }, cychwyn. } dal: { :e churn cychwyn. Allbwn ysgrifennu: ['outer: '] + e, llinell-newydd. }, cychwyn.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Rhestr newydd ; 42.
+{ y-dasg-hon gwall: obj. } dal: { :e { 1 / 0. } dal: { :e2 churn cychwyn. }, cychwyn. churn cychwyn. }, cychwyn.
+churn cychwyn.
+Allbwn ysgrifennu: obj, llinell-newydd.
+# throw a prototype (sticky before) and use it afterwards
+{ y-dasg-hon gwall: Ennyd. } dal: { :e { y-dasg-hon gwall: ['x']. } dal: { :e2 churn cychwyn. }, cychwyn. churn cychwyn. }, cychwyn.
+churn cychwyn.
+Allbwn ysgrifennu: (Ennyd newydd blwyddyn: 2020) blwyddyn, llinell-newydd.
+# the same object thrown again inside a method, caught outside
+>> o := Gwrthrych newydd.
+o ar: ['boom'] gwneud: { { y-dasg-hon gwall: obj. } dal: { :e churn cychwyn. y-dasg-hon gwall: obj. }, cychwyn. }.
+{ o boom. } dal: { :e churn cychwyn. Allbwn ysgrifennu: ['caught again'], llinell-newydd. }, cychwyn.
+churn cychwyn.
+Allbwn ysgrifennu: obj, llinell-newydd.
+{ :i { y-dasg-hon gwall: (Rhestr newydd ; i). } dal: { :e churn cychwyn. }, cychwyn. } × 200.
+Allbwn ysgrifennu: ['done'], llinell-newydd.

@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Програма управление-на-паметта: 4.
+>> churn := { { :i >> j := Списък нов ; i ; ['x']. } × 200. }.
+>> l := Списък нов.
+{ :i l добави-в-края: i. } × 300.
+>> n := 0.
+>> първи := 0.
+>> последен := 0.
+>> b := { :x 3 ÷ 0. } прихвани: { :e
+	n добави: 1.
+	(n = 1) вярно: { първи := Програма памет на: 3. }.
+	последен := Програма памет на: 3.
+}.
+l всеки: b.
+Изход пиши: n, нов-ред.
+Изход пиши: ((последен - първи) < 100), нов-ред.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } прихвани: { :e churn стартирай. тази-задача грешка: e. }, стартирай. } прихвани: { :e churn стартирай. Изход пиши: ['outer: '] + e, нов-ред. }, стартирай.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Списък нов ; 42.
+{ тази-задача грешка: obj. } прихвани: { :e { 1 / 0. } прихвани: { :e2 churn стартирай. }, стартирай. churn стартирай. }, стартирай.
+churn стартирай.
+Изход пиши: obj, нов-ред.
+# throw a prototype (sticky before) and use it afterwards
+{ тази-задача грешка: Момент. } прихвани: { :e { тази-задача грешка: ['x']. } прихвани: { :e2 churn стартирай. }, стартирай. churn стартирай. }, стартирай.
+churn стартирай.
+Изход пиши: (Момент нов година: 2020) година, нов-ред.
+# the same object thrown again inside a method, caught outside
+>> o := Обект нов.
+o при: ['boom'] изпълни: { { тази-задача грешка: obj. } прихвани: { :e churn стартирай. тази-задача грешка: obj. }, стартирай. }.
+{ o boom. } прихвани: { :e churn стартирай. Изход пиши: ['caught again'], нов-ред. }, стартирай.
+churn стартирай.
+Изход пиши: obj, нов-ред.
+{ :i { тази-задача грешка: (Списък нов ; i). } прихвани: { :e churn стартирай. }, стартирай. } × 200.
+Изход пиши: ['done'], нов-ред.

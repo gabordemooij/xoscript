@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Ríomhchlár bainistíocht-cuimhne: 4.
+>> churn := { { :i >> j := Liosta nua ; i ; ['x']. } × 200. }.
+>> l := Liosta nua.
+{ :i l iarcheangail: i. } × 300.
+>> n := 0.
+>> céad := 0.
+>> deireanach := 0.
+>> b := { :x 3 ÷ 0. } gabh: { :e
+	n suimigh: 1.
+	(n = 1) fíor: { céad := Ríomhchlár cuimhne ag: 3. }.
+	deireanach := Ríomhchlár cuimhne ag: 3.
+}.
+l gach: b.
+Aschur scríobh: n, líne-nua.
+Aschur scríobh: ((deireanach - céad) < 100), líne-nua.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } gabh: { :e churn tosaigh. an-tasc-seo earráid: e. }, tosaigh. } gabh: { :e churn tosaigh. Aschur scríobh: ['outer: '] + e, líne-nua. }, tosaigh.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Liosta nua ; 42.
+{ an-tasc-seo earráid: obj. } gabh: { :e { 1 / 0. } gabh: { :e2 churn tosaigh. }, tosaigh. churn tosaigh. }, tosaigh.
+churn tosaigh.
+Aschur scríobh: obj, líne-nua.
+# throw a prototype (sticky before) and use it afterwards
+{ an-tasc-seo earráid: Tráth. } gabh: { :e { an-tasc-seo earráid: ['x']. } gabh: { :e2 churn tosaigh. }, tosaigh. churn tosaigh. }, tosaigh.
+churn tosaigh.
+Aschur scríobh: (Tráth nua bliain: 2020) bliain, líne-nua.
+# the same object thrown again inside a method, caught outside
+>> o := Réad nua.
+o ar: ['boom'] déan: { { an-tasc-seo earráid: obj. } gabh: { :e churn tosaigh. an-tasc-seo earráid: obj. }, tosaigh. }.
+{ o boom. } gabh: { :e churn tosaigh. Aschur scríobh: ['caught again'], líne-nua. }, tosaigh.
+churn tosaigh.
+Aschur scríobh: obj, líne-nua.
+{ :i { an-tasc-seo earráid: (Liosta nua ; i). } gabh: { :e churn tosaigh. }, tosaigh. } × 200.
+Aschur scríobh: ['done'], líne-nua.

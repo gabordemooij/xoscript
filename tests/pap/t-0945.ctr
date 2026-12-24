@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programa maneho-di-memoria: 4.
+>> churn := { { :i >> j := Lista nobo ; i ; ['x']. } × 200. }.
+>> l := Lista nobo.
+{ :i l agregá-na-fin: i. } × 300.
+>> n := 0.
+>> promé := 0.
+>> último := 0.
+>> b := { :x 3 ÷ 0. } kapta: { :e
+	n suma: 1.
+	(n = 1) bèrdat: { promé := Programa memoria na: 3. }.
+	último := Programa memoria na: 3.
+}.
+l kada: b.
+Salida skirbi: n, liña-nobo.
+Salida skirbi: ((último - promé) < 100), liña-nobo.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } kapta: { :e churn kuminsá. e-tarea-aki eror: e. }, kuminsá. } kapta: { :e churn kuminsá. Salida skirbi: ['outer: '] + e, liña-nobo. }, kuminsá.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Lista nobo ; 42.
+{ e-tarea-aki eror: obj. } kapta: { :e { 1 / 0. } kapta: { :e2 churn kuminsá. }, kuminsá. churn kuminsá. }, kuminsá.
+churn kuminsá.
+Salida skirbi: obj, liña-nobo.
+# throw a prototype (sticky before) and use it afterwards
+{ e-tarea-aki eror: Momento. } kapta: { :e { e-tarea-aki eror: ['x']. } kapta: { :e2 churn kuminsá. }, kuminsá. churn kuminsá. }, kuminsá.
+churn kuminsá.
+Salida skirbi: (Momento nobo aña: 2020) aña, liña-nobo.
+# the same object thrown again inside a method, caught outside
+>> o := Opheto nobo.
+o ora: ['boom'] hasi: { { e-tarea-aki eror: obj. } kapta: { :e churn kuminsá. e-tarea-aki eror: obj. }, kuminsá. }.
+{ o boom. } kapta: { :e churn kuminsá. Salida skirbi: ['caught again'], liña-nobo. }, kuminsá.
+churn kuminsá.
+Salida skirbi: obj, liña-nobo.
+{ :i { e-tarea-aki eror: (Lista nobo ; i). } kapta: { :e churn kuminsá. }, kuminsá. } × 200.
+Salida skirbi: ['done'], liña-nobo.

@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Forrit minnisstjórnun: 4.
+>> churn := { { :i >> j := Listi nýtt ; i ; ['x']. } × 200. }.
+>> l := Listi nýtt.
+{ :i l bæta-aftast: i. } × 300.
+>> n := 0.
+>> fyrsta := 0.
+>> síðasta := 0.
+>> b := { :x 3 ÷ 0. } grípa: { :e
+	n leggja-við: 1.
+	(n = 1) satt: { fyrsta := Forrit minni við: 3. }.
+	síðasta := Forrit minni við: 3.
+}.
+l hver: b.
+Úttak skrifa: n, ný-lína.
+Úttak skrifa: ((síðasta - fyrsta) < 100), ný-lína.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } grípa: { :e churn ræsa. þetta-verk villa: e. }, ræsa. } grípa: { :e churn ræsa. Úttak skrifa: ['outer: '] + e, ný-lína. }, ræsa.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Listi nýtt ; 42.
+{ þetta-verk villa: obj. } grípa: { :e { 1 / 0. } grípa: { :e2 churn ræsa. }, ræsa. churn ræsa. }, ræsa.
+churn ræsa.
+Úttak skrifa: obj, ný-lína.
+# throw a prototype (sticky before) and use it afterwards
+{ þetta-verk villa: Stund. } grípa: { :e { þetta-verk villa: ['x']. } grípa: { :e2 churn ræsa. }, ræsa. churn ræsa. }, ræsa.
+churn ræsa.
+Úttak skrifa: (Stund nýtt ár: 2020) ár, ný-lína.
+# the same object thrown again inside a method, caught outside
+>> o := Hlutur nýtt.
+o við: ['boom'] gera: { { þetta-verk villa: obj. } grípa: { :e churn ræsa. þetta-verk villa: obj. }, ræsa. }.
+{ o boom. } grípa: { :e churn ræsa. Úttak skrifa: ['caught again'], ný-lína. }, ræsa.
+churn ræsa.
+Úttak skrifa: obj, ný-lína.
+{ :i { þetta-verk villa: (Listi nýtt ; i). } grípa: { :e churn ræsa. }, ræsa. } × 200.
+Úttak skrifa: ['done'], ný-lína.

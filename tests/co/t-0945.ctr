@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Prugramma gestione-memoria: 4.
+>> churn := { { :i >> j := Lista novu ; i ; ['x']. } × 200. }.
+>> l := Lista novu.
+{ :i l aghjunghje-à-a-fine: i. } × 300.
+>> n := 0.
+>> primu := 0.
+>> ultimu := 0.
+>> b := { :x 3 ÷ 0. } catturà: { :e
+	n aghjunghje: 1.
+	(n = 1) veru: { primu := Prugramma memoria à: 3. }.
+	ultimu := Prugramma memoria à: 3.
+}.
+l ognunu: b.
+Esciuta scrive: n, linea-nova.
+Esciuta scrive: ((ultimu - primu) < 100), linea-nova.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } catturà: { :e churn lancià. sta-faccenda errore: e. }, lancià. } catturà: { :e churn lancià. Esciuta scrive: ['outer: '] + e, linea-nova. }, lancià.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Lista novu ; 42.
+{ sta-faccenda errore: obj. } catturà: { :e { 1 / 0. } catturà: { :e2 churn lancià. }, lancià. churn lancià. }, lancià.
+churn lancià.
+Esciuta scrive: obj, linea-nova.
+# throw a prototype (sticky before) and use it afterwards
+{ sta-faccenda errore: Mumentu. } catturà: { :e { sta-faccenda errore: ['x']. } catturà: { :e2 churn lancià. }, lancià. churn lancià. }, lancià.
+churn lancià.
+Esciuta scrive: (Mumentu novu annu: 2020) annu, linea-nova.
+# the same object thrown again inside a method, caught outside
+>> o := Ughjettu novu.
+o quandu: ['boom'] fà: { { sta-faccenda errore: obj. } catturà: { :e churn lancià. sta-faccenda errore: obj. }, lancià. }.
+{ o boom. } catturà: { :e churn lancià. Esciuta scrive: ['caught again'], linea-nova. }, lancià.
+churn lancià.
+Esciuta scrive: obj, linea-nova.
+{ :i { sta-faccenda errore: (Lista novu ; i). } catturà: { :e churn lancià. }, lancià. } × 200.
+Esciuta scrive: ['done'], linea-nova.

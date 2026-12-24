@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program bellek-yönetimi: 4.
+>> churn := { { :i >> j := Liste yeni ; i ; ['x']. } × 200. }.
+>> l := Liste yeni.
+{ :i l sona-ekle: i. } × 300.
+>> n := 0.
+>> ilk := 0.
+>> sonuncu := 0.
+>> b := { :x 3 ÷ 0. } yakala: { :e
+	n ekle: 1.
+	(n = 1) doğru: { ilk := Program bellek konum: 3. }.
+	sonuncu := Program bellek konum: 3.
+}.
+l her: b.
+Çıktı yaz: n, yeni-satır.
+Çıktı yaz: ((sonuncu - ilk) < 100), yeni-satır.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } yakala: { :e churn başlat. bu-görev hata: e. }, başlat. } yakala: { :e churn başlat. Çıktı yaz: ['outer: '] + e, yeni-satır. }, başlat.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Liste yeni ; 42.
+{ bu-görev hata: obj. } yakala: { :e { 1 / 0. } yakala: { :e2 churn başlat. }, başlat. churn başlat. }, başlat.
+churn başlat.
+Çıktı yaz: obj, yeni-satır.
+# throw a prototype (sticky before) and use it afterwards
+{ bu-görev hata: An. } yakala: { :e { bu-görev hata: ['x']. } yakala: { :e2 churn başlat. }, başlat. churn başlat. }, başlat.
+churn başlat.
+Çıktı yaz: (An yeni yıl: 2020) yıl, yeni-satır.
+# the same object thrown again inside a method, caught outside
+>> o := Nesne yeni.
+o olunca: ['boom'] yap: { { bu-görev hata: obj. } yakala: { :e churn başlat. bu-görev hata: obj. }, başlat. }.
+{ o boom. } yakala: { :e churn başlat. Çıktı yaz: ['caught again'], yeni-satır. }, başlat.
+churn başlat.
+Çıktı yaz: obj, yeni-satır.
+{ :i { bu-görev hata: (Liste yeni ; i). } yakala: { :e churn başlat. }, başlat. } × 200.
+Çıktı yaz: ['done'], yeni-satır.

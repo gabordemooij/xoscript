@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program menaxhim-kujtese: 4.
+>> churn := { { :i >> j := Listë ri ; i ; ['x']. } × 200. }.
+>> l := Listë ri.
+{ :i l shto-në-fund: i. } × 300.
+>> n := 0.
+>> parë := 0.
+>> fundit := 0.
+>> b := { :x 3 ÷ 0. } kap: { :e
+	n shto: 1.
+	(n = 1) vërtetë: { parë := Program kujtesë në: 3. }.
+	fundit := Program kujtesë në: 3.
+}.
+l secili: b.
+Dalje shkruaj: n, rresht-ri.
+Dalje shkruaj: ((fundit - parë) < 100), rresht-ri.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } kap: { :e churn nis. kjo-detyrë gabim: e. }, nis. } kap: { :e churn nis. Dalje shkruaj: ['outer: '] + e, rresht-ri. }, nis.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Listë ri ; 42.
+{ kjo-detyrë gabim: obj. } kap: { :e { 1 / 0. } kap: { :e2 churn nis. }, nis. churn nis. }, nis.
+churn nis.
+Dalje shkruaj: obj, rresht-ri.
+# throw a prototype (sticky before) and use it afterwards
+{ kjo-detyrë gabim: Moment. } kap: { :e { kjo-detyrë gabim: ['x']. } kap: { :e2 churn nis. }, nis. churn nis. }, nis.
+churn nis.
+Dalje shkruaj: (Moment ri vit: 2020) vit, rresht-ri.
+# the same object thrown again inside a method, caught outside
+>> o := Objekt ri.
+o kur: ['boom'] bëj: { { kjo-detyrë gabim: obj. } kap: { :e churn nis. kjo-detyrë gabim: obj. }, nis. }.
+{ o boom. } kap: { :e churn nis. Dalje shkruaj: ['caught again'], rresht-ri. }, nis.
+churn nis.
+Dalje shkruaj: obj, rresht-ri.
+{ :i { kjo-detyrë gabim: (Listë ri ; i). } kap: { :e churn nis. }, nis. } × 200.
+Dalje shkruaj: ['done'], rresht-ri.

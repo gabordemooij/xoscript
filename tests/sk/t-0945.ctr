@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program správa-pamäte: 4.
+>> churn := { { :i >> j := Zoznam nový ; i ; ['x']. } × 200. }.
+>> l := Zoznam nový.
+{ :i l pripojiť: i. } × 300.
+>> n := 0.
+>> prvý := 0.
+>> posledný := 0.
+>> b := { :x 3 ÷ 0. } zachytiť: { :e
+	n pridať: 1.
+	(n = 1) pravda: { prvý := Program pamäť na: 3. }.
+	posledný := Program pamäť na: 3.
+}.
+l každý: b.
+Výstup písať: n, nový-riadok.
+Výstup písať: ((posledný - prvý) < 100), nový-riadok.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } zachytiť: { :e churn spustiť. táto-úloha chyba: e. }, spustiť. } zachytiť: { :e churn spustiť. Výstup písať: ['outer: '] + e, nový-riadok. }, spustiť.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Zoznam nový ; 42.
+{ táto-úloha chyba: obj. } zachytiť: { :e { 1 / 0. } zachytiť: { :e2 churn spustiť. }, spustiť. churn spustiť. }, spustiť.
+churn spustiť.
+Výstup písať: obj, nový-riadok.
+# throw a prototype (sticky before) and use it afterwards
+{ táto-úloha chyba: Okamih. } zachytiť: { :e { táto-úloha chyba: ['x']. } zachytiť: { :e2 churn spustiť. }, spustiť. churn spustiť. }, spustiť.
+churn spustiť.
+Výstup písať: (Okamih nový rok: 2020) rok, nový-riadok.
+# the same object thrown again inside a method, caught outside
+>> o := Objekt nový.
+o pri: ['boom'] urobiť: { { táto-úloha chyba: obj. } zachytiť: { :e churn spustiť. táto-úloha chyba: obj. }, spustiť. }.
+{ o boom. } zachytiť: { :e churn spustiť. Výstup písať: ['caught again'], nový-riadok. }, spustiť.
+churn spustiť.
+Výstup písať: obj, nový-riadok.
+{ :i { táto-úloha chyba: (Zoznam nový ; i). } zachytiť: { :e churn spustiť. }, spustiť. } × 200.
+Výstup písať: ['done'], nový-riadok.

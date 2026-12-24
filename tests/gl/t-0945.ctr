@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programa xestión-memoria: 4.
+>> churn := { { :i >> j := Lista novo ; i ; ['x']. } × 200. }.
+>> l := Lista novo.
+{ :i l engadir-ao-final: i. } × 300.
+>> n := 0.
+>> primeiro := 0.
+>> último := 0.
+>> b := { :x 3 ÷ 0. } capturar: { :e
+	n sumar: 1.
+	(n = 1) certo: { primeiro := Programa memoria en: 3. }.
+	último := Programa memoria en: 3.
+}.
+l cada: b.
+Saída escribir: n, salto-de-liña.
+Saída escribir: ((último - primeiro) < 100), salto-de-liña.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } capturar: { :e churn iniciar. esta-tarefa erro: e. }, iniciar. } capturar: { :e churn iniciar. Saída escribir: ['outer: '] + e, salto-de-liña. }, iniciar.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Lista novo ; 42.
+{ esta-tarefa erro: obj. } capturar: { :e { 1 / 0. } capturar: { :e2 churn iniciar. }, iniciar. churn iniciar. }, iniciar.
+churn iniciar.
+Saída escribir: obj, salto-de-liña.
+# throw a prototype (sticky before) and use it afterwards
+{ esta-tarefa erro: Momento. } capturar: { :e { esta-tarefa erro: ['x']. } capturar: { :e2 churn iniciar. }, iniciar. churn iniciar. }, iniciar.
+churn iniciar.
+Saída escribir: (Momento novo ano: 2020) ano, salto-de-liña.
+# the same object thrown again inside a method, caught outside
+>> o := Obxecto novo.
+o en: ['boom'] facer: { { esta-tarefa erro: obj. } capturar: { :e churn iniciar. esta-tarefa erro: obj. }, iniciar. }.
+{ o boom. } capturar: { :e churn iniciar. Saída escribir: ['caught again'], salto-de-liña. }, iniciar.
+churn iniciar.
+Saída escribir: obj, salto-de-liña.
+{ :i { esta-tarefa erro: (Lista novo ; i). } capturar: { :e churn iniciar. }, iniciar. } × 200.
+Saída escribir: ['done'], salto-de-liña.

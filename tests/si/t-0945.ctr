@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+වැඩසටහන මතක-කළමනාකරණය: 4.
+>> churn := { { :i >> j := ලේඛනය නව ; i ; ['x']. } × 200. }.
+>> l := ලේඛනය නව.
+{ :i l අගට-එක්කරන්න: i. } × 300.
+>> n := 0.
+>> පළමු := 0.
+>> අවසාන := 0.
+>> b := { :x 3 ÷ 0. } අල්ලන්න: { :e
+	n එකතුව: 1.
+	(n = 1) ඇත්ත-නම්: { පළමු := වැඩසටහන මතකය හිදී: 3. }.
+	අවසාන := වැඩසටහන මතකය හිදී: 3.
+}.
+l එකිනෙක: b.
+නිමැවුම ලියන්න: n, නව-පේළිය.
+නිමැවුම ලියන්න: ((අවසාන - පළමු) < 100), නව-පේළිය.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } අල්ලන්න: { :e churn ධාවනය. මෙම-කාර්යය දෝෂය: e. }, ධාවනය. } අල්ලන්න: { :e churn ධාවනය. නිමැවුම ලියන්න: ['outer: '] + e, නව-පේළිය. }, ධාවනය.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := ලේඛනය නව ; 42.
+{ මෙම-කාර්යය දෝෂය: obj. } අල්ලන්න: { :e { 1 / 0. } අල්ලන්න: { :e2 churn ධාවනය. }, ධාවනය. churn ධාවනය. }, ධාවනය.
+churn ධාවනය.
+නිමැවුම ලියන්න: obj, නව-පේළිය.
+# throw a prototype (sticky before) and use it afterwards
+{ මෙම-කාර්යය දෝෂය: මොහොත. } අල්ලන්න: { :e { මෙම-කාර්යය දෝෂය: ['x']. } අල්ලන්න: { :e2 churn ධාවනය. }, ධාවනය. churn ධාවනය. }, ධාවනය.
+churn ධාවනය.
+නිමැවුම ලියන්න: (මොහොත නව වසර: 2020) වසර, නව-පේළිය.
+# the same object thrown again inside a method, caught outside
+>> o := වස්තුව නව.
+o ලැබුණු-විට: ['boom'] කරන්න: { { මෙම-කාර්යය දෝෂය: obj. } අල්ලන්න: { :e churn ධාවනය. මෙම-කාර්යය දෝෂය: obj. }, ධාවනය. }.
+{ o boom. } අල්ලන්න: { :e churn ධාවනය. නිමැවුම ලියන්න: ['caught again'], නව-පේළිය. }, ධාවනය.
+churn ධාවනය.
+නිමැවුම ලියන්න: obj, නව-පේළිය.
+{ :i { මෙම-කාර්යය දෝෂය: (ලේඛනය නව ; i). } අල්ලන්න: { :e churn ධාවනය. }, ධාවනය. } × 200.
+නිමැවුම ලියන්න: ['done'], නව-පේළිය.

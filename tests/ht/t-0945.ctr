@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Pwogram jesyon-memwa: 4.
+>> churn := { { :i >> j := Lis nouvo ; i ; ['x']. } × 200. }.
+>> l := Lis nouvo.
+{ :i l ajoute-nan-fen: i. } × 300.
+>> n := 0.
+>> premye := 0.
+>> dènye := 0.
+>> b := { :x 3 ÷ 0. } trape: { :e
+	n ajoute: 1.
+	(n = 1) vre: { premye := Pwogram memwa nan: 3. }.
+	dènye := Pwogram memwa nan: 3.
+}.
+l chak: b.
+Sòti ekri: n, nouvo-liy.
+Sòti ekri: ((dènye - premye) < 100), nouvo-liy.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } trape: { :e churn lanse. travay-sa-a erè: e. }, lanse. } trape: { :e churn lanse. Sòti ekri: ['outer: '] + e, nouvo-liy. }, lanse.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Lis nouvo ; 42.
+{ travay-sa-a erè: obj. } trape: { :e { 1 / 0. } trape: { :e2 churn lanse. }, lanse. churn lanse. }, lanse.
+churn lanse.
+Sòti ekri: obj, nouvo-liy.
+# throw a prototype (sticky before) and use it afterwards
+{ travay-sa-a erè: Moman. } trape: { :e { travay-sa-a erè: ['x']. } trape: { :e2 churn lanse. }, lanse. churn lanse. }, lanse.
+churn lanse.
+Sòti ekri: (Moman nouvo ane: 2020) ane, nouvo-liy.
+# the same object thrown again inside a method, caught outside
+>> o := Objè nouvo.
+o lè: ['boom'] fè: { { travay-sa-a erè: obj. } trape: { :e churn lanse. travay-sa-a erè: obj. }, lanse. }.
+{ o boom. } trape: { :e churn lanse. Sòti ekri: ['caught again'], nouvo-liy. }, lanse.
+churn lanse.
+Sòti ekri: obj, nouvo-liy.
+{ :i { travay-sa-a erè: (Lis nouvo ; i). } trape: { :e churn lanse. }, lanse. } × 200.
+Sòti ekri: ['done'], nouvo-liy.

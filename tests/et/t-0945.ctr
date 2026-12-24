@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Programm mäluhaldus: 4.
+>> churn := { { :i >> j := Loend uus ; i ; ['x']. } × 200. }.
+>> l := Loend uus.
+{ :i l lisa-lõppu: i. } × 300.
+>> n := 0.
+>> esimene := 0.
+>> viimane := 0.
+>> b := { :x 3 ÷ 0. } püüa: { :e
+	n liida: 1.
+	(n = 1) tõsi: { esimene := Programm mälu kohal: 3. }.
+	viimane := Programm mälu kohal: 3.
+}.
+l iga: b.
+Väljund kirjuta: n, reavahetus.
+Väljund kirjuta: ((viimane - esimene) < 100), reavahetus.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } püüa: { :e churn käivita. see-ülesanne viga: e. }, käivita. } püüa: { :e churn käivita. Väljund kirjuta: ['outer: '] + e, reavahetus. }, käivita.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Loend uus ; 42.
+{ see-ülesanne viga: obj. } püüa: { :e { 1 / 0. } püüa: { :e2 churn käivita. }, käivita. churn käivita. }, käivita.
+churn käivita.
+Väljund kirjuta: obj, reavahetus.
+# throw a prototype (sticky before) and use it afterwards
+{ see-ülesanne viga: Hetk. } püüa: { :e { see-ülesanne viga: ['x']. } püüa: { :e2 churn käivita. }, käivita. churn käivita. }, käivita.
+churn käivita.
+Väljund kirjuta: (Hetk uus aasta: 2020) aasta, reavahetus.
+# the same object thrown again inside a method, caught outside
+>> o := Objekt uus.
+o kui: ['boom'] tee: { { see-ülesanne viga: obj. } püüa: { :e churn käivita. see-ülesanne viga: obj. }, käivita. }.
+{ o boom. } püüa: { :e churn käivita. Väljund kirjuta: ['caught again'], reavahetus. }, käivita.
+churn käivita.
+Väljund kirjuta: obj, reavahetus.
+{ :i { see-ülesanne viga: (Loend uus ; i). } püüa: { :e churn käivita. }, käivita. } × 200.
+Väljund kirjuta: ['done'], reavahetus.

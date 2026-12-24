@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+កម្មវិធី គ្រប់គ្រងអង្គចងចាំ: 4.
+>> churn := { { :i >> j := ស៊េរី ថ្មី ; i ; ['x']. } × 200. }.
+>> l := ស៊េរី ថ្មី.
+{ :i l បន្ថែមខាងចុង: i. } × 300.
+>> n := 0.
+>> ដំបូង := 0.
+>> ចុងក្រោយ := 0.
+>> b := { :x 3 ÷ 0. } ចាប់: { :e
+	n បូក: 1.
+	(n = 1) បើពិត: { ដំបូង := កម្មវិធី អង្គចងចាំ នៅ: 3. }.
+	ចុងក្រោយ := កម្មវិធី អង្គចងចាំ នៅ: 3.
+}.
+l នីមួយៗ: b.
+លទ្ធផល សរសេរ: n, បន្ទាត់ថ្មី.
+លទ្ធផល សរសេរ: ((ចុងក្រោយ - ដំបូង) < 100), បន្ទាត់ថ្មី.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } ចាប់: { :e churn ដំណើរការ. កិច្ចការនេះ កំហុស: e. }, ដំណើរការ. } ចាប់: { :e churn ដំណើរការ. លទ្ធផល សរសេរ: ['outer: '] + e, បន្ទាត់ថ្មី. }, ដំណើរការ.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := ស៊េរី ថ្មី ; 42.
+{ កិច្ចការនេះ កំហុស: obj. } ចាប់: { :e { 1 / 0. } ចាប់: { :e2 churn ដំណើរការ. }, ដំណើរការ. churn ដំណើរការ. }, ដំណើរការ.
+churn ដំណើរការ.
+លទ្ធផល សរសេរ: obj, បន្ទាត់ថ្មី.
+# throw a prototype (sticky before) and use it afterwards
+{ កិច្ចការនេះ កំហុស: ខណៈ. } ចាប់: { :e { កិច្ចការនេះ កំហុស: ['x']. } ចាប់: { :e2 churn ដំណើរការ. }, ដំណើរការ. churn ដំណើរការ. }, ដំណើរការ.
+churn ដំណើរការ.
+លទ្ធផល សរសេរ: (ខណៈ ថ្មី ឆ្នាំ: 2020) ឆ្នាំ, បន្ទាត់ថ្មី.
+# the same object thrown again inside a method, caught outside
+>> o := វត្ថុ ថ្មី.
+o ពេលទទួល: ['boom'] ធ្វើ: { { កិច្ចការនេះ កំហុស: obj. } ចាប់: { :e churn ដំណើរការ. កិច្ចការនេះ កំហុស: obj. }, ដំណើរការ. }.
+{ o boom. } ចាប់: { :e churn ដំណើរការ. លទ្ធផល សរសេរ: ['caught again'], បន្ទាត់ថ្មី. }, ដំណើរការ.
+churn ដំណើរការ.
+លទ្ធផល សរសេរ: obj, បន្ទាត់ថ្មី.
+{ :i { កិច្ចការនេះ កំហុស: (ស៊េរី ថ្មី ; i). } ចាប់: { :e churn ដំណើរការ. }, ដំណើរការ. } × 200.
+លទ្ធផល សរសេរ: ['done'], បន្ទាត់ថ្មី.

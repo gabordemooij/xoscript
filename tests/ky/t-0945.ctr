@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Программа эсти-башкаруу: 4.
+>> churn := { { :i >> j := Тизме жаңы ; i ; ['x']. } × 200. }.
+>> l := Тизме жаңы.
+{ :i l аягына-кошуу: i. } × 300.
+>> n := 0.
+>> биринчи := 0.
+>> акыркы := 0.
+>> b := { :x 3 ÷ 0. } кармоо: { :e
+	n кошуу: 1.
+	(n = 1) чын-болсо: { биринчи := Программа эс ордунда: 3. }.
+	акыркы := Программа эс ордунда: 3.
+}.
+l ар-бир: b.
+Чыгаруу жазуу: n, жаңы-сап.
+Чыгаруу жазуу: ((акыркы - биринчи) < 100), жаңы-сап.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } кармоо: { :e churn иштетүү. ушул-тапшырма ката: e. }, иштетүү. } кармоо: { :e churn иштетүү. Чыгаруу жазуу: ['outer: '] + e, жаңы-сап. }, иштетүү.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Тизме жаңы ; 42.
+{ ушул-тапшырма ката: obj. } кармоо: { :e { 1 / 0. } кармоо: { :e2 churn иштетүү. }, иштетүү. churn иштетүү. }, иштетүү.
+churn иштетүү.
+Чыгаруу жазуу: obj, жаңы-сап.
+# throw a prototype (sticky before) and use it afterwards
+{ ушул-тапшырма ката: Учур. } кармоо: { :e { ушул-тапшырма ката: ['x']. } кармоо: { :e2 churn иштетүү. }, иштетүү. churn иштетүү. }, иштетүү.
+churn иштетүү.
+Чыгаруу жазуу: (Учур жаңы жыл: 2020) жыл, жаңы-сап.
+# the same object thrown again inside a method, caught outside
+>> o := Объект жаңы.
+o келгенде: ['boom'] аткар: { { ушул-тапшырма ката: obj. } кармоо: { :e churn иштетүү. ушул-тапшырма ката: obj. }, иштетүү. }.
+{ o boom. } кармоо: { :e churn иштетүү. Чыгаруу жазуу: ['caught again'], жаңы-сап. }, иштетүү.
+churn иштетүү.
+Чыгаруу жазуу: obj, жаңы-сап.
+{ :i { ушул-тапшырма ката: (Тизме жаңы ; i). } кармоо: { :e churn иштетүү. }, иштетүү. } × 200.
+Чыгаруу жазуу: ['done'], жаңы-сап.

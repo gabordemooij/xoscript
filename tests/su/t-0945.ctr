@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program manajemén-mémori: 4.
+>> churn := { { :i >> j := Daptar anyar ; i ; ['x']. } × 200. }.
+>> l := Daptar anyar.
+{ :i l tambah-di-tungtung: i. } × 300.
+>> n := 0.
+>> kahiji := 0.
+>> pamungkas := 0.
+>> b := { :x 3 ÷ 0. } tangkep: { :e
+	n tambah: 1.
+	(n = 1) bener: { kahiji := Program mémori di: 3. }.
+	pamungkas := Program mémori di: 3.
+}.
+l unggal: b.
+Kaluaran tulis: n, baris-anyar.
+Kaluaran tulis: ((pamungkas - kahiji) < 100), baris-anyar.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } tangkep: { :e churn jalankeun. tugas-ieu kasalahan: e. }, jalankeun. } tangkep: { :e churn jalankeun. Kaluaran tulis: ['outer: '] + e, baris-anyar. }, jalankeun.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := Daptar anyar ; 42.
+{ tugas-ieu kasalahan: obj. } tangkep: { :e { 1 / 0. } tangkep: { :e2 churn jalankeun. }, jalankeun. churn jalankeun. }, jalankeun.
+churn jalankeun.
+Kaluaran tulis: obj, baris-anyar.
+# throw a prototype (sticky before) and use it afterwards
+{ tugas-ieu kasalahan: Waktu. } tangkep: { :e { tugas-ieu kasalahan: ['x']. } tangkep: { :e2 churn jalankeun. }, jalankeun. churn jalankeun. }, jalankeun.
+churn jalankeun.
+Kaluaran tulis: (Waktu anyar taun: 2020) taun, baris-anyar.
+# the same object thrown again inside a method, caught outside
+>> o := Obyek anyar.
+o nalika: ['boom'] lakukeun: { { tugas-ieu kasalahan: obj. } tangkep: { :e churn jalankeun. tugas-ieu kasalahan: obj. }, jalankeun. }.
+{ o boom. } tangkep: { :e churn jalankeun. Kaluaran tulis: ['caught again'], baris-anyar. }, jalankeun.
+churn jalankeun.
+Kaluaran tulis: obj, baris-anyar.
+{ :i { tugas-ieu kasalahan: (Daptar anyar ; i). } tangkep: { :e churn jalankeun. }, jalankeun. } × 200.
+Kaluaran tulis: ['done'], baris-anyar.
