@@ -2305,6 +2305,11 @@ ctr_object* ctr_build_block(ctr_tnode* node) {
 	return codeBlockObject;
 }
 
+/* the object of the last error thrown by error: (script code can throw an
+ * object that was sticky already; catching it must not take that away) */
+static ctr_object* ctr_error_object = NULL;
+static int ctr_error_object_sticky = 0;
+
 /**
  * @def
  * [ Code ] start
@@ -2364,6 +2369,9 @@ ctr_object* ctr_block_run(ctr_object* myself, ctr_argument* argList, ctr_object*
 		ctr_object* catchBlock = ctr_internal_create_object( CTR_OBJECT_TYPE_OTBLOCK );
 		catchBlock = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "catch" ), 0);
 		if (catchBlock != NULL) {
+			ctr_object* error = CtrStdFlow;
+			/* decide now: the catch block can throw and catch errors itself */
+			int keep_sticky = (error == ctr_error_object && ctr_error_object_sticky);
 			ctr_argument* a = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
 			a->object = ctr_internal_cast2string(CtrStdFlow);
 			CtrStdFlow = NULL;
@@ -2371,9 +2379,16 @@ ctr_object* ctr_block_run(ctr_object* myself, ctr_argument* argList, ctr_object*
 			errstack = 0;
 			sticky = a->object->info.sticky;
 			a->object->info.sticky = 1;
-			ctr_gc_internal_pin( a->object );
+			/* unpin after the catch block: the pin stayed in the context of the
+			 * caller (one per failing run of a block in a native loop) */
+			ctr_object* pin = ctr_gc_internal_pin( a->object );
 			ctr_block_run(catchBlock, a, NULL);
+			ctr_gc_internal_unpin( pin );
 			a->object->info.sticky = sticky;
+			/* the error is caught: an error that was made sticky only to survive
+			 * until here can be collected again (one stayed per caught error),
+			 * unless the catch block threw it again */
+			if (!keep_sticky && error != CtrStdFlow) error->info.sticky = 0;
 			ctr_heap_free( a );
 			result = myself;
 		}
@@ -2451,6 +2466,8 @@ ctr_object* ctr_block_set(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_block_error(ctr_object* myself, ctr_argument* argumentList) {
 	CtrStdFlow = argumentList->object;
+	ctr_error_object = CtrStdFlow;
+	ctr_error_object_sticky = CtrStdFlow->info.sticky;
 	CtrStdFlow->info.sticky = 1;
 	return myself;
 }
