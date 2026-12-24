@@ -44,17 +44,85 @@ static void winxocat_helpers_restore_console(void) {
 	SetConsoleOutputCP(saved_outcp);
 }
 
+static int winxocat_helpers_send_all(SOCKET s, const char *p, size_t n) {
+	while (n > 0) {
+		int w = send(s, p, (int)n, 0);
+		if (w <= 0) return -1;
+		p += w; n -= w;
+	}
+	return 0;
+}
+
+/*
+ * "@@" typed at the start of a line uploads a local file: the reader
+ * thread asks for the path (the console is in line mode meanwhile) and
+ * sends the file as base64 lines, followed by XOCAT-UPLOAD-END, as if it
+ * were typed. Only keystrokes start it, the output of the server is never read.
+ */
+static int winxocat_upload(SOCKET s) {
+	static const char t[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+	wchar_t path[4096];
+	unsigned char raw[57];
+	char line[80];
+	DWORD n = 0, mode;
+	size_t r, i, o;
+	FILE *f = NULL;
+	int failed = 0;
+	GetConsoleMode(hin, &mode);
+	SetConsoleMode(hin, saved_in | ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT);
+	SetConsoleCtrlHandler(NULL, TRUE); /* Ctrl-C must not end winxocat with the console in line mode */
+	fputs("\r\nwinxocat upload (empty: cancel): ", stderr);
+	if (ReadConsoleW(hin, path, 4095, &n, NULL)) {
+		path[n] = 0;
+		path[wcscspn(path, L"\r\n")] = 0;
+		if (path[0] && !(f = _wfopen(path, L"rb"))) fprintf(stderr, "winxocat: cannot open the file: %s\r\n", strerror(errno));
+	}
+	SetConsoleCtrlHandler(NULL, FALSE);
+	SetConsoleMode(hin, mode);
+	if (!f) return 0;
+	while (!failed && (r = fread(raw, 1, sizeof raw, f)) > 0) {
+		for (i = o = 0; i < r; i += 3) {
+			unsigned long v = (unsigned long)raw[i] << 16 | (i + 1 < r ? raw[i + 1] << 8 : 0) | (i + 2 < r ? raw[i + 2] : 0);
+			line[o++] = t[v >> 18 & 63];
+			line[o++] = t[v >> 12 & 63];
+			line[o++] = i + 1 < r ? t[v >> 6 & 63] : '=';
+			line[o++] = i + 2 < r ? t[v & 63] : '=';
+		}
+		line[o++] = '\n';
+		failed = winxocat_helpers_send_all(s, line, o);
+	}
+	/* after a read error the FAILED line (no base64) makes the receiver refuse it */
+	if (!failed && ferror(f)) failed = winxocat_helpers_send_all(s, "XOCAT-UPLOAD-FAILED\n", 20);
+	if (!failed) failed = winxocat_helpers_send_all(s, "XOCAT-UPLOAD-END\n", 17);
+	if (!failed) fprintf(stderr, "winxocat: %s\r\n", ferror(f) ? "read error, upload incomplete" : "upload sent");
+	fclose(f);
+	return failed;
+}
+
 static DWORD WINAPI winxocat_helpers_stdin_reader(LPVOID arg) { /* stdin cannot be polled on Windows: a thread copies it to a socket */
 	SOCKET s = (SOCKET)(UINT_PTR)arg;
-	char b[4096];
-	DWORD n;
+	char b[4096], out[sizeof b + 1];
+	DWORD n, i;
+	size_t o;
+	int at_bol = 1, held_at = 0;
 	while (ReadFile(hin, b, sizeof b, &n, NULL) && n > 0) {
-		char *p = b;
-		while (n > 0) {
-			int w = send(s, p, (int)n, 0);
-			if (w <= 0) goto done;
-			p += w; n -= w;
+		/* holds an "@" at the start of a line, a second one asks for a file */
+		for (i = o = 0; i < n; i++) {
+			if (held_at) {
+				held_at = 0;
+				if (b[i] == '@') {
+					if (winxocat_helpers_send_all(s, out, o) < 0 || winxocat_upload(s) < 0) goto done;
+					o = 0;
+					at_bol = 1;
+					break; /* the rest of this read is dropped */
+				}
+				out[o++] = '@';
+			}
+			if (b[i] == '@' && at_bol) { held_at = 1; at_bol = 0; continue; }
+			out[o++] = b[i];
+			at_bol = (b[i] == '\r' || b[i] == '\n');
 		}
+		if (winxocat_helpers_send_all(s, out, o) < 0) goto done;
 	}
 done:
 	closesocket(s); /* console closed */

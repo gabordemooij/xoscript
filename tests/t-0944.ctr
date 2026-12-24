@@ -1,27 +1,44 @@
-# File receive-upload: receives a file sent by the xocat client (@@) from the
-# standard input and writes its bytes as they are (also binary data, no String)
+# Program echo: turns the echo of the terminal off and on (without a terminal
+# as stdin it does nothing); with it a program receives an upload of the xocat
+# client (@@): base64 lines up to XOCAT-UPLOAD-END, decoded into a Blob
+Server init.
+Out write: ((Program echo: False) = Program), stop.
+Out write: ((Program echo: True) = Program), stop.
+Out write: ((Program echo: None) = Program), stop.
+Program echo: True.
 (File new: ['/tmp/t0944.ctr']) write: (
 	['Server init.\n'] +
-	['>> f := File new: [\'/tmp/t0944.bin\'].\n'] +
-	['{ { Out write: [\'name: \'] + (f receive-upload: 1000), stop. } except: { :e Out write: e, stop. }, start. } * 5.\n'] +
-	['Out write: [\'exists: \'] + f exists, stop.\n'] +
+	['>> parts := List new.\n'] +
+	['>> part := List new.\n'] +
+	['>> line := [\'\'].\n'] +
+	['>> busy := True.\n'] +
+	['Program echo: False.\n'] +
+	['{\n'] +
+	['\tline := Program ask.\n'] +
+	['\t((line = [\'XOCAT-UPLOAD-END\']) or: (line = [\'\'])) true: { busy := False. }, false: { part append: line. }.\n'] +
+	['\t(part count = 2) true: { parts append: (part combine: [\'\']). part := List new. }.\n'] +
+	['} while: { <- busy. }.\n'] +
+	['Program echo: True.\n'] +
+	['(line = [\'\']) true: { Out write: [\'Incomplete upload.\'], stop. Program end. }.\n'] +
+	['parts append: (part combine: [\'\']).\n'] +
+	['{\n'] +
+	['\t>> blob := Blob base64-decode: (parts combine: [\'\']).\n'] +
+	['\t(File new: [\'/tmp/t0944.bin\']) blob: blob.\n'] +
+	['\tOut write: [\'received: \'] + blob length, stop.\n'] +
+	['\tblob free.\n'] +
+	['} except: { :e Out write: e, stop. }, start.\n'] +
 	['Out write: [\'next line: \'] + Program ask, stop.\n']
 ).
-# a good upload (all 256 byte values), a damaged one, one that is too large,
-# no upload at all and a cancelled one; after each the input stays in step
-(File new: ['/tmp/t0944.in']) write: (
-	['XOCAT-UPLOAD-BEGIN 256 bytes.bin\r\nAAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4\r\nOTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3Bx\r\ncnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmq\r\nq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj\r\n5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==\r\nXOCAT-UPLOAD-END 256 29058c73\r\n'] +
-	['XOCAT-UPLOAD-BEGIN 3 bad.bin\nAAAA\nXOCAT-UPLOAD-END 3 12345678\n'] +
-	['XOCAT-UPLOAD-BEGIN 2000 big.bin\nAAAA\nXOCAT-UPLOAD-END 2000 00000000\n'] +
-	['hello\n'] +
-	['XOCAT-UPLOAD-BEGIN 3 x.bin\nAAAA\nXOCAT-UPLOAD-ABORT\n'] +
-	['the end\n']
-).
-(File new: ['/tmp/t0944g.in']) write: ['XOCAT-UPLOAD-BEGIN 256 bytes.bin\r\nAAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4\r\nOTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3Bx\r\ncnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmq\r\nq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj\r\n5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==\r\nXOCAT-UPLOAD-END 256 29058c73\r\n'].
+(File new: ['/tmp/t0944g.in']) write: ['AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4\nOTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3Bx\ncnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmq\nq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj\n5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==\nXOCAT-UPLOAD-END\nthe next line\n'].
+(File new: ['/tmp/t0944i.in']) write: ['QUJD\n\nthe next line\n'].
+(File new: ['/tmp/t0944f.in']) write: ['QUJD\nXOCAT-UPLOAD-FAILED\nXOCAT-UPLOAD-END\nthe next line\n'].
 Out write: (Program os: ['./xo /tmp/t0944.ctr < /tmp/t0944g.in']).
 # the POSIX checksum of the bytes 0 to 255 (the same on every platform)
 Out write: (Program os: ['cksum < /tmp/t0944.bin']).
-Out write: (Program os: ['./xo /tmp/t0944.ctr < /tmp/t0944.in']).
+Out write: (Program os: ['./xo /tmp/t0944.ctr < /tmp/t0944i.in']).
+Out write: (Program os: ['./xo /tmp/t0944.ctr < /tmp/t0944f.in']).
 (File new: ['/tmp/t0944.ctr']) delete.
-(File new: ['/tmp/t0944.in']) delete.
 (File new: ['/tmp/t0944g.in']) delete.
+(File new: ['/tmp/t0944i.in']) delete.
+(File new: ['/tmp/t0944f.in']) delete.
+(File new: ['/tmp/t0944.bin']) delete.

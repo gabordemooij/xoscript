@@ -24,3 +24,33 @@ Protocol (inside TLS): client to server is framed as
 [type][len hi][len lo][payload]: 'H' hello (rows, cols),
 'D' data, 'W' window size (rows, cols), 'E' end of input.
 Server to client is the raw output of the program.
+
+Uploading a file (@@)
+---------------------
+
+Type @@ at the start of a line. The client asks for the path of a local
+file (the terminal is in normal mode meanwhile, an empty path cancels)
+and sends the file as base64 lines of 76 characters, followed by the
+line XOCAT-UPLOAD-END, as if they were typed:
+
+  <base64>\n
+  ...
+  XOCAT-UPLOAD-END\n
+
+After a read error the line XOCAT-UPLOAD-FAILED comes before the end
+line (it is no base64, so the receiver refuses the upload). A single @
+at the start of a line is sent with the next key; @@ in the middle of a
+line is sent as it is. Only keys typed by the user start an upload: the
+client never acts on output of the server. The escape only works when
+stdin is a terminal (piped input is sent unchanged: an agent can send
+the same lines itself). The protocol and the server are unchanged.
+
+Receiving a file: upload.xo is an example. The program turns echo off
+with Program echo: False (server plugin, so after Server init), reads
+the lines with Program ask up to the end line, turns echo back on,
+decodes them with Blob base64-decode: and writes the bytes with
+File blob:. A String cannot hold binary data (Strings are always valid
+UTF-8), a Blob can. The whole file is in memory: the memory limit of the
+program should be about 10 times the largest upload (default 64 MB:
+about 5 MB; upload.xo sets 200 MB). An empty line (end of input) means
+an incomplete upload.

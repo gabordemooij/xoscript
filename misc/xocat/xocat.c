@@ -5,6 +5,7 @@
 #define _XOPEN_SOURCE 700
 #define _DEFAULT_SOURCE
 #define _BSD_SOURCE
+#define _NETBSD_SOURCE /* NI_MAXHOST and cfmakeraw on NetBSD */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -132,6 +133,74 @@ static void xocat_helper_put_frame(unsigned char *b, int type, size_t len) {
 	b[0] = type; b[1] = len >> 8; b[2] = len & 255;
 }
 
+/*
+ * client: "@@" typed at the start of a line uploads a local file. The
+ * client asks for the path (the terminal is in normal mode meanwhile)
+ * and sends the file as base64 lines, followed by XOCAT-UPLOAD-END.
+ * Only keystrokes start it, the output of the server is never read.
+ */
+static FILE *up_file = NULL;
+static int at_bol = 1, held_at = 0;
+static struct termios raw_tio;
+static unsigned char kbuf[8192];
+
+static void xocat_upload_ask(void) {
+	char path[4096];
+	size_t n;
+	tcsetattr(0, TCSANOW, &saved_tio);
+	fprintf(stderr, "\nxocat upload (empty: cancel): ");
+	if (fgets(path, sizeof path, stdin) && (n = strcspn(path, "\r\n")) > 0) {
+		path[n] = 0;
+		if (!(up_file = fopen(path, "rb"))) fprintf(stderr, "xocat: %s: %s\n", path, strerror(errno));
+	}
+	tcsetattr(0, TCSANOW, &raw_tio);
+	at_bol = 1;
+}
+
+/* filters the keys: holds an "@" at the start of a line, a second one asks for a file */
+static size_t xocat_client_keys(const unsigned char *k, size_t n, unsigned char *out) {
+	size_t i, o = 0;
+	for (i = 0; i < n; i++) {
+		if (held_at) {
+			held_at = 0;
+			if (k[i] == '@') { xocat_upload_ask(); return o; } /* the rest of this read is dropped */
+			out[o++] = '@';
+		}
+		if (k[i] == '@' && at_bol) { held_at = 1; at_bol = 0; continue; }
+		out[o++] = k[i];
+		at_bol = (k[i] == '\r' || k[i] == '\n');
+	}
+	return o;
+}
+
+static size_t xocat_upload_produce(unsigned char *b, size_t len) {
+	static const char t[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+	unsigned char raw[57];
+	size_t o = 3, n = 0, i;
+	while (o + 80 < len && (n = fread(raw, 1, sizeof raw, up_file)) > 0) {
+		for (i = 0; i < n; i += 3) {
+			unsigned long v = (unsigned long)raw[i] << 16 | (i + 1 < n ? raw[i + 1] << 8 : 0) | (i + 2 < n ? raw[i + 2] : 0);
+			b[o++] = t[v >> 18 & 63];
+			b[o++] = t[v >> 12 & 63];
+			b[o++] = i + 1 < n ? t[v >> 6 & 63] : '=';
+			b[o++] = i + 2 < n ? t[v & 63] : '=';
+		}
+		b[o++] = '\n';
+	}
+	if (n == 0 && o + 40 < len) {
+		/* after a read error the FAILED line (no base64) makes the receiver refuse it */
+		if (ferror(up_file)) { memcpy(b + o, "XOCAT-UPLOAD-FAILED\n", 20); o += 20; }
+		memcpy(b + o, "XOCAT-UPLOAD-END\n", 17);
+		o += 17;
+		fprintf(stderr, "xocat: %s\r\n", ferror(up_file) ? "read error, upload incomplete" : "upload sent");
+		fclose(up_file);
+		up_file = NULL;
+		at_bol = 1;
+	}
+	xocat_helper_put_frame(b, 'D', o - 3);
+	return o;
+}
+
 static size_t xocat_client_produce(unsigned char *b, size_t len, int readable) {
 	struct winsize ws;
 	ssize_t n;
@@ -151,10 +220,12 @@ static size_t xocat_client_produce(unsigned char *b, size_t len, int readable) {
 		b[5] = ws.ws_col >> 8; b[6] = ws.ws_col & 255;
 		return 7;
 	}
+	if (up_file) return xocat_upload_produce(b, len);
 	if (!readable || in_eof) return 0;
-	n = read(0, b + 3, len - 3 < 65535 ? len - 3 : 65535);
+	n = read(0, raw_tty ? kbuf : b + 3, raw_tty ? sizeof kbuf : (len - 3 < 65535 ? len - 3 : 65535));
 	if (n < 0) return 0;
 	if (n == 0) { in_eof = 1; xocat_helper_put_frame(b, 'E', 0); return 3; }
+	if (raw_tty && (n = xocat_client_keys(kbuf, n, b + 3)) == 0) return up_file ? xocat_upload_produce(b, len) : 0;
 	xocat_helper_put_frame(b, 'D', n);
 	return n + 3;
 }
@@ -354,6 +425,7 @@ static int xocat_client_main(const char *host) {
 		struct sigaction sa;
 		cfmakeraw(&t);
 		tcsetattr(0, TCSAFLUSH, &t);
+		raw_tio = t;
 		raw_tty = 1;
 		atexit(xocat_helper_restore_tty);
 		memset(&sa, 0, sizeof sa);

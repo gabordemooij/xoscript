@@ -9,6 +9,7 @@
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <termios.h>
 
 #include "../../xo.h"
 #include <server.h>
@@ -686,6 +687,33 @@ ctr_object* ctr_string_htmlencode(ctr_object* myself, ctr_argument* argumentList
 }
 
 
+#ifndef CTR_DICT_ECHO_SET
+#define CTR_DICT_ECHO_SET "echo:" /* not translated yet in this language */
+#endif
+
+/**
+ * @def
+ * [ Program ] echo: [ Boolean ]
+ *
+ * Turns the echo of the terminal on or off, for instance to receive
+ * a file uploaded with the xocat client (@@) without showing it.
+ * Has no effect when the standard input is not a terminal.
+ *
+ * @test944
+ */
+ctr_object* ctr_program_echo_set(ctr_object* myself, ctr_argument* argumentList) {
+	struct termios t;
+	ctr_object* on = ctr_internal_cast2bool(argumentList->object);
+	if (CtrStdFlow) return CtrStdNil;
+	if (isatty(STDIN_FILENO) && tcgetattr(STDIN_FILENO, &t) == 0) {
+		if (on->value.bvalue) t.c_lflag |= ECHO;
+		else t.c_lflag &= ~ECHO;
+		tcsetattr(STDIN_FILENO, TCSANOW, &t);
+	}
+	return myself;
+}
+
+
 void begin() {
 	ctr_internal_server_init();
 	serverObject = NULL;
@@ -711,6 +739,7 @@ void begin() {
 	ctr_internal_create_func(CtrStdString, CTR_STRINGOBJ( CTR_DICT_FORM_ENCODE ), &ctr_string_formencode );
 	ctr_internal_create_func(CtrStdString, CTR_STRINGOBJ( CTR_DICT_BASE64_ENCODE ), &ctr_string_b64encode );
 	ctr_internal_create_func(CtrStdString, CTR_STRINGOBJ( CTR_DICT_BASE64_DECODE ), &ctr_string_b64decode );
+	ctr_internal_create_func(CtrStdCommand, CTR_STRINGOBJ( CTR_DICT_ECHO_SET ), &ctr_program_echo_set );
 	#ifdef LIBCURL
 	begin_net();
 	#endif

@@ -1,0 +1,44 @@
+# Receives a file uploaded with the xocat client: type @@ at the start of
+# a line and then the path of a local file. The client sends the file as
+# base64 lines, followed by the line XOCAT-UPLOAD-END. Echo is off while
+# receiving. The whole file is kept in memory: the memory limit should be
+# about 10 times the largest upload (the default of 64 MB allows ~5 MB).
+#
+#   XOCAT_PORT=4433 XOCAT_CERT=cert.pem XOCAT_KEY=key.pem \
+#       xocat server xo upload.xo
+Server init.
+Program memory: 200 MB.
+
+>> receive-upload := { :path
+	>> parts := List new.
+	>> part := List new.
+	>> line := [''].
+	>> busy := True.
+	Program echo: False.
+	{
+		line := Program ask.
+		((line = ['XOCAT-UPLOAD-END']) or: (line = [''])) true: {
+			busy := False.
+		}, false: {
+			part append: line.
+		}.
+		(part count = 1000) true: {
+			parts append: (part combine: ['']).
+			part := List new.
+		}.
+	} while: { <- busy. }.
+	Program echo: True.
+	(line = ['']) true: { this-task error: ['Incomplete upload.']. }.
+	parts append: (part combine: ['']).
+	>> blob := Blob base64-decode: (parts combine: ['']).
+	(File new: path) blob: blob.
+	blob free.
+}.
+
+Out write: ['Type @@ and the path of a file to upload it.'], stop.
+{
+	receive-upload apply: ['upload.bin'].
+	Out write: ['Received: upload.bin'], stop.
+} except: { :e
+	Out write: e, stop.
+}, start.

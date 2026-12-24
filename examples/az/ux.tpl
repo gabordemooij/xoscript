@@ -1,1 +1,0 @@
-../../misc/shared/ux.tpl

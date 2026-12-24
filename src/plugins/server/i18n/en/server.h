@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-encode"               // Word or phrase to generate a FORM-encoded representation of the recipient object
 #define CTR_DICT_BASE64_ENCODE                   "base64-encode"             // Word or phrase to generate a BASE64-encoded representation of the recipient object
 #define CTR_DICT_BASE64_DECODE                   "base64-decode"             // Word or phrase to generate a BASE64-decoded representation of the recipient object
+#define CTR_DICT_ECHO_SET                        "echo:"                     // Word to turn the echo of the terminal on or off (argument 1: a boolean), for instance to receive an upload
 #define CTR_DICT_MATCH_DO_SET                    "match:do:"                 // Phrase to match a string in argument 1 against the recipient object and upon matching perform the function specified in argument 2
 #define CTR_DICT_MATCH_CAPTURE_SET               "match:capture:"            // Alias for match:do: (above)
 #define CTR_DICT_MATCH_SET                       "match:"                    // Word to count the number of matches of argument 1 against the recipient object
