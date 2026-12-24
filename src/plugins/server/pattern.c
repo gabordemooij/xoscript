@@ -50,6 +50,10 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 	 * programs */
 	int skip_empty = CtrFeatureFlagPatternSkipEmpty;
 	uint32_t options = 0;
+	/* the first match checks the whole subject for valid UTF-8; checking it
+	 * again from every offset to the end made many matches quadratic (each
+	 * next offset is the end of a match or one whole character further) */
+	uint32_t utf_checked = 0;
 	uint32_t newline = 0;
 	pcre2_pattern_info(re, PCRE2_INFO_NEWLINE, &newline);
 	int crlf_is_newline = (newline == PCRE2_NEWLINE_ANY || newline == PCRE2_NEWLINE_CRLF || newline == PCRE2_NEWLINE_ANYCRLF);
@@ -59,10 +63,11 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 			(PCRE2_SPTR8)subject,
 			subject_len,
 			offset,
-			options,
+			options | utf_checked,
 			match,
 			NULL
 		);
+		utf_checked = PCRE2_NO_UTF_CHECK;
 		if (rc < 0) {
 			// only "no match" ends the loop normally, any other code (like the
 			// match limit) is an error, not a silently half-processed result
