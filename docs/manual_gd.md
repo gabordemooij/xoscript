@@ -2421,10 +2421,10 @@ Gheibh thu na beartan air ais mar liosta. Faodaidh tu eadhon C-struct a chruthac
 teachdaireachd struct:, a' toirt seachad sreath de sheòrsachan C. Dh'fhaodadh seo a bhith riatanach nuair a ghairmeas tu foincsean C
 ann an leabharlann bathair-bhog taobh a-muigh a tha an dùil ri pointer gu struct.
 
-{warning}
+{{warning}}
 Feumaidh tu blobaichean a shaoradh thu fhèin.
 Cha tèid blobaichean a ghlanadh leis a' garbage collector.
-{/warning}
+{{/warning}}
 
 Leis gun gabh blobaichean iomlaid le foincseanan taobh a-muigh bho leabharlannan,
 chan urrainn dhaibh a bhith air an glanadh gu fèin-obrachail leis a' garbage collector (dh'fhaodadh iad a bhith fhathast gan cleachdadh le

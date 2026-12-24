@@ -2416,10 +2416,10 @@ Ka whiwhi anō koe i ngā paita hei rārangi. Ka taea hoki e koe te hanga i tēt
 karere struct:, me te tuku i tētahi raupapa momo C. Tērā pea he mea tika tēnei ina karanga i tētahi taumahi
 C i roto i tētahi whare pukapuka pūmanawa o waho e tatari ana ki tētahi tohu ki tētahi struct.
 
-{warning}
+{{warning}}
 Me wewete e koe ngā blob.
 Kāore ngā blob e whakawāteatia e te kaikohi para.
-{/warning}
+{{/warning}}
 
 I te mea ka taea te whakawhiti i ngā blob ki ngā taumahi o waho nō ngā whare pukapuka,
 kāore e taea te kohi aunoa e te kaikohi para (tērā pea ka whakamahia tonutia e

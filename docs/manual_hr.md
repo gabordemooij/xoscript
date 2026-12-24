@@ -2417,10 +2417,10 @@ Bajtove ćete dobiti natrag kao popis. Pomoću Bloba možete čak stvoriti i C-s
 struct:, prosljeđujući niz C tipova. To može biti potrebno pri pozivanju C
 funkcije u vanjskoj softverskoj biblioteci koja očekuje pokazivač na strukturu.
 
-{warning}
+{{warning}}
 Blobove morate osloboditi sami.
 Sakupljač smeća ne čisti blobove.
-{/warning}
+{{/warning}}
 
 Budući da se blobovi mogu razmjenjivati s vanjskim funkcijama iz biblioteka, sakupljač smeća
 ih ne može automatski očistiti (vanjske ih funkcije možda još uvijek koriste

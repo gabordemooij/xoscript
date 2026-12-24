@@ -2417,10 +2417,10 @@ Veți primi octeții înapoi sub formă de listă. Puteți crea chiar și o stru
 mesajul struct:, transmițând o secvență de tipuri C. Acest lucru poate fi necesar când apelați o funcție C
 dintr-o bibliotecă software externă care așteaptă un pointer la o structură.
 
-{warning}
+{{warning}}
 Trebuie să eliberați singuri blob-urile.
 Blob-urile nu sunt curățate de colectorul de gunoi.
-{/warning}
+{{/warning}}
 
 Deoarece blob-urile pot fi schimbate cu funcții externe din biblioteci,
 ele nu pot fi colectate automat de colectorul de gunoi (ar putea rămâne în uz de către

@@ -2419,10 +2419,10 @@ bytes: og sent lista af bætagildum. Til að lesa innihald blobs skaltu nota fr�
 skilaboðunum struct: og sent runu af C-gerðum. Þetta getur verið nauðsynlegt þegar kallað er á C-
 fall í ytra hugbúnaðarsafni sem býst við bendi á struct.
 
-{warning}
+{{warning}}
 Þú þarft að losa blob sjálf(ur).
 Ruslasafnarinn hreinsar ekki blob.
-{/warning}
+{{/warning}}
 
 Þar sem hægt er að skiptast á blob við ytri föll úr söfnum
 er ekki hægt að ruslasafna þeim sjálfkrafa (ytri föll gætu enn verið að nota þau

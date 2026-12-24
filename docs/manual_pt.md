@@ -2419,10 +2419,10 @@ Recebe os bytes de volta como uma lista. Pode até criar uma struct de C com um 
 mensagem estrutura:, passando uma sequência de tipos C. Isto pode ser necessário ao chamar uma função
 C de uma biblioteca de software externa que espera um ponteiro para uma struct.
 
-{warning}
+{{warning}}
 Tem de libertar os blobs manualmente.
 Os blobs não são limpos pelo garbage collector.
-{/warning}
+{{/warning}}
 
 Como os blobs podem ser trocados com funções externas de bibliotecas,
 não podem ser recolhidos automaticamente pelo garbage collector (podem continuar a ser usados por

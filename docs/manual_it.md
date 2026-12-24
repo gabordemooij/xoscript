@@ -2417,10 +2417,10 @@ Riceverete i byte sotto forma di lista. Con un Blob potete perfino creare una st
 messaggio struttura:, passando una sequenza di tipi C. Ciò può essere necessario quando si chiama una funzione
 C di una libreria software esterna che si aspetta un puntatore a una struct.
 
-{warning}
+{{warning}}
 Dovete liberare i blob voi stessi.
 I blob non vengono ripuliti dal garbage collector.
-{/warning}
+{{/warning}}
 
 Poiché i blob possono essere scambiati con funzioni esterne di librerie,
 non possono essere raccolti automaticamente dal garbage collector (potrebbero restare in uso da parte di

@@ -2420,10 +2420,10 @@ Mudzabwezeredwa ma byte ngati mndandanda. Mukhoza ngakhale kupanga C-struct ndi 
 uthenga struct:, popereka mndandanda wa mitundu ya C. Izi zingakhale zofunikira poyitana ntchito ya C
 mu laibulale ya pulogalamu yakunja yomwe imayembekezera pointer ya struct.
 
-{warning}
+{{warning}}
 Muyenera kumasula ma blob nokha.
 Ma blob samachotsedwa ndi garbage collector.
-{/warning}
+{{/warning}}
 
 Popeza ma blob angathe kusinthanitsidwa ndi ntchito zakunja za m'malaibulale,
 sangathe kuchotsedwa okha ndi garbage collector (angakhalebe akugwiritsidwa ntchito ndi

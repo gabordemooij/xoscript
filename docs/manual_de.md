@@ -2419,10 +2419,10 @@ Sie erhalten die Bytes als Liste zurück. Sie können mit einem Blob sogar eine 
 Nachricht struct: verwenden und eine Folge von C-Typen übergeben. Das kann nötig sein, wenn Sie eine C-Funktion
 in einer externen Softwarebibliothek aufrufen, die einen Zeiger auf eine Struktur erwartet.
 
-{warning}
+{{warning}}
 Sie müssen Blobs selbst freigeben.
 Blobs werden vom Garbage Collector nicht aufgeräumt.
-{/warning}
+{{/warning}}
 
 Da Blobs mit externen Funktionen aus Bibliotheken ausgetauscht werden können,
 können sie nicht automatisch vom Garbage Collector eingesammelt werden (sie könnten noch von

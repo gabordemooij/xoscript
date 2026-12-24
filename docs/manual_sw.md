@@ -2419,10 +2419,10 @@ Utapata baiti zikirudishwa kama orodha. Unaweza hata kuunda C-struct kwa Blob uk
 ujumbe struct:, ukipitisha mfuatano wa aina za C. Hili linaweza kuwa la lazima unapoita kitendakazi
 cha C katika maktaba ya programu ya nje inayotarajia pointer kwa struct.
 
-{warning}
+{{warning}}
 Unahitaji kuachilia blob wewe mwenyewe.
 Blob hazisafishwi na mkusanya taka (garbage collector).
-{/warning}
+{{/warning}}
 
 Kwa kuwa blob zinaweza kubadilishanwa na vitendakazi vya nje kutoka kwenye maktaba, haziwezi
 kukusanywa na mkusanya taka kiotomatiki (huenda zikabaki zikitumiwa na

@@ -2420,10 +2420,10 @@ Tirċievi l-bytes lura bħala lista. Tista' saħansitra toħloq C-struct b'Blob 
 messaġġ struct:, billi tgħaddi sekwenza ta' tipi C. Dan jista' jkun meħtieġ meta ssejjaħ funzjoni C
 f'librerija tas-softwer esterna li tistenna pointer għal struct.
 
-{warning}
+{{warning}}
 Trid teħles il-blobs int stess.
 Il-blobs ma jitneħħewx mill-garbage collector.
-{/warning}
+{{/warning}}
 
 Peress li l-blobs jistgħu jiġu skambjati ma' funzjonijiet esterni minn libreriji, ma
 jistgħux jitneħħew awtomatikament mill-garbage collector (jistgħu jibqgħu jintużaw minn

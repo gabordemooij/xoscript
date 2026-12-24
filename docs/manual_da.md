@@ -2419,10 +2419,10 @@ Du får bytene tilbage som en liste. Du kan endda oprette en C-struct med en Blo
 beskeden struct:, hvor du overfører en sekvens af C-typer. Det kan være nødvendigt, når du kalder en C-funktion
 i et eksternt softwarebibliotek, som forventer en pointer til en struct.
 
-{warning}
+{{warning}}
 Du skal selv frigive blobs.
 Blobs ryddes ikke op af garbage collectoren.
-{/warning}
+{{/warning}}
 
 Da blobs kan udveksles med eksterne funktioner fra biblioteker,
 kan de ikke ryddes op automatisk af garbage collectoren (de kan stadig være i brug af

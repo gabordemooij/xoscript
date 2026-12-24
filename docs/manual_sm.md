@@ -2416,10 +2416,10 @@ O le a e toe maua mai bytes o se lisi. E mafai foi ona e fausia se C-struct ma s
 feʻau struct:, e ala i le pasia o se faasologa o ituaiga C. Atonu e manaomia lenei mea pe a valaau se galuega
 C i se faletusi polokalama i fafo e faamoemoe i se pointer i se struct.
 
-{warning}
+{{warning}}
 E tatau ona e faasaolotoina e oe lava blobs.
 E le faamamaina blobs e le garbage collector.
-{/warning}
+{{/warning}}
 
 Ona e mafai ona fesuiai blobs ma galuega i fafo mai faletusi,
 e le mafai ona aoina otometi e le garbage collector (atonu o loo faaaogaina pea e

@@ -2419,10 +2419,10 @@ Baytları siyahı şəklində geri alacaqsınız. Hətta C tiplərinin ardıcıl
 struct: mesajı ilə Blob vasitəsilə C-struct yarada bilərsiniz. Bu, struct-a göstərici
 gözləyən xarici proqram kitabxanasındakı C funksiyasını çağırarkən lazım ola bilər.
 
-{warning}
+{{warning}}
 Blob-ları özünüz azad etməlisiniz.
 Blob-lar zibil toplayıcısı tərəfindən təmizlənmir.
-{/warning}
+{{/warning}}
 
 Blob-lar kitabxanalardakı xarici funksiyalarla mübadilə oluna bildiyi üçün
 onlar avtomatik olaraq zibil toplayıcısı tərəfindən təmizlənə bilməz (onlar xarici

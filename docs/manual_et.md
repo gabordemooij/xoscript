@@ -2418,10 +2418,10 @@ Saad baidid tagasi loendina. Blobi abil saad luua isegi C-struktuuri, kasutades
 teadet struct: ja andes sellele C-tüüpide jada. See võib olla vajalik, kui kutsud välja
 välise tarkvarateegi C-funktsiooni, mis ootab viita struktuurile.
 
-{warning}
+{{warning}}
 Blobid tuleb ise vabastada.
 Prügikoguja blobe ei puhasta.
-{/warning}
+{{/warning}}
 
 Kuna blobe saab vahetada teekide väliste funktsioonidega, ei saa
 prügikoguja neid automaatselt koristada (need võivad jääda väliste

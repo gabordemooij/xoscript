@@ -2418,10 +2418,10 @@ Bajty dostanete späť ako zoznam. Pomocou objektu Blob môžete dokonca vytvori
 správou struct:, ktorej odovzdáte postupnosť typov C. To môže byť potrebné pri volaní C
 funkcie v externej softvérovej knižnici, ktorá očakáva ukazovateľ na štruktúru.
 
-{warning}
+{{warning}}
 Bloby musíte uvoľňovať sami.
 Bloby neuvoľňuje garbage collector.
-{/warning}
+{{/warning}}
 
 Keďže bloby možno vymieňať s externými funkciami z knižníc,
 nemôže ich automaticky uvoľniť garbage collector (môžu zostať používané

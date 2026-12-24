@@ -2418,10 +2418,10 @@ Hahazo indray ireo bytes ho lisitra ianao. Azonao atao mihitsy aza ny mamorona C
 hafatra struct:, amin'ny fampitana filaharan'ny karazana C. Mety ilaina izany rehefa miantso fiasa C
 ao amin'ny tranomboky rindrankajy ivelany izay miandry pointer mankany amin'ny struct.
 
-{warning}
+{{warning}}
 Tsy maintsy afahanao ho anao ny blobs.
 Tsy fafan'ny garbage collector ny blobs.
-{/warning}
+{{/warning}}
 
 Satria azo ifanakalozana amin'ny fiasa ivelany avy amin'ny tranomboky ny blobs, dia
 tsy azo fafan'ny garbage collector ho azy izy ireo (mety mbola ampiasain'ny

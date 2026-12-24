@@ -2420,10 +2420,10 @@ Waxaad dib u heli doontaa bytes-ka liis ahaan. Waxaad xitaa ku abuuri kartaa C-s
 farriinta struct:, adigoo gudbinaya taxane noocyo C ah. Tani waxay lagama maarmaan noqon kartaa marka la wacayo hawl C
 oo ku jirta maktabad software dibadeed oo filaysa tilmaame (pointer) struct.
 
-{warning}
+{{warning}}
 Waa inaad adigu sii-daysaa blob-yada.
 Blob-yada ma nadiifiyo ururiyaha qashinka (garbage collector).
-{/warning}
+{{/warning}}
 
 Maadaama blob-yada lagu kala beddelan karo hawlaha dibadda ee maktabadaha, ma
 noqon karaan kuwo si toos ah loo ururiyo qashin ahaan (waxaa laga yaabaa inay weli isticmaalaan

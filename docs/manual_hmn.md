@@ -2422,10 +2422,10 @@ Koj yuav tau cov byte rov qab ua ib daim teev. Koj txawm tsim tau ib qho C-struc
 lus struct:, xa ib kab ntawm cov hom C. Qhov no tej zaum yuav tsum ua thaum hu ib tus haujlwm C
 hauv ib lub tsev qiv ntawv software sab nraud uas xav tau ib qho pointer mus rau ib qho struct.
 
-{warning}
+{{warning}}
 Koj yuav tsum tso cov blob koj tus kheej.
 Cov blob tsis raug lub garbage collector tshem.
-{/warning}
+{{/warning}}
 
 Vim cov blob sib pauv tau nrog cov haujlwm sab nraud los ntawm cov tsev qiv ntawv, lawv
 tsis raug garbage collect tus kheej (tej zaum cov haujlwm sab nraud tseem siv lawv 

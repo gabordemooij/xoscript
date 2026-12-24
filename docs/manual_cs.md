@@ -2418,10 +2418,10 @@ Bajty dostanete zpět jako seznam. Pomocí objektu Blob můžete dokonce vytvoř
 zprávou struct:, které předáte posloupnost typů jazyka C. To může být nutné při volání funkce
 jazyka C v externí softwarové knihovně, která očekává ukazatel na strukturu.
 
-{warning}
+{{warning}}
 Bloby musíte uvolňovat sami.
 Bloby nejsou uklízeny garbage collectorem.
-{/warning}
+{{/warning}}
 
 Protože bloby lze vyměňovat s externími funkcemi z knihoven,
 nemohou být automaticky uklízeny garbage collectorem (mohou zůstat používány

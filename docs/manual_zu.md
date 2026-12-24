@@ -2422,10 +2422,10 @@ Uzobuyiselwa ama-byte njengohlu. Ungakwazi ngisho ukwakha i-C-struct nge-Blob us
 umyalezo othi struct:, udlulise uchungechunge lwezinhlobo ze-C. Lokhu kungase kudingeke lapho ubiza umsebenzi
 we-C kumtapo wesofthiwe wangaphandle olindele i-pointer eya ku-struct.
 
-{warning}
+{{warning}}
 Kufanele ukhulule ama-blob wena ngokwakho.
 Ama-blob awasulwa yi-garbage collector.
-{/warning}
+{{/warning}}
 
 Njengoba ama-blob engashintshaniswa nemisebenzi yangaphandle evela emitapweni, awa-
 kwazi ukuqoqwa ngokuzenzakalelayo yi-garbage collector (angase ahlale esetshenziswa

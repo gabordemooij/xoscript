@@ -2420,10 +2420,10 @@ Riceverete i byte cum'è lista. Pudete ancu creà una struct C cù un Blob adupr
 messaghju struct:, passendu una sequenza di tipi C. Què pò esse necessariu quandu si chjama una funzione
 C in una biblioteca esterna chì aspetta un puntatore versu una struct.
 
-{warning}
+{{warning}}
 Duvete liberà voi stessi i blob.
 I blob ùn sò micca sviutati da u raccoglitore di spazzatura.
-{/warning}
+{{/warning}}
 
 Siccomu i blob ponu esse scambiati cù funzioni esterne di biblioteche,
 ùn ponu micca esse liberati automaticamente da u raccoglitore di spazzatura (puderianu firmà in usu da

@@ -2422,10 +2422,10 @@ Bo lo haña e bytes bek komo un lista. Bo por asta krea un C-struct ku un Blob u
 mensahe struct:, pasando un sekuensia di tipo di C. Esaki por ta nesesario ora di yama un funshon
 di C den un biblioteka di software eksterno ku ta spera un pointer na un struct.
 
-{warning}
+{{warning}}
 Bo mester libra blobs bo mes.
 Blobs no ta wòrdu limpiá pa e garbage collector.
-{/warning}
+{{/warning}}
 
 Komo blobs por wòrdu intercambiá ku funshonnan eksterno di bibliotekanan,
 nan no por wòrdu limpiá outomátikamente pa e garbage collector (nan por keda den uso pa

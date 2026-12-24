@@ -2417,10 +2417,10 @@ Jy kry die grepe as 'n lys terug. Jy kan selfs 'n C-struct met 'n Blob skep met 
 boodskap struct:, deur 'n reeks C-tipes deur te gee. Dit kan nodig wees wanneer jy 'n C-
 funksie in 'n eksterne sagtewarebiblioteek oproep wat 'n wyser na 'n struct verwag.
 
-{warning}
+{{warning}}
 Jy moet blobs self vrystel.
 Blobs word nie deur die vullisversamelaar skoongemaak nie.
-{/warning}
+{{/warning}}
 
 Aangesien blobs met eksterne funksies uit biblioteke uitgeruil kan word,
 kan hulle nie outomaties deur die vullisversamelaar opgeruim word nie (hulle kan steeds deur

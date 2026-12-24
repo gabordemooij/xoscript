@@ -2419,10 +2419,10 @@ Anda akan mendapatkan bita-bitanya kembali dalam bentuk daftar. Anda bahkan dapa
 pesan struct:, dengan memberikan urutan tipe C. Hal ini mungkin diperlukan saat memanggil fungsi
 C dalam pustaka perangkat lunak eksternal yang mengharapkan pointer ke sebuah struct.
 
-{warning}
+{{warning}}
 Anda harus membebaskan blob sendiri.
 Blob tidak dibersihkan oleh pengumpul sampah (garbage collector).
-{/warning}
+{{/warning}}
 
 Karena blob dapat dipertukarkan dengan fungsi eksternal dari pustaka,
 blob tidak dapat dibersihkan secara otomatis oleh pengumpul sampah (blob mungkin masih digunakan oleh

@@ -2419,10 +2419,10 @@ Saat tavut takaisin listana. Blobilla voi jopa luoda C-structin
 viestillä struct: antamalla sille sarjan C-tyyppejä. Tämä voi olla tarpeen, kun kutsutaan
 ulkoisen ohjelmistokirjaston C-funktiota, joka odottaa osoitinta structiin.
 
-{warning}
+{{warning}}
 Blobit on vapautettava itse.
 Roskienkerääjä ei tyhjennä blobeja.
-{/warning}
+{{/warning}}
 
 Koska blobeja voidaan vaihtaa kirjastojen ulkoisten funktioiden kanssa,
 roskienkerääjä ei voi kerätä niitä automaattisesti (ne saattavat olla yhä

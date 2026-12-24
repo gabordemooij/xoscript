@@ -2422,10 +2422,10 @@ bytes:, nípa fífi àkójọ àwọn iye byte ránṣẹ́. Láti ka àkóónú
 ìfiránṣẹ́ struct:, nípa fífi ìtẹ̀léra àwọn oríṣi C ránṣẹ́. Èyí lè pọn dandan nígbà tí a bá ń pe iṣẹ́ C
 kan nínú ilé-ìkàwé sọ́fútúwè òde tí ó ń retí pointer sí struct kan.
 
-{warning}
+{{warning}}
 O ní láti tú àwọn blob sílẹ̀ fúnra rẹ.
 Olùkó-ìdọ̀tí (garbage collector) kò ní pa àwọn blob rẹ́.
-{/warning}
+{{/warning}}
 
 Níwọ̀n bí a ti lè pàṣípààrọ̀ àwọn blob pẹ̀lú àwọn iṣẹ́ òde láti inú àwọn ilé-ìkàwé,
 a kò lè kó wọn kúrò láìfọwọ́yí (wọ́n lè ṣì wà ní lílò lọ́wọ́ àwọn

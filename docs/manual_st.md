@@ -2422,10 +2422,10 @@ U tla khutlisetsoa li-byte e le lethathamo. U ka ba ua theha C-struct ka Blob u 
 molaetsa struct:, u fetisa tatellano ea mefuta ea C. Sena se ka hlokahala ha u bitsa mosebetsi oa
 C laeboraring ea kantle ea software e lebeletseng pointer ho struct.
 
-{warning}
+{{warning}}
 U tlameha ho lokolla li-blob ka bouena.
 Li-blob ha li hloekisoe ke garbage collector.
-{/warning}
+{{/warning}}
 
 Kaha li-blob li ka fapanyetsanoa le mesebetsi ea kantle ho tsoa lilaeboraring, li
 ke ke tsa hloekisoa ke garbage collector ka bo tsona (li ka 'na tsa lula li sebelisoa ke

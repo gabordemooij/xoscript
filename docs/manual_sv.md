@@ -2419,10 +2419,10 @@ Du får tillbaka byten som en lista. Du kan till och med skapa en C-struct med e
 meddelandet struct:, där du skickar en sekvens av C-typer. Detta kan vara nödvändigt när du anropar en C-funktion
 i ett externt programbibliotek som förväntar sig en pekare till en struct.
 
-{warning}
+{{warning}}
 Du måste frigöra blobbar själv.
 Blobbar rensas inte av skräpsamlaren.
-{/warning}
+{{/warning}}
 
 Eftersom blobbar kan utbytas med externa funktioner från bibliotek
 kan de inte skräpsamlas automatiskt (de kan fortfarande användas av

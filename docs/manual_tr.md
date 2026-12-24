@@ -2406,10 +2406,10 @@ iletisiyle bir Blob kullanarak bir C yapısı (struct) bile oluşturabilirsiniz.
 yazılım kütüphanesinde bir yapıya işaretçi bekleyen bir C fonksiyonunu çağırırken
 gerekli olabilir.
 
-{warning}
+{{warning}}
 Blob'ları kendiniz serbest bırakmanız gerekir.
 Blob'lar çöp toplayıcı tarafından temizlenmez.
-{/warning}
+{{/warning}}
 
 Blob'lar kütüphanelerdeki dış fonksiyonlarla paylaşılabildiğinden çöp
 toplayıcı tarafından otomatik olarak toplanamazlar (dış fonksiyonlar

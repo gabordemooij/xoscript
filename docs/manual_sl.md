@@ -2415,10 +2415,10 @@ Bajte dobite nazaj kot seznam. Z Blobom lahko celo ustvarite C-strukturo s
 sporočilom struct:, kateremu podate zaporedje tipov C. To je lahko potrebno pri klicanju funkcije C
 v zunanji programski knjižnici, ki pričakuje kazalec na strukturo.
 
-{warning}
+{{warning}}
 Blobe morate sprostiti sami.
 Smetar (garbage collector) blobov ne počisti.
-{/warning}
+{{/warning}}
 
 Ker je blobe mogoče izmenjevati z zunanjimi funkcijami iz knjižnic,
 jih smetar ne more samodejno počistiti (morda jih še uporabljajo

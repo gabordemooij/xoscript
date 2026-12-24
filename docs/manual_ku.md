@@ -2421,10 +2421,10 @@ Tu dê byte-yan wek lîsteyekê paşve bistînî. Tu dikarî heta bi Blobekê C-
 peyama struct:, bi derbaskirina rêzeke cureyên C. Dibe ku ev pêwîst be dema bangkirina fonksiyoneke C
 di pirtûkxaneyeke nermalavê ya derve de ku nîşandereke ber bi struct-ekê ve hêvî dike.
 
-{warning}
+{{warning}}
 Divê tu bi xwe blob-an azad bikî.
 Blob ji aliyê berhevkerê çopê ve nayên paqijkirin.
-{/warning}
+{{/warning}}
 
 Ji ber ku blob dikarin bi fonksiyonên derve yên pirtûkxaneyan re werin guhertin, ew
 nikarin bi awayekî otomatîk ji aliyê berhevkerê çopê ve werin paqijkirin (dibe ku ew hîn ji aliyê

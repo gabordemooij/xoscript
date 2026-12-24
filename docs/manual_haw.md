@@ -2415,10 +2415,10 @@ E loaʻa hou iā ʻoe nā byte ma ke ʻano he papa. Hiki nō iā ʻoe ke hana i 
 leka struct:, me ka hāʻawi ʻana i kekahi kaʻina o nā ʻano C. Pono paha kēia ke kāhea ʻana i kekahi hana C
 ma kekahi waihona lako polokalamu o waho e manaʻo ana i kekahi pointer i kekahi struct.
 
-{warning}
+{{warning}}
 Pono ʻoe e hoʻokuʻu iho i nā blob.
 ʻAʻole hoʻomaʻemaʻe ʻia nā blob e ka garbage collector.
-{/warning}
+{{/warning}}
 
 No ka mea hiki ke hoʻololi ʻia nā blob me nā hana o waho mai nā waihona (libraries), ʻaʻole
 hiki ke hoʻomaʻemaʻe ʻia lākou e ka garbage collector iā lākou iho (hoʻohana mau ʻia paha lākou e

@@ -2416,10 +2416,10 @@ Recibirás os bytes de volta como lista. Mesmo podes crear un struct de C cun Bl
 mensaxe struct:, pasando unha secuencia de tipos de C. Isto pode ser necesario ao chamar a unha función
 de C dunha biblioteca de software externa que espera un punteiro a un struct.
 
-{warning}
+{{warning}}
 Tes que liberar os blobs ti mesmo.
 O colector de lixo non borra os blobs.
-{/warning}
+{{/warning}}
 
 Como os blobs se poden intercambiar con funcións externas de bibliotecas,
 non se poden recoller automaticamente como lixo (poden seguir en uso por parte de

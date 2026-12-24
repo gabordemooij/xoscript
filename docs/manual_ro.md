@@ -2417,10 +2417,10 @@ Vei primi bytes înapoi sub forma unei liste. Poți chiar să creezi un C-struct
 mesajul struct:, transmițând o secvență de tipuri C. Acest lucru poate fi necesar când apelezi o funcție
 C dintr-o bibliotecă software externă care așteaptă un pointer la un struct.
 
-{warning}
+{{warning}}
 Trebuie să eliberezi singur blob-urile.
 Blob-urile nu sunt curățate de colectorul de gunoi.
-{/warning}
+{{/warning}}
 
 Deoarece blob-urile pot fi schimbate cu funcții externe din biblioteci,
 ele nu pot fi colectate automat de colectorul de gunoi (ar putea rămâne în uz de către

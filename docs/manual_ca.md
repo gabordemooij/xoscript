@@ -2419,10 +2419,10 @@ Obtindreu els bytes com a llista. Fins i tot podeu crear una struct de C amb un 
 missatge struct:, passant-hi una seqüència de tipus de C. Això pot ser necessari quan crideu una funció
 de C d'una biblioteca de programari externa que espera un punter a una struct.
 
-{warning}
+{{warning}}
 Heu d'alliberar els blobs vosaltres mateixos.
 El recol·lector d'escombraries no esborra els blobs.
-{/warning}
+{{/warning}}
 
 Com que els blobs es poden intercanviar amb funcions externes de biblioteques,
 el recol·lector d'escombraries no els pot alliberar automàticament (podrien continuar en ús per

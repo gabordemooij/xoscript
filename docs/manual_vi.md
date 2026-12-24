@@ -2419,10 +2419,10 @@ Bạn sẽ nhận lại các byte dưới dạng một danh sách. Bạn thậm 
 thông điệp struct:, truyền vào một dãy các kiểu C. Điều này có thể cần thiết khi gọi một hàm C
 trong một thư viện phần mềm bên ngoài nhận con trỏ tới một struct.
 
-{warning}
+{{warning}}
 Bạn cần tự giải phóng các blob.
 Blob không được bộ thu gom rác dọn dẹp.
-{/warning}
+{{/warning}}
 
 Vì blob có thể được trao đổi với các hàm bên ngoài từ thư viện, chúng
 không thể được thu gom rác tự động (chúng có thể vẫn đang được các hàm bên ngoài

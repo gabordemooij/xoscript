@@ -2417,10 +2417,10 @@ Obtendrás los bytes como una lista. Incluso puedes crear un struct de C con un 
 mensaje estructura:, pasándole una secuencia de tipos de C. Esto puede ser necesario al llamar a una función
 de C de una biblioteca de software externa que espera un puntero a un struct.
 
-{warning}
+{{warning}}
 Tienes que liberar los blobs tú mismo.
 El recolector de basura no limpia los blobs.
-{/warning}
+{{/warning}}
 
 Como los blobs se pueden intercambiar con funciones externas de bibliotecas,
 no pueden liberarse automáticamente mediante la recolección de basura (podrían seguir en uso por

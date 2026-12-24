@@ -2418,10 +2418,10 @@ Bytekunatam katiray hina kutichisunki. Blobwanqa C-structtapas ruwayta atinkim
 struct: willaywan, C tipokunapa ñiqinta qospa. Kayqa necesitakunmanmi hawa software bibliotecapi
 huk C ruwayta waqyaspa, structman pointerta suyaptin.
 
-{warning}
+{{warning}}
 Blobkunataqa kikiykim kacharichinayki.
 Blobkunataqa manam garbage collectorchu pichan.
-{/warning}
+{{/warning}}
 
 Blobkunataqa bibliotecakunapa hawa ruwaykunawan tinkuchiyta atikun, chayraykum
 manam kikillanmanta pichasqachu kanku (hawa ruwaykunaqa llamkʼachkankuraqmi kanman

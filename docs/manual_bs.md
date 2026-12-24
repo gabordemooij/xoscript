@@ -2423,10 +2423,10 @@ Bajtove ćete dobiti nazad kao listu. Pomoću objekta Blob možete čak napravit
 poruku struct:, prosljeđujući niz C tipova. To može biti potrebno pri pozivanju C
 funkcije u vanjskoj softverskoj biblioteci koja očekuje pokazivač na strukturu.
 
-{warning}
+{{warning}}
 Blobove morate sami osloboditi.
 Sakupljač smeća ne čisti blobove.
-{/warning}
+{{/warning}}
 
 Budući da se blobovi mogu razmjenjivati s vanjskim funkcijama iz biblioteka,
 sakupljač smeća ih ne može automatski očistiti (vanjske funkcije ih možda

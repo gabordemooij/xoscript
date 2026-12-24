@@ -2422,10 +2422,10 @@ bytes: mejupụta blob, site n'inye ndepụta uru byte. Iji gụọ ọdịnaya 
 ozi struct:, site n'inye usoro ụdị C. Nke a nwere ike ịdị mkpa mgbe ị na-akpọ ọrụ C
 n'ọbá akwụkwọ ngwanrọ dị n'èzí nke na-atụ anya pointer nye struct.
 
-{warning}
+{{warning}}
 Ị ga-ahapụ blobs n'onwe gị.
 Garbage collector anaghị ehichapụ blobs.
-{/warning}
+{{/warning}}
 
 Ebe ọ bụ na enwere ike ịgbanwe blobs na ọrụ dị n'èzí site n'ọbá akwụkwọ, enweghị
 ike ịhapụ ha n'onwe ha site na garbage collection (ọrụ dị n'èzí nwere ike ka na-eji ha

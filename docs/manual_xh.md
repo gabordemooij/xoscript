@@ -2422,10 +2422,10 @@ Uya kubuyiselwa ii-bytes njengoluhlu. Ungade wenze i-C-struct nge-Blob usebenzis
 umyalezo struct:, udlulisa ulandelelwano lweentlobo ze-C. Oku kunokuba yimfuneko xa ubiza umsebenzi we-C
 kwithala leencwadi lesoftwe langaphandle elilindele i-pointer kwi-struct.
 
-{warning}
+{{warning}}
 Kufuneka uzikhulule ngokwakho ii-blobs.
 Ii-blobs azicocwa ngumqokeleli wenkunkuma (garbage collector).
-{/warning}
+{{/warning}}
 
 Ngenxa yokuba ii-blobs zinokutshintshiselwana nemisebenzi yangaphandle evela kumathala eencwadi, 
 azinakuqokelelwa ngokuzenzekelayo ngumqokeleli wenkunkuma (zisenokuqhubeka zisetyenziswa

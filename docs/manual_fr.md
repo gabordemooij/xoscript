@@ -2419,10 +2419,10 @@ Vous récupérez alors les octets sous forme de liste. Vous pouvez même créer 
 message struct:, en passant une suite de types C. Cela peut être nécessaire pour appeler une fonction
 C d'une bibliothèque logicielle externe qui attend un pointeur vers une struct.
 
-{warning}
+{{warning}}
 Vous devez libérer les blobs vous-même.
 Les blobs ne sont pas nettoyés par le ramasse-miettes.
-{/warning}
+{{/warning}}
 
 Comme les blobs peuvent être échangés avec des fonctions externes de bibliothèques, ils
 ne peuvent pas être récupérés automatiquement par le ramasse-miettes (ils peuvent rester utilisés par

@@ -2419,10 +2419,10 @@ Baýtlary sanaw hökmünde yzyna alarsyňyz. Hatda C görnüşleriniň yzygiderl
 struct: habary arkaly Blob bilen C-struct hem döredip bilersiňiz. Bu struct-a görkeziji garaşýan
 daşky programma kitaphanasyndaky C funksiýasyny çagyranyňyzda zerur bolup biler.
 
-{warning}
+{{warning}}
 Blob-lary özüňiz boşatmaly.
 Blob-lar zibil ýygnaýjy tarapyndan arassalanmaýar.
-{/warning}
+{{/warning}}
 
 Blob-lar kitaphanalardaky daşky funksiýalar bilen alşylyp bilýändigi sebäpli, olary
 zibil ýygnaýjy awtomatik ýygnap bilmeýär (olar daşky funksiýalar tarapyndan

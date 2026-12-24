@@ -2421,10 +2421,10 @@ Dinga jotaat byte yi ni jokkalante. Mën nga sax sos ab C-struct ak ab Blob ci j
 bataaxal struct:, ci ab jox ko toppanteb xeeti C. Loolu mën na am solo bu ngay woo ab liggéey C
 ci ab bibliyoteek software bu biti buy xaar ab pointer jëm ci ab struct.
 
-{warning}
+{{warning}}
 War nga bàyyi blob yi ci sa bopp.
 Garbage collector bi du setal blob yi.
-{/warning}
+{{/warning}}
 
 Ndax blob yi mën nañu leen weccante ak liggéey yu biti yu jóge ci bibliyoteek, 
 garbage collector bi mënu leen setal moom ci boppam (mën nañu des di liggéey ci

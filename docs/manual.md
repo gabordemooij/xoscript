@@ -2430,10 +2430,10 @@ You'll get the bytes back as a list. You can even create a C-struct with a Blob 
 struct: message, passing a sequence of C types. This may be necessary when calling a C
 function in an external software library that expects a pointer to a struct.
 
-{warning}
+{{warning}}
 You need to free blobs yourself.
 Blobs are not cleared by the garbage collector.
-{/warning}
+{{/warning}}
 
 Since blobs can be exchanged with external functions from libraries, they
 cannot be garbage collected automatically (they might remain in use by 

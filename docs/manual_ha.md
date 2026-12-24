@@ -2421,10 +2421,10 @@ Za ku dawo da bytes a matsayin jeri. Kuna ma iya ƙirƙirar C-struct da Blob ta 
 saƙon struct:, ta hanyar ba da jerin nau'o'in C. Wannan na iya zama dole lokacin kiran aikin C
 a cikin ɗakin karatu na software na waje wanda ke tsammanin pointer zuwa struct.
 
-{warning}
+{{warning}}
 Dole ne ku saki blobs da kanku.
 Mai tara shara (garbage collector) ba ya share blobs.
-{/warning}
+{{/warning}}
 
 Domin ana iya musayar blobs da ayyukan waje daga ɗakunan karatu,
 ba za a iya tara su a matsayin shara ta atomatik ba (za su iya ci gaba da kasancewa ana amfani da su ta 

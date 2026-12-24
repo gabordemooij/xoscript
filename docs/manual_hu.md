@@ -2415,10 +2415,10 @@ A bájtokat listaként kapja vissza. Blobbal akár C-struktúrát is létrehozha
 struct: üzenettel, C-típusok sorozatát átadva. Erre akkor lehet szükség, ha egy külső
 szoftverkönyvtár olyan C-függvényét hívja, amely struktúrára mutató pointert vár.
 
-{warning}
+{{warning}}
 A blobokat saját magának kell felszabadítania.
 A szemétgyűjtő nem takarítja el a blobokat.
-{/warning}
+{{/warning}}
 
 Mivel a blobok a könyvtárak külső függvényeivel cserélhetők, a szemétgyűjtő
 nem tudja őket automatikusan eltakarítani (lehet, hogy a külső függvények még

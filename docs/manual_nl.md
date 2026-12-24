@@ -2418,10 +2418,10 @@ Je krijgt de bytes dan terug als reeks. Je kunt met een Blob zelfs een C-struct 
 bericht struct:, waarbij je een reeks C-typen meegeeft. Dit kan nodig zijn wanneer je een C-functie
 in een externe softwarebibliotheek aanroept die een pointer naar een struct verwacht.
 
-{warning}
+{{warning}}
 Je moet blobs zelf vrijgeven.
 Blobs worden niet opgeruimd door de garbage collector.
-{/warning}
+{{/warning}}
 
 Omdat blobs kunnen worden uitgewisseld met externe functies uit bibliotheken,
 kunnen ze niet automatisch door de garbage collector worden opgeruimd (ze kunnen nog in gebruik zijn door 

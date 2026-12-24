@@ -2422,10 +2422,10 @@ Anjeun bakal meunang deui bait-baitna salaku daptar. Anjeun malah bisa nyieun C-
 pesen struct:, kalawan méré runtuyan tipe C. Ieu bisa jadi perlu nalika nyauran fungsi C
 dina perpustakaan software éksternal anu ngarepkeun pointer ka hiji struct.
 
-{warning}
+{{warning}}
 Anjeun kudu ngabébaskeun blob sorangan.
 Blob teu dibersihkeun ku garbage collector.
-{/warning}
+{{/warning}}
 
 Kusabab blob bisa ditukeurkeun jeung fungsi éksternal tina perpustakaan,
 éta teu bisa dibersihkeun ku garbage collector sacara otomatis (éta bisa tetep dipaké ku 

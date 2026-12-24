@@ -2420,10 +2420,10 @@ struct: xabariga C turlari ketma-ketligini berib, Blob yordamida C-struct ham ya
 tashqi dasturiy kutubxonadagi struct'ga koʻrsatkich kutadigan C funksiyasini
 chaqirishda zarur boʻlishi mumkin.
 
-{warning}
+{{warning}}
 Blob'larni oʻzingiz boʻshatishingiz kerak.
 Blob'lar axlat yigʻuvchi tomonidan tozalanmaydi.
-{/warning}
+{{/warning}}
 
 Blob'lar kutubxonalardagi tashqi funksiyalar bilan almashinishi mumkin boʻlgani uchun
 ularni avtomatik ravishda axlat sifatida yigʻib boʻlmaydi (ular tashqi funksiyalar tomonidan

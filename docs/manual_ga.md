@@ -2422,10 +2422,10 @@ Gheobhaidh tú na bearta ar ais mar liosta. Is féidir leat fiú C-struct a chru
 teachtaireachta struct:, ag tabhairt seicheamh de chineálacha C. D'fhéadfadh sé seo a bheith riachtanach nuair a ghlaoitear ar fheidhm C
 i leabharlann bogearraí sheachtrach a bhfuil pointeoir chuig struct á éileamh aici.
 
-{warning}
+{{warning}}
 Ní mór duit blobanna a shaoradh tú féin.
 Ní ghlanann an bailitheoir dramhaíola blobanna.
-{/warning}
+{{/warning}}
 
 Ós rud é gur féidir blobanna a mhalartú le feidhmeanna seachtracha ó leabharlanna,
 ní féidir iad a bhailiú go huathoibríoch mar dhramhaíl (d'fhéadfadh feidhmeanna seachtracha

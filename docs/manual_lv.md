@@ -2415,10 +2415,10 @@ Baitus jūs saņemsiet atpakaļ kā sarakstu. Ar Blob var pat izveidot C strukt�
 ziņojumu struct: un nododot C tipu virkni. Tas var būt nepieciešams, izsaucot C
 funkciju ārējā programmatūras bibliotēkā, kas sagaida rādītāju uz struktūru.
 
-{warning}
+{{warning}}
 Blob objekti jums jāatbrīvo pašiem.
 Atkritumu savācējs blob objektus netīra.
-{/warning}
+{{/warning}}
 
 Tā kā blob objektus var apmainīt ar ārējām bibliotēku funkcijām, tos
 nevar automātiski savākt atkritumu savācējs (tās joprojām var izmantot

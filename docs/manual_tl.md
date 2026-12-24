@@ -2417,10 +2417,10 @@ Makukuha mo muli ang mga byte bilang isang listahan. Maaari ka pang lumikha ng C
 mensaheng struct:, na nagpapasa ng pagkakasunod-sunod ng mga C type. Maaaring kailanganin ito kapag tumatawag ng C
 function sa isang panlabas na software library na umaasa ng pointer sa isang struct.
 
-{warning}
+{{warning}}
 Kailangan mong palayain ang mga blob nang mag-isa.
 Hindi nililinis ng garbage collector ang mga blob.
-{/warning}
+{{/warning}}
 
 Dahil maaaring ipagpalitan ang mga blob sa mga panlabas na function mula sa mga library,
 hindi maaaring awtomatikong i-garbage collect ang mga ito (maaaring ginagamit pa ang mga ito ng

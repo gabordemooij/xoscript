@@ -2419,10 +2419,10 @@ Otrzymasz bajty z powrotem jako listę. Za pomocą obiektu Blob możesz nawet ut
 wiadomości struct: i przekazując sekwencję typów C. Może to być konieczne przy wywoływaniu funkcji C
 z zewnętrznej biblioteki oprogramowania, która oczekuje wskaźnika do struktury.
 
-{warning}
+{{warning}}
 Obiekty blob musisz zwalniać samodzielnie.
 Obiekty blob nie są czyszczone przez mechanizm odśmiecania pamięci.
-{/warning}
+{{/warning}}
 
 Ponieważ obiekty blob mogą być wymieniane z funkcjami zewnętrznymi z bibliotek,
 nie mogą być automatycznie usuwane przez mechanizm odśmiecania pamięci (mogą nadal być używane przez

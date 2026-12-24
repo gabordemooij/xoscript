@@ -2417,10 +2417,10 @@ Baitus gausite atgal kaip sąrašą. Su Blob galite net sukurti C struktūrą na
 žinutę struct:, perduodami C tipų seką. To gali prireikti kviečiant C
 funkciją išorinėje programinės įrangos bibliotekoje, kuri tikisi rodyklės į struktūrą.
 
-{warning}
+{{warning}}
 Blob objektus turite atlaisvinti patys.
 Šiukšlių surinkėjas blob objektų nevalo.
-{/warning}
+{{/warning}}
 
 Kadangi blob objektais galima keistis su išorinėmis bibliotekų funkcijomis, jų
 negalima automatiškai surinkti šiukšlių surinkėju (juos gali toliau naudoti 

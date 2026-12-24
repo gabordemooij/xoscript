@@ -2423,10 +2423,10 @@ Uchadzoserwa mabytes serondedzero. Unogona kunyange kugadzira C-struct neBlob uc
 meseji struct:, uchipa kutevedzana kwemhando dzeC. Izvi zvingadiwa paunodaidza basa reC
 muraibhurari yesoftware yekunze inotarisira pointer kustruct.
 
-{warning}
+{{warning}}
 Unofanira kusunungura mablob iwe pachako.
 Mablob haacheneswi negarbage collector.
-{/warning}
+{{/warning}}
 
 Sezvo mablob achigona kuchinjaniswa nemabasa ekunze kubva kumaraibhurari,
 haagoni kucheneswa negarbage collector pachayo (anogona kuramba achishandiswa ne

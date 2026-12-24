@@ -2422,10 +2422,10 @@ Dir kritt d'Bytes als Lëscht zréck. Dir kënnt souguer mat engem Blob e C-Stru
 Noriicht struct:, andeems Dir eng Reiefolleg vu C-Typen iwwergitt. Dat kann néideg sinn, wann Dir eng C-
 Funktioun an enger externer Softwarebibliothéik opruft, déi e Pointer op e Struct erwaart.
 
-{warning}
+{{warning}}
 Dir musst Blobs selwer fräiginn.
 Blobs ginn net vum Garbage Collector opgeraumt.
-{/warning}
+{{/warning}}
 
 Well Blobs mat externe Funktiounen aus Bibliothéiken ausgetosch kënne ginn,
 kënne se net automatesch vum Garbage Collector opgeraumt ginn (se kéinte weider vun

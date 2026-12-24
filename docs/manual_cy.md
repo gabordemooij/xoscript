@@ -2419,10 +2419,10 @@ Byddwch yn cael y beitiau yn ôl fel rhestr. Gallwch hyd yn oed greu C-struct gy
 neges struct:, gan basio dilyniant o fathau C. Gall hyn fod yn angenrheidiol wrth alw ffwythiant C
 mewn llyfrgell feddalwedd allanol sy'n disgwyl pwyntydd at struct.
 
-{warning}
+{{warning}}
 Rhaid i chi ryddhau blobiau eich hun.
 Nid yw'r casglwr sbwriel yn clirio blobiau.
-{/warning}
+{{/warning}}
 
 Gan y gellir cyfnewid blobiau gyda ffwythiannau allanol o lyfrgelloedd, ni
 ellir eu casglu fel sbwriel yn awtomatig (efallai y byddant yn dal i gael eu defnyddio gan

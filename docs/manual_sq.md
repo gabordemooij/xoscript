@@ -2417,10 +2417,10 @@ Bajtet do t'i merrni mbrapsht si listë. Mund të krijoni madje edhe një C-stru
 mesazhin struct:, duke i kaluar një varg tipesh C. Kjo mund të jetë e nevojshme kur thirret një funksion C
 në një bibliotekë softuerike të jashtme që pret një tregues (pointer) drejt një struct-i.
 
-{warning}
+{{warning}}
 Blob-et duhet t'i lironi vetë.
 Blob-et nuk pastrohen nga mbledhësi i mbeturinave (garbage collector).
-{/warning}
+{{/warning}}
 
 Meqenëse blob-et mund të shkëmbehen me funksione të jashtme nga bibliotekat, ato
 nuk mund të pastrohen automatikisht nga mbledhësi i mbeturinave (ato mund të mbeten në përdorim nga

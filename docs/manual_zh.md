@@ -2410,10 +2410,10 @@ void、pointer、float、double、int、uint、char、uchar、intX 和 uintX，
 结构: 消息，并传入一串 C 类型，用 二进制 来创建一个 C 结构体。当调用外部软件库中
 期望接收结构体指针的 C 函数时，可能需要这样做。
 
-{warning}
+{{warning}}
 你需要自己释放 blob。
 垃圾回收器不会清理 blob。
-{/warning}
+{{/warning}}
 
 由于 blob 可以与库中的外部函数交换，它们
 无法被自动垃圾回收（它们可能仍在被外部函数使用，

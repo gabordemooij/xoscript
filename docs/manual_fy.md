@@ -2417,10 +2417,10 @@ Jo krije de bytes dan werom as in rige. Jo kinne sels in C-struct meitsje mei in
 berjocht struct: te brûken, mei in folchoarder fan C-typen. Dat kin nedich wêze as jo in C-
 funksje yn in eksterne softwarebibleteek oanroppe dy't in pointer nei in struct ferwachtet.
 
-{warning}
+{{warning}}
 Jo moatte blobs sels frijjaan.
 Blobs wurde net opromme troch de garbage collector.
-{/warning}
+{{/warning}}
 
 Om't blobs útwiksele wurde kinne mei eksterne funksjes út bibleteken, kinne
 se net automatysk troch de garbage collector opromme wurde (se kinne noch yn gebrûk wêze by

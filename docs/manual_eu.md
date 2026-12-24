@@ -2417,10 +2417,10 @@ Byteak zerrenda gisa jasoko dituzu. C-struct bat ere sor dezakezu Blob batekin,
 struct: mezua erabiliz eta C moten segida bat pasatuz. Hori beharrezkoa izan daiteke struct baterako
 erakusle bat espero duen kanpoko software-liburutegi bateko C funtzio bati deitzean.
 
-{warning}
+{{warning}}
 Blob-ak zeuk askatu behar dituzu.
 Zabor-biltzaileak ez ditu blob-ak garbitzen.
-{/warning}
+{{/warning}}
 
 Blob-ak liburutegietako kanpoko funtzioekin truka daitezkeenez,
 ezin dira automatikoki zabor-bilketaz garbitu (kanpoko funtzioek

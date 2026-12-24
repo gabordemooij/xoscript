@@ -2417,10 +2417,10 @@ Byte-wwan akka tarreetti deebiftee argatta. Ergaa struct: fayyadamuun, tartiiba 
 Blob tiin C-struct illee uumuu dandeessa. Kun yeroo dalagaa C laayibrarii sooftiweerii alaa
 keessa jiru kan struct-tti pointer eeggatu waamtu barbaachisaa ta'uu danda'a.
 
-{warning}
+{{warning}}
 Blob-wwan ofii keetii gadi lakkisuu qabda.
 Blob-wwan garbage collector-iin hin qulqulleeffaman.
-{/warning}
+{{/warning}}
 
 Sababni blob-wwan dalagaalee alaa laayibraroota irraa waliin wal jijjiiramuu danda'aniif,
 garbage collector-iin ofumaan qulqulleeffamuu hin danda'an (dalagaalee alaatiin

@@ -2420,10 +2420,10 @@ Makuha nimo balik ang mga byte isip lista. Mahimo ka pa gani maghimo og C-struct
 mensahe nga struct:, nga mopasa og han-ay sa mga C type. Mahimong gikinahanglan kini kon motawag og C
 nga punsyon sa usa ka external software library nga nagpaabot og pointer ngadto sa usa ka struct.
 
-{warning}
+{{warning}}
 Kinahanglan nimong buhian ang mga blob sa imong kaugalingon.
 Ang mga blob dili limpyohan sa garbage collector.
-{/warning}
+{{/warning}}
 
 Tungod kay ang mga blob mahimong ibaylo uban sa external nga mga punsyon gikan sa mga library,
 dili kini ma-garbage collect nga awtomatiko (mahimong gigamit pa kini sa

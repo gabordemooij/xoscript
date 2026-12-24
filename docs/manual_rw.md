@@ -2420,10 +2420,10 @@ Uzabona bytes zigarutse nk'urutonde. Ushobora ndetse kurema C-struct ukoresheje 
 ubutumwa struct:, uhaye urukurikirane rw'amoko ya C. Ibi bishobora kuba ngombwa iyo uhamagara umumaro wa C
 mu isomero rya porogaramu ryo hanze ryitega pointer kuri struct.
 
-{warning}
+{{warning}}
 Ugomba kurekura blobs ubwawe.
 Blobs ntizisukurwa na garbage collector.
-{/warning}
+{{/warning}}
 
 Kubera ko blobs zishobora guhererekanywa n'imimaro yo hanze yo mu masomero,
 ntizishobora gusukurwa na garbage collector mu buryo bwikora (zishobora gukomeza gukoreshwa n'

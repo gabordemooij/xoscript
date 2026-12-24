@@ -2428,10 +2428,10 @@ Anda akan mendapat bait itu kembali sebagai senarai. Anda juga boleh mencipta C-
 mesej struct:, dengan memberikan urutan jenis C. Ini mungkin perlu apabila memanggil fungsi
 C dalam pustaka perisian luaran yang menjangkakan penuding kepada struct.
 
-{warning}
+{{warning}}
 Anda perlu membebaskan blob sendiri.
 Blob tidak dikosongkan oleh pengumpul sampah.
-{/warning}
+{{/warning}}
 
 Oleh sebab blob boleh ditukar dengan fungsi luaran daripada pustaka, blob
 tidak boleh dikumpul oleh pengumpul sampah secara automatik (ia mungkin masih digunakan oleh

@@ -2419,10 +2419,10 @@ Du får bytene tilbake som en liste. Du kan til og med lage en C-struct med en B
 beskjeden struct:, der du sender inn en sekvens av C-typer. Dette kan være nødvendig når du kaller en C-funksjon
 i et eksternt programvarebibliotek som forventer en peker til en struct.
 
-{warning}
+{{warning}}
 Du må frigjøre blober selv.
 Blober blir ikke ryddet bort av søppelinnsamleren.
-{/warning}
+{{/warning}}
 
 Siden blober kan utveksles med eksterne funksjoner fra biblioteker, kan
 de ikke samles inn automatisk av søppelinnsamleren (de kan fortsatt være i bruk av 
