@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Ohjelma muisti: -1. } sieppaa: { :e Tuloste kirjoita: e, rivinvaihto. }, käynnistä.
+{ Ohjelma muisti: 0. } sieppaa: { :e Tuloste kirjoita: e, rivinvaihto. }, käynnistä.
+{ Ohjelma muisti: 99999999999999999999 MB. } sieppaa: { :e Tuloste kirjoita: e, rivinvaihto. }, käynnistä.
+Ohjelma muisti: 100 MB.
+Tuloste kirjoita: ['memory ok'], rivinvaihto.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Tiedosto uusi: ['/tmp/t0887.ctr']) kirjoita: ['Ohjelma käytä: [\'/tmp/t0887.ctr\'].\n'].
+{ Ohjelma käytä: ['/tmp/t0887.ctr']. } sieppaa: { :e Tuloste kirjoita: e, rivinvaihto. }, käynnistä.
+(Tiedosto uusi: ['/tmp/t0887.ctr']) poista.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> yritä := { :j { Tuloste kirjoita: j + [' => '] + (JSON jsonify: (JSON olio: j)), rivinvaihto. } sieppaa: { :e Tuloste kirjoita: j + [' => '] + e, rivinvaihto. }, käynnistä. }.
+yritä sovella: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+yritä sovella: ['{"a": tomato}'].
+yritä sovella: ['{"a": nulx}'].
+yritä sovella: ['{"a": 12abc}'].
+yritä sovella: ['{"a": 1} tomato'].
+yritä sovella: ['{a: 1}'].
+# ipv6?
+(Lista ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) jokainen: { :i :a
+	Tuloste kirjoita: a + [': '] + a ipv6?, rivinvaihto.
+}.

@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB nyowani mugamuchiri: ['localhost'],
+	zita-remushandisi: ['xo'], pasiwedhi: ['pass123'], zita-redhatabhesi: ['xobase'], batana.
+>> show := { :label
+	>> n := 0.
+	(db mubvunzo: ['SELECT COUNT(*) AS c FROM xtmp']) tora: { :r n := r pa: ['c']. }.
+	Zvabuda nyora: label + [': '] + n, mutsara-mutsva.
+}.
+(db mubvunzo: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ita-murairo.
+show shandisa: ['create'].
+>> ins := db mubvunzo: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins maparamita: (Rondedzero nyowani ; ['a']), ita-murairo.
+Zvabuda nyora: ['insert-id: '] + ins insert-id, mutsara-mutsva.
+ins maparamita: (Rondedzero nyowani ; ['b']), ita-murairo.
+ins maparamita: (Rondedzero nyowani ; ['c']), ita-murairo.
+show shandisa: ['3 inserts'].
+{ ins maparamita: (Rondedzero nyowani ; ['a']), ita-murairo. } bata: { :e Zvabuda nyora: ['dup error: '] + (e kureba > 0), mutsara-mutsva. }, tanga.
+show shandisa: ['after failed insert'].
+(db mubvunzo: ['UPDATE xtmp SET name = ? WHERE name = ?'], maparamita: (Rondedzero nyowani ; ['z'] ; ['b'])) ita-murairo.
+>> nm := ['?'].
+(db mubvunzo: ['SELECT name FROM xtmp WHERE id = 2']) tora: { :r nm := r pa: ['name']. }.
+Zvabuda nyora: ['updated: '] + nm, mutsara-mutsva.
+(db mubvunzo: ['DELETE FROM xtmp WHERE name = ?'], maparamita: (Rondedzero nyowani ; ['a'])) ita-murairo.
+show shandisa: ['after delete'].
+{ (db mubvunzo: ['DELETE FROM nonexisting']) ita-murairo. } bata: { :e Zvabuda nyora: ['missing table error: '] + (e kureba > 0), mutsara-mutsva. }, tanga.
+show shandisa: ['after error'].
+>> u := db mubvunzo: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u maparamita: (Rondedzero nyowani ; ['x']), ita-murairo. } × 3.
+(db mubvunzo: ['SELECT name FROM xtmp ORDER BY id']) tora: { :r Zvabuda nyora: (r pa: ['name']), mutsara-mutsva. }.
+db vhara.

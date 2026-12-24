@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB bag-o host: ['localhost'],
+	ngalan-sa-user: ['xo'], password: ['pass123'], ngalan-sa-database: ['xobase'], sumpay.
+>> db2 := Maria-DB bag-o host: ['localhost'],
+	ngalan-sa-user: ['xo'], password: ['pass123'], ngalan-sa-database: ['xobase'], sumpay.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Butang bag-o.
+o kon: ['teksto'] buhata: { { db sirad-i. } dakpon: { :e Gawas isulat: e, bag-ong-linya. }, padagana. <- ['abc']. }.
+>> q := db pangutana: ['SELECT ? AS v'], mga-parametro: (Lista bag-o ; o).
+{ q kuhaa: { :row Gawas isulat: (row sa: ['v']), bag-ong-linya. }. Gawas isulat: ['executed'], bag-ong-linya. } dakpon: { :e Gawas isulat: e, bag-ong-linya. }, padagana.
+Gawas isulat: db nasumpay?, bag-ong-linya.
+# the same query again within fetch:
+>> q2 := db pangutana: rows.
+{ q2 kuhaa: { :row Gawas isulat: (row sa: ['n']), bag-ong-linya. q2 ipatuman. }. } dakpon: { :e Gawas isulat: e, bag-ong-linya. }, padagana.
+# another query on the same connection within fetch:
+{ q2 kuhaa: { :row (db pangutana: ['SELECT 5']) ipatuman. }. } dakpon: { :e Gawas isulat: e, bag-ong-linya. }, padagana.
+# close and connect within fetch:
+{ q2 kuhaa: { :row db sirad-i. }. } dakpon: { :e Gawas isulat: e, bag-ong-linya. }, padagana.
+{ q2 kuhaa: { :row db sumpay. }. } dakpon: { :e Gawas isulat: e, bag-ong-linya. }, padagana.
+Gawas isulat: db nasumpay?, bag-ong-linya.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 kuhaa: { :row (db2 pangutana: ['SELECT 7 AS s']) kuhaa: { :r total := total + (r sa: ['s']). }. }.
+Gawas isulat: total, bag-ong-linya.
+# after all this the connection works again
+>> n := 0.
+q2 kuhaa: { :row n := n + 1. }.
+Gawas isulat: n, bag-ong-linya.
+db sirad-i.
+db2 sirad-i.
+Gawas isulat: db nasumpay?, bag-ong-linya.

@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :sluit
+	>> s := [''] kopieer.
+	{ s toevoegen: open. } × n.
+	{ s toevoegen: sluit. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON object: ['{"a":'] + (nest toepassen: 99 en: ['\['] en: [']']) + ['}'].
+Uit schrijf: ['99 levels: '] + (ok bij: ['a']) aantal, stop.
+{ JSON object: ['{"a":'] + (nest toepassen: 100 en: ['\['] en: [']']) + ['}']. } afhandelen: { :e Uit schrijf: ['100 levels: '] + e, stop. }, start.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopieer.
+>> sluit := [''] kopieer.
+{ open toevoegen: ['[[[[[[[[[\[']. sluit toevoegen: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopieer.
+{ deep toevoegen: open. } × 200.
+{ deep toevoegen: sluit. } × 200.
+deep toevoegen: ['}'].
+{ JSON object: deep. } afhandelen: { :e Uit schrijf: ['200000 levels: '] + e, stop. }, start.
+# jsonify: a list or dict that contains itself
+>> l := Reeks nieuw.
+l toevoegen: l.
+{ JSON jsonify: l. } afhandelen: { :e Uit schrijf: ['list in itself: '] + e, stop. }, start.
+>> d := Lijst nieuw.
+d zet: d bij: ['me'].
+{ JSON jsonify: d. } afhandelen: { :e Uit schrijf: ['dict in itself: '] + e, stop. }, start.
+>> n := Lijst nieuw.
+>> inner := n.
+{ >> x := Lijst nieuw. inner zet: x bij: ['k']. inner := x. } × 50.
+Uit schrijf: ['50 levels jsonify: '] + (JSON jsonify: n) lengte, stop.
+# keys are always quoted and escaped
+>> k := Lijst nieuw.
+k zet: 1 bij: ['a"b\\c'].
+k zet: 2 bij: 5.
+Uit schrijf: (JSON jsonify: k), stop.
+# large flat input
+>> flat := ['{"a":[1'] kopieer.
+>> part := [''] kopieer.
+{ part toevoegen: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat toevoegen: part. } × 10.
+flat toevoegen: [']}'].
+Uit schrijf: ['flat: '] + ((JSON object: flat) bij: ['a']) aantal, stop.

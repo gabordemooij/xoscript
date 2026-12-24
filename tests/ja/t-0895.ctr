@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB 新規 ホスト: ['localhost'],
+	ユーザー名: ['xo'],
+	パスワード: ['pass123'],
+	データベース名: ['xobase'],
+	接続.
+>> q := db クエリ: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db クエリ: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q 取得: { :row
+	rows 加算: 1.
+	{ q 閉じる. } 例外時: { :e refused 加算: 1. }, 開始.
+	{ other 閉じる. } 例外時: { :e refused 加算: 1. }, 開始.
+}.
+出力 書く: ['rows: '] + rows, 改行.
+出力 書く: ['refused closes: '] + refused, 改行.
+出力 書く: ['close after fetch: '] + q 閉じる, 改行.
+出力 書く: ['close other after fetch: '] + other 閉じる, 改行.
+出力 書く: ['still running'], 改行.
+db 閉じる.

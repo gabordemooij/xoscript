@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB ניי באַלעבאָס: ⌝'localhost'⌜,
+	באַניצער-נאָמען: ⌝'xo'⌜, פּאַראָל: ⌝'pass123'⌜, דאַטנבאַזע-נאָמען: ⌝'xobase'⌜, פֿאַרבינד-זיך.
+>> db2 := Maria-DB ניי באַלעבאָס: ⌝'localhost'⌜,
+	באַניצער-נאָמען: ⌝'xo'⌜, פּאַראָל: ⌝'pass123'⌜, דאַטנבאַזע-נאָמען: ⌝'xobase'⌜, פֿאַרבינד-זיך.
+>> rows := ⌝'SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'⌜.
+# a parameter that closes the connection while it is cast
+>> o := אָביעקט ניי.
+o ווען: ⌝'צו-טעקסט'⌜ טו: ⎬ ⎬ db פֿאַרמאַך. ⎨ כאַפּ: ⎬ :e אויסגאָב שרײַב: e, נײַע-שורה. ⎨, לאָז-לויפֿן. <- ⌝'abc'⌜. ⎨.
+>> q := db פֿראַגע: ⌝'SELECT ? AS v'⌜, פּאַראַמעטערס: ﴿ליסטע ניי ; o﴾.
+⎬ q ברענג: ⎬ :row אויסגאָב שרײַב: ﴿row בײַ: ⌝'v'⌜﴾, נײַע-שורה. ⎨. אויסגאָב שרײַב: ⌝'executed'⌜, נײַע-שורה. ⎨ כאַפּ: ⎬ :e אויסגאָב שרײַב: e, נײַע-שורה. ⎨, לאָז-לויפֿן.
+אויסגאָב שרײַב: db פֿאַרבונדן?, נײַע-שורה.
+# the same query again within fetch:
+>> q2 := db פֿראַגע: rows.
+⎬ q2 ברענג: ⎬ :row אויסגאָב שרײַב: ﴿row בײַ: ⌝'n'⌜﴾, נײַע-שורה. q2 פֿיר-אויס. ⎨. ⎨ כאַפּ: ⎬ :e אויסגאָב שרײַב: e, נײַע-שורה. ⎨, לאָז-לויפֿן.
+# another query on the same connection within fetch:
+⎬ q2 ברענג: ⎬ :row ﴿db פֿראַגע: ⌝'SELECT 5'⌜﴾ פֿיר-אויס. ⎨. ⎨ כאַפּ: ⎬ :e אויסגאָב שרײַב: e, נײַע-שורה. ⎨, לאָז-לויפֿן.
+# close and connect within fetch:
+⎬ q2 ברענג: ⎬ :row db פֿאַרמאַך. ⎨. ⎨ כאַפּ: ⎬ :e אויסגאָב שרײַב: e, נײַע-שורה. ⎨, לאָז-לויפֿן.
+⎬ q2 ברענג: ⎬ :row db פֿאַרבינד-זיך. ⎨. ⎨ כאַפּ: ⎬ :e אויסגאָב שרײַב: e, נײַע-שורה. ⎨, לאָז-לויפֿן.
+אויסגאָב שרײַב: db פֿאַרבונדן?, נײַע-שורה.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ברענג: ⎬ :row ﴿db2 פֿראַגע: ⌝'SELECT 7 AS s'⌜﴾ ברענג: ⎬ :r total := total + ﴿r בײַ: ⌝'s'⌜﴾. ⎨. ⎨.
+אויסגאָב שרײַב: total, נײַע-שורה.
+# after all this the connection works again
+>> n := 0.
+q2 ברענג: ⎬ :row n := n + 1. ⎨.
+אויסגאָב שרײַב: n, נײַע-שורה.
+db פֿאַרמאַך.
+db2 פֿאַרמאַך.
+אויסגאָב שרײַב: db פֿאַרבונדן?, נײַע-שורה.

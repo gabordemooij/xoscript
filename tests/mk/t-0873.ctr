@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB нов домаќин: ['localhost'],
+	корисник: ['xo'], лозинка: ['pass123'], име-на-база: ['xobase'], поврзи-се.
+>> show := { :label
+	>> n := 0.
+	(db барање: ['SELECT COUNT(*) AS c FROM xtmp']) преземи: { :r n := r на: ['c']. }.
+	Излез напиши: label + [': '] + n, нов-ред.
+}.
+(db барање: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) изврши.
+show примени: ['create'].
+>> ins := db барање: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins параметри: (Листа нов ; ['a']), изврши.
+Излез напиши: ['insert-id: '] + ins insert-id, нов-ред.
+ins параметри: (Листа нов ; ['b']), изврши.
+ins параметри: (Листа нов ; ['c']), изврши.
+show примени: ['3 inserts'].
+{ ins параметри: (Листа нов ; ['a']), изврши. } фати: { :e Излез напиши: ['dup error: '] + (e должина > 0), нов-ред. }, стартувај.
+show примени: ['after failed insert'].
+(db барање: ['UPDATE xtmp SET name = ? WHERE name = ?'], параметри: (Листа нов ; ['z'] ; ['b'])) изврши.
+>> nm := ['?'].
+(db барање: ['SELECT name FROM xtmp WHERE id = 2']) преземи: { :r nm := r на: ['name']. }.
+Излез напиши: ['updated: '] + nm, нов-ред.
+(db барање: ['DELETE FROM xtmp WHERE name = ?'], параметри: (Листа нов ; ['a'])) изврши.
+show примени: ['after delete'].
+{ (db барање: ['DELETE FROM nonexisting']) изврши. } фати: { :e Излез напиши: ['missing table error: '] + (e должина > 0), нов-ред. }, стартувај.
+show примени: ['after error'].
+>> u := db барање: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u параметри: (Листа нов ; ['x']), изврши. } × 3.
+(db барање: ['SELECT name FROM xtmp ORDER BY id']) преземи: { :r Излез напиши: (r на: ['name']), нов-ред. }.
+db затвори.

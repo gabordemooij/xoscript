@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB สร้างใหม่ โฮสต์: ['localhost'],
+	ชื่อผู้ใช้: ['xo'], รหัสผ่าน: ['pass123'], ชื่อฐานข้อมูล: ['xobase'], เชื่อมต่อ.
+>> db2 := Maria-DB สร้างใหม่ โฮสต์: ['localhost'],
+	ชื่อผู้ใช้: ['xo'], รหัสผ่าน: ['pass123'], ชื่อฐานข้อมูล: ['xobase'], เชื่อมต่อ.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := ออบเจกต์ สร้างใหม่.
+o เมื่อ: ['เป็นข้อความ'] ทำ: { { db ปิด. } ดักจับ: { :e แสดงผล เขียน: e, ขึ้นบรรทัดใหม่. }, เริ่ม. <- ['abc']. }.
+>> q := db คิวรี: ['SELECT ? AS v'], พารามิเตอร์: (ลิสต์ สร้างใหม่ ; o).
+{ q ดึงข้อมูล: { :row แสดงผล เขียน: (row ที่: ['v']), ขึ้นบรรทัดใหม่. }. แสดงผล เขียน: ['executed'], ขึ้นบรรทัดใหม่. } ดักจับ: { :e แสดงผล เขียน: e, ขึ้นบรรทัดใหม่. }, เริ่ม.
+แสดงผล เขียน: db เชื่อมต่ออยู่?, ขึ้นบรรทัดใหม่.
+# the same query again within fetch:
+>> q2 := db คิวรี: rows.
+{ q2 ดึงข้อมูล: { :row แสดงผล เขียน: (row ที่: ['n']), ขึ้นบรรทัดใหม่. q2 ดำเนินการ. }. } ดักจับ: { :e แสดงผล เขียน: e, ขึ้นบรรทัดใหม่. }, เริ่ม.
+# another query on the same connection within fetch:
+{ q2 ดึงข้อมูล: { :row (db คิวรี: ['SELECT 5']) ดำเนินการ. }. } ดักจับ: { :e แสดงผล เขียน: e, ขึ้นบรรทัดใหม่. }, เริ่ม.
+# close and connect within fetch:
+{ q2 ดึงข้อมูล: { :row db ปิด. }. } ดักจับ: { :e แสดงผล เขียน: e, ขึ้นบรรทัดใหม่. }, เริ่ม.
+{ q2 ดึงข้อมูล: { :row db เชื่อมต่อ. }. } ดักจับ: { :e แสดงผล เขียน: e, ขึ้นบรรทัดใหม่. }, เริ่ม.
+แสดงผล เขียน: db เชื่อมต่ออยู่?, ขึ้นบรรทัดใหม่.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ดึงข้อมูล: { :row (db2 คิวรี: ['SELECT 7 AS s']) ดึงข้อมูล: { :r total := total + (r ที่: ['s']). }. }.
+แสดงผล เขียน: total, ขึ้นบรรทัดใหม่.
+# after all this the connection works again
+>> n := 0.
+q2 ดึงข้อมูล: { :row n := n + 1. }.
+แสดงผล เขียน: n, ขึ้นบรรทัดใหม่.
+db ปิด.
+db2 ปิด.
+แสดงผล เขียน: db เชื่อมต่ออยู่?, ขึ้นบรรทัดใหม่.

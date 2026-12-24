@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB نیا میزبان: ⌝'localhost'⌜,
+	صارف-نام: ⌝'xo'⌜, پاسورڈ: ⌝'pass123'⌜, ڈیٹابیس-نام: ⌝'xobase'⌜, جڑو.
+>> show := ⎬ :label
+	>> n := 0.
+	﴿db استفسار: ⌝'SELECT COUNT(*) AS c FROM xtmp'⌜﴾ حاصل: ⎬ :r n := r پر: ⌝'c'⌜. ⎨.
+	آؤٹ-پٹ لکھو: label + ⌝': '⌜ + n, نئی-سطر.
+⎨.
+﴿db استفسار: ⌝'CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)'⌜﴾ عمل-کرو.
+show لاگو: ⌝'create'⌜.
+>> ins := db استفسار: ⌝'INSERT INTO xtmp (name) VALUES (?)'⌜.
+ins پیرامیٹر: ﴿لسٹ نیا ; ⌝'a'⌜﴾, عمل-کرو.
+آؤٹ-پٹ لکھو: ⌝'insert-id: '⌜ + ins insert-id, نئی-سطر.
+ins پیرامیٹر: ﴿لسٹ نیا ; ⌝'b'⌜﴾, عمل-کرو.
+ins پیرامیٹر: ﴿لسٹ نیا ; ⌝'c'⌜﴾, عمل-کرو.
+show لاگو: ⌝'3 inserts'⌜.
+⎬ ins پیرامیٹر: ﴿لسٹ نیا ; ⌝'a'⌜﴾, عمل-کرو. ⎨ پکڑو: ⎬ :e آؤٹ-پٹ لکھو: ⌝'dup error: '⌜ + ﴿e لمبائی > 0﴾, نئی-سطر. ⎨, چلاؤ.
+show لاگو: ⌝'after failed insert'⌜.
+﴿db استفسار: ⌝'UPDATE xtmp SET name = ? WHERE name = ?'⌜, پیرامیٹر: ﴿لسٹ نیا ; ⌝'z'⌜ ; ⌝'b'⌜﴾﴾ عمل-کرو.
+>> nm := ⌝'?'⌜.
+﴿db استفسار: ⌝'SELECT name FROM xtmp WHERE id = 2'⌜﴾ حاصل: ⎬ :r nm := r پر: ⌝'name'⌜. ⎨.
+آؤٹ-پٹ لکھو: ⌝'updated: '⌜ + nm, نئی-سطر.
+﴿db استفسار: ⌝'DELETE FROM xtmp WHERE name = ?'⌜, پیرامیٹر: ﴿لسٹ نیا ; ⌝'a'⌜﴾﴾ عمل-کرو.
+show لاگو: ⌝'after delete'⌜.
+⎬ ﴿db استفسار: ⌝'DELETE FROM nonexisting'⌜﴾ عمل-کرو. ⎨ پکڑو: ⎬ :e آؤٹ-پٹ لکھو: ⌝'missing table error: '⌜ + ﴿e لمبائی > 0﴾, نئی-سطر. ⎨, چلاؤ.
+show لاگو: ⌝'after error'⌜.
+>> u := db استفسار: ⌝'UPDATE xtmp SET name = CONCAT(name, ?)'⌜.
+⎬ u پیرامیٹر: ﴿لسٹ نیا ; ⌝'x'⌜﴾, عمل-کرو. ⎨ × 3.
+﴿db استفسار: ⌝'SELECT name FROM xtmp ORDER BY id'⌜﴾ حاصل: ⎬ :r آؤٹ-پٹ لکھو: ﴿r پر: ⌝'name'⌜﴾, نئی-سطر. ⎨.
+db بند-کرو.

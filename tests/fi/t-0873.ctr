@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB uusi isäntä: ['localhost'],
+	käyttäjänimi: ['xo'], salasana: ['pass123'], tietokannan-nimi: ['xobase'], yhdistä.
+>> show := { :label
+	>> n := 0.
+	(db kysely: ['SELECT COUNT(*) AS c FROM xtmp']) hae: { :r n := r kohdassa: ['c']. }.
+	Tuloste kirjoita: label + [': '] + n, rivinvaihto.
+}.
+(db kysely: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) suorita.
+show sovella: ['create'].
+>> ins := db kysely: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametrit: (Lista uusi ; ['a']), suorita.
+Tuloste kirjoita: ['insert-id: '] + ins insert-id, rivinvaihto.
+ins parametrit: (Lista uusi ; ['b']), suorita.
+ins parametrit: (Lista uusi ; ['c']), suorita.
+show sovella: ['3 inserts'].
+{ ins parametrit: (Lista uusi ; ['a']), suorita. } sieppaa: { :e Tuloste kirjoita: ['dup error: '] + (e pituus > 0), rivinvaihto. }, käynnistä.
+show sovella: ['after failed insert'].
+(db kysely: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametrit: (Lista uusi ; ['z'] ; ['b'])) suorita.
+>> nm := ['?'].
+(db kysely: ['SELECT name FROM xtmp WHERE id = 2']) hae: { :r nm := r kohdassa: ['name']. }.
+Tuloste kirjoita: ['updated: '] + nm, rivinvaihto.
+(db kysely: ['DELETE FROM xtmp WHERE name = ?'], parametrit: (Lista uusi ; ['a'])) suorita.
+show sovella: ['after delete'].
+{ (db kysely: ['DELETE FROM nonexisting']) suorita. } sieppaa: { :e Tuloste kirjoita: ['missing table error: '] + (e pituus > 0), rivinvaihto. }, käynnistä.
+show sovella: ['after error'].
+>> u := db kysely: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametrit: (Lista uusi ; ['x']), suorita. } × 3.
+(db kysely: ['SELECT name FROM xtmp ORDER BY id']) hae: { :r Tuloste kirjoita: (r kohdassa: ['name']), rivinvaihto. }.
+db sulje.

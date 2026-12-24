@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB ନୂତନ ହୋଷ୍ଟ: ['localhost'],
+	ଉପଯୋଗକର୍ତ୍ତା-ନାମ: ['xo'], ପାସୱାର୍ଡ: ['pass123'], ଡାଟାବେସ୍-ନାମ: ['xobase'], ସଂଯୋଗ.
+>> db2 := Maria-DB ନୂତନ ହୋଷ୍ଟ: ['localhost'],
+	ଉପଯୋଗକର୍ତ୍ତା-ନାମ: ['xo'], ପାସୱାର୍ଡ: ['pass123'], ଡାଟାବେସ୍-ନାମ: ['xobase'], ସଂଯୋଗ.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := ବସ୍ତୁ ନୂତନ.
+o ଯେବେ: ['ପାଠ୍ୟରେ'] କର: { { db ବନ୍ଦ. } ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: e, ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ. <- ['abc']. }.
+>> q := db କ୍ୱେରୀ: ['SELECT ? AS v'], ପାରାମିଟର: (ସାରଣୀ ନୂତନ ; o).
+{ q ଆଣ: { :row ଆଉଟପୁଟ୍ ଲେଖ: (row ଠାରେ: ['v']), ନୂଆ-ଧାଡ଼ି. }. ଆଉଟପୁଟ୍ ଲେଖ: ['executed'], ନୂଆ-ଧାଡ଼ି. } ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: e, ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+ଆଉଟପୁଟ୍ ଲେଖ: db ସଂଯୁକ୍ତ?, ନୂଆ-ଧାଡ଼ି.
+# the same query again within fetch:
+>> q2 := db କ୍ୱେରୀ: rows.
+{ q2 ଆଣ: { :row ଆଉଟପୁଟ୍ ଲେଖ: (row ଠାରେ: ['n']), ନୂଆ-ଧାଡ଼ି. q2 ନିର୍ବାହ. }. } ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: e, ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+# another query on the same connection within fetch:
+{ q2 ଆଣ: { :row (db କ୍ୱେରୀ: ['SELECT 5']) ନିର୍ବାହ. }. } ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: e, ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+# close and connect within fetch:
+{ q2 ଆଣ: { :row db ବନ୍ଦ. }. } ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: e, ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+{ q2 ଆଣ: { :row db ସଂଯୋଗ. }. } ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: e, ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+ଆଉଟପୁଟ୍ ଲେଖ: db ସଂଯୁକ୍ତ?, ନୂଆ-ଧାଡ଼ି.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ଆଣ: { :row (db2 କ୍ୱେରୀ: ['SELECT 7 AS s']) ଆଣ: { :r total := total + (r ଠାରେ: ['s']). }. }.
+ଆଉଟପୁଟ୍ ଲେଖ: total, ନୂଆ-ଧାଡ଼ି.
+# after all this the connection works again
+>> n := 0.
+q2 ଆଣ: { :row n := n + 1. }.
+ଆଉଟପୁଟ୍ ଲେଖ: n, ନୂଆ-ଧାଡ଼ି.
+db ବନ୍ଦ.
+db2 ବନ୍ଦ.
+ଆଉଟପୁଟ୍ ଲେଖ: db ସଂଯୁକ୍ତ?, ନୂଆ-ଧାଡ଼ି.

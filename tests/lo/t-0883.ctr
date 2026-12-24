@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :ປິດ
+	>> s := [''] ສຳເນົາ.
+	{ s ຕໍ່ທ້າຍ: open. } × n.
+	{ s ຕໍ່ທ້າຍ: ປິດ. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON ວັດຖຸ: ['{"a":'] + (nest ນຳໃຊ້ກັບ: 99 ແລະ: ['\['] ແລະ: [']']) + ['}'].
+ຜົນອອກ ຂຽນ: ['99 levels: '] + (ok ທີ່: ['a']) ຈຳນວນ, ຂຶ້ນແຖວໃໝ່.
+{ JSON ວັດຖຸ: ['{"a":'] + (nest ນຳໃຊ້ກັບ: 100 ແລະ: ['\['] ແລະ: [']']) + ['}']. } ຈັບ: { :e ຜົນອອກ ຂຽນ: ['100 levels: '] + e, ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+# very deep input (it overflowed the C stack)
+>> open := [''] ສຳເນົາ.
+>> ປິດ := [''] ສຳເນົາ.
+{ open ຕໍ່ທ້າຍ: ['[[[[[[[[[\[']. ປິດ ຕໍ່ທ້າຍ: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] ສຳເນົາ.
+{ deep ຕໍ່ທ້າຍ: open. } × 200.
+{ deep ຕໍ່ທ້າຍ: ປິດ. } × 200.
+deep ຕໍ່ທ້າຍ: ['}'].
+{ JSON ວັດຖຸ: deep. } ຈັບ: { :e ຜົນອອກ ຂຽນ: ['200000 levels: '] + e, ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+# jsonify: a list or dict that contains itself
+>> l := ລິສ ໃໝ່.
+l ຕໍ່ທ້າຍ: l.
+{ JSON jsonify: l. } ຈັບ: { :e ຜົນອອກ ຂຽນ: ['list in itself: '] + e, ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+>> d := ວັດຈະນານຸກົມ ໃໝ່.
+d ໃສ່: d ທີ່ກະແຈ: ['me'].
+{ JSON jsonify: d. } ຈັບ: { :e ຜົນອອກ ຂຽນ: ['dict in itself: '] + e, ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+>> n := ວັດຈະນານຸກົມ ໃໝ່.
+>> inner := n.
+{ >> x := ວັດຈະນານຸກົມ ໃໝ່. inner ໃສ່: x ທີ່ກະແຈ: ['k']. inner := x. } × 50.
+ຜົນອອກ ຂຽນ: ['50 levels jsonify: '] + (JSON jsonify: n) ຄວາມຍາວ, ຂຶ້ນແຖວໃໝ່.
+# keys are always quoted and escaped
+>> k := ວັດຈະນານຸກົມ ໃໝ່.
+k ໃສ່: 1 ທີ່ກະແຈ: ['a"b\\c'].
+k ໃສ່: 2 ທີ່ກະແຈ: 5.
+ຜົນອອກ ຂຽນ: (JSON jsonify: k), ຂຶ້ນແຖວໃໝ່.
+# large flat input
+>> flat := ['{"a":[1'] ສຳເນົາ.
+>> part := [''] ສຳເນົາ.
+{ part ຕໍ່ທ້າຍ: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat ຕໍ່ທ້າຍ: part. } × 10.
+flat ຕໍ່ທ້າຍ: [']}'].
+ຜົນອອກ ຂຽນ: ['flat: '] + ((JSON ວັດຖຸ: flat) ທີ່: ['a']) ຈຳນວນ, ຂຶ້ນແຖວໃໝ່.

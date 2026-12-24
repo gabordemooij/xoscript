@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(文件 新建: ['/tmp/t0886.ctr']) 写入: ['Server init.\n>> u := 互联网请求 上传: [\'file\'].\n输出 写入: [\'uploads: \'] + u 计数, 停止.\n(u 计数 > 0) 是: { 输出 写入: [\'content: \'] + (文件 新建: (u 在: 1)) 读取, 停止. }.\n输出 写入: [\'field: \'] + (互联网请求 表单输入: [\'f\']), 停止.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(文件 新建: ['/tmp/t0886.in']) 写入: body. <- 程序 系统命令: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body 长度 + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+输出 写入: ['complete:'], 停止.
+输出 写入: (run 应用: full), 停止.
+输出 写入: ['upload cut off:'], 停止.
+输出 写入: (run 应用: cutfile), 停止.
+输出 写入: ['field cut off:'], 停止.
+输出 写入: (run 应用: cutfield), 停止.
+(文件 新建: ['/tmp/t0886.ctr']) 删除.
+(文件 新建: ['/tmp/t0886.in']) 删除.

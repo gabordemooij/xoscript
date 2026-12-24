@@ -1,0 +1,35 @@
+# URL from: the host comes after the user info (user:pw@host) and a // in the path or query does not start a host
+Server init.
+>> show := { :s
+	{ >> u := URL for-di: s. Salida skirbi: s + [' -> scheme='] + u skema + [' host='] + u anfitrion + [' port='] + u porta + [' path='] + u ruta + [' query='] + u parameternan-di-buskeda, liña-nobo. } kapta: { :e Salida skirbi: s + [' -> '] + e, liña-nobo. }, kuminsá.
+}.
+show apliká: ['http://user:pw@host/x'].
+show apliká: ['http://good.com@evil.com/'].
+show apliká: ['http://a@b@c/'].
+show apliká: ['https://user@[::1]:8080/p?q=1'].
+show apliká: ['http://host/a@b'].
+show apliká: ['http://host/?u=a@b'].
+show apliká: ['/login?next=//evil.com'].
+show apliká: ['/a/b//c'].
+show apliká: ['?x=//y'].
+show apliká: ['//evil.com/x'].
+show apliká: ['http://[::1]:8080/'].
+show apliká: ['https://example.com:443/path?x=1#top'].
+# a backslash counts as a slash (like in browsers): it ends the host and can start a host
+show apliká: ['http://evil.com\\@good.com/'].
+show apliká: ['//evil.com\\@good.com/'].
+show apliká: ['/\\evil.com/x'].
+show apliká: ['\\\\evil.com'].
+show apliká: ['http://host:8080\\path'].
+show apliká: ['\\'].
+show apliká: ['/'].
+show apliká: [''].
+# buffer limits (host 511, path 1023 characters) also after user info and a backslash
+>> h := ['h']. { h agregá-na-fin: ['h']. } × 510.
+>> p := ['p']. { p agregá-na-fin: ['p']. } × 1021.
+>> limit := { :s { >> u := URL for-di: s. Salida skirbi: ['host '] + u anfitrion largura + [' path '] + u ruta largura, liña-nobo. } kapta: { :e Salida skirbi: e, liña-nobo. }, kuminsá. }.
+limit apliká: ['http://u:pw@'] + h + ['/'].
+limit apliká: ['http://u:pw@'] + h + ['h/'].
+limit apliká: ['//'] + h + ['\\'] + p.
+limit apliká: ['//x\\'] + p + ['p'].
+limit apliká: ['//x\\'] + p + ['pp'].

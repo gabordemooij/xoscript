@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :sulge
+	>> s := [''] kopeeri.
+	{ s lisa-lõppu: open. } × n.
+	{ s lisa-lõppu: sulge. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objekt: ['{"a":'] + (nest rakenda: 99 ja: ['\['] ja: [']']) + ['}'].
+Väljund kirjuta: ['99 levels: '] + (ok kohal: ['a']) arvuta, reavahetus.
+{ JSON objekt: ['{"a":'] + (nest rakenda: 100 ja: ['\['] ja: [']']) + ['}']. } püüa: { :e Väljund kirjuta: ['100 levels: '] + e, reavahetus. }, käivita.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopeeri.
+>> sulge := [''] kopeeri.
+{ open lisa-lõppu: ['[[[[[[[[[\[']. sulge lisa-lõppu: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopeeri.
+{ deep lisa-lõppu: open. } × 200.
+{ deep lisa-lõppu: sulge. } × 200.
+deep lisa-lõppu: ['}'].
+{ JSON objekt: deep. } püüa: { :e Väljund kirjuta: ['200000 levels: '] + e, reavahetus. }, käivita.
+# jsonify: a list or dict that contains itself
+>> l := Loend uus.
+l lisa-lõppu: l.
+{ JSON jsonify: l. } püüa: { :e Väljund kirjuta: ['list in itself: '] + e, reavahetus. }, käivita.
+>> d := Sõnastik uus.
+d pane: d kohale: ['me'].
+{ JSON jsonify: d. } püüa: { :e Väljund kirjuta: ['dict in itself: '] + e, reavahetus. }, käivita.
+>> n := Sõnastik uus.
+>> inner := n.
+{ >> x := Sõnastik uus. inner pane: x kohale: ['k']. inner := x. } × 50.
+Väljund kirjuta: ['50 levels jsonify: '] + (JSON jsonify: n) pikkus, reavahetus.
+# keys are always quoted and escaped
+>> k := Sõnastik uus.
+k pane: 1 kohale: ['a"b\\c'].
+k pane: 2 kohale: 5.
+Väljund kirjuta: (JSON jsonify: k), reavahetus.
+# large flat input
+>> flat := ['{"a":[1'] kopeeri.
+>> part := [''] kopeeri.
+{ part lisa-lõppu: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat lisa-lõppu: part. } × 10.
+flat lisa-lõppu: [']}'].
+Väljund kirjuta: ['flat: '] + ((JSON objekt: flat) kohal: ['a']) arvuta, reavahetus.

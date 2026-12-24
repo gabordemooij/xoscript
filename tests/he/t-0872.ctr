@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB חדש מארח: ⌝'localhost'⌜,
+	שם-משתמש: ⌝'xo'⌜, סיסמה: ⌝'pass123'⌜, שם-מסד: ⌝'xobase'⌜, התחבר.
+>> db2 := Maria-DB חדש מארח: ⌝'localhost'⌜,
+	שם-משתמש: ⌝'xo'⌜, סיסמה: ⌝'pass123'⌜, שם-מסד: ⌝'xobase'⌜, התחבר.
+>> rows := ⌝'SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'⌜.
+# a parameter that closes the connection while it is cast
+>> o := אובייקט חדש.
+o בקבלת: ⌝'למחרוזת'⌜ בצע: ⎬ ⎬ db סגור. ⎨ תפוס: ⎬ :e פלט כתוב: e, שורה-חדשה. ⎨, הפעל. <- ⌝'abc'⌜. ⎨.
+>> q := db שאילתה: ⌝'SELECT ? AS v'⌜, פרמטרים: ﴿רשימה חדש ; o﴾.
+⎬ q שלוף: ⎬ :row פלט כתוב: ﴿row במקום: ⌝'v'⌜﴾, שורה-חדשה. ⎨. פלט כתוב: ⌝'executed'⌜, שורה-חדשה. ⎨ תפוס: ⎬ :e פלט כתוב: e, שורה-חדשה. ⎨, הפעל.
+פלט כתוב: db מחובר?, שורה-חדשה.
+# the same query again within fetch:
+>> q2 := db שאילתה: rows.
+⎬ q2 שלוף: ⎬ :row פלט כתוב: ﴿row במקום: ⌝'n'⌜﴾, שורה-חדשה. q2 בצע. ⎨. ⎨ תפוס: ⎬ :e פלט כתוב: e, שורה-חדשה. ⎨, הפעל.
+# another query on the same connection within fetch:
+⎬ q2 שלוף: ⎬ :row ﴿db שאילתה: ⌝'SELECT 5'⌜﴾ בצע. ⎨. ⎨ תפוס: ⎬ :e פלט כתוב: e, שורה-חדשה. ⎨, הפעל.
+# close and connect within fetch:
+⎬ q2 שלוף: ⎬ :row db סגור. ⎨. ⎨ תפוס: ⎬ :e פלט כתוב: e, שורה-חדשה. ⎨, הפעל.
+⎬ q2 שלוף: ⎬ :row db התחבר. ⎨. ⎨ תפוס: ⎬ :e פלט כתוב: e, שורה-חדשה. ⎨, הפעל.
+פלט כתוב: db מחובר?, שורה-חדשה.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 שלוף: ⎬ :row ﴿db2 שאילתה: ⌝'SELECT 7 AS s'⌜﴾ שלוף: ⎬ :r total := total + ﴿r במקום: ⌝'s'⌜﴾. ⎨. ⎨.
+פלט כתוב: total, שורה-חדשה.
+# after all this the connection works again
+>> n := 0.
+q2 שלוף: ⎬ :row n := n + 1. ⎨.
+פלט כתוב: n, שורה-חדשה.
+db סגור.
+db2 סגור.
+פלט כתוב: db מחובר?, שורה-חדשה.

@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :închide
+	>> s := [''] copiază.
+	{ s adaugă-la-sfârșit: open. } × n.
+	{ s adaugă-la-sfârșit: închide. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON obiect: ['{"a":'] + (nest aplică: 99 și: ['\['] și: [']']) + ['}'].
+Ieșire scrie: ['99 levels: '] + (ok la: ['a']) numără, rând-nou.
+{ JSON obiect: ['{"a":'] + (nest aplică: 100 și: ['\['] și: [']']) + ['}']. } prinde: { :e Ieșire scrie: ['100 levels: '] + e, rând-nou. }, pornește.
+# very deep input (it overflowed the C stack)
+>> open := [''] copiază.
+>> închide := [''] copiază.
+{ open adaugă-la-sfârșit: ['[[[[[[[[[\[']. închide adaugă-la-sfârșit: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] copiază.
+{ deep adaugă-la-sfârșit: open. } × 200.
+{ deep adaugă-la-sfârșit: închide. } × 200.
+deep adaugă-la-sfârșit: ['}'].
+{ JSON obiect: deep. } prinde: { :e Ieșire scrie: ['200000 levels: '] + e, rând-nou. }, pornește.
+# jsonify: a list or dict that contains itself
+>> l := Listă nou.
+l adaugă-la-sfârșit: l.
+{ JSON jsonify: l. } prinde: { :e Ieșire scrie: ['list in itself: '] + e, rând-nou. }, pornește.
+>> d := Dicționar nou.
+d pune: d la: ['me'].
+{ JSON jsonify: d. } prinde: { :e Ieșire scrie: ['dict in itself: '] + e, rând-nou. }, pornește.
+>> n := Dicționar nou.
+>> inner := n.
+{ >> x := Dicționar nou. inner pune: x la: ['k']. inner := x. } × 50.
+Ieșire scrie: ['50 levels jsonify: '] + (JSON jsonify: n) lungime, rând-nou.
+# keys are always quoted and escaped
+>> k := Dicționar nou.
+k pune: 1 la: ['a"b\\c'].
+k pune: 2 la: 5.
+Ieșire scrie: (JSON jsonify: k), rând-nou.
+# large flat input
+>> flat := ['{"a":[1'] copiază.
+>> part := [''] copiază.
+{ part adaugă-la-sfârșit: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat adaugă-la-sfârșit: part. } × 10.
+flat adaugă-la-sfârșit: [']}'].
+Ieșire scrie: ['flat: '] + ((JSON obiect: flat) la: ['a']) numără, rând-nou.

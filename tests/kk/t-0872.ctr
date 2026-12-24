@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB жаңа хост: ['localhost'],
+	пайдаланушы-аты: ['xo'], құпиясөз: ['pass123'], дерекқор-атауы: ['xobase'], қосылу.
+>> db2 := Maria-DB жаңа хост: ['localhost'],
+	пайдаланушы-аты: ['xo'], құпиясөз: ['pass123'], дерекқор-атауы: ['xobase'], қосылу.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Нысан жаңа.
+o келгенде: ['мәтін'] орында: { { db жабу. } ұстау: { :e Шығыс жазу: e, жаңа-жол. }, іске-қосу. <- ['abc']. }.
+>> q := db сұрау: ['SELECT ? AS v'], параметрлер: (Тізім жаңа ; o).
+{ q алу: { :row Шығыс жазу: (row орнында: ['v']), жаңа-жол. }. Шығыс жазу: ['executed'], жаңа-жол. } ұстау: { :e Шығыс жазу: e, жаңа-жол. }, іске-қосу.
+Шығыс жазу: db қосылған?, жаңа-жол.
+# the same query again within fetch:
+>> q2 := db сұрау: rows.
+{ q2 алу: { :row Шығыс жазу: (row орнында: ['n']), жаңа-жол. q2 орындау. }. } ұстау: { :e Шығыс жазу: e, жаңа-жол. }, іске-қосу.
+# another query on the same connection within fetch:
+{ q2 алу: { :row (db сұрау: ['SELECT 5']) орындау. }. } ұстау: { :e Шығыс жазу: e, жаңа-жол. }, іске-қосу.
+# close and connect within fetch:
+{ q2 алу: { :row db жабу. }. } ұстау: { :e Шығыс жазу: e, жаңа-жол. }, іске-қосу.
+{ q2 алу: { :row db қосылу. }. } ұстау: { :e Шығыс жазу: e, жаңа-жол. }, іске-қосу.
+Шығыс жазу: db қосылған?, жаңа-жол.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 алу: { :row (db2 сұрау: ['SELECT 7 AS s']) алу: { :r total := total + (r орнында: ['s']). }. }.
+Шығыс жазу: total, жаңа-жол.
+# after all this the connection works again
+>> n := 0.
+q2 алу: { :row n := n + 1. }.
+Шығыс жазу: n, жаңа-жол.
+db жабу.
+db2 жабу.
+Шығыс жазу: db қосылған?, жаңа-жол.

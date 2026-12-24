@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :kati-hononga
+	>> s := [''] tārua.
+	{ s tāpiri-muri: open. } × n.
+	{ s tāpiri-muri: kati-hononga. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON ahanoa: ['{"a":'] + (nest whakahaere: 99 a: ['\['] a: [']']) + ['}'].
+Huaputa tuhi: ['99 levels: '] + (ok kei: ['a']) tatau, rārangi-hou.
+{ JSON ahanoa: ['{"a":'] + (nest whakahaere: 100 a: ['\['] a: [']']) + ['}']. } hopu: { :e Huaputa tuhi: ['100 levels: '] + e, rārangi-hou. }, tīmata.
+# very deep input (it overflowed the C stack)
+>> open := [''] tārua.
+>> kati-hononga := [''] tārua.
+{ open tāpiri-muri: ['[[[[[[[[[\[']. kati-hononga tāpiri-muri: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] tārua.
+{ deep tāpiri-muri: open. } × 200.
+{ deep tāpiri-muri: kati-hononga. } × 200.
+deep tāpiri-muri: ['}'].
+{ JSON ahanoa: deep. } hopu: { :e Huaputa tuhi: ['200000 levels: '] + e, rārangi-hou. }, tīmata.
+# jsonify: a list or dict that contains itself
+>> l := Rārangi hou.
+l tāpiri-muri: l.
+{ JSON jsonify: l. } hopu: { :e Huaputa tuhi: ['list in itself: '] + e, rārangi-hou. }, tīmata.
+>> d := Papakupu hou.
+d tuku: d kei: ['me'].
+{ JSON jsonify: d. } hopu: { :e Huaputa tuhi: ['dict in itself: '] + e, rārangi-hou. }, tīmata.
+>> n := Papakupu hou.
+>> inner := n.
+{ >> x := Papakupu hou. inner tuku: x kei: ['k']. inner := x. } × 50.
+Huaputa tuhi: ['50 levels jsonify: '] + (JSON jsonify: n) roa, rārangi-hou.
+# keys are always quoted and escaped
+>> k := Papakupu hou.
+k tuku: 1 kei: ['a"b\\c'].
+k tuku: 2 kei: 5.
+Huaputa tuhi: (JSON jsonify: k), rārangi-hou.
+# large flat input
+>> flat := ['{"a":[1'] tārua.
+>> part := [''] tārua.
+{ part tāpiri-muri: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat tāpiri-muri: part. } × 10.
+flat tāpiri-muri: [']}'].
+Huaputa tuhi: ['flat: '] + ((JSON ahanoa: flat) kei: ['a']) tatau, rārangi-hou.

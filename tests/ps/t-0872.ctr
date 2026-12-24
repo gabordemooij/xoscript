@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB نوی کوربه: ⌝'localhost'⌜,
+	کارن-نوم: ⌝'xo'⌜, پټنوم: ⌝'pass123'⌜, د-ډیټابیس-نوم: ⌝'xobase'⌜, ونښله.
+>> db2 := Maria-DB نوی کوربه: ⌝'localhost'⌜,
+	کارن-نوم: ⌝'xo'⌜, پټنوم: ⌝'pass123'⌜, د-ډیټابیس-نوم: ⌝'xobase'⌜, ونښله.
+>> rows := ⌝'SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'⌜.
+# a parameter that closes the connection while it is cast
+>> o := څیز نوی.
+o کله: ⌝'په-متن'⌜ وکړه: ⎬ ⎬ db بند-کړه. ⎨ ونیسه: ⎬ :e وتنه ولیکه: e, نوې-کرښه. ⎨, چلول. <- ⌝'abc'⌜. ⎨.
+>> q := db پوښتنه: ⌝'SELECT ? AS v'⌜, پارامترونه: ﴿لیست نوی ; o﴾.
+⎬ q راوړه: ⎬ :row وتنه ولیکه: ﴿row په: ⌝'v'⌜﴾, نوې-کرښه. ⎨. وتنه ولیکه: ⌝'executed'⌜, نوې-کرښه. ⎨ ونیسه: ⎬ :e وتنه ولیکه: e, نوې-کرښه. ⎨, چلول.
+وتنه ولیکه: db نښتی?, نوې-کرښه.
+# the same query again within fetch:
+>> q2 := db پوښتنه: rows.
+⎬ q2 راوړه: ⎬ :row وتنه ولیکه: ﴿row په: ⌝'n'⌜﴾, نوې-کرښه. q2 اجرا-کړه. ⎨. ⎨ ونیسه: ⎬ :e وتنه ولیکه: e, نوې-کرښه. ⎨, چلول.
+# another query on the same connection within fetch:
+⎬ q2 راوړه: ⎬ :row ﴿db پوښتنه: ⌝'SELECT 5'⌜﴾ اجرا-کړه. ⎨. ⎨ ونیسه: ⎬ :e وتنه ولیکه: e, نوې-کرښه. ⎨, چلول.
+# close and connect within fetch:
+⎬ q2 راوړه: ⎬ :row db بند-کړه. ⎨. ⎨ ونیسه: ⎬ :e وتنه ولیکه: e, نوې-کرښه. ⎨, چلول.
+⎬ q2 راوړه: ⎬ :row db ونښله. ⎨. ⎨ ونیسه: ⎬ :e وتنه ولیکه: e, نوې-کرښه. ⎨, چلول.
+وتنه ولیکه: db نښتی?, نوې-کرښه.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 راوړه: ⎬ :row ﴿db2 پوښتنه: ⌝'SELECT 7 AS s'⌜﴾ راوړه: ⎬ :r total := total + ﴿r په: ⌝'s'⌜﴾. ⎨. ⎨.
+وتنه ولیکه: total, نوې-کرښه.
+# after all this the connection works again
+>> n := 0.
+q2 راوړه: ⎬ :row n := n + 1. ⎨.
+وتنه ولیکه: n, نوې-کرښه.
+db بند-کړه.
+db2 بند-کړه.
+وتنه ولیکه: db نښتی?, نوې-کرښه.

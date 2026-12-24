@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Programa atmintis: -1. } pagauti: { :e Išvestis rašyti: e, nauja-eilutė. }, paleisti.
+{ Programa atmintis: 0. } pagauti: { :e Išvestis rašyti: e, nauja-eilutė. }, paleisti.
+{ Programa atmintis: 99999999999999999999 MB. } pagauti: { :e Išvestis rašyti: e, nauja-eilutė. }, paleisti.
+Programa atmintis: 100 MB.
+Išvestis rašyti: ['memory ok'], nauja-eilutė.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Failas naujas: ['/tmp/t0887.ctr']) rašyti: ['Programa naudoti: [\'/tmp/t0887.ctr\'].\n'].
+{ Programa naudoti: ['/tmp/t0887.ctr']. } pagauti: { :e Išvestis rašyti: e, nauja-eilutė. }, paleisti.
+(Failas naujas: ['/tmp/t0887.ctr']) ištrinti.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> bandyti := { :j { Išvestis rašyti: j + [' => '] + (JSON jsonify: (JSON objektas: j)), nauja-eilutė. } pagauti: { :e Išvestis rašyti: j + [' => '] + e, nauja-eilutė. }, paleisti. }.
+bandyti taikyti: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+bandyti taikyti: ['{"a": tomato}'].
+bandyti taikyti: ['{"a": nulx}'].
+bandyti taikyti: ['{"a": 12abc}'].
+bandyti taikyti: ['{"a": 1} tomato'].
+bandyti taikyti: ['{a: 1}'].
+# ipv6?
+(Sąrašas ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) kiekvienas: { :i :a
+	Išvestis rašyti: a + [': '] + a ipv6?, nauja-eilutė.
+}.

@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :වසන්න
+	>> s := [''] පිටපත.
+	{ s අගට-එක්කරන්න: open. } × n.
+	{ s අගට-එක්කරන්න: වසන්න. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON වස්තුව: ['{"a":'] + (nest යොදන්න: 99 සහ: ['\['] සහ: [']']) + ['}'].
+නිමැවුම ලියන්න: ['99 levels: '] + (ok හිදී: ['a']) ගණන, නව-පේළිය.
+{ JSON වස්තුව: ['{"a":'] + (nest යොදන්න: 100 සහ: ['\['] සහ: [']']) + ['}']. } අල්ලන්න: { :e නිමැවුම ලියන්න: ['100 levels: '] + e, නව-පේළිය. }, ධාවනය.
+# very deep input (it overflowed the C stack)
+>> open := [''] පිටපත.
+>> වසන්න := [''] පිටපත.
+{ open අගට-එක්කරන්න: ['[[[[[[[[[\[']. වසන්න අගට-එක්කරන්න: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] පිටපත.
+{ deep අගට-එක්කරන්න: open. } × 200.
+{ deep අගට-එක්කරන්න: වසන්න. } × 200.
+deep අගට-එක්කරන්න: ['}'].
+{ JSON වස්තුව: deep. } අල්ලන්න: { :e නිමැවුම ලියන්න: ['200000 levels: '] + e, නව-පේළිය. }, ධාවනය.
+# jsonify: a list or dict that contains itself
+>> l := ලේඛනය නව.
+l අගට-එක්කරන්න: l.
+{ JSON jsonify: l. } අල්ලන්න: { :e නිමැවුම ලියන්න: ['list in itself: '] + e, නව-පේළිය. }, ධාවනය.
+>> d := ශබ්දකෝෂය නව.
+d තබන්න: d යතුර: ['me'].
+{ JSON jsonify: d. } අල්ලන්න: { :e නිමැවුම ලියන්න: ['dict in itself: '] + e, නව-පේළිය. }, ධාවනය.
+>> n := ශබ්දකෝෂය නව.
+>> inner := n.
+{ >> x := ශබ්දකෝෂය නව. inner තබන්න: x යතුර: ['k']. inner := x. } × 50.
+නිමැවුම ලියන්න: ['50 levels jsonify: '] + (JSON jsonify: n) දිග, නව-පේළිය.
+# keys are always quoted and escaped
+>> k := ශබ්දකෝෂය නව.
+k තබන්න: 1 යතුර: ['a"b\\c'].
+k තබන්න: 2 යතුර: 5.
+නිමැවුම ලියන්න: (JSON jsonify: k), නව-පේළිය.
+# large flat input
+>> flat := ['{"a":[1'] පිටපත.
+>> part := [''] පිටපත.
+{ part අගට-එක්කරන්න: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat අගට-එක්කරන්න: part. } × 10.
+flat අගට-එක්කරන්න: [']}'].
+නිමැවුම ලියන්න: ['flat: '] + ((JSON වස්තුව: flat) හිදී: ['a']) ගණන, නව-පේළිය.

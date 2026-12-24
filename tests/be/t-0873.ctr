@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB новы хост: ['localhost'],
+	карыстальнік: ['xo'], пароль: ['pass123'], назва-базы: ['xobase'], падключыць.
+>> show := { :label
+	>> n := 0.
+	(db запыт: ['SELECT COUNT(*) AS c FROM xtmp']) атрымаць: { :r n := r на: ['c']. }.
+	Вывад пісаць: label + [': '] + n, новы-радок.
+}.
+(db запыт: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) выканаць.
+show прымяніць: ['create'].
+>> ins := db запыт: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins параметры: (Спіс новы ; ['a']), выканаць.
+Вывад пісаць: ['insert-id: '] + ins insert-id, новы-радок.
+ins параметры: (Спіс новы ; ['b']), выканаць.
+ins параметры: (Спіс новы ; ['c']), выканаць.
+show прымяніць: ['3 inserts'].
+{ ins параметры: (Спіс новы ; ['a']), выканаць. } перахапіць: { :e Вывад пісаць: ['dup error: '] + (e даўжыня > 0), новы-радок. }, запусціць.
+show прымяніць: ['after failed insert'].
+(db запыт: ['UPDATE xtmp SET name = ? WHERE name = ?'], параметры: (Спіс новы ; ['z'] ; ['b'])) выканаць.
+>> nm := ['?'].
+(db запыт: ['SELECT name FROM xtmp WHERE id = 2']) атрымаць: { :r nm := r на: ['name']. }.
+Вывад пісаць: ['updated: '] + nm, новы-радок.
+(db запыт: ['DELETE FROM xtmp WHERE name = ?'], параметры: (Спіс новы ; ['a'])) выканаць.
+show прымяніць: ['after delete'].
+{ (db запыт: ['DELETE FROM nonexisting']) выканаць. } перахапіць: { :e Вывад пісаць: ['missing table error: '] + (e даўжыня > 0), новы-радок. }, запусціць.
+show прымяніць: ['after error'].
+>> u := db запыт: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u параметры: (Спіс новы ; ['x']), выканаць. } × 3.
+(db запыт: ['SELECT name FROM xtmp ORDER BY id']) атрымаць: { :r Вывад пісаць: (r на: ['name']), новы-радок. }.
+db закрыць.

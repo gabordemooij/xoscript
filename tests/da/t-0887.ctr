@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Program hukommelse: -1. } fang: { :e Uddata skriv: e, stop. }, start.
+{ Program hukommelse: 0. } fang: { :e Uddata skriv: e, stop. }, start.
+{ Program hukommelse: 99999999999999999999 MB. } fang: { :e Uddata skriv: e, stop. }, start.
+Program hukommelse: 100 MB.
+Uddata skriv: ['memory ok'], stop.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Fil ny: ['/tmp/t0887.ctr']) skriv: ['Program brug: [\'/tmp/t0887.ctr\'].\n'].
+{ Program brug: ['/tmp/t0887.ctr']. } fang: { :e Uddata skriv: e, stop. }, start.
+(Fil ny: ['/tmp/t0887.ctr']) slet.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> prøv := { :j { Uddata skriv: j + [' => '] + (JSON jsonify: (JSON objekt: j)), stop. } fang: { :e Uddata skriv: j + [' => '] + e, stop. }, start. }.
+prøv anvend: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+prøv anvend: ['{"a": tomato}'].
+prøv anvend: ['{"a": nulx}'].
+prøv anvend: ['{"a": 12abc}'].
+prøv anvend: ['{"a": 1} tomato'].
+prøv anvend: ['{a: 1}'].
+# ipv6?
+(Liste ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) hver: { :i :a
+	Uddata skriv: a + [': '] + a ipv6?, stop.
+}.

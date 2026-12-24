@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Programa memoria: -1. } capturar: { :e Salida escribir: e, detener. }, empezar.
+{ Programa memoria: 0. } capturar: { :e Salida escribir: e, detener. }, empezar.
+{ Programa memoria: 99999999999999999999 MB. } capturar: { :e Salida escribir: e, detener. }, empezar.
+Programa memoria: 100 MB.
+Salida escribir: ['memory ok'], detener.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Archivo crear: ['/tmp/t0887.ctr']) escribir: ['Programa utilizar: [\'/tmp/t0887.ctr\'].\n'].
+{ Programa utilizar: ['/tmp/t0887.ctr']. } capturar: { :e Salida escribir: e, detener. }, empezar.
+(Archivo crear: ['/tmp/t0887.ctr']) eliminar.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> intentar := { :j { Salida escribir: j + [' => '] + (JSON jsonificar: (JSON objeto: j)), detener. } capturar: { :e Salida escribir: j + [' => '] + e, detener. }, empezar. }.
+intentar aplicar: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+intentar aplicar: ['{"a": tomato}'].
+intentar aplicar: ['{"a": nulx}'].
+intentar aplicar: ['{"a": 12abc}'].
+intentar aplicar: ['{"a": 1} tomato'].
+intentar aplicar: ['{a: 1}'].
+# ipv6?
+(Lista ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) cada: { :i :a
+	Salida escribir: a + [': '] + a ipv6?, detener.
+}.

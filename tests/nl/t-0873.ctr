@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB nieuw host: ['localhost'],
+	gebruikersnaam: ['xo'], wachtwoord: ['pass123'], databanknaam: ['xobase'], verbinden.
+>> show := { :label
+	>> n := 0.
+	(db query: ['SELECT COUNT(*) AS c FROM xtmp']) ophalen: { :r n := r bij: ['c']. }.
+	Uit schrijf: label + [': '] + n, stop.
+}.
+(db query: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) uitvoeren.
+show toepassen: ['create'].
+>> ins := db query: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parameters: (Reeks nieuw ; ['a']), uitvoeren.
+Uit schrijf: ['insert-id: '] + ins insert-id, stop.
+ins parameters: (Reeks nieuw ; ['b']), uitvoeren.
+ins parameters: (Reeks nieuw ; ['c']), uitvoeren.
+show toepassen: ['3 inserts'].
+{ ins parameters: (Reeks nieuw ; ['a']), uitvoeren. } afhandelen: { :e Uit schrijf: ['dup error: '] + (e lengte > 0), stop. }, start.
+show toepassen: ['after failed insert'].
+(db query: ['UPDATE xtmp SET name = ? WHERE name = ?'], parameters: (Reeks nieuw ; ['z'] ; ['b'])) uitvoeren.
+>> nm := ['?'].
+(db query: ['SELECT name FROM xtmp WHERE id = 2']) ophalen: { :r nm := r bij: ['name']. }.
+Uit schrijf: ['updated: '] + nm, stop.
+(db query: ['DELETE FROM xtmp WHERE name = ?'], parameters: (Reeks nieuw ; ['a'])) uitvoeren.
+show toepassen: ['after delete'].
+{ (db query: ['DELETE FROM nonexisting']) uitvoeren. } afhandelen: { :e Uit schrijf: ['missing table error: '] + (e lengte > 0), stop. }, start.
+show toepassen: ['after error'].
+>> u := db query: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parameters: (Reeks nieuw ; ['x']), uitvoeren. } × 3.
+(db query: ['SELECT name FROM xtmp ORDER BY id']) ophalen: { :r Uit schrijf: (r bij: ['name']), stop. }.
+db sluit.

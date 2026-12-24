@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nĳ host: ['localhost'],
+	brûkersnamme: ['xo'], wachtwurd: ['pass123'], databanknamme: ['xobase'], ferbine.
+>> db2 := Maria-DB nĳ host: ['localhost'],
+	brûkersnamme: ['xo'], wachtwurd: ['pass123'], databanknamme: ['xobase'], ferbine.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objekt nĳ.
+o by: ['tekst'] dwaan: { { db slute. } fange: { :e Utfier skriuwe: e, nije-rigel. }, begjinne. <- ['abc']. }.
+>> q := db fraach: ['SELECT ? AS v'], parameters: (Rige nĳ ; o).
+{ q ophelje: { :row Utfier skriuwe: (row by: ['v']), nije-rigel. }. Utfier skriuwe: ['executed'], nije-rigel. } fange: { :e Utfier skriuwe: e, nije-rigel. }, begjinne.
+Utfier skriuwe: db ferbûn?, nije-rigel.
+# the same query again within fetch:
+>> q2 := db fraach: rows.
+{ q2 ophelje: { :row Utfier skriuwe: (row by: ['n']), nije-rigel. q2 útfiere. }. } fange: { :e Utfier skriuwe: e, nije-rigel. }, begjinne.
+# another query on the same connection within fetch:
+{ q2 ophelje: { :row (db fraach: ['SELECT 5']) útfiere. }. } fange: { :e Utfier skriuwe: e, nije-rigel. }, begjinne.
+# close and connect within fetch:
+{ q2 ophelje: { :row db slute. }. } fange: { :e Utfier skriuwe: e, nije-rigel. }, begjinne.
+{ q2 ophelje: { :row db ferbine. }. } fange: { :e Utfier skriuwe: e, nije-rigel. }, begjinne.
+Utfier skriuwe: db ferbûn?, nije-rigel.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ophelje: { :row (db2 fraach: ['SELECT 7 AS s']) ophelje: { :r total := total + (r by: ['s']). }. }.
+Utfier skriuwe: total, nije-rigel.
+# after all this the connection works again
+>> n := 0.
+q2 ophelje: { :row n := n + 1. }.
+Utfier skriuwe: n, nije-rigel.
+db slute.
+db2 slute.
+Utfier skriuwe: db ferbûn?, nije-rigel.

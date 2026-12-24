@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB novu ospite: ['localhost'],
+	nome-di-utilizatore: ['xo'], parolla-secreta: ['pass123'], nome-di-basa: ['xobase'], cunnette.
+>> show := { :label
+	>> n := 0.
+	(db richiesta: ['SELECT COUNT(*) AS c FROM xtmp']) ricuperà: { :r n := r à: ['c']. }.
+	Esciuta scrive: label + [': '] + n, linea-nova.
+}.
+(db richiesta: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) eseguisce.
+show applicà: ['create'].
+>> ins := db richiesta: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametri: (Lista novu ; ['a']), eseguisce.
+Esciuta scrive: ['insert-id: '] + ins insert-id, linea-nova.
+ins parametri: (Lista novu ; ['b']), eseguisce.
+ins parametri: (Lista novu ; ['c']), eseguisce.
+show applicà: ['3 inserts'].
+{ ins parametri: (Lista novu ; ['a']), eseguisce. } catturà: { :e Esciuta scrive: ['dup error: '] + (e lunghezza > 0), linea-nova. }, lancià.
+show applicà: ['after failed insert'].
+(db richiesta: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametri: (Lista novu ; ['z'] ; ['b'])) eseguisce.
+>> nm := ['?'].
+(db richiesta: ['SELECT name FROM xtmp WHERE id = 2']) ricuperà: { :r nm := r à: ['name']. }.
+Esciuta scrive: ['updated: '] + nm, linea-nova.
+(db richiesta: ['DELETE FROM xtmp WHERE name = ?'], parametri: (Lista novu ; ['a'])) eseguisce.
+show applicà: ['after delete'].
+{ (db richiesta: ['DELETE FROM nonexisting']) eseguisce. } catturà: { :e Esciuta scrive: ['missing table error: '] + (e lunghezza > 0), linea-nova. }, lancià.
+show applicà: ['after error'].
+>> u := db richiesta: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametri: (Lista novu ; ['x']), eseguisce. } × 3.
+(db richiesta: ['SELECT name FROM xtmp ORDER BY id']) ricuperà: { :r Esciuta scrive: (r à: ['name']), linea-nova. }.
+db chjode.

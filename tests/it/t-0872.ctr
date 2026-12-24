@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := MariaDB nuovo host: ['localhost'],
+	utente: ['xo'], password: ['pass123'], nome-database: ['xobase'], connetti.
+>> db2 := MariaDB nuovo host: ['localhost'],
+	utente: ['xo'], password: ['pass123'], nome-database: ['xobase'], connetti.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Oggetto nuovo.
+o on: ['testo'] fare: { { db chiudi. } catturare: { :e Uscita scrivi: e, stop. }, correre. <- ['abc']. }.
+>> q := db query: ['SELECT ? AS v'], parametri: (Serie nuovo ; o).
+{ q recupera: { :row Uscita scrivi: (row a: ['v']), stop. }. Uscita scrivi: ['executed'], stop. } catturare: { :e Uscita scrivi: e, stop. }, correre.
+Uscita scrivi: db connesso?, stop.
+# the same query again within fetch:
+>> q2 := db query: rows.
+{ q2 recupera: { :row Uscita scrivi: (row a: ['n']), stop. q2 esegui. }. } catturare: { :e Uscita scrivi: e, stop. }, correre.
+# another query on the same connection within fetch:
+{ q2 recupera: { :row (db query: ['SELECT 5']) esegui. }. } catturare: { :e Uscita scrivi: e, stop. }, correre.
+# close and connect within fetch:
+{ q2 recupera: { :row db chiudi. }. } catturare: { :e Uscita scrivi: e, stop. }, correre.
+{ q2 recupera: { :row db connetti. }. } catturare: { :e Uscita scrivi: e, stop. }, correre.
+Uscita scrivi: db connesso?, stop.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 recupera: { :row (db2 query: ['SELECT 7 AS s']) recupera: { :r total := total + (r a: ['s']). }. }.
+Uscita scrivi: total, stop.
+# after all this the connection works again
+>> n := 0.
+q2 recupera: { :row n := n + 1. }.
+Uscita scrivi: n, stop.
+db chiudi.
+db2 chiudi.
+Uscita scrivi: db connesso?, stop.

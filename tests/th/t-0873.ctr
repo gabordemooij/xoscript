@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB สร้างใหม่ โฮสต์: ['localhost'],
+	ชื่อผู้ใช้: ['xo'], รหัสผ่าน: ['pass123'], ชื่อฐานข้อมูล: ['xobase'], เชื่อมต่อ.
+>> show := { :label
+	>> n := 0.
+	(db คิวรี: ['SELECT COUNT(*) AS c FROM xtmp']) ดึงข้อมูล: { :r n := r ที่: ['c']. }.
+	แสดงผล เขียน: label + [': '] + n, ขึ้นบรรทัดใหม่.
+}.
+(db คิวรี: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ดำเนินการ.
+show ใช้กับ: ['create'].
+>> ins := db คิวรี: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins พารามิเตอร์: (ลิสต์ สร้างใหม่ ; ['a']), ดำเนินการ.
+แสดงผล เขียน: ['insert-id: '] + ins insert-id, ขึ้นบรรทัดใหม่.
+ins พารามิเตอร์: (ลิสต์ สร้างใหม่ ; ['b']), ดำเนินการ.
+ins พารามิเตอร์: (ลิสต์ สร้างใหม่ ; ['c']), ดำเนินการ.
+show ใช้กับ: ['3 inserts'].
+{ ins พารามิเตอร์: (ลิสต์ สร้างใหม่ ; ['a']), ดำเนินการ. } ดักจับ: { :e แสดงผล เขียน: ['dup error: '] + (e ความยาว > 0), ขึ้นบรรทัดใหม่. }, เริ่ม.
+show ใช้กับ: ['after failed insert'].
+(db คิวรี: ['UPDATE xtmp SET name = ? WHERE name = ?'], พารามิเตอร์: (ลิสต์ สร้างใหม่ ; ['z'] ; ['b'])) ดำเนินการ.
+>> nm := ['?'].
+(db คิวรี: ['SELECT name FROM xtmp WHERE id = 2']) ดึงข้อมูล: { :r nm := r ที่: ['name']. }.
+แสดงผล เขียน: ['updated: '] + nm, ขึ้นบรรทัดใหม่.
+(db คิวรี: ['DELETE FROM xtmp WHERE name = ?'], พารามิเตอร์: (ลิสต์ สร้างใหม่ ; ['a'])) ดำเนินการ.
+show ใช้กับ: ['after delete'].
+{ (db คิวรี: ['DELETE FROM nonexisting']) ดำเนินการ. } ดักจับ: { :e แสดงผล เขียน: ['missing table error: '] + (e ความยาว > 0), ขึ้นบรรทัดใหม่. }, เริ่ม.
+show ใช้กับ: ['after error'].
+>> u := db คิวรี: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u พารามิเตอร์: (ลิสต์ สร้างใหม่ ; ['x']), ดำเนินการ. } × 3.
+(db คิวรี: ['SELECT name FROM xtmp ORDER BY id']) ดึงข้อมูล: { :r แสดงผล เขียน: (r ที่: ['name']), ขึ้นบรรทัดใหม่. }.
+db ปิด.

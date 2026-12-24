@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB haaraa keessummeessaa: ['localhost'],
+	maqaa-fayyadamaa: ['xo'], jecha-icciitii: ['pass123'], maqaa-kuusaa-deetaa: ['xobase'], walqunnami.
+>> show := { :label
+	>> n := 0.
+	(db iyyaafannoo: ['SELECT COUNT(*) AS c FROM xtmp']) fidi: { :r n := r bakka: ['c']. }.
+	Baʼii barreessi: label + [': '] + n, dhaabi.
+}.
+(db iyyaafannoo: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) hojiirra-oolchi.
+show raawwadhu: ['create'].
+>> ins := db iyyaafannoo: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins ulaagaalee: (Tarree-wantootaa haaraa ; ['a']), hojiirra-oolchi.
+Baʼii barreessi: ['insert-id: '] + ins insert-id, dhaabi.
+ins ulaagaalee: (Tarree-wantootaa haaraa ; ['b']), hojiirra-oolchi.
+ins ulaagaalee: (Tarree-wantootaa haaraa ; ['c']), hojiirra-oolchi.
+show raawwadhu: ['3 inserts'].
+{ ins ulaagaalee: (Tarree-wantootaa haaraa ; ['a']), hojiirra-oolchi. } qabi: { :e Baʼii barreessi: ['dup error: '] + (e dheerina > 0), dhaabi. }, fiigi.
+show raawwadhu: ['after failed insert'].
+(db iyyaafannoo: ['UPDATE xtmp SET name = ? WHERE name = ?'], ulaagaalee: (Tarree-wantootaa haaraa ; ['z'] ; ['b'])) hojiirra-oolchi.
+>> nm := ['?'].
+(db iyyaafannoo: ['SELECT name FROM xtmp WHERE id = 2']) fidi: { :r nm := r bakka: ['name']. }.
+Baʼii barreessi: ['updated: '] + nm, dhaabi.
+(db iyyaafannoo: ['DELETE FROM xtmp WHERE name = ?'], ulaagaalee: (Tarree-wantootaa haaraa ; ['a'])) hojiirra-oolchi.
+show raawwadhu: ['after delete'].
+{ (db iyyaafannoo: ['DELETE FROM nonexisting']) hojiirra-oolchi. } qabi: { :e Baʼii barreessi: ['missing table error: '] + (e dheerina > 0), dhaabi. }, fiigi.
+show raawwadhu: ['after error'].
+>> u := db iyyaafannoo: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u ulaagaalee: (Tarree-wantootaa haaraa ; ['x']), hojiirra-oolchi. } × 3.
+(db iyyaafannoo: ['SELECT name FROM xtmp ORDER BY id']) fidi: { :r Baʼii barreessi: (r bakka: ['name']), dhaabi. }.
+db cufi-walqunnamtii.

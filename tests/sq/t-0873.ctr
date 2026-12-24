@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB ri pritës: ['localhost'],
+	përdorues: ['xo'], fjalëkalim: ['pass123'], emër-baze: ['xobase'], lidhu.
+>> show := { :label
+	>> n := 0.
+	(db pyetësor: ['SELECT COUNT(*) AS c FROM xtmp']) merr: { :r n := r në: ['c']. }.
+	Dalje shkruaj: label + [': '] + n, rresht-ri.
+}.
+(db pyetësor: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ekzekuto.
+show zbato: ['create'].
+>> ins := db pyetësor: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametra: (Listë ri ; ['a']), ekzekuto.
+Dalje shkruaj: ['insert-id: '] + ins insert-id, rresht-ri.
+ins parametra: (Listë ri ; ['b']), ekzekuto.
+ins parametra: (Listë ri ; ['c']), ekzekuto.
+show zbato: ['3 inserts'].
+{ ins parametra: (Listë ri ; ['a']), ekzekuto. } kap: { :e Dalje shkruaj: ['dup error: '] + (e gjatësi > 0), rresht-ri. }, nis.
+show zbato: ['after failed insert'].
+(db pyetësor: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametra: (Listë ri ; ['z'] ; ['b'])) ekzekuto.
+>> nm := ['?'].
+(db pyetësor: ['SELECT name FROM xtmp WHERE id = 2']) merr: { :r nm := r në: ['name']. }.
+Dalje shkruaj: ['updated: '] + nm, rresht-ri.
+(db pyetësor: ['DELETE FROM xtmp WHERE name = ?'], parametra: (Listë ri ; ['a'])) ekzekuto.
+show zbato: ['after delete'].
+{ (db pyetësor: ['DELETE FROM nonexisting']) ekzekuto. } kap: { :e Dalje shkruaj: ['missing table error: '] + (e gjatësi > 0), rresht-ri. }, nis.
+show zbato: ['after error'].
+>> u := db pyetësor: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametra: (Listë ri ; ['x']), ekzekuto. } × 3.
+(db pyetësor: ['SELECT name FROM xtmp ORDER BY id']) merr: { :r Dalje shkruaj: (r në: ['name']), rresht-ri. }.
+db mbyll.

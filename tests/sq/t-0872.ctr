@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB ri pritës: ['localhost'],
+	përdorues: ['xo'], fjalëkalim: ['pass123'], emër-baze: ['xobase'], lidhu.
+>> db2 := Maria-DB ri pritës: ['localhost'],
+	përdorues: ['xo'], fjalëkalim: ['pass123'], emër-baze: ['xobase'], lidhu.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objekt ri.
+o kur: ['tekst'] bëj: { { db mbyll. } kap: { :e Dalje shkruaj: e, rresht-ri. }, nis. <- ['abc']. }.
+>> q := db pyetësor: ['SELECT ? AS v'], parametra: (Listë ri ; o).
+{ q merr: { :row Dalje shkruaj: (row në: ['v']), rresht-ri. }. Dalje shkruaj: ['executed'], rresht-ri. } kap: { :e Dalje shkruaj: e, rresht-ri. }, nis.
+Dalje shkruaj: db lidhur?, rresht-ri.
+# the same query again within fetch:
+>> q2 := db pyetësor: rows.
+{ q2 merr: { :row Dalje shkruaj: (row në: ['n']), rresht-ri. q2 ekzekuto. }. } kap: { :e Dalje shkruaj: e, rresht-ri. }, nis.
+# another query on the same connection within fetch:
+{ q2 merr: { :row (db pyetësor: ['SELECT 5']) ekzekuto. }. } kap: { :e Dalje shkruaj: e, rresht-ri. }, nis.
+# close and connect within fetch:
+{ q2 merr: { :row db mbyll. }. } kap: { :e Dalje shkruaj: e, rresht-ri. }, nis.
+{ q2 merr: { :row db lidhu. }. } kap: { :e Dalje shkruaj: e, rresht-ri. }, nis.
+Dalje shkruaj: db lidhur?, rresht-ri.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 merr: { :row (db2 pyetësor: ['SELECT 7 AS s']) merr: { :r total := total + (r në: ['s']). }. }.
+Dalje shkruaj: total, rresht-ri.
+# after all this the connection works again
+>> n := 0.
+q2 merr: { :row n := n + 1. }.
+Dalje shkruaj: n, rresht-ri.
+db mbyll.
+db2 mbyll.
+Dalje shkruaj: db lidhur?, rresht-ri.

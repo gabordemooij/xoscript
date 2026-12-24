@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Program memória: -1. } elkap: { :e Kimenet ír: e, újsor. }, indít.
+{ Program memória: 0. } elkap: { :e Kimenet ír: e, újsor. }, indít.
+{ Program memória: 99999999999999999999 MB. } elkap: { :e Kimenet ír: e, újsor. }, indít.
+Program memória: 100 MB.
+Kimenet ír: ['memory ok'], újsor.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Fájl új: ['/tmp/t0887.ctr']) ír: ['Program használ: [\'/tmp/t0887.ctr\'].\n'].
+{ Program használ: ['/tmp/t0887.ctr']. } elkap: { :e Kimenet ír: e, újsor. }, indít.
+(Fájl új: ['/tmp/t0887.ctr']) töröl.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> próbál := { :j { Kimenet ír: j + [' => '] + (JSON jsonify: (JSON objektum: j)), újsor. } elkap: { :e Kimenet ír: j + [' => '] + e, újsor. }, indít. }.
+próbál alkalmaz: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+próbál alkalmaz: ['{"a": tomato}'].
+próbál alkalmaz: ['{"a": nulx}'].
+próbál alkalmaz: ['{"a": 12abc}'].
+próbál alkalmaz: ['{"a": 1} tomato'].
+próbál alkalmaz: ['{a: 1}'].
+# ipv6?
+(Lista ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) mindegyik: { :i :a
+	Kimenet ír: a + [': '] + a ipv6?, újsor.
+}.

@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB novi domaćin: ['localhost'],
+	korisnik: ['xo'], lozinka: ['pass123'], naziv-baze: ['xobase'], poveži-se.
+>> show := { :label
+	>> n := 0.
+	(db upit: ['SELECT COUNT(*) AS c FROM xtmp']) dohvati: { :r n := r na: ['c']. }.
+	Izlaz piši: label + [': '] + n, novi-red.
+}.
+(db upit: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) izvrši.
+show primijeni: ['create'].
+>> ins := db upit: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametri: (Popis novi ; ['a']), izvrši.
+Izlaz piši: ['insert-id: '] + ins insert-id, novi-red.
+ins parametri: (Popis novi ; ['b']), izvrši.
+ins parametri: (Popis novi ; ['c']), izvrši.
+show primijeni: ['3 inserts'].
+{ ins parametri: (Popis novi ; ['a']), izvrši. } uhvati: { :e Izlaz piši: ['dup error: '] + (e duljina > 0), novi-red. }, pokreni.
+show primijeni: ['after failed insert'].
+(db upit: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametri: (Popis novi ; ['z'] ; ['b'])) izvrši.
+>> nm := ['?'].
+(db upit: ['SELECT name FROM xtmp WHERE id = 2']) dohvati: { :r nm := r na: ['name']. }.
+Izlaz piši: ['updated: '] + nm, novi-red.
+(db upit: ['DELETE FROM xtmp WHERE name = ?'], parametri: (Popis novi ; ['a'])) izvrši.
+show primijeni: ['after delete'].
+{ (db upit: ['DELETE FROM nonexisting']) izvrši. } uhvati: { :e Izlaz piši: ['missing table error: '] + (e duljina > 0), novi-red. }, pokreni.
+show primijeni: ['after error'].
+>> u := db upit: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametri: (Popis novi ; ['x']), izvrši. } × 3.
+(db upit: ['SELECT name FROM xtmp ORDER BY id']) dohvati: { :r Izlaz piši: (r na: ['name']), novi-red. }.
+db zatvori.

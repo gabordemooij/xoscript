@@ -1,0 +1,35 @@
+# URL from: the host comes after the user info (user:pw@host) and a // in the path or query does not start a host
+Server init.
+>> show := { :s
+	{ >> u := URL з: s. Вывад пісаць: s + [' -> scheme='] + u схема + [' host='] + u хост + [' port='] + u порт + [' path='] + u шлях + [' query='] + u параметры-пошуку, новы-радок. } перахапіць: { :e Вывад пісаць: s + [' -> '] + e, новы-радок. }, запусціць.
+}.
+show прымяніць: ['http://user:pw@host/x'].
+show прымяніць: ['http://good.com@evil.com/'].
+show прымяніць: ['http://a@b@c/'].
+show прымяніць: ['https://user@[::1]:8080/p?q=1'].
+show прымяніць: ['http://host/a@b'].
+show прымяніць: ['http://host/?u=a@b'].
+show прымяніць: ['/login?next=//evil.com'].
+show прымяніць: ['/a/b//c'].
+show прымяніць: ['?x=//y'].
+show прымяніць: ['//evil.com/x'].
+show прымяніць: ['http://[::1]:8080/'].
+show прымяніць: ['https://example.com:443/path?x=1#top'].
+# a backslash counts as a slash (like in browsers): it ends the host and can start a host
+show прымяніць: ['http://evil.com\\@good.com/'].
+show прымяніць: ['//evil.com\\@good.com/'].
+show прымяніць: ['/\\evil.com/x'].
+show прымяніць: ['\\\\evil.com'].
+show прымяніць: ['http://host:8080\\path'].
+show прымяніць: ['\\'].
+show прымяніць: ['/'].
+show прымяніць: [''].
+# buffer limits (host 511, path 1023 characters) also after user info and a backslash
+>> h := ['h']. { h дадаць-у-канец: ['h']. } × 510.
+>> p := ['p']. { p дадаць-у-канец: ['p']. } × 1021.
+>> limit := { :s { >> u := URL з: s. Вывад пісаць: ['host '] + u хост даўжыня + [' path '] + u шлях даўжыня, новы-радок. } перахапіць: { :e Вывад пісаць: e, новы-радок. }, запусціць. }.
+limit прымяніць: ['http://u:pw@'] + h + ['/'].
+limit прымяніць: ['http://u:pw@'] + h + ['h/'].
+limit прымяніць: ['//'] + h + ['\\'] + p.
+limit прымяніць: ['//x\\'] + p + ['p'].
+limit прымяніць: ['//x\\'] + p + ['pp'].

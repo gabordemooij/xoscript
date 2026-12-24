@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB പുതിയ ഹോസ്റ്റ്: ['localhost'],
+	ഉപയോക്തൃനാമം: ['xo'], രഹസ്യവാക്ക്: ['pass123'], ഡാറ്റാബേസ്-പേര്: ['xobase'], ബന്ധിപ്പിക്കുക.
+>> show := { :label
+	>> n := 0.
+	(db ചോദ്യം: ['SELECT COUNT(*) AS c FROM xtmp']) കൊണ്ടുവരിക: { :r n := r ഇടത്ത്: ['c']. }.
+	ഔട്ട്പുട്ട് എഴുതുക: label + [': '] + n, പുതിയ-വരി.
+}.
+(db ചോദ്യം: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) നടപ്പാക്കുക.
+show പ്രയോഗിക്കുക: ['create'].
+>> ins := db ചോദ്യം: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins പരാമീറ്ററുകൾ: (ശ്രേണി പുതിയ ; ['a']), നടപ്പാക്കുക.
+ഔട്ട്പുട്ട് എഴുതുക: ['insert-id: '] + ins insert-id, പുതിയ-വരി.
+ins പരാമീറ്ററുകൾ: (ശ്രേണി പുതിയ ; ['b']), നടപ്പാക്കുക.
+ins പരാമീറ്ററുകൾ: (ശ്രേണി പുതിയ ; ['c']), നടപ്പാക്കുക.
+show പ്രയോഗിക്കുക: ['3 inserts'].
+{ ins പരാമീറ്ററുകൾ: (ശ്രേണി പുതിയ ; ['a']), നടപ്പാക്കുക. } പിടിക്കുക: { :e ഔട്ട്പുട്ട് എഴുതുക: ['dup error: '] + (e നീളം > 0), പുതിയ-വരി. }, പ്രവർത്തിപ്പിക്കുക.
+show പ്രയോഗിക്കുക: ['after failed insert'].
+(db ചോദ്യം: ['UPDATE xtmp SET name = ? WHERE name = ?'], പരാമീറ്ററുകൾ: (ശ്രേണി പുതിയ ; ['z'] ; ['b'])) നടപ്പാക്കുക.
+>> nm := ['?'].
+(db ചോദ്യം: ['SELECT name FROM xtmp WHERE id = 2']) കൊണ്ടുവരിക: { :r nm := r ഇടത്ത്: ['name']. }.
+ഔട്ട്പുട്ട് എഴുതുക: ['updated: '] + nm, പുതിയ-വരി.
+(db ചോദ്യം: ['DELETE FROM xtmp WHERE name = ?'], പരാമീറ്ററുകൾ: (ശ്രേണി പുതിയ ; ['a'])) നടപ്പാക്കുക.
+show പ്രയോഗിക്കുക: ['after delete'].
+{ (db ചോദ്യം: ['DELETE FROM nonexisting']) നടപ്പാക്കുക. } പിടിക്കുക: { :e ഔട്ട്പുട്ട് എഴുതുക: ['missing table error: '] + (e നീളം > 0), പുതിയ-വരി. }, പ്രവർത്തിപ്പിക്കുക.
+show പ്രയോഗിക്കുക: ['after error'].
+>> u := db ചോദ്യം: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u പരാമീറ്ററുകൾ: (ശ്രേണി പുതിയ ; ['x']), നടപ്പാക്കുക. } × 3.
+(db ചോദ്യം: ['SELECT name FROM xtmp ORDER BY id']) കൊണ്ടുവരിക: { :r ഔട്ട്പുട്ട് എഴുതുക: (r ഇടത്ത്: ['name']), പുതിയ-വരി. }.
+db അടയ്ക്കുക.

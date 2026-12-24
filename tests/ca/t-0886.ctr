@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Fitxer nou: ['/tmp/t0886.ctr']) escriu: ['Server init.\n>> u := Petició-HTTP upload: [\'file\'].\nSortida escriu: [\'uploads: \'] + u compta, salt-de-línia.\n(u compta > 0) cert: { Sortida escriu: [\'content: \'] + (Fitxer nou: (u a: 1)) llegeix, salt-de-línia. }.\nSortida escriu: [\'field: \'] + (Petició-HTTP post: [\'f\']), salt-de-línia.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Fitxer nou: ['/tmp/t0886.in']) escriu: body. <- Programa sistema: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body longitud + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Sortida escriu: ['complete:'], salt-de-línia.
+Sortida escriu: (run aplica: full), salt-de-línia.
+Sortida escriu: ['upload cut off:'], salt-de-línia.
+Sortida escriu: (run aplica: cutfile), salt-de-línia.
+Sortida escriu: ['field cut off:'], salt-de-línia.
+Sortida escriu: (run aplica: cutfield), salt-de-línia.
+(Fitxer nou: ['/tmp/t0886.ctr']) suprimeix.
+(Fitxer nou: ['/tmp/t0886.in']) suprimeix.

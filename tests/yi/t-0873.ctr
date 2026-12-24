@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB ניי באַלעבאָס: ⌝'localhost'⌜,
+	באַניצער-נאָמען: ⌝'xo'⌜, פּאַראָל: ⌝'pass123'⌜, דאַטנבאַזע-נאָמען: ⌝'xobase'⌜, פֿאַרבינד-זיך.
+>> show := ⎬ :label
+	>> n := 0.
+	﴿db פֿראַגע: ⌝'SELECT COUNT(*) AS c FROM xtmp'⌜﴾ ברענג: ⎬ :r n := r בײַ: ⌝'c'⌜. ⎨.
+	אויסגאָב שרײַב: label + ⌝': '⌜ + n, נײַע-שורה.
+⎨.
+﴿db פֿראַגע: ⌝'CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)'⌜﴾ פֿיר-אויס.
+show ווענד-אָן: ⌝'create'⌜.
+>> ins := db פֿראַגע: ⌝'INSERT INTO xtmp (name) VALUES (?)'⌜.
+ins פּאַראַמעטערס: ﴿ליסטע ניי ; ⌝'a'⌜﴾, פֿיר-אויס.
+אויסגאָב שרײַב: ⌝'insert-id: '⌜ + ins insert-id, נײַע-שורה.
+ins פּאַראַמעטערס: ﴿ליסטע ניי ; ⌝'b'⌜﴾, פֿיר-אויס.
+ins פּאַראַמעטערס: ﴿ליסטע ניי ; ⌝'c'⌜﴾, פֿיר-אויס.
+show ווענד-אָן: ⌝'3 inserts'⌜.
+⎬ ins פּאַראַמעטערס: ﴿ליסטע ניי ; ⌝'a'⌜﴾, פֿיר-אויס. ⎨ כאַפּ: ⎬ :e אויסגאָב שרײַב: ⌝'dup error: '⌜ + ﴿e לענג > 0﴾, נײַע-שורה. ⎨, לאָז-לויפֿן.
+show ווענד-אָן: ⌝'after failed insert'⌜.
+﴿db פֿראַגע: ⌝'UPDATE xtmp SET name = ? WHERE name = ?'⌜, פּאַראַמעטערס: ﴿ליסטע ניי ; ⌝'z'⌜ ; ⌝'b'⌜﴾﴾ פֿיר-אויס.
+>> nm := ⌝'?'⌜.
+﴿db פֿראַגע: ⌝'SELECT name FROM xtmp WHERE id = 2'⌜﴾ ברענג: ⎬ :r nm := r בײַ: ⌝'name'⌜. ⎨.
+אויסגאָב שרײַב: ⌝'updated: '⌜ + nm, נײַע-שורה.
+﴿db פֿראַגע: ⌝'DELETE FROM xtmp WHERE name = ?'⌜, פּאַראַמעטערס: ﴿ליסטע ניי ; ⌝'a'⌜﴾﴾ פֿיר-אויס.
+show ווענד-אָן: ⌝'after delete'⌜.
+⎬ ﴿db פֿראַגע: ⌝'DELETE FROM nonexisting'⌜﴾ פֿיר-אויס. ⎨ כאַפּ: ⎬ :e אויסגאָב שרײַב: ⌝'missing table error: '⌜ + ﴿e לענג > 0﴾, נײַע-שורה. ⎨, לאָז-לויפֿן.
+show ווענד-אָן: ⌝'after error'⌜.
+>> u := db פֿראַגע: ⌝'UPDATE xtmp SET name = CONCAT(name, ?)'⌜.
+⎬ u פּאַראַמעטערס: ﴿ליסטע ניי ; ⌝'x'⌜﴾, פֿיר-אויס. ⎨ × 3.
+﴿db פֿראַגע: ⌝'SELECT name FROM xtmp ORDER BY id'⌜﴾ ברענג: ⎬ :r אויסגאָב שרײַב: ﴿r בײַ: ⌝'name'⌜﴾, נײַע-שורה. ⎨.
+db פֿאַרמאַך.

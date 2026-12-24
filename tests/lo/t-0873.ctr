@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB ໃໝ່ ໂຮສ: ['localhost'],
+	ຊື່ຜູ້ໃຊ້: ['xo'], ລະຫັດຜ່ານ: ['pass123'], ຊື່ຖານຂໍ້ມູນ: ['xobase'], ເຊື່ອມຕໍ່.
+>> show := { :label
+	>> n := 0.
+	(db ຄິວຣີ: ['SELECT COUNT(*) AS c FROM xtmp']) ດຶງຂໍ້ມູນ: { :r n := r ທີ່: ['c']. }.
+	ຜົນອອກ ຂຽນ: label + [': '] + n, ຂຶ້ນແຖວໃໝ່.
+}.
+(db ຄິວຣີ: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ດຳເນີນການ.
+show ນຳໃຊ້ກັບ: ['create'].
+>> ins := db ຄິວຣີ: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins ພາຣາມິເຕີ: (ລິສ ໃໝ່ ; ['a']), ດຳເນີນການ.
+ຜົນອອກ ຂຽນ: ['insert-id: '] + ins insert-id, ຂຶ້ນແຖວໃໝ່.
+ins ພາຣາມິເຕີ: (ລິສ ໃໝ່ ; ['b']), ດຳເນີນການ.
+ins ພາຣາມິເຕີ: (ລິສ ໃໝ່ ; ['c']), ດຳເນີນການ.
+show ນຳໃຊ້ກັບ: ['3 inserts'].
+{ ins ພາຣາມິເຕີ: (ລິສ ໃໝ່ ; ['a']), ດຳເນີນການ. } ຈັບ: { :e ຜົນອອກ ຂຽນ: ['dup error: '] + (e ຄວາມຍາວ > 0), ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+show ນຳໃຊ້ກັບ: ['after failed insert'].
+(db ຄິວຣີ: ['UPDATE xtmp SET name = ? WHERE name = ?'], ພາຣາມິເຕີ: (ລິສ ໃໝ່ ; ['z'] ; ['b'])) ດຳເນີນການ.
+>> nm := ['?'].
+(db ຄິວຣີ: ['SELECT name FROM xtmp WHERE id = 2']) ດຶງຂໍ້ມູນ: { :r nm := r ທີ່: ['name']. }.
+ຜົນອອກ ຂຽນ: ['updated: '] + nm, ຂຶ້ນແຖວໃໝ່.
+(db ຄິວຣີ: ['DELETE FROM xtmp WHERE name = ?'], ພາຣາມິເຕີ: (ລິສ ໃໝ່ ; ['a'])) ດຳເນີນການ.
+show ນຳໃຊ້ກັບ: ['after delete'].
+{ (db ຄິວຣີ: ['DELETE FROM nonexisting']) ດຳເນີນການ. } ຈັບ: { :e ຜົນອອກ ຂຽນ: ['missing table error: '] + (e ຄວາມຍາວ > 0), ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+show ນຳໃຊ້ກັບ: ['after error'].
+>> u := db ຄິວຣີ: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u ພາຣາມິເຕີ: (ລິສ ໃໝ່ ; ['x']), ດຳເນີນການ. } × 3.
+(db ຄິວຣີ: ['SELECT name FROM xtmp ORDER BY id']) ດຶງຂໍ້ມູນ: { :r ຜົນອອກ ຂຽນ: (r ທີ່: ['name']), ຂຶ້ນແຖວໃໝ່. }.
+db ປິດ.

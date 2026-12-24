@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB نیا میزبان: ⌝'localhost'⌜,
+	صارف-نام: ⌝'xo'⌜, پاسورڈ: ⌝'pass123'⌜, ڈیٹابیس-نام: ⌝'xobase'⌜, جڑو.
+>> db2 := Maria-DB نیا میزبان: ⌝'localhost'⌜,
+	صارف-نام: ⌝'xo'⌜, پاسورڈ: ⌝'pass123'⌜, ڈیٹابیس-نام: ⌝'xobase'⌜, جڑو.
+>> rows := ⌝'SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'⌜.
+# a parameter that closes the connection while it is cast
+>> o := آبجیکٹ نیا.
+o جب: ⌝'بطور-متن'⌜ کرو: ⎬ ⎬ db بند-کرو. ⎨ پکڑو: ⎬ :e آؤٹ-پٹ لکھو: e, نئی-سطر. ⎨, چلاؤ. <- ⌝'abc'⌜. ⎨.
+>> q := db استفسار: ⌝'SELECT ? AS v'⌜, پیرامیٹر: ﴿لسٹ نیا ; o﴾.
+⎬ q حاصل: ⎬ :row آؤٹ-پٹ لکھو: ﴿row پر: ⌝'v'⌜﴾, نئی-سطر. ⎨. آؤٹ-پٹ لکھو: ⌝'executed'⌜, نئی-سطر. ⎨ پکڑو: ⎬ :e آؤٹ-پٹ لکھو: e, نئی-سطر. ⎨, چلاؤ.
+آؤٹ-پٹ لکھو: db جڑا-ہے?, نئی-سطر.
+# the same query again within fetch:
+>> q2 := db استفسار: rows.
+⎬ q2 حاصل: ⎬ :row آؤٹ-پٹ لکھو: ﴿row پر: ⌝'n'⌜﴾, نئی-سطر. q2 عمل-کرو. ⎨. ⎨ پکڑو: ⎬ :e آؤٹ-پٹ لکھو: e, نئی-سطر. ⎨, چلاؤ.
+# another query on the same connection within fetch:
+⎬ q2 حاصل: ⎬ :row ﴿db استفسار: ⌝'SELECT 5'⌜﴾ عمل-کرو. ⎨. ⎨ پکڑو: ⎬ :e آؤٹ-پٹ لکھو: e, نئی-سطر. ⎨, چلاؤ.
+# close and connect within fetch:
+⎬ q2 حاصل: ⎬ :row db بند-کرو. ⎨. ⎨ پکڑو: ⎬ :e آؤٹ-پٹ لکھو: e, نئی-سطر. ⎨, چلاؤ.
+⎬ q2 حاصل: ⎬ :row db جڑو. ⎨. ⎨ پکڑو: ⎬ :e آؤٹ-پٹ لکھو: e, نئی-سطر. ⎨, چلاؤ.
+آؤٹ-پٹ لکھو: db جڑا-ہے?, نئی-سطر.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 حاصل: ⎬ :row ﴿db2 استفسار: ⌝'SELECT 7 AS s'⌜﴾ حاصل: ⎬ :r total := total + ﴿r پر: ⌝'s'⌜﴾. ⎨. ⎨.
+آؤٹ-پٹ لکھو: total, نئی-سطر.
+# after all this the connection works again
+>> n := 0.
+q2 حاصل: ⎬ :row n := n + 1. ⎨.
+آؤٹ-پٹ لکھو: n, نئی-سطر.
+db بند-کرو.
+db2 بند-کرو.
+آؤٹ-پٹ لکھو: db جڑا-ہے?, نئی-سطر.

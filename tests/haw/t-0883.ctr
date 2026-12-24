@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :pani-puka
+	>> s := [''] kope.
+	{ s pākuʻi-hope: open. } × n.
+	{ s pākuʻi-hope: pani-puka. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON mea: ['{"a":'] + (nest hoʻopili: 99 a: ['\['] a: [']']) + ['}'].
+Huapuka kākau: ['99 levels: '] + (ok i: ['a']) heluna, laina-hou.
+{ JSON mea: ['{"a":'] + (nest hoʻopili: 100 a: ['\['] a: [']']) + ['}']. } hopu: { :e Huapuka kākau: ['100 levels: '] + e, laina-hou. }, hoʻomaka.
+# very deep input (it overflowed the C stack)
+>> open := [''] kope.
+>> pani-puka := [''] kope.
+{ open pākuʻi-hope: ['[[[[[[[[[\[']. pani-puka pākuʻi-hope: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kope.
+{ deep pākuʻi-hope: open. } × 200.
+{ deep pākuʻi-hope: pani-puka. } × 200.
+deep pākuʻi-hope: ['}'].
+{ JSON mea: deep. } hopu: { :e Huapuka kākau: ['200000 levels: '] + e, laina-hou. }, hoʻomaka.
+# jsonify: a list or dict that contains itself
+>> l := Papa hou.
+l pākuʻi-hope: l.
+{ JSON jsonify: l. } hopu: { :e Huapuka kākau: ['list in itself: '] + e, laina-hou. }, hoʻomaka.
+>> d := Puke-wehewehe hou.
+d waiho: d ma: ['me'].
+{ JSON jsonify: d. } hopu: { :e Huapuka kākau: ['dict in itself: '] + e, laina-hou. }, hoʻomaka.
+>> n := Puke-wehewehe hou.
+>> inner := n.
+{ >> x := Puke-wehewehe hou. inner waiho: x ma: ['k']. inner := x. } × 50.
+Huapuka kākau: ['50 levels jsonify: '] + (JSON jsonify: n) lōʻihi, laina-hou.
+# keys are always quoted and escaped
+>> k := Puke-wehewehe hou.
+k waiho: 1 ma: ['a"b\\c'].
+k waiho: 2 ma: 5.
+Huapuka kākau: (JSON jsonify: k), laina-hou.
+# large flat input
+>> flat := ['{"a":[1'] kope.
+>> part := [''] kope.
+{ part pākuʻi-hope: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat pākuʻi-hope: part. } × 10.
+flat pākuʻi-hope: [']}'].
+Huapuka kākau: ['flat: '] + ((JSON mea: flat) i: ['a']) heluna, laina-hou.

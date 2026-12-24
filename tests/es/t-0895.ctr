@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB crear host: ['localhost'],
+	usuario: ['xo'],
+	contraseña: ['pass123'],
+	nombre-base-datos: ['xobase'],
+	conectar.
+>> q := db consultar: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db consultar: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q extraer: { :row
+	rows añadir: 1.
+	{ q cerrar. } capturar: { :e refused añadir: 1. }, empezar.
+	{ other cerrar. } capturar: { :e refused añadir: 1. }, empezar.
+}.
+Salida escribir: ['rows: '] + rows, detener.
+Salida escribir: ['refused closes: '] + refused, detener.
+Salida escribir: ['close after fetch: '] + q cerrar, detener.
+Salida escribir: ['close other after fetch: '] + other cerrar, detener.
+Salida escribir: ['still running'], detener.
+db cerrar.

@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nei host: ['localhost'],
+	benotzernumm: ['xo'], passwuert: ['pass123'], datebanknumm: ['xobase'], verbannen.
+>> db2 := Maria-DB nei host: ['localhost'],
+	benotzernumm: ['xo'], passwuert: ['pass123'], datebanknumm: ['xobase'], verbannen.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objet nei.
+o bei: ['text'] maachen: { { db zoumaachen. } offänken: { :e Ausgab schreiwen: e, nei-zeil. }, starten. <- ['abc']. }.
+>> q := db ufro: ['SELECT ? AS v'], parameter: (Lëscht nei ; o).
+{ q ofruffen: { :row Ausgab schreiwen: (row bei: ['v']), nei-zeil. }. Ausgab schreiwen: ['executed'], nei-zeil. } offänken: { :e Ausgab schreiwen: e, nei-zeil. }, starten.
+Ausgab schreiwen: db verbonnen?, nei-zeil.
+# the same query again within fetch:
+>> q2 := db ufro: rows.
+{ q2 ofruffen: { :row Ausgab schreiwen: (row bei: ['n']), nei-zeil. q2 ausféieren. }. } offänken: { :e Ausgab schreiwen: e, nei-zeil. }, starten.
+# another query on the same connection within fetch:
+{ q2 ofruffen: { :row (db ufro: ['SELECT 5']) ausféieren. }. } offänken: { :e Ausgab schreiwen: e, nei-zeil. }, starten.
+# close and connect within fetch:
+{ q2 ofruffen: { :row db zoumaachen. }. } offänken: { :e Ausgab schreiwen: e, nei-zeil. }, starten.
+{ q2 ofruffen: { :row db verbannen. }. } offänken: { :e Ausgab schreiwen: e, nei-zeil. }, starten.
+Ausgab schreiwen: db verbonnen?, nei-zeil.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ofruffen: { :row (db2 ufro: ['SELECT 7 AS s']) ofruffen: { :r total := total + (r bei: ['s']). }. }.
+Ausgab schreiwen: total, nei-zeil.
+# after all this the connection works again
+>> n := 0.
+q2 ofruffen: { :row n := n + 1. }.
+Ausgab schreiwen: n, nei-zeil.
+db zoumaachen.
+db2 zoumaachen.
+Ausgab schreiwen: db verbonnen?, nei-zeil.

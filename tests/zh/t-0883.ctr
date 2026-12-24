@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :关闭
+	>> s := [''] 复制.
+	{ s 追加: open. } × n.
+	{ s 追加: 关闭. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := 杰森 对象: ['{"a":'] + (nest 应用: 99 和: ['\['] 和: [']']) + ['}'].
+输出 写入: ['99 levels: '] + (ok 在: ['a']) 计数, 停止.
+{ 杰森 对象: ['{"a":'] + (nest 应用: 100 和: ['\['] 和: [']']) + ['}']. } 捕获: { :e 输出 写入: ['100 levels: '] + e, 停止. }, 运行.
+# very deep input (it overflowed the C stack)
+>> open := [''] 复制.
+>> 关闭 := [''] 复制.
+{ open 追加: ['[[[[[[[[[\[']. 关闭 追加: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] 复制.
+{ deep 追加: open. } × 200.
+{ deep 追加: 关闭. } × 200.
+deep 追加: ['}'].
+{ 杰森 对象: deep. } 捕获: { :e 输出 写入: ['200000 levels: '] + e, 停止. }, 运行.
+# jsonify: a list or dict that contains itself
+>> l := 数组对象 新建.
+l 追加: l.
+{ 杰森 杰森风格: l. } 捕获: { :e 输出 写入: ['list in itself: '] + e, 停止. }, 运行.
+>> d := 映射对象 新建.
+d 放: d 在: ['me'].
+{ 杰森 杰森风格: d. } 捕获: { :e 输出 写入: ['dict in itself: '] + e, 停止. }, 运行.
+>> n := 映射对象 新建.
+>> inner := n.
+{ >> x := 映射对象 新建. inner 放: x 在: ['k']. inner := x. } × 50.
+输出 写入: ['50 levels jsonify: '] + (杰森 杰森风格: n) 长度, 停止.
+# keys are always quoted and escaped
+>> k := 映射对象 新建.
+k 放: 1 在: ['a"b\\c'].
+k 放: 2 在: 5.
+输出 写入: (杰森 杰森风格: k), 停止.
+# large flat input
+>> flat := ['{"a":[1'] 复制.
+>> part := [''] 复制.
+{ part 追加: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat 追加: part. } × 10.
+flat 追加: [']}'].
+输出 写入: ['flat: '] + ((杰森 对象: flat) 在: ['a']) 计数, 停止.

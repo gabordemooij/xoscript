@@ -1,0 +1,12 @@
+# read and blob on a directory (or a symlink to one) give a catchable error instead of ending the process
+Server init.
+プログラム システム: ['rm -rf /tmp/t0890 ; mkdir /tmp/t0890 /tmp/t0890/dir ; ln -s dir /tmp/t0890/dirlink ; printf abc > /tmp/t0890/real'].
+>> 試行 := { :label :block { 出力 書く: label + [': '] + block 開始, 改行. } 例外時: { :e 出力 書く: label + [': '] + e, 改行. }, 開始. }.
+試行 適用: ['read dir'] かつ: { <- (ファイル 新規: ['/tmp/t0890/dir']) 読む. }.
+試行 適用: ['read dirlink'] かつ: { <- (ファイル 新規: ['/tmp/t0890/dirlink']) 読む. }.
+試行 適用: ['blob dir'] かつ: { <- (ファイル 新規: ['/tmp/t0890/dir']) blob. }.
+試行 適用: ['blob dirlink'] かつ: { <- (ファイル 新規: ['/tmp/t0890/dirlink']) blob. }.
+試行 適用: ['read file'] かつ: { <- (ファイル 新規: ['/tmp/t0890/real']) 読む. }.
+試行 適用: ['blob file'] かつ: { >> b := (ファイル 新規: ['/tmp/t0890/real']) blob. >> s := b 文字列化. b 解放. <- s. }.
+出力 書く: ['still running'], 改行.
+プログラム システム: ['rm -rf /tmp/t0890'].

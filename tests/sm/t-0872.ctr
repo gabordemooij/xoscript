@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB fou talimalo: ['localhost'],
+	igoa-tagata-faaaoga: ['xo'], upu-faataga: ['pass123'], igoa-faaputuga-faamatalaga: ['xobase'], fesootai-atu.
+>> db2 := Maria-DB fou talimalo: ['localhost'],
+	igoa-tagata-faaaoga: ['xo'], upu-faataga: ['pass123'], igoa-faaputuga-faamatalaga: ['xobase'], fesootai-atu.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Mea fou.
+o pe-a-oo-mai: ['manoa'] fai: { { db tapuni. } puʻe: { :e Tuuina-atu tusi: e, laina-fou. }, amata. <- ['abc']. }.
+>> q := db fesili-faamatalaga: ['SELECT ? AS v'], mea-suesue-uma: (Lisi fou ; o).
+{ q aumai: { :row Tuuina-atu tusi: (row i: ['v']), laina-fou. }. Tuuina-atu tusi: ['executed'], laina-fou. } puʻe: { :e Tuuina-atu tusi: e, laina-fou. }, amata.
+Tuuina-atu tusi: db ua-fesootai?, laina-fou.
+# the same query again within fetch:
+>> q2 := db fesili-faamatalaga: rows.
+{ q2 aumai: { :row Tuuina-atu tusi: (row i: ['n']), laina-fou. q2 faatino. }. } puʻe: { :e Tuuina-atu tusi: e, laina-fou. }, amata.
+# another query on the same connection within fetch:
+{ q2 aumai: { :row (db fesili-faamatalaga: ['SELECT 5']) faatino. }. } puʻe: { :e Tuuina-atu tusi: e, laina-fou. }, amata.
+# close and connect within fetch:
+{ q2 aumai: { :row db tapuni. }. } puʻe: { :e Tuuina-atu tusi: e, laina-fou. }, amata.
+{ q2 aumai: { :row db fesootai-atu. }. } puʻe: { :e Tuuina-atu tusi: e, laina-fou. }, amata.
+Tuuina-atu tusi: db ua-fesootai?, laina-fou.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 aumai: { :row (db2 fesili-faamatalaga: ['SELECT 7 AS s']) aumai: { :r total := total + (r i: ['s']). }. }.
+Tuuina-atu tusi: total, laina-fou.
+# after all this the connection works again
+>> n := 0.
+q2 aumai: { :row n := n + 1. }.
+Tuuina-atu tusi: n, laina-fou.
+db tapuni.
+db2 tapuni.
+Tuuina-atu tusi: db ua-fesootai?, laina-fou.

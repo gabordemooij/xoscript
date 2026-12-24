@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Program geheue: -1. } vang: { :e Uitvoer skryf: e, nuwe-reël. }, begin.
+{ Program geheue: 0. } vang: { :e Uitvoer skryf: e, nuwe-reël. }, begin.
+{ Program geheue: 99999999999999999999 MB. } vang: { :e Uitvoer skryf: e, nuwe-reël. }, begin.
+Program geheue: 100 MB.
+Uitvoer skryf: ['memory ok'], nuwe-reël.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Lêer nuut: ['/tmp/t0887.ctr']) skryf: ['Program gebruik: [\'/tmp/t0887.ctr\'].\n'].
+{ Program gebruik: ['/tmp/t0887.ctr']. } vang: { :e Uitvoer skryf: e, nuwe-reël. }, begin.
+(Lêer nuut: ['/tmp/t0887.ctr']) verwyder.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> probeer := { :j { Uitvoer skryf: j + [' => '] + (JSON jsonify: (JSON objek: j)), nuwe-reël. } vang: { :e Uitvoer skryf: j + [' => '] + e, nuwe-reël. }, begin. }.
+probeer pas-toe: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+probeer pas-toe: ['{"a": tomato}'].
+probeer pas-toe: ['{"a": nulx}'].
+probeer pas-toe: ['{"a": 12abc}'].
+probeer pas-toe: ['{"a": 1} tomato'].
+probeer pas-toe: ['{a: 1}'].
+# ipv6?
+(Lys ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) elk: { :i :a
+	Uitvoer skryf: a + [': '] + a ipv6?, nuwe-reël.
+}.

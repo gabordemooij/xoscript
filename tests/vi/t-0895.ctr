@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB mới máy-trạm: ['localhost'],
+	tên-người-dùng: ['xo'],
+	mật-khẩu: ['pass123'],
+	tên-cơ-sở-dữ-liệu: ['xobase'],
+	kết-nối.
+>> q := db truy-vấn: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db truy-vấn: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q lấy: { :row
+	rows cộng: 1.
+	{ q đóng. } bắt-lỗi: { :e refused cộng: 1. }, chạy.
+	{ other đóng. } bắt-lỗi: { :e refused cộng: 1. }, chạy.
+}.
+Xuất ghi: ['rows: '] + rows, xuống-dòng.
+Xuất ghi: ['refused closes: '] + refused, xuống-dòng.
+Xuất ghi: ['close after fetch: '] + q đóng, xuống-dòng.
+Xuất ghi: ['close other after fetch: '] + other đóng, xuống-dòng.
+Xuất ghi: ['still running'], xuống-dòng.
+db đóng.

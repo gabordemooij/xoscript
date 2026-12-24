@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB nei host: ['localhost'],
+	benotzernumm: ['xo'], passwuert: ['pass123'], datebanknumm: ['xobase'], verbannen.
+>> show := { :label
+	>> n := 0.
+	(db ufro: ['SELECT COUNT(*) AS c FROM xtmp']) ofruffen: { :r n := r bei: ['c']. }.
+	Ausgab schreiwen: label + [': '] + n, nei-zeil.
+}.
+(db ufro: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ausféieren.
+show uwenden: ['create'].
+>> ins := db ufro: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parameter: (Lëscht nei ; ['a']), ausféieren.
+Ausgab schreiwen: ['insert-id: '] + ins insert-id, nei-zeil.
+ins parameter: (Lëscht nei ; ['b']), ausféieren.
+ins parameter: (Lëscht nei ; ['c']), ausféieren.
+show uwenden: ['3 inserts'].
+{ ins parameter: (Lëscht nei ; ['a']), ausféieren. } offänken: { :e Ausgab schreiwen: ['dup error: '] + (e längt > 0), nei-zeil. }, starten.
+show uwenden: ['after failed insert'].
+(db ufro: ['UPDATE xtmp SET name = ? WHERE name = ?'], parameter: (Lëscht nei ; ['z'] ; ['b'])) ausféieren.
+>> nm := ['?'].
+(db ufro: ['SELECT name FROM xtmp WHERE id = 2']) ofruffen: { :r nm := r bei: ['name']. }.
+Ausgab schreiwen: ['updated: '] + nm, nei-zeil.
+(db ufro: ['DELETE FROM xtmp WHERE name = ?'], parameter: (Lëscht nei ; ['a'])) ausféieren.
+show uwenden: ['after delete'].
+{ (db ufro: ['DELETE FROM nonexisting']) ausféieren. } offänken: { :e Ausgab schreiwen: ['missing table error: '] + (e längt > 0), nei-zeil. }, starten.
+show uwenden: ['after error'].
+>> u := db ufro: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parameter: (Lëscht nei ; ['x']), ausféieren. } × 3.
+(db ufro: ['SELECT name FROM xtmp ORDER BY id']) ofruffen: { :r Ausgab schreiwen: (r bei: ['name']), nei-zeil. }.
+db zoumaachen.

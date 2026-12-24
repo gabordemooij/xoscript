@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB bag-o host: ['localhost'],
+	ngalan-sa-user: ['xo'], password: ['pass123'], ngalan-sa-database: ['xobase'], sumpay.
+>> show := { :label
+	>> n := 0.
+	(db pangutana: ['SELECT COUNT(*) AS c FROM xtmp']) kuhaa: { :r n := r sa: ['c']. }.
+	Gawas isulat: label + [': '] + n, bag-ong-linya.
+}.
+(db pangutana: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ipatuman.
+show ipadapat: ['create'].
+>> ins := db pangutana: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins mga-parametro: (Lista bag-o ; ['a']), ipatuman.
+Gawas isulat: ['insert-id: '] + ins insert-id, bag-ong-linya.
+ins mga-parametro: (Lista bag-o ; ['b']), ipatuman.
+ins mga-parametro: (Lista bag-o ; ['c']), ipatuman.
+show ipadapat: ['3 inserts'].
+{ ins mga-parametro: (Lista bag-o ; ['a']), ipatuman. } dakpon: { :e Gawas isulat: ['dup error: '] + (e gitas-on > 0), bag-ong-linya. }, padagana.
+show ipadapat: ['after failed insert'].
+(db pangutana: ['UPDATE xtmp SET name = ? WHERE name = ?'], mga-parametro: (Lista bag-o ; ['z'] ; ['b'])) ipatuman.
+>> nm := ['?'].
+(db pangutana: ['SELECT name FROM xtmp WHERE id = 2']) kuhaa: { :r nm := r sa: ['name']. }.
+Gawas isulat: ['updated: '] + nm, bag-ong-linya.
+(db pangutana: ['DELETE FROM xtmp WHERE name = ?'], mga-parametro: (Lista bag-o ; ['a'])) ipatuman.
+show ipadapat: ['after delete'].
+{ (db pangutana: ['DELETE FROM nonexisting']) ipatuman. } dakpon: { :e Gawas isulat: ['missing table error: '] + (e gitas-on > 0), bag-ong-linya. }, padagana.
+show ipadapat: ['after error'].
+>> u := db pangutana: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u mga-parametro: (Lista bag-o ; ['x']), ipatuman. } × 3.
+(db pangutana: ['SELECT name FROM xtmp ORDER BY id']) kuhaa: { :r Gawas isulat: (r sa: ['name']), bag-ong-linya. }.
+db sirad-i.

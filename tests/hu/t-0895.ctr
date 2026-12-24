@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB új gazdagép: ['localhost'],
+	felhasználónév: ['xo'],
+	jelszó: ['pass123'],
+	adatbázisnév: ['xobase'],
+	csatlakozik.
+>> q := db lekérdezés: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db lekérdezés: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q lekér: { :row
+	rows hozzáad: 1.
+	{ q bezár. } elkap: { :e refused hozzáad: 1. }, indít.
+	{ other bezár. } elkap: { :e refused hozzáad: 1. }, indít.
+}.
+Kimenet ír: ['rows: '] + rows, újsor.
+Kimenet ír: ['refused closes: '] + refused, újsor.
+Kimenet ír: ['close after fetch: '] + q bezár, újsor.
+Kimenet ír: ['close other after fetch: '] + other bezár, újsor.
+Kimenet ír: ['still running'], újsor.
+db bezár.

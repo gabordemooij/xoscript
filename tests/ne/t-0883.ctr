@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :बन्द
+	>> s := [''] प्रतिलिपि.
+	{ s अन्त्यमा-थप: open. } × n.
+	{ s अन्त्यमा-थप: बन्द. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON वस्तु: ['{"a":'] + (nest लागू: 99 र: ['\['] र: [']']) + ['}'].
+आउटपुट लेख: ['99 levels: '] + (ok मा: ['a']) गन्ती, नयाँ-पङ्क्ति.
+{ JSON वस्तु: ['{"a":'] + (nest लागू: 100 र: ['\['] र: [']']) + ['}']. } समात: { :e आउटपुट लेख: ['100 levels: '] + e, नयाँ-पङ्क्ति. }, चलाऊ.
+# very deep input (it overflowed the C stack)
+>> open := [''] प्रतिलिपि.
+>> बन्द := [''] प्रतिलिपि.
+{ open अन्त्यमा-थप: ['[[[[[[[[[\[']. बन्द अन्त्यमा-थप: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] प्रतिलिपि.
+{ deep अन्त्यमा-थप: open. } × 200.
+{ deep अन्त्यमा-थप: बन्द. } × 200.
+deep अन्त्यमा-थप: ['}'].
+{ JSON वस्तु: deep. } समात: { :e आउटपुट लेख: ['200000 levels: '] + e, नयाँ-पङ्क्ति. }, चलाऊ.
+# jsonify: a list or dict that contains itself
+>> l := तालिका नयाँ.
+l अन्त्यमा-थप: l.
+{ JSON jsonify: l. } समात: { :e आउटपुट लेख: ['list in itself: '] + e, नयाँ-पङ्क्ति. }, चलाऊ.
+>> d := शब्दकोश नयाँ.
+d राख: d साँचो: ['me'].
+{ JSON jsonify: d. } समात: { :e आउटपुट लेख: ['dict in itself: '] + e, नयाँ-पङ्क्ति. }, चलाऊ.
+>> n := शब्दकोश नयाँ.
+>> inner := n.
+{ >> x := शब्दकोश नयाँ. inner राख: x साँचो: ['k']. inner := x. } × 50.
+आउटपुट लेख: ['50 levels jsonify: '] + (JSON jsonify: n) लम्बाइ, नयाँ-पङ्क्ति.
+# keys are always quoted and escaped
+>> k := शब्दकोश नयाँ.
+k राख: 1 साँचो: ['a"b\\c'].
+k राख: 2 साँचो: 5.
+आउटपुट लेख: (JSON jsonify: k), नयाँ-पङ्क्ति.
+# large flat input
+>> flat := ['{"a":[1'] प्रतिलिपि.
+>> part := [''] प्रतिलिपि.
+{ part अन्त्यमा-थप: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat अन्त्यमा-थप: part. } × 10.
+flat अन्त्यमा-थप: [']}'].
+आउटपुट लेख: ['flat: '] + ((JSON वस्तु: flat) मा: ['a']) गन्ती, नयाँ-पङ्क्ति.

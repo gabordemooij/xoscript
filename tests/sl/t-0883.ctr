@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :zapri
+	>> s := [''] kopiraj.
+	{ s dodaj-na-konec: open. } × n.
+	{ s dodaj-na-konec: zapri. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objekt: ['{"a":'] + (nest uporabi: 99 in: ['\['] in: [']']) + ['}'].
+Izhod piši: ['99 levels: '] + (ok na: ['a']) število-elementov, nova-vrstica.
+{ JSON objekt: ['{"a":'] + (nest uporabi: 100 in: ['\['] in: [']']) + ['}']. } ujemi: { :e Izhod piši: ['100 levels: '] + e, nova-vrstica. }, zaženi.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopiraj.
+>> zapri := [''] kopiraj.
+{ open dodaj-na-konec: ['[[[[[[[[[\[']. zapri dodaj-na-konec: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopiraj.
+{ deep dodaj-na-konec: open. } × 200.
+{ deep dodaj-na-konec: zapri. } × 200.
+deep dodaj-na-konec: ['}'].
+{ JSON objekt: deep. } ujemi: { :e Izhod piši: ['200000 levels: '] + e, nova-vrstica. }, zaženi.
+# jsonify: a list or dict that contains itself
+>> l := Seznam nov.
+l dodaj-na-konec: l.
+{ JSON jsonify: l. } ujemi: { :e Izhod piši: ['list in itself: '] + e, nova-vrstica. }, zaženi.
+>> d := Slovar nov.
+d postavi: d na: ['me'].
+{ JSON jsonify: d. } ujemi: { :e Izhod piši: ['dict in itself: '] + e, nova-vrstica. }, zaženi.
+>> n := Slovar nov.
+>> inner := n.
+{ >> x := Slovar nov. inner postavi: x na: ['k']. inner := x. } × 50.
+Izhod piši: ['50 levels jsonify: '] + (JSON jsonify: n) dolžina, nova-vrstica.
+# keys are always quoted and escaped
+>> k := Slovar nov.
+k postavi: 1 na: ['a"b\\c'].
+k postavi: 2 na: 5.
+Izhod piši: (JSON jsonify: k), nova-vrstica.
+# large flat input
+>> flat := ['{"a":[1'] kopiraj.
+>> part := [''] kopiraj.
+{ part dodaj-na-konec: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat dodaj-na-konec: part. } × 10.
+flat dodaj-na-konec: [']}'].
+Izhod piši: ['flat: '] + ((JSON objekt: flat) na: ['a']) število-elementov, nova-vrstica.

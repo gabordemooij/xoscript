@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Program kujtesë: -1. } kap: { :e Dalje shkruaj: e, rresht-ri. }, nis.
+{ Program kujtesë: 0. } kap: { :e Dalje shkruaj: e, rresht-ri. }, nis.
+{ Program kujtesë: 99999999999999999999 MB. } kap: { :e Dalje shkruaj: e, rresht-ri. }, nis.
+Program kujtesë: 100 MB.
+Dalje shkruaj: ['memory ok'], rresht-ri.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Skedar ri: ['/tmp/t0887.ctr']) shkruaj: ['Program përdor: [\'/tmp/t0887.ctr\'].\n'].
+{ Program përdor: ['/tmp/t0887.ctr']. } kap: { :e Dalje shkruaj: e, rresht-ri. }, nis.
+(Skedar ri: ['/tmp/t0887.ctr']) fshi.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> provo := { :j { Dalje shkruaj: j + [' => '] + (JSON jsonify: (JSON objekt: j)), rresht-ri. } kap: { :e Dalje shkruaj: j + [' => '] + e, rresht-ri. }, nis. }.
+provo zbato: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+provo zbato: ['{"a": tomato}'].
+provo zbato: ['{"a": nulx}'].
+provo zbato: ['{"a": 12abc}'].
+provo zbato: ['{"a": 1} tomato'].
+provo zbato: ['{a: 1}'].
+# ipv6?
+(Listë ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) secili: { :i :a
+	Dalje shkruaj: a + [': '] + a ipv6?, rresht-ri.
+}.

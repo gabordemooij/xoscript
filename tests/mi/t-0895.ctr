@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB hou manaaki: ['localhost'],
+	ingoa-kaiwhakamahi: ['xo'],
+	kupuhipa: ['pass123'],
+	ingoa-pātengi-raraunga: ['xobase'],
+	tūhono.
+>> q := db uiui: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db uiui: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q tikina: { :row
+	rows tāpiri: 1.
+	{ q kati-hononga. } hopu: { :e refused tāpiri: 1. }, tīmata.
+	{ other kati-hononga. } hopu: { :e refused tāpiri: 1. }, tīmata.
+}.
+Huaputa tuhi: ['rows: '] + rows, rārangi-hou.
+Huaputa tuhi: ['refused closes: '] + refused, rārangi-hou.
+Huaputa tuhi: ['close after fetch: '] + q kati-hononga, rārangi-hou.
+Huaputa tuhi: ['close other after fetch: '] + other kati-hononga, rārangi-hou.
+Huaputa tuhi: ['still running'], rārangi-hou.
+db kati-hononga.

@@ -1,0 +1,34 @@
+# CSV error messages count rows from 1
+>> jalur := ['/tmp/test0901.csv'].
+>> file := Berkas baru: jalur.
+>> show := { :text
+	file tulis: text.
+	{
+		file pemisah: [','] tanda-kutip: ['"'] baris: { :line
+			Keluaran tulis: line, baris-baru.
+		}.
+	} tangkap: { :e Keluaran tulis: e, baris-baru. }, mulai.
+}.
+
+# wrong number of columns on row 3
+show terapkan: ['a,b\n1,2\nonlyone\n'].
+
+# a quoted value over several lines is still one row
+show terapkan: ['a,b\n"x\ny",2\nonlyone\n'].
+
+# rows that end with only \r are counted too
+show terapkan: ['a,b\r1,2\ronlyone\r'].
+
+# unexpected character after a quote on the first row
+show terapkan: ['"he"llo,world'].
+
+# unexpected character on row 2, a byte above 0x7F is shown as one byte
+show terapkan: ['a,b\n"x"é,2\n'].
+
+# by choice: an empty line (also at the end) is a row with one empty column
+show terapkan: ['a,b\n1,2\n\n'].
+
+# by choice: CSV is text, a NUL byte ends the value
+show terapkan: ['a,b\n"x\0y",2\n'].
+
+file hapus.

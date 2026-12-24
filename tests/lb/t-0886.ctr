@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Fichier nei: ['/tmp/t0886.ctr']) schreiwen: ['Server init.\n>> u := HTTP-Ufro upload: [\'file\'].\nAusgab schreiwen: [\'uploads: \'] + u zielen, nei-zeil.\n(u zielen > 0) wouer: { Ausgab schreiwen: [\'content: \'] + (Fichier nei: (u bei: 1)) liesen, nei-zeil. }.\nAusgab schreiwen: [\'field: \'] + (HTTP-Ufro post: [\'f\']), nei-zeil.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Fichier nei: ['/tmp/t0886.in']) schreiwen: body. <- Programm system: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body längt + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Ausgab schreiwen: ['complete:'], nei-zeil.
+Ausgab schreiwen: (run uwenden: full), nei-zeil.
+Ausgab schreiwen: ['upload cut off:'], nei-zeil.
+Ausgab schreiwen: (run uwenden: cutfile), nei-zeil.
+Ausgab schreiwen: ['field cut off:'], nei-zeil.
+Ausgab schreiwen: (run uwenden: cutfield), nei-zeil.
+(Fichier nei: ['/tmp/t0886.ctr']) läschen.
+(Fichier nei: ['/tmp/t0886.in']) läschen.

@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB nov gostitelj: ['localhost'],
+	uporabnik: ['xo'],
+	geslo: ['pass123'],
+	ime-baze: ['xobase'],
+	poveži-se.
+>> q := db poizvedba: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db poizvedba: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q pridobi: { :row
+	rows prištej: 1.
+	{ q zapri. } ujemi: { :e refused prištej: 1. }, zaženi.
+	{ other zapri. } ujemi: { :e refused prištej: 1. }, zaženi.
+}.
+Izhod piši: ['rows: '] + rows, nova-vrstica.
+Izhod piši: ['refused closes: '] + refused, nova-vrstica.
+Izhod piši: ['close after fetch: '] + q zapri, nova-vrstica.
+Izhod piši: ['close other after fetch: '] + other zapri, nova-vrstica.
+Izhod piši: ['still running'], nova-vrstica.
+db zapri.

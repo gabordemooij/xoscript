@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :sera
+	>> s := [''] kopia.
+	{ s agregá-na-fin: open. } × n.
+	{ s agregá-na-fin: sera. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON opheto: ['{"a":'] + (nest apliká: 99 i: ['\['] i: [']']) + ['}'].
+Salida skirbi: ['99 levels: '] + (ok na: ['a']) konta, liña-nobo.
+{ JSON opheto: ['{"a":'] + (nest apliká: 100 i: ['\['] i: [']']) + ['}']. } kapta: { :e Salida skirbi: ['100 levels: '] + e, liña-nobo. }, kuminsá.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopia.
+>> sera := [''] kopia.
+{ open agregá-na-fin: ['[[[[[[[[[\[']. sera agregá-na-fin: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopia.
+{ deep agregá-na-fin: open. } × 200.
+{ deep agregá-na-fin: sera. } × 200.
+deep agregá-na-fin: ['}'].
+{ JSON opheto: deep. } kapta: { :e Salida skirbi: ['200000 levels: '] + e, liña-nobo. }, kuminsá.
+# jsonify: a list or dict that contains itself
+>> l := Lista nobo.
+l agregá-na-fin: l.
+{ JSON jsonify: l. } kapta: { :e Salida skirbi: ['list in itself: '] + e, liña-nobo. }, kuminsá.
+>> d := Dikshonario nobo.
+d pone: d na: ['me'].
+{ JSON jsonify: d. } kapta: { :e Salida skirbi: ['dict in itself: '] + e, liña-nobo. }, kuminsá.
+>> n := Dikshonario nobo.
+>> inner := n.
+{ >> x := Dikshonario nobo. inner pone: x na: ['k']. inner := x. } × 50.
+Salida skirbi: ['50 levels jsonify: '] + (JSON jsonify: n) largura, liña-nobo.
+# keys are always quoted and escaped
+>> k := Dikshonario nobo.
+k pone: 1 na: ['a"b\\c'].
+k pone: 2 na: 5.
+Salida skirbi: (JSON jsonify: k), liña-nobo.
+# large flat input
+>> flat := ['{"a":[1'] kopia.
+>> part := [''] kopia.
+{ part agregá-na-fin: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat agregá-na-fin: part. } × 10.
+flat agregá-na-fin: [']}'].
+Salida skirbi: ['flat: '] + ((JSON opheto: flat) na: ['a']) konta, liña-nobo.

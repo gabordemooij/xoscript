@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nou gazdă: ['localhost'],
+	utilizator: ['xo'], parolă: ['pass123'], nume-bază: ['xobase'], conectează.
+>> db2 := Maria-DB nou gazdă: ['localhost'],
+	utilizator: ['xo'], parolă: ['pass123'], nume-bază: ['xobase'], conectează.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Obiect nou.
+o la: ['text'] execută: { { db închide. } prinde: { :e Ieșire scrie: e, rând-nou. }, pornește. <- ['abc']. }.
+>> q := db interogare: ['SELECT ? AS v'], parametri: (Listă nou ; o).
+{ q preia: { :row Ieșire scrie: (row la: ['v']), rând-nou. }. Ieșire scrie: ['executed'], rând-nou. } prinde: { :e Ieșire scrie: e, rând-nou. }, pornește.
+Ieșire scrie: db conectat?, rând-nou.
+# the same query again within fetch:
+>> q2 := db interogare: rows.
+{ q2 preia: { :row Ieșire scrie: (row la: ['n']), rând-nou. q2 execută-interogare. }. } prinde: { :e Ieșire scrie: e, rând-nou. }, pornește.
+# another query on the same connection within fetch:
+{ q2 preia: { :row (db interogare: ['SELECT 5']) execută-interogare. }. } prinde: { :e Ieșire scrie: e, rând-nou. }, pornește.
+# close and connect within fetch:
+{ q2 preia: { :row db închide. }. } prinde: { :e Ieșire scrie: e, rând-nou. }, pornește.
+{ q2 preia: { :row db conectează. }. } prinde: { :e Ieșire scrie: e, rând-nou. }, pornește.
+Ieșire scrie: db conectat?, rând-nou.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 preia: { :row (db2 interogare: ['SELECT 7 AS s']) preia: { :r total := total + (r la: ['s']). }. }.
+Ieșire scrie: total, rând-nou.
+# after all this the connection works again
+>> n := 0.
+q2 preia: { :row n := n + 1. }.
+Ieșire scrie: n, rând-nou.
+db închide.
+db2 închide.
+Ieșire scrie: db conectat?, rând-nou.

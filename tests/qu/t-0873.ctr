@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB musuq samachiq: ['localhost'],
+	ruraqpa-sutin: ['xo'], pakasqa-simi: ['pass123'], willay-waqaychanap-sutin: ['xobase'], tinkiy.
+>> show := { :label
+	>> n := 0.
+	(db tapuy: ['SELECT COUNT(*) AS c FROM xtmp']) apamuy: { :r n := r maypi: ['c']. }.
+	Lluqsiy qillqay: label + [': '] + n, sayay.
+}.
+(db tapuy: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) huntʼachiy.
+show rurachiy: ['create'].
+>> ins := db tapuy: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins tupukuna: (Katiray musuq ; ['a']), huntʼachiy.
+Lluqsiy qillqay: ['insert-id: '] + ins insert-id, sayay.
+ins tupukuna: (Katiray musuq ; ['b']), huntʼachiy.
+ins tupukuna: (Katiray musuq ; ['c']), huntʼachiy.
+show rurachiy: ['3 inserts'].
+{ ins tupukuna: (Katiray musuq ; ['a']), huntʼachiy. } hapiy: { :e Lluqsiy qillqay: ['dup error: '] + (e suni > 0), sayay. }, kallpay.
+show rurachiy: ['after failed insert'].
+(db tapuy: ['UPDATE xtmp SET name = ? WHERE name = ?'], tupukuna: (Katiray musuq ; ['z'] ; ['b'])) huntʼachiy.
+>> nm := ['?'].
+(db tapuy: ['SELECT name FROM xtmp WHERE id = 2']) apamuy: { :r nm := r maypi: ['name']. }.
+Lluqsiy qillqay: ['updated: '] + nm, sayay.
+(db tapuy: ['DELETE FROM xtmp WHERE name = ?'], tupukuna: (Katiray musuq ; ['a'])) huntʼachiy.
+show rurachiy: ['after delete'].
+{ (db tapuy: ['DELETE FROM nonexisting']) huntʼachiy. } hapiy: { :e Lluqsiy qillqay: ['missing table error: '] + (e suni > 0), sayay. }, kallpay.
+show rurachiy: ['after error'].
+>> u := db tapuy: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u tupukuna: (Katiray musuq ; ['x']), huntʼachiy. } × 3.
+(db tapuy: ['SELECT name FROM xtmp ORDER BY id']) apamuy: { :r Lluqsiy qillqay: (r maypi: ['name']), sayay. }.
+db wichqaykuy.

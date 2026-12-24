@@ -1,0 +1,35 @@
+# a caught error does not stay in memory: the message was made sticky to survive until the catch and stayed sticky (one kept object per caught error); an object that was sticky before it was thrown stays sticky
+Program memory-management: 4.
+>> churn := { { :i >> j := List new ; i ; ['x']. } × 200. }.
+>> l := List new.
+{ :i l append: i. } × 300.
+>> n := 0.
+>> first := 0.
+>> last := 0.
+>> b := { :x 3 ÷ 0. } except: { :e
+	n add: 1.
+	(n = 1) true: { first := Program memory at: 3. }.
+	last := Program memory at: 3.
+}.
+l each: b.
+Out write: n, stop.
+Out write: ((last - first) < 100), stop.
+# rethrow the caught message, caught one level up
+{ { 1 / 0. } except: { :e churn start. this-task error: e. }, start. } except: { :e churn start. Out write: ['outer: '] + e, stop. }, start.
+# a catch block with its own try/catch, then the thrown object is used again
+>> obj := List new ; 42.
+{ this-task error: obj. } except: { :e { 1 / 0. } except: { :e2 churn start. }, start. churn start. }, start.
+churn start.
+Out write: obj, stop.
+# throw a prototype (sticky before) and use it afterwards
+{ this-task error: Moment. } except: { :e { this-task error: ['x']. } except: { :e2 churn start. }, start. churn start. }, start.
+churn start.
+Out write: (Moment new year: 2020) year, stop.
+# the same object thrown again inside a method, caught outside
+>> o := Object new.
+o on: ['boom'] do: { { this-task error: obj. } except: { :e churn start. this-task error: obj. }, start. }.
+{ o boom. } except: { :e churn start. Out write: ['caught again'], stop. }, start.
+churn start.
+Out write: obj, stop.
+{ :i { this-task error: (List new ; i). } except: { :e churn start. }, start. } × 200.
+Out write: ['done'], stop.

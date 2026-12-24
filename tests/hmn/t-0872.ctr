@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB tshiab tus-tswv-tsev: ['localhost'],
+	npe-neeg-siv: ['xo'], lo-lus-zais: ['pass123'], npe-chaw-khaws-ntaub-ntawv: ['xobase'], txuas-mus.
+>> db2 := Maria-DB tshiab tus-tswv-tsev: ['localhost'],
+	npe-neeg-siv: ['xo'], lo-lus-zais: ['pass123'], npe-chaw-khaws-ntaub-ntawv: ['xobase'], txuas-mus.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Yam-khoom tshiab.
+o thaum-tuaj: ['kab-ntawv'] ua: { { db kaw. } txhom: { :e Tawm sau-ntawv: e, kab-tshiab. }, pib. <- ['abc']. }.
+>> q := db lus-nug: ['SELECT ? AS v'], cov-nqe: (Daim-teev tshiab ; o).
+{ q mus-nqa: { :row Tawm sau-ntawv: (row ntawm: ['v']), kab-tshiab. }. Tawm sau-ntawv: ['executed'], kab-tshiab. } txhom: { :e Tawm sau-ntawv: e, kab-tshiab. }, pib.
+Tawm sau-ntawv: db txuas-lawm?, kab-tshiab.
+# the same query again within fetch:
+>> q2 := db lus-nug: rows.
+{ q2 mus-nqa: { :row Tawm sau-ntawv: (row ntawm: ['n']), kab-tshiab. q2 ua-raws-lus-txib. }. } txhom: { :e Tawm sau-ntawv: e, kab-tshiab. }, pib.
+# another query on the same connection within fetch:
+{ q2 mus-nqa: { :row (db lus-nug: ['SELECT 5']) ua-raws-lus-txib. }. } txhom: { :e Tawm sau-ntawv: e, kab-tshiab. }, pib.
+# close and connect within fetch:
+{ q2 mus-nqa: { :row db kaw. }. } txhom: { :e Tawm sau-ntawv: e, kab-tshiab. }, pib.
+{ q2 mus-nqa: { :row db txuas-mus. }. } txhom: { :e Tawm sau-ntawv: e, kab-tshiab. }, pib.
+Tawm sau-ntawv: db txuas-lawm?, kab-tshiab.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 mus-nqa: { :row (db2 lus-nug: ['SELECT 7 AS s']) mus-nqa: { :r total := total + (r ntawm: ['s']). }. }.
+Tawm sau-ntawv: total, kab-tshiab.
+# after all this the connection works again
+>> n := 0.
+q2 mus-nqa: { :row n := n + 1. }.
+Tawm sau-ntawv: n, kab-tshiab.
+db kaw.
+db2 kaw.
+Tawm sau-ntawv: db txuas-lawm?, kab-tshiab.

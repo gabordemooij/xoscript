@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :dùin
+	>> s := [''] dèan-lethbhreac.
+	{ s cuir-ris: open. } × n.
+	{ s cuir-ris: dùin. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON oibseact: ['{"a":'] + (nest cuir-an-gnìomh: 99 agus: ['\['] agus: [']']) + ['}'].
+Às-chur sgrìobh: ['99 levels: '] + (ok aig: ['a']) cunnt, loidhne-ùr.
+{ JSON oibseact: ['{"a":'] + (nest cuir-an-gnìomh: 100 agus: ['\['] agus: [']']) + ['}']. } glac: { :e Às-chur sgrìobh: ['100 levels: '] + e, loidhne-ùr. }, tòisich.
+# very deep input (it overflowed the C stack)
+>> open := [''] dèan-lethbhreac.
+>> dùin := [''] dèan-lethbhreac.
+{ open cuir-ris: ['[[[[[[[[[\[']. dùin cuir-ris: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] dèan-lethbhreac.
+{ deep cuir-ris: open. } × 200.
+{ deep cuir-ris: dùin. } × 200.
+deep cuir-ris: ['}'].
+{ JSON oibseact: deep. } glac: { :e Às-chur sgrìobh: ['200000 levels: '] + e, loidhne-ùr. }, tòisich.
+# jsonify: a list or dict that contains itself
+>> l := Liosta ùr.
+l cuir-ris: l.
+{ JSON jsonify: l. } glac: { :e Às-chur sgrìobh: ['list in itself: '] + e, loidhne-ùr. }, tòisich.
+>> d := Faclair ùr.
+d cuir: d aig: ['me'].
+{ JSON jsonify: d. } glac: { :e Às-chur sgrìobh: ['dict in itself: '] + e, loidhne-ùr. }, tòisich.
+>> n := Faclair ùr.
+>> inner := n.
+{ >> x := Faclair ùr. inner cuir: x aig: ['k']. inner := x. } × 50.
+Às-chur sgrìobh: ['50 levels jsonify: '] + (JSON jsonify: n) faid, loidhne-ùr.
+# keys are always quoted and escaped
+>> k := Faclair ùr.
+k cuir: 1 aig: ['a"b\\c'].
+k cuir: 2 aig: 5.
+Às-chur sgrìobh: (JSON jsonify: k), loidhne-ùr.
+# large flat input
+>> flat := ['{"a":[1'] dèan-lethbhreac.
+>> part := [''] dèan-lethbhreac.
+{ part cuir-ris: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat cuir-ris: part. } × 10.
+flat cuir-ris: [']}'].
+Às-chur sgrìobh: ['flat: '] + ((JSON oibseact: flat) aig: ['a']) cunnt, loidhne-ùr.

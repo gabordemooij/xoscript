@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB ახალი ჰოსტი: ['localhost'],
+	მომხმარებელი: ['xo'], პაროლი: ['pass123'], ბაზის-სახელი: ['xobase'], მიერთება.
+>> show := { :label
+	>> n := 0.
+	(db მოთხოვნა: ['SELECT COUNT(*) AS c FROM xtmp']) მიღება: { :r n := r ადგილზე: ['c']. }.
+	გამოტანა დაწერე: label + [': '] + n, ახალი-ხაზი.
+}.
+(db მოთხოვნა: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) შესრულება.
+show გამოყენება-ზე: ['create'].
+>> ins := db მოთხოვნა: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins პარამეტრები: (სია ახალი ; ['a']), შესრულება.
+გამოტანა დაწერე: ['insert-id: '] + ins insert-id, ახალი-ხაზი.
+ins პარამეტრები: (სია ახალი ; ['b']), შესრულება.
+ins პარამეტრები: (სია ახალი ; ['c']), შესრულება.
+show გამოყენება-ზე: ['3 inserts'].
+{ ins პარამეტრები: (სია ახალი ; ['a']), შესრულება. } დაჭერა: { :e გამოტანა დაწერე: ['dup error: '] + (e სიგრძე > 0), ახალი-ხაზი. }, გაშვება.
+show გამოყენება-ზე: ['after failed insert'].
+(db მოთხოვნა: ['UPDATE xtmp SET name = ? WHERE name = ?'], პარამეტრები: (სია ახალი ; ['z'] ; ['b'])) შესრულება.
+>> nm := ['?'].
+(db მოთხოვნა: ['SELECT name FROM xtmp WHERE id = 2']) მიღება: { :r nm := r ადგილზე: ['name']. }.
+გამოტანა დაწერე: ['updated: '] + nm, ახალი-ხაზი.
+(db მოთხოვნა: ['DELETE FROM xtmp WHERE name = ?'], პარამეტრები: (სია ახალი ; ['a'])) შესრულება.
+show გამოყენება-ზე: ['after delete'].
+{ (db მოთხოვნა: ['DELETE FROM nonexisting']) შესრულება. } დაჭერა: { :e გამოტანა დაწერე: ['missing table error: '] + (e სიგრძე > 0), ახალი-ხაზი. }, გაშვება.
+show გამოყენება-ზე: ['after error'].
+>> u := db მოთხოვნა: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u პარამეტრები: (სია ახალი ; ['x']), შესრულება. } × 3.
+(db მოთხოვნა: ['SELECT name FROM xtmp ORDER BY id']) მიღება: { :r გამოტანა დაწერე: (r ადგილზე: ['name']), ახალი-ხაზი. }.
+db დახურვა.

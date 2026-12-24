@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB yangi xost: ['localhost'],
+	foydalanuvchi-nomi: ['xo'], parol: ['pass123'], baza-nomi: ['xobase'], ulanish.
+>> show := { :label
+	>> n := 0.
+	(db soʻrov: ['SELECT COUNT(*) AS c FROM xtmp']) olish: { :r n := r oʻrnida: ['c']. }.
+	Chiqish yozish: label + [': '] + n, yangi-qator.
+}.
+(db soʻrov: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) bajarish.
+show qoʻllash: ['create'].
+>> ins := db soʻrov: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametrlar: (Roʻyxat yangi ; ['a']), bajarish.
+Chiqish yozish: ['insert-id: '] + ins insert-id, yangi-qator.
+ins parametrlar: (Roʻyxat yangi ; ['b']), bajarish.
+ins parametrlar: (Roʻyxat yangi ; ['c']), bajarish.
+show qoʻllash: ['3 inserts'].
+{ ins parametrlar: (Roʻyxat yangi ; ['a']), bajarish. } ushlash: { :e Chiqish yozish: ['dup error: '] + (e uzunlik > 0), yangi-qator. }, ishga-tushirish.
+show qoʻllash: ['after failed insert'].
+(db soʻrov: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametrlar: (Roʻyxat yangi ; ['z'] ; ['b'])) bajarish.
+>> nm := ['?'].
+(db soʻrov: ['SELECT name FROM xtmp WHERE id = 2']) olish: { :r nm := r oʻrnida: ['name']. }.
+Chiqish yozish: ['updated: '] + nm, yangi-qator.
+(db soʻrov: ['DELETE FROM xtmp WHERE name = ?'], parametrlar: (Roʻyxat yangi ; ['a'])) bajarish.
+show qoʻllash: ['after delete'].
+{ (db soʻrov: ['DELETE FROM nonexisting']) bajarish. } ushlash: { :e Chiqish yozish: ['missing table error: '] + (e uzunlik > 0), yangi-qator. }, ishga-tushirish.
+show qoʻllash: ['after error'].
+>> u := db soʻrov: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametrlar: (Roʻyxat yangi ; ['x']), bajarish. } × 3.
+(db soʻrov: ['SELECT name FROM xtmp ORDER BY id']) olish: { :r Chiqish yozish: (r oʻrnida: ['name']), yangi-qator. }.
+db yopish.

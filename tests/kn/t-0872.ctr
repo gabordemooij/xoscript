@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB ಹೊಸ ಹೋಸ್ಟ್: ['localhost'],
+	ಬಳಕೆದಾರ-ಹೆಸರು: ['xo'], ಗುಪ್ತಪದ: ['pass123'], ದತ್ತಸಂಚಯ-ಹೆಸರು: ['xobase'], ಸಂಪರ್ಕಿಸು.
+>> db2 := Maria-DB ಹೊಸ ಹೋಸ್ಟ್: ['localhost'],
+	ಬಳಕೆದಾರ-ಹೆಸರು: ['xo'], ಗುಪ್ತಪದ: ['pass123'], ದತ್ತಸಂಚಯ-ಹೆಸರು: ['xobase'], ಸಂಪರ್ಕಿಸು.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := ವಸ್ತು ಹೊಸ.
+o ಬಂದಾಗ: ['ಪಠ್ಯವಾಗಿ'] ಮಾಡು: { { db ಮುಚ್ಚು. } ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: e, ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು. <- ['abc']. }.
+>> q := db ಪ್ರಶ್ನೆ: ['SELECT ? AS v'], ನಿಯತಾಂಕಗಳು: (ಸರಣಿ ಹೊಸ ; o).
+{ q ತರು: { :row ಔಟ್-ಪುಟ್ ಬರೆ: (row ಅಲ್ಲಿ: ['v']), ಹೊಸ-ಸಾಲು. }. ಔಟ್-ಪುಟ್ ಬರೆ: ['executed'], ಹೊಸ-ಸಾಲು. } ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: e, ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+ಔಟ್-ಪುಟ್ ಬರೆ: db ಸಂಪರ್ಕಗೊಂಡಿದೆಯೇ?, ಹೊಸ-ಸಾಲು.
+# the same query again within fetch:
+>> q2 := db ಪ್ರಶ್ನೆ: rows.
+{ q2 ತರು: { :row ಔಟ್-ಪುಟ್ ಬರೆ: (row ಅಲ್ಲಿ: ['n']), ಹೊಸ-ಸಾಲು. q2 ಕಾರ್ಯಗತಗೊಳಿಸು. }. } ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: e, ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+# another query on the same connection within fetch:
+{ q2 ತರು: { :row (db ಪ್ರಶ್ನೆ: ['SELECT 5']) ಕಾರ್ಯಗತಗೊಳಿಸು. }. } ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: e, ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+# close and connect within fetch:
+{ q2 ತರು: { :row db ಮುಚ್ಚು. }. } ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: e, ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+{ q2 ತರು: { :row db ಸಂಪರ್ಕಿಸು. }. } ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: e, ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+ಔಟ್-ಪುಟ್ ಬರೆ: db ಸಂಪರ್ಕಗೊಂಡಿದೆಯೇ?, ಹೊಸ-ಸಾಲು.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ತರು: { :row (db2 ಪ್ರಶ್ನೆ: ['SELECT 7 AS s']) ತರು: { :r total := total + (r ಅಲ್ಲಿ: ['s']). }. }.
+ಔಟ್-ಪುಟ್ ಬರೆ: total, ಹೊಸ-ಸಾಲು.
+# after all this the connection works again
+>> n := 0.
+q2 ತರು: { :row n := n + 1. }.
+ಔಟ್-ಪುಟ್ ಬರೆ: n, ಹೊಸ-ಸಾಲು.
+db ಮುಚ್ಚು.
+db2 ಮುಚ್ಚು.
+ಔಟ್-ಪುಟ್ ಬರೆ: db ಸಂಪರ್ಕಗೊಂಡಿದೆಯೇ?, ಹೊಸ-ಸಾಲು.

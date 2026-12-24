@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB nua óstach: ['localhost'],
+	ainm-úsáideora: ['xo'], pasfhocal: ['pass123'], ainm-bunachair: ['xobase'], ceangail.
+>> show := { :label
+	>> n := 0.
+	(db iarratas: ['SELECT COUNT(*) AS c FROM xtmp']) faigh-sonraí: { :r n := r ag: ['c']. }.
+	Aschur scríobh: label + [': '] + n, líne-nua.
+}.
+(db iarratas: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) rith-ordú.
+show feidhmigh: ['create'].
+>> ins := db iarratas: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins paraiméadair: (Liosta nua ; ['a']), rith-ordú.
+Aschur scríobh: ['insert-id: '] + ins insert-id, líne-nua.
+ins paraiméadair: (Liosta nua ; ['b']), rith-ordú.
+ins paraiméadair: (Liosta nua ; ['c']), rith-ordú.
+show feidhmigh: ['3 inserts'].
+{ ins paraiméadair: (Liosta nua ; ['a']), rith-ordú. } gabh: { :e Aschur scríobh: ['dup error: '] + (e fad > 0), líne-nua. }, tosaigh.
+show feidhmigh: ['after failed insert'].
+(db iarratas: ['UPDATE xtmp SET name = ? WHERE name = ?'], paraiméadair: (Liosta nua ; ['z'] ; ['b'])) rith-ordú.
+>> nm := ['?'].
+(db iarratas: ['SELECT name FROM xtmp WHERE id = 2']) faigh-sonraí: { :r nm := r ag: ['name']. }.
+Aschur scríobh: ['updated: '] + nm, líne-nua.
+(db iarratas: ['DELETE FROM xtmp WHERE name = ?'], paraiméadair: (Liosta nua ; ['a'])) rith-ordú.
+show feidhmigh: ['after delete'].
+{ (db iarratas: ['DELETE FROM nonexisting']) rith-ordú. } gabh: { :e Aschur scríobh: ['missing table error: '] + (e fad > 0), líne-nua. }, tosaigh.
+show feidhmigh: ['after error'].
+>> u := db iarratas: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u paraiméadair: (Liosta nua ; ['x']), rith-ordú. } × 3.
+(db iarratas: ['SELECT name FROM xtmp ORDER BY id']) faigh-sonraí: { :r Aschur scríobh: (r ag: ['name']), líne-nua. }.
+db dún.

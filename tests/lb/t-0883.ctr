@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :zoumaachen
+	>> s := [''] kopéieren.
+	{ s drunhänken: open. } × n.
+	{ s drunhänken: zoumaachen. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objet: ['{"a":'] + (nest uwenden: 99 an: ['\['] an: [']']) + ['}'].
+Ausgab schreiwen: ['99 levels: '] + (ok bei: ['a']) zielen, nei-zeil.
+{ JSON objet: ['{"a":'] + (nest uwenden: 100 an: ['\['] an: [']']) + ['}']. } offänken: { :e Ausgab schreiwen: ['100 levels: '] + e, nei-zeil. }, starten.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopéieren.
+>> zoumaachen := [''] kopéieren.
+{ open drunhänken: ['[[[[[[[[[\[']. zoumaachen drunhänken: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopéieren.
+{ deep drunhänken: open. } × 200.
+{ deep drunhänken: zoumaachen. } × 200.
+deep drunhänken: ['}'].
+{ JSON objet: deep. } offänken: { :e Ausgab schreiwen: ['200000 levels: '] + e, nei-zeil. }, starten.
+# jsonify: a list or dict that contains itself
+>> l := Lëscht nei.
+l drunhänken: l.
+{ JSON jsonify: l. } offänken: { :e Ausgab schreiwen: ['list in itself: '] + e, nei-zeil. }, starten.
+>> d := Dictionnaire nei.
+d setzen: d bei: ['me'].
+{ JSON jsonify: d. } offänken: { :e Ausgab schreiwen: ['dict in itself: '] + e, nei-zeil. }, starten.
+>> n := Dictionnaire nei.
+>> inner := n.
+{ >> x := Dictionnaire nei. inner setzen: x bei: ['k']. inner := x. } × 50.
+Ausgab schreiwen: ['50 levels jsonify: '] + (JSON jsonify: n) längt, nei-zeil.
+# keys are always quoted and escaped
+>> k := Dictionnaire nei.
+k setzen: 1 bei: ['a"b\\c'].
+k setzen: 2 bei: 5.
+Ausgab schreiwen: (JSON jsonify: k), nei-zeil.
+# large flat input
+>> flat := ['{"a":[1'] kopéieren.
+>> part := [''] kopéieren.
+{ part drunhänken: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat drunhänken: part. } × 10.
+flat drunhänken: [']}'].
+Ausgab schreiwen: ['flat: '] + ((JSON objet: flat) bei: ['a']) zielen, nei-zeil.

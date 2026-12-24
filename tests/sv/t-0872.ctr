@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB ny värd: ['localhost'],
+	användarnamn: ['xo'], lösenord: ['pass123'], databasnamn: ['xobase'], anslut.
+>> db2 := Maria-DB ny värd: ['localhost'],
+	användarnamn: ['xo'], lösenord: ['pass123'], databasnamn: ['xobase'], anslut.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objekt ny.
+o vid: ['text'] gör: { { db stäng. } fånga: { :e Utdata skriv: e, stop. }, starta. <- ['abc']. }.
+>> q := db fråga: ['SELECT ? AS v'], parametrar: (Lista ny ; o).
+{ q hämta: { :row Utdata skriv: (row vid: ['v']), stop. }. Utdata skriv: ['executed'], stop. } fånga: { :e Utdata skriv: e, stop. }, starta.
+Utdata skriv: db ansluten?, stop.
+# the same query again within fetch:
+>> q2 := db fråga: rows.
+{ q2 hämta: { :row Utdata skriv: (row vid: ['n']), stop. q2 utför. }. } fånga: { :e Utdata skriv: e, stop. }, starta.
+# another query on the same connection within fetch:
+{ q2 hämta: { :row (db fråga: ['SELECT 5']) utför. }. } fånga: { :e Utdata skriv: e, stop. }, starta.
+# close and connect within fetch:
+{ q2 hämta: { :row db stäng. }. } fånga: { :e Utdata skriv: e, stop. }, starta.
+{ q2 hämta: { :row db anslut. }. } fånga: { :e Utdata skriv: e, stop. }, starta.
+Utdata skriv: db ansluten?, stop.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 hämta: { :row (db2 fråga: ['SELECT 7 AS s']) hämta: { :r total := total + (r vid: ['s']). }. }.
+Utdata skriv: total, stop.
+# after all this the connection works again
+>> n := 0.
+q2 hämta: { :row n := n + 1. }.
+Utdata skriv: n, stop.
+db stäng.
+db2 stäng.
+Utdata skriv: db ansluten?, stop.

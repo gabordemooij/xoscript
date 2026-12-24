@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB mới máy-trạm: ['localhost'],
+	tên-người-dùng: ['xo'], mật-khẩu: ['pass123'], tên-cơ-sở-dữ-liệu: ['xobase'], kết-nối.
+>> db2 := Maria-DB mới máy-trạm: ['localhost'],
+	tên-người-dùng: ['xo'], mật-khẩu: ['pass123'], tên-cơ-sở-dữ-liệu: ['xobase'], kết-nối.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Đối-tượng mới.
+o khi: ['chuỗi'] làm: { { db đóng. } bắt-lỗi: { :e Xuất ghi: e, xuống-dòng. }, chạy. <- ['abc']. }.
+>> q := db truy-vấn: ['SELECT ? AS v'], tham-số: (Danh-sách mới ; o).
+{ q lấy: { :row Xuất ghi: (row tại: ['v']), xuống-dòng. }. Xuất ghi: ['executed'], xuống-dòng. } bắt-lỗi: { :e Xuất ghi: e, xuống-dòng. }, chạy.
+Xuất ghi: db đã-kết-nối?, xuống-dòng.
+# the same query again within fetch:
+>> q2 := db truy-vấn: rows.
+{ q2 lấy: { :row Xuất ghi: (row tại: ['n']), xuống-dòng. q2 thực-thi. }. } bắt-lỗi: { :e Xuất ghi: e, xuống-dòng. }, chạy.
+# another query on the same connection within fetch:
+{ q2 lấy: { :row (db truy-vấn: ['SELECT 5']) thực-thi. }. } bắt-lỗi: { :e Xuất ghi: e, xuống-dòng. }, chạy.
+# close and connect within fetch:
+{ q2 lấy: { :row db đóng. }. } bắt-lỗi: { :e Xuất ghi: e, xuống-dòng. }, chạy.
+{ q2 lấy: { :row db kết-nối. }. } bắt-lỗi: { :e Xuất ghi: e, xuống-dòng. }, chạy.
+Xuất ghi: db đã-kết-nối?, xuống-dòng.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 lấy: { :row (db2 truy-vấn: ['SELECT 7 AS s']) lấy: { :r total := total + (r tại: ['s']). }. }.
+Xuất ghi: total, xuống-dòng.
+# after all this the connection works again
+>> n := 0.
+q2 lấy: { :row n := n + 1. }.
+Xuất ghi: n, xuống-dòng.
+db đóng.
+db2 đóng.
+Xuất ghi: db đã-kết-nối?, xuống-dòng.

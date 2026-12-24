@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB haaraa keessummeessaa: ['localhost'],
+	maqaa-fayyadamaa: ['xo'], jecha-icciitii: ['pass123'], maqaa-kuusaa-deetaa: ['xobase'], walqunnami.
+>> db2 := Maria-DB haaraa keessummeessaa: ['localhost'],
+	maqaa-fayyadamaa: ['xo'], jecha-icciitii: ['pass123'], maqaa-kuusaa-deetaa: ['xobase'], walqunnami.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Wanta haaraa.
+o irratti: ['gara-barreeffamaatti'] godhi: { { db cufi-walqunnamtii. } qabi: { :e Baʼii barreessi: e, dhaabi. }, fiigi. <- ['abc']. }.
+>> q := db iyyaafannoo: ['SELECT ? AS v'], ulaagaalee: (Tarree-wantootaa haaraa ; o).
+{ q fidi: { :row Baʼii barreessi: (row bakka: ['v']), dhaabi. }. Baʼii barreessi: ['executed'], dhaabi. } qabi: { :e Baʼii barreessi: e, dhaabi. }, fiigi.
+Baʼii barreessi: db walqunnameera?, dhaabi.
+# the same query again within fetch:
+>> q2 := db iyyaafannoo: rows.
+{ q2 fidi: { :row Baʼii barreessi: (row bakka: ['n']), dhaabi. q2 hojiirra-oolchi. }. } qabi: { :e Baʼii barreessi: e, dhaabi. }, fiigi.
+# another query on the same connection within fetch:
+{ q2 fidi: { :row (db iyyaafannoo: ['SELECT 5']) hojiirra-oolchi. }. } qabi: { :e Baʼii barreessi: e, dhaabi. }, fiigi.
+# close and connect within fetch:
+{ q2 fidi: { :row db cufi-walqunnamtii. }. } qabi: { :e Baʼii barreessi: e, dhaabi. }, fiigi.
+{ q2 fidi: { :row db walqunnami. }. } qabi: { :e Baʼii barreessi: e, dhaabi. }, fiigi.
+Baʼii barreessi: db walqunnameera?, dhaabi.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 fidi: { :row (db2 iyyaafannoo: ['SELECT 7 AS s']) fidi: { :r total := total + (r bakka: ['s']). }. }.
+Baʼii barreessi: total, dhaabi.
+# after all this the connection works again
+>> n := 0.
+q2 fidi: { :row n := n + 1. }.
+Baʼii barreessi: n, dhaabi.
+db cufi-walqunnamtii.
+db2 cufi-walqunnamtii.
+Baʼii barreessi: db walqunnameera?, dhaabi.

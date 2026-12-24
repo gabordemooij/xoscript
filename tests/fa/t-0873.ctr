@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB جدید میزبان: ⌝'localhost'⌜,
+	نام-کاربری: ⌝'xo'⌜, گذرواژه: ⌝'pass123'⌜, نام-پایگاه: ⌝'xobase'⌜, وصل-شو.
+>> show := ⎬ :label
+	>> n := 0.
+	﴿db پرس-و-جو: ⌝'SELECT COUNT(*) AS c FROM xtmp'⌜﴾ واکشی: ⎬ :r n := r در: ⌝'c'⌜. ⎨.
+	خروجی بنویس: label + ⌝': '⌜ + n, سطر-نو.
+⎨.
+﴿db پرس-و-جو: ⌝'CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)'⌜﴾ اجرا-کن.
+show اعمال: ⌝'create'⌜.
+>> ins := db پرس-و-جو: ⌝'INSERT INTO xtmp (name) VALUES (?)'⌜.
+ins پارامترها: ﴿لیست جدید ; ⌝'a'⌜﴾, اجرا-کن.
+خروجی بنویس: ⌝'insert-id: '⌜ + ins insert-id, سطر-نو.
+ins پارامترها: ﴿لیست جدید ; ⌝'b'⌜﴾, اجرا-کن.
+ins پارامترها: ﴿لیست جدید ; ⌝'c'⌜﴾, اجرا-کن.
+show اعمال: ⌝'3 inserts'⌜.
+⎬ ins پارامترها: ﴿لیست جدید ; ⌝'a'⌜﴾, اجرا-کن. ⎨ بگیر: ⎬ :e خروجی بنویس: ⌝'dup error: '⌜ + ﴿e طول > 0﴾, سطر-نو. ⎨, اجرا.
+show اعمال: ⌝'after failed insert'⌜.
+﴿db پرس-و-جو: ⌝'UPDATE xtmp SET name = ? WHERE name = ?'⌜, پارامترها: ﴿لیست جدید ; ⌝'z'⌜ ; ⌝'b'⌜﴾﴾ اجرا-کن.
+>> nm := ⌝'?'⌜.
+﴿db پرس-و-جو: ⌝'SELECT name FROM xtmp WHERE id = 2'⌜﴾ واکشی: ⎬ :r nm := r در: ⌝'name'⌜. ⎨.
+خروجی بنویس: ⌝'updated: '⌜ + nm, سطر-نو.
+﴿db پرس-و-جو: ⌝'DELETE FROM xtmp WHERE name = ?'⌜, پارامترها: ﴿لیست جدید ; ⌝'a'⌜﴾﴾ اجرا-کن.
+show اعمال: ⌝'after delete'⌜.
+⎬ ﴿db پرس-و-جو: ⌝'DELETE FROM nonexisting'⌜﴾ اجرا-کن. ⎨ بگیر: ⎬ :e خروجی بنویس: ⌝'missing table error: '⌜ + ﴿e طول > 0﴾, سطر-نو. ⎨, اجرا.
+show اعمال: ⌝'after error'⌜.
+>> u := db پرس-و-جو: ⌝'UPDATE xtmp SET name = CONCAT(name, ?)'⌜.
+⎬ u پارامترها: ﴿لیست جدید ; ⌝'x'⌜﴾, اجرا-کن. ⎨ × 3.
+﴿db پرس-و-جو: ⌝'SELECT name FROM xtmp ORDER BY id'⌜﴾ واکشی: ⎬ :r خروجی بنویس: ﴿r در: ⌝'name'⌜﴾, سطر-نو. ⎨.
+db ببند.

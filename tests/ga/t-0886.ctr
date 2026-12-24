@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Comhad nua: ['/tmp/t0886.ctr']) scríobh: ['Server init.\n>> u := HTTP-Iarratas upload: [\'file\'].\nAschur scríobh: [\'uploads: \'] + u comhair, líne-nua.\n(u comhair > 0) fíor: { Aschur scríobh: [\'content: \'] + (Comhad nua: (u ag: 1)) léigh, líne-nua. }.\nAschur scríobh: [\'field: \'] + (HTTP-Iarratas post: [\'f\']), líne-nua.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Comhad nua: ['/tmp/t0886.in']) scríobh: body. <- Ríomhchlár córas: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body fad + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Aschur scríobh: ['complete:'], líne-nua.
+Aschur scríobh: (run feidhmigh: full), líne-nua.
+Aschur scríobh: ['upload cut off:'], líne-nua.
+Aschur scríobh: (run feidhmigh: cutfile), líne-nua.
+Aschur scríobh: ['field cut off:'], líne-nua.
+Aschur scríobh: (run feidhmigh: cutfield), líne-nua.
+(Comhad nua: ['/tmp/t0886.ctr']) scrios.
+(Comhad nua: ['/tmp/t0886.in']) scrios.

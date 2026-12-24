@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB uusi isäntä: ['localhost'],
+	käyttäjänimi: ['xo'], salasana: ['pass123'], tietokannan-nimi: ['xobase'], yhdistä.
+>> db2 := Maria-DB uusi isäntä: ['localhost'],
+	käyttäjänimi: ['xo'], salasana: ['pass123'], tietokannan-nimi: ['xobase'], yhdistä.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Olio uusi.
+o kun: ['teksti'] tee: { { db sulje. } sieppaa: { :e Tuloste kirjoita: e, rivinvaihto. }, käynnistä. <- ['abc']. }.
+>> q := db kysely: ['SELECT ? AS v'], parametrit: (Lista uusi ; o).
+{ q hae: { :row Tuloste kirjoita: (row kohdassa: ['v']), rivinvaihto. }. Tuloste kirjoita: ['executed'], rivinvaihto. } sieppaa: { :e Tuloste kirjoita: e, rivinvaihto. }, käynnistä.
+Tuloste kirjoita: db yhdistetty?, rivinvaihto.
+# the same query again within fetch:
+>> q2 := db kysely: rows.
+{ q2 hae: { :row Tuloste kirjoita: (row kohdassa: ['n']), rivinvaihto. q2 suorita. }. } sieppaa: { :e Tuloste kirjoita: e, rivinvaihto. }, käynnistä.
+# another query on the same connection within fetch:
+{ q2 hae: { :row (db kysely: ['SELECT 5']) suorita. }. } sieppaa: { :e Tuloste kirjoita: e, rivinvaihto. }, käynnistä.
+# close and connect within fetch:
+{ q2 hae: { :row db sulje. }. } sieppaa: { :e Tuloste kirjoita: e, rivinvaihto. }, käynnistä.
+{ q2 hae: { :row db yhdistä. }. } sieppaa: { :e Tuloste kirjoita: e, rivinvaihto. }, käynnistä.
+Tuloste kirjoita: db yhdistetty?, rivinvaihto.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 hae: { :row (db2 kysely: ['SELECT 7 AS s']) hae: { :r total := total + (r kohdassa: ['s']). }. }.
+Tuloste kirjoita: total, rivinvaihto.
+# after all this the connection works again
+>> n := 0.
+q2 hae: { :row n := n + 1. }.
+Tuloste kirjoita: n, rivinvaihto.
+db sulje.
+db2 sulje.
+Tuloste kirjoita: db yhdistetty?, rivinvaihto.

@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :mbyll
+	>> s := [''] kopjo.
+	{ s shto-në-fund: open. } × n.
+	{ s shto-në-fund: mbyll. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objekt: ['{"a":'] + (nest zbato: 99 dhe: ['\['] dhe: [']']) + ['}'].
+Dalje shkruaj: ['99 levels: '] + (ok në: ['a']) numëro, rresht-ri.
+{ JSON objekt: ['{"a":'] + (nest zbato: 100 dhe: ['\['] dhe: [']']) + ['}']. } kap: { :e Dalje shkruaj: ['100 levels: '] + e, rresht-ri. }, nis.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopjo.
+>> mbyll := [''] kopjo.
+{ open shto-në-fund: ['[[[[[[[[[\[']. mbyll shto-në-fund: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopjo.
+{ deep shto-në-fund: open. } × 200.
+{ deep shto-në-fund: mbyll. } × 200.
+deep shto-në-fund: ['}'].
+{ JSON objekt: deep. } kap: { :e Dalje shkruaj: ['200000 levels: '] + e, rresht-ri. }, nis.
+# jsonify: a list or dict that contains itself
+>> l := Listë ri.
+l shto-në-fund: l.
+{ JSON jsonify: l. } kap: { :e Dalje shkruaj: ['list in itself: '] + e, rresht-ri. }, nis.
+>> d := Fjalor ri.
+d vendos: d në: ['me'].
+{ JSON jsonify: d. } kap: { :e Dalje shkruaj: ['dict in itself: '] + e, rresht-ri. }, nis.
+>> n := Fjalor ri.
+>> inner := n.
+{ >> x := Fjalor ri. inner vendos: x në: ['k']. inner := x. } × 50.
+Dalje shkruaj: ['50 levels jsonify: '] + (JSON jsonify: n) gjatësi, rresht-ri.
+# keys are always quoted and escaped
+>> k := Fjalor ri.
+k vendos: 1 në: ['a"b\\c'].
+k vendos: 2 në: 5.
+Dalje shkruaj: (JSON jsonify: k), rresht-ri.
+# large flat input
+>> flat := ['{"a":[1'] kopjo.
+>> part := [''] kopjo.
+{ part shto-në-fund: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat shto-në-fund: part. } × 10.
+flat shto-në-fund: [']}'].
+Dalje shkruaj: ['flat: '] + ((JSON objekt: flat) në: ['a']) numëro, rresht-ri.

@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB új gazdagép: ['localhost'],
+	felhasználónév: ['xo'], jelszó: ['pass123'], adatbázisnév: ['xobase'], csatlakozik.
+>> db2 := Maria-DB új gazdagép: ['localhost'],
+	felhasználónév: ['xo'], jelszó: ['pass123'], adatbázisnév: ['xobase'], csatlakozik.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objektum új.
+o ha: ['szöveg'] tedd: { { db bezár. } elkap: { :e Kimenet ír: e, újsor. }, indít. <- ['abc']. }.
+>> q := db lekérdezés: ['SELECT ? AS v'], paraméterek: (Lista új ; o).
+{ q lekér: { :row Kimenet ír: (row itt: ['v']), újsor. }. Kimenet ír: ['executed'], újsor. } elkap: { :e Kimenet ír: e, újsor. }, indít.
+Kimenet ír: db csatlakozva?, újsor.
+# the same query again within fetch:
+>> q2 := db lekérdezés: rows.
+{ q2 lekér: { :row Kimenet ír: (row itt: ['n']), újsor. q2 végrehajt. }. } elkap: { :e Kimenet ír: e, újsor. }, indít.
+# another query on the same connection within fetch:
+{ q2 lekér: { :row (db lekérdezés: ['SELECT 5']) végrehajt. }. } elkap: { :e Kimenet ír: e, újsor. }, indít.
+# close and connect within fetch:
+{ q2 lekér: { :row db bezár. }. } elkap: { :e Kimenet ír: e, újsor. }, indít.
+{ q2 lekér: { :row db csatlakozik. }. } elkap: { :e Kimenet ír: e, újsor. }, indít.
+Kimenet ír: db csatlakozva?, újsor.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 lekér: { :row (db2 lekérdezés: ['SELECT 7 AS s']) lekér: { :r total := total + (r itt: ['s']). }. }.
+Kimenet ír: total, újsor.
+# after all this the connection works again
+>> n := 0.
+q2 lekér: { :row n := n + 1. }.
+Kimenet ír: n, újsor.
+db bezár.
+db2 bezár.
+Kimenet ír: db csatlakozva?, újsor.

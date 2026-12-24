@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :itxi
+	>> s := [''] kopiatu.
+	{ s erantsi: open. } × n.
+	{ s erantsi: itxi. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objektua: ['{"a":'] + (nest aplikatu: 99 eta: ['\['] eta: [']']) + ['}'].
+Irteera idatzi: ['99 levels: '] + (ok non: ['a']) zenbatu, lerro-jauzia.
+{ JSON objektua: ['{"a":'] + (nest aplikatu: 100 eta: ['\['] eta: [']']) + ['}']. } harrapatu: { :e Irteera idatzi: ['100 levels: '] + e, lerro-jauzia. }, hasi.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopiatu.
+>> itxi := [''] kopiatu.
+{ open erantsi: ['[[[[[[[[[\[']. itxi erantsi: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopiatu.
+{ deep erantsi: open. } × 200.
+{ deep erantsi: itxi. } × 200.
+deep erantsi: ['}'].
+{ JSON objektua: deep. } harrapatu: { :e Irteera idatzi: ['200000 levels: '] + e, lerro-jauzia. }, hasi.
+# jsonify: a list or dict that contains itself
+>> l := Zerrenda berria.
+l erantsi: l.
+{ JSON jsonify: l. } harrapatu: { :e Irteera idatzi: ['list in itself: '] + e, lerro-jauzia. }, hasi.
+>> d := Hiztegia berria.
+d jarri: d non: ['me'].
+{ JSON jsonify: d. } harrapatu: { :e Irteera idatzi: ['dict in itself: '] + e, lerro-jauzia. }, hasi.
+>> n := Hiztegia berria.
+>> inner := n.
+{ >> x := Hiztegia berria. inner jarri: x non: ['k']. inner := x. } × 50.
+Irteera idatzi: ['50 levels jsonify: '] + (JSON jsonify: n) luzera, lerro-jauzia.
+# keys are always quoted and escaped
+>> k := Hiztegia berria.
+k jarri: 1 non: ['a"b\\c'].
+k jarri: 2 non: 5.
+Irteera idatzi: (JSON jsonify: k), lerro-jauzia.
+# large flat input
+>> flat := ['{"a":[1'] kopiatu.
+>> part := [''] kopiatu.
+{ part erantsi: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat erantsi: part. } × 10.
+flat erantsi: [']}'].
+Irteera idatzi: ['flat: '] + ((JSON objektua: flat) non: ['a']) zenbatu, lerro-jauzia.

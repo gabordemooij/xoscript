@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Program memorija: -1. } uhvati: { :e Izlaz piši: e, novi-red. }, pokreni.
+{ Program memorija: 0. } uhvati: { :e Izlaz piši: e, novi-red. }, pokreni.
+{ Program memorija: 99999999999999999999 MB. } uhvati: { :e Izlaz piši: e, novi-red. }, pokreni.
+Program memorija: 100 MB.
+Izlaz piši: ['memory ok'], novi-red.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Datoteka novi: ['/tmp/t0887.ctr']) piši: ['Program koristi: [\'/tmp/t0887.ctr\'].\n'].
+{ Program koristi: ['/tmp/t0887.ctr']. } uhvati: { :e Izlaz piši: e, novi-red. }, pokreni.
+(Datoteka novi: ['/tmp/t0887.ctr']) izbriši.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> pokušaj := { :j { Izlaz piši: j + [' => '] + (JSON jsonify: (JSON objekt: j)), novi-red. } uhvati: { :e Izlaz piši: j + [' => '] + e, novi-red. }, pokreni. }.
+pokušaj primijeni: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+pokušaj primijeni: ['{"a": tomato}'].
+pokušaj primijeni: ['{"a": nulx}'].
+pokušaj primijeni: ['{"a": 12abc}'].
+pokušaj primijeni: ['{"a": 1} tomato'].
+pokušaj primijeni: ['{a: 1}'].
+# ipv6?
+(Popis ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) svaki: { :i :a
+	Izlaz piši: a + [': '] + a ipv6?, novi-red.
+}.

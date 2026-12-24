@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :xir
+	>> s := [''] koobiyee.
+	{ s dhammaadka-ku-dar: open. } × n.
+	{ s dhammaadka-ku-dar: xir. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON walax: ['{"a":'] + (nest ku-dabaq: 99 iyo: ['\['] iyo: [']']) + ['}'].
+Soo-saar qor: ['99 levels: '] + (ok meesha: ['a']) tirada-guud, sadar-cusub.
+{ JSON walax: ['{"a":'] + (nest ku-dabaq: 100 iyo: ['\['] iyo: [']']) + ['}']. } qabo: { :e Soo-saar qor: ['100 levels: '] + e, sadar-cusub. }, bilow.
+# very deep input (it overflowed the C stack)
+>> open := [''] koobiyee.
+>> xir := [''] koobiyee.
+{ open dhammaadka-ku-dar: ['[[[[[[[[[\[']. xir dhammaadka-ku-dar: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] koobiyee.
+{ deep dhammaadka-ku-dar: open. } × 200.
+{ deep dhammaadka-ku-dar: xir. } × 200.
+deep dhammaadka-ku-dar: ['}'].
+{ JSON walax: deep. } qabo: { :e Soo-saar qor: ['200000 levels: '] + e, sadar-cusub. }, bilow.
+# jsonify: a list or dict that contains itself
+>> l := Liis cusub.
+l dhammaadka-ku-dar: l.
+{ JSON jsonify: l. } qabo: { :e Soo-saar qor: ['list in itself: '] + e, sadar-cusub. }, bilow.
+>> d := Qaamuus cusub.
+d dhig: d furaha: ['me'].
+{ JSON jsonify: d. } qabo: { :e Soo-saar qor: ['dict in itself: '] + e, sadar-cusub. }, bilow.
+>> n := Qaamuus cusub.
+>> inner := n.
+{ >> x := Qaamuus cusub. inner dhig: x furaha: ['k']. inner := x. } × 50.
+Soo-saar qor: ['50 levels jsonify: '] + (JSON jsonify: n) dherer, sadar-cusub.
+# keys are always quoted and escaped
+>> k := Qaamuus cusub.
+k dhig: 1 furaha: ['a"b\\c'].
+k dhig: 2 furaha: 5.
+Soo-saar qor: (JSON jsonify: k), sadar-cusub.
+# large flat input
+>> flat := ['{"a":[1'] koobiyee.
+>> part := [''] koobiyee.
+{ part dhammaadka-ku-dar: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat dhammaadka-ku-dar: part. } × 10.
+flat dhammaadka-ku-dar: [']}'].
+Soo-saar qor: ['flat: '] + ((JSON walax: flat) meesha: ['a']) tirada-guud, sadar-cusub.

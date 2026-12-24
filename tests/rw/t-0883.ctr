@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :funga-ihuza
+	>> s := [''] koporora.
+	{ s ongera-ku-mpera: open. } × n.
+	{ s ongera-ku-mpera: funga-ihuza. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON ikintu: ['{"a":'] + (nest shyira-kuri: 99 na: ['\['] na: [']']) + ['}'].
+Ibisohoka andika: ['99 levels: '] + (ok ahantu: ['a']) umubare-wibintu, umurongo-mushya.
+{ JSON ikintu: ['{"a":'] + (nest shyira-kuri: 100 na: ['\['] na: [']']) + ['}']. } fata-ikosa: { :e Ibisohoka andika: ['100 levels: '] + e, umurongo-mushya. }, tangira.
+# very deep input (it overflowed the C stack)
+>> open := [''] koporora.
+>> funga-ihuza := [''] koporora.
+{ open ongera-ku-mpera: ['[[[[[[[[[\[']. funga-ihuza ongera-ku-mpera: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] koporora.
+{ deep ongera-ku-mpera: open. } × 200.
+{ deep ongera-ku-mpera: funga-ihuza. } × 200.
+deep ongera-ku-mpera: ['}'].
+{ JSON ikintu: deep. } fata-ikosa: { :e Ibisohoka andika: ['200000 levels: '] + e, umurongo-mushya. }, tangira.
+# jsonify: a list or dict that contains itself
+>> l := Urutonde gishya.
+l ongera-ku-mpera: l.
+{ JSON jsonify: l. } fata-ikosa: { :e Ibisohoka andika: ['list in itself: '] + e, umurongo-mushya. }, tangira.
+>> d := Inkoranyamagambo gishya.
+d shyira: d kuri: ['me'].
+{ JSON jsonify: d. } fata-ikosa: { :e Ibisohoka andika: ['dict in itself: '] + e, umurongo-mushya. }, tangira.
+>> n := Inkoranyamagambo gishya.
+>> inner := n.
+{ >> x := Inkoranyamagambo gishya. inner shyira: x kuri: ['k']. inner := x. } × 50.
+Ibisohoka andika: ['50 levels jsonify: '] + (JSON jsonify: n) uburebure, umurongo-mushya.
+# keys are always quoted and escaped
+>> k := Inkoranyamagambo gishya.
+k shyira: 1 kuri: ['a"b\\c'].
+k shyira: 2 kuri: 5.
+Ibisohoka andika: (JSON jsonify: k), umurongo-mushya.
+# large flat input
+>> flat := ['{"a":[1'] koporora.
+>> part := [''] koporora.
+{ part ongera-ku-mpera: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat ongera-ku-mpera: part. } × 10.
+flat ongera-ku-mpera: [']}'].
+Ibisohoka andika: ['flat: '] + ((JSON ikintu: flat) ahantu: ['a']) umubare-wibintu, umurongo-mushya.

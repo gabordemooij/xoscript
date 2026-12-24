@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :tëj-lëkkaloo
+	>> s := [''] duppitu.
+	{ s yokk-ci-mujj: open. } × n.
+	{ s yokk-ci-mujj: tëj-lëkkaloo. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON denc: ['{"a":'] + (nest jëfandikoo: 99 ak: ['\['] ak: [']']) + ['}'].
+Génn bind: ['99 levels: '] + (ok ci: ['a']) waññ, taxaw.
+{ JSON denc: ['{"a":'] + (nest jëfandikoo: 100 ak: ['\['] ak: [']']) + ['}']. } jàpp: { :e Génn bind: ['100 levels: '] + e, taxaw. }, dox.
+# very deep input (it overflowed the C stack)
+>> open := [''] duppitu.
+>> tëj-lëkkaloo := [''] duppitu.
+{ open yokk-ci-mujj: ['[[[[[[[[[\[']. tëj-lëkkaloo yokk-ci-mujj: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] duppitu.
+{ deep yokk-ci-mujj: open. } × 200.
+{ deep yokk-ci-mujj: tëj-lëkkaloo. } × 200.
+deep yokk-ci-mujj: ['}'].
+{ JSON denc: deep. } jàpp: { :e Génn bind: ['200000 levels: '] + e, taxaw. }, dox.
+# jsonify: a list or dict that contains itself
+>> l := Jokkalante xees.
+l yokk-ci-mujj: l.
+{ JSON jsonify: l. } jàpp: { :e Génn bind: ['list in itself: '] + e, taxaw. }, dox.
+>> d := Listin xees.
+d teg: d ci: ['me'].
+{ JSON jsonify: d. } jàpp: { :e Génn bind: ['dict in itself: '] + e, taxaw. }, dox.
+>> n := Listin xees.
+>> inner := n.
+{ >> x := Listin xees. inner teg: x ci: ['k']. inner := x. } × 50.
+Génn bind: ['50 levels jsonify: '] + (JSON jsonify: n) guddaay, taxaw.
+# keys are always quoted and escaped
+>> k := Listin xees.
+k teg: 1 ci: ['a"b\\c'].
+k teg: 2 ci: 5.
+Génn bind: (JSON jsonify: k), taxaw.
+# large flat input
+>> flat := ['{"a":[1'] duppitu.
+>> part := [''] duppitu.
+{ part yokk-ci-mujj: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat yokk-ci-mujj: part. } × 10.
+flat yokk-ci-mujj: [']}'].
+Génn bind: ['flat: '] + ((JSON denc: flat) ci: ['a']) waññ, taxaw.

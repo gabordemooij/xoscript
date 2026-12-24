@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB нав мизбон: ['localhost'],
+	номи-корбар: ['xo'], парол: ['pass123'], номи-пойгоҳ: ['xobase'], пайваст-шав.
+>> show := { :label
+	>> n := 0.
+	(db дархост: ['SELECT COUNT(*) AS c FROM xtmp']) гирифтан: { :r n := r дар: ['c']. }.
+	Баромад навис: label + [': '] + n, сатри-нав.
+}.
+(db дархост: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) иҷро-кун.
+show татбиқ: ['create'].
+>> ins := db дархост: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins параметрҳо: (Феҳрист нав ; ['a']), иҷро-кун.
+Баромад навис: ['insert-id: '] + ins insert-id, сатри-нав.
+ins параметрҳо: (Феҳрист нав ; ['b']), иҷро-кун.
+ins параметрҳо: (Феҳрист нав ; ['c']), иҷро-кун.
+show татбиқ: ['3 inserts'].
+{ ins параметрҳо: (Феҳрист нав ; ['a']), иҷро-кун. } дошта-гир: { :e Баромад навис: ['dup error: '] + (e дарозӣ > 0), сатри-нав. }, оғоз.
+show татбиқ: ['after failed insert'].
+(db дархост: ['UPDATE xtmp SET name = ? WHERE name = ?'], параметрҳо: (Феҳрист нав ; ['z'] ; ['b'])) иҷро-кун.
+>> nm := ['?'].
+(db дархост: ['SELECT name FROM xtmp WHERE id = 2']) гирифтан: { :r nm := r дар: ['name']. }.
+Баромад навис: ['updated: '] + nm, сатри-нав.
+(db дархост: ['DELETE FROM xtmp WHERE name = ?'], параметрҳо: (Феҳрист нав ; ['a'])) иҷро-кун.
+show татбиқ: ['after delete'].
+{ (db дархост: ['DELETE FROM nonexisting']) иҷро-кун. } дошта-гир: { :e Баромад навис: ['missing table error: '] + (e дарозӣ > 0), сатри-нав. }, оғоз.
+show татбиқ: ['after error'].
+>> u := db дархост: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u параметрҳо: (Феҳрист нав ; ['x']), иҷро-кун. } × 3.
+(db дархост: ['SELECT name FROM xtmp ORDER BY id']) гирифтан: { :r Баромад навис: (r дар: ['name']), сатри-нав. }.
+db пӯш.

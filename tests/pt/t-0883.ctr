@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :fechar
+	>> s := [''] copiar.
+	{ s acrescentar: open. } × n.
+	{ s acrescentar: fechar. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objeto: ['{"a":'] + (nest aplicar: 99 e: ['\['] e: [']']) + ['}'].
+Saída escrever: ['99 levels: '] + (ok em: ['a']) conta, stop.
+{ JSON objeto: ['{"a":'] + (nest aplicar: 100 e: ['\['] e: [']']) + ['}']. } pegar: { :e Saída escrever: ['100 levels: '] + e, stop. }, iniciar.
+# very deep input (it overflowed the C stack)
+>> open := [''] copiar.
+>> fechar := [''] copiar.
+{ open acrescentar: ['[[[[[[[[[\[']. fechar acrescentar: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] copiar.
+{ deep acrescentar: open. } × 200.
+{ deep acrescentar: fechar. } × 200.
+deep acrescentar: ['}'].
+{ JSON objeto: deep. } pegar: { :e Saída escrever: ['200000 levels: '] + e, stop. }, iniciar.
+# jsonify: a list or dict that contains itself
+>> l := Listar novo.
+l acrescentar: l.
+{ JSON jsonificar: l. } pegar: { :e Saída escrever: ['list in itself: '] + e, stop. }, iniciar.
+>> d := Mapa novo.
+d colocar: d em: ['me'].
+{ JSON jsonificar: d. } pegar: { :e Saída escrever: ['dict in itself: '] + e, stop. }, iniciar.
+>> n := Mapa novo.
+>> inner := n.
+{ >> x := Mapa novo. inner colocar: x em: ['k']. inner := x. } × 50.
+Saída escrever: ['50 levels jsonify: '] + (JSON jsonificar: n) comprimento, stop.
+# keys are always quoted and escaped
+>> k := Mapa novo.
+k colocar: 1 em: ['a"b\\c'].
+k colocar: 2 em: 5.
+Saída escrever: (JSON jsonificar: k), stop.
+# large flat input
+>> flat := ['{"a":[1'] copiar.
+>> part := [''] copiar.
+{ part acrescentar: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat acrescentar: part. } × 10.
+flat acrescentar: [']}'].
+Saída escrever: ['flat: '] + ((JSON objeto: flat) em: ['a']) conta, stop.

@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB නව සත්කාරකය: ['localhost'],
+	පරිශීලක-නම: ['xo'], මුරපදය: ['pass123'], දත්ත-සමුදා-නම: ['xobase'], සම්බන්ධ-වන්න.
+>> show := { :label
+	>> n := 0.
+	(db විමසුම: ['SELECT COUNT(*) AS c FROM xtmp']) ගෙනෙන්න: { :r n := r හිදී: ['c']. }.
+	නිමැවුම ලියන්න: label + [': '] + n, නව-පේළිය.
+}.
+(db විමසුම: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ඉටුකරන්න.
+show යොදන්න: ['create'].
+>> ins := db විමසුම: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins පරාමිති: (ලේඛනය නව ; ['a']), ඉටුකරන්න.
+නිමැවුම ලියන්න: ['insert-id: '] + ins insert-id, නව-පේළිය.
+ins පරාමිති: (ලේඛනය නව ; ['b']), ඉටුකරන්න.
+ins පරාමිති: (ලේඛනය නව ; ['c']), ඉටුකරන්න.
+show යොදන්න: ['3 inserts'].
+{ ins පරාමිති: (ලේඛනය නව ; ['a']), ඉටුකරන්න. } අල්ලන්න: { :e නිමැවුම ලියන්න: ['dup error: '] + (e දිග > 0), නව-පේළිය. }, ධාවනය.
+show යොදන්න: ['after failed insert'].
+(db විමසුම: ['UPDATE xtmp SET name = ? WHERE name = ?'], පරාමිති: (ලේඛනය නව ; ['z'] ; ['b'])) ඉටුකරන්න.
+>> nm := ['?'].
+(db විමසුම: ['SELECT name FROM xtmp WHERE id = 2']) ගෙනෙන්න: { :r nm := r හිදී: ['name']. }.
+නිමැවුම ලියන්න: ['updated: '] + nm, නව-පේළිය.
+(db විමසුම: ['DELETE FROM xtmp WHERE name = ?'], පරාමිති: (ලේඛනය නව ; ['a'])) ඉටුකරන්න.
+show යොදන්න: ['after delete'].
+{ (db විමසුම: ['DELETE FROM nonexisting']) ඉටුකරන්න. } අල්ලන්න: { :e නිමැවුම ලියන්න: ['missing table error: '] + (e දිග > 0), නව-පේළිය. }, ධාවනය.
+show යොදන්න: ['after error'].
+>> u := db විමසුම: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u පරාමිති: (ලේඛනය නව ; ['x']), ඉටුකරන්න. } × 3.
+(db විමසුම: ['SELECT name FROM xtmp ORDER BY id']) ගෙනෙන්න: { :r නිමැවුම ලියන්න: (r හිදී: ['name']), නව-පේළිය. }.
+db වසන්න.

@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :ပိတ်
+	>> s := [''] ကူးယူ.
+	{ s အဆုံးတွင်ထည့်: open. } × n.
+	{ s အဆုံးတွင်ထည့်: ပိတ်. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON အရာဝတ္ထု: ['{"a":'] + (nest အသုံးချ: 99 နှင့်: ['\['] နှင့်: [']']) + ['}'].
+အထွက် ရေး: ['99 levels: '] + (ok တွင်: ['a']) အရေအတွက်, စာကြောင်းသစ်.
+{ JSON အရာဝတ္ထု: ['{"a":'] + (nest အသုံးချ: 100 နှင့်: ['\['] နှင့်: [']']) + ['}']. } ဖမ်း: { :e အထွက် ရေး: ['100 levels: '] + e, စာကြောင်းသစ်. }, စတင်.
+# very deep input (it overflowed the C stack)
+>> open := [''] ကူးယူ.
+>> ပိတ် := [''] ကူးယူ.
+{ open အဆုံးတွင်ထည့်: ['[[[[[[[[[\[']. ပိတ် အဆုံးတွင်ထည့်: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] ကူးယူ.
+{ deep အဆုံးတွင်ထည့်: open. } × 200.
+{ deep အဆုံးတွင်ထည့်: ပိတ်. } × 200.
+deep အဆုံးတွင်ထည့်: ['}'].
+{ JSON အရာဝတ္ထု: deep. } ဖမ်း: { :e အထွက် ရေး: ['200000 levels: '] + e, စာကြောင်းသစ်. }, စတင်.
+# jsonify: a list or dict that contains itself
+>> l := အစီအစဉ် အသစ်.
+l အဆုံးတွင်ထည့်: l.
+{ JSON jsonify: l. } ဖမ်း: { :e အထွက် ရေး: ['list in itself: '] + e, စာကြောင်းသစ်. }, စတင်.
+>> d := အဘိဓာန် အသစ်.
+d ထည့်: d သော့: ['me'].
+{ JSON jsonify: d. } ဖမ်း: { :e အထွက် ရေး: ['dict in itself: '] + e, စာကြောင်းသစ်. }, စတင်.
+>> n := အဘိဓာန် အသစ်.
+>> inner := n.
+{ >> x := အဘိဓာန် အသစ်. inner ထည့်: x သော့: ['k']. inner := x. } × 50.
+အထွက် ရေး: ['50 levels jsonify: '] + (JSON jsonify: n) အရှည်, စာကြောင်းသစ်.
+# keys are always quoted and escaped
+>> k := အဘိဓာန် အသစ်.
+k ထည့်: 1 သော့: ['a"b\\c'].
+k ထည့်: 2 သော့: 5.
+အထွက် ရေး: (JSON jsonify: k), စာကြောင်းသစ်.
+# large flat input
+>> flat := ['{"a":[1'] ကူးယူ.
+>> part := [''] ကူးယူ.
+{ part အဆုံးတွင်ထည့်: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat အဆုံးတွင်ထည့်: part. } × 10.
+flat အဆုံးတွင်ထည့်: [']}'].
+အထွက် ရေး: ['flat: '] + ((JSON အရာဝတ္ထု: flat) တွင်: ['a']) အရေအတွက်, စာကြောင်းသစ်.

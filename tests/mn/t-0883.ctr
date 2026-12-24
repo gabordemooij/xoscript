@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :хаах
+	>> s := [''] хуулах.
+	{ s төгсгөлд-нэмэх: open. } × n.
+	{ s төгсгөлд-нэмэх: хаах. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON объект: ['{"a":'] + (nest хэрэглэх: 99 ба: ['\['] ба: [']']) + ['}'].
+Гаралт бичих: ['99 levels: '] + (ok байрлалд: ['a']) тоо-ширхэг, шинэ-мөр.
+{ JSON объект: ['{"a":'] + (nest хэрэглэх: 100 ба: ['\['] ба: [']']) + ['}']. } барих: { :e Гаралт бичих: ['100 levels: '] + e, шинэ-мөр. }, ажиллуулах.
+# very deep input (it overflowed the C stack)
+>> open := [''] хуулах.
+>> хаах := [''] хуулах.
+{ open төгсгөлд-нэмэх: ['[[[[[[[[[\[']. хаах төгсгөлд-нэмэх: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] хуулах.
+{ deep төгсгөлд-нэмэх: open. } × 200.
+{ deep төгсгөлд-нэмэх: хаах. } × 200.
+deep төгсгөлд-нэмэх: ['}'].
+{ JSON объект: deep. } барих: { :e Гаралт бичих: ['200000 levels: '] + e, шинэ-мөр. }, ажиллуулах.
+# jsonify: a list or dict that contains itself
+>> l := Жагсаалт шинэ.
+l төгсгөлд-нэмэх: l.
+{ JSON jsonify: l. } барих: { :e Гаралт бичих: ['list in itself: '] + e, шинэ-мөр. }, ажиллуулах.
+>> d := Толь шинэ.
+d хийх: d түлхүүр: ['me'].
+{ JSON jsonify: d. } барих: { :e Гаралт бичих: ['dict in itself: '] + e, шинэ-мөр. }, ажиллуулах.
+>> n := Толь шинэ.
+>> inner := n.
+{ >> x := Толь шинэ. inner хийх: x түлхүүр: ['k']. inner := x. } × 50.
+Гаралт бичих: ['50 levels jsonify: '] + (JSON jsonify: n) урт, шинэ-мөр.
+# keys are always quoted and escaped
+>> k := Толь шинэ.
+k хийх: 1 түлхүүр: ['a"b\\c'].
+k хийх: 2 түлхүүр: 5.
+Гаралт бичих: (JSON jsonify: k), шинэ-мөр.
+# large flat input
+>> flat := ['{"a":[1'] хуулах.
+>> part := [''] хуулах.
+{ part төгсгөлд-нэмэх: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat төгсгөлд-нэмэх: part. } × 10.
+flat төгсгөлд-нэмэх: [']}'].
+Гаралт бичих: ['flat: '] + ((JSON объект: flat) байрлалд: ['a']) тоо-ширхэг, шинэ-мөр.

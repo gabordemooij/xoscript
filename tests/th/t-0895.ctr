@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB สร้างใหม่ โฮสต์: ['localhost'],
+	ชื่อผู้ใช้: ['xo'],
+	รหัสผ่าน: ['pass123'],
+	ชื่อฐานข้อมูล: ['xobase'],
+	เชื่อมต่อ.
+>> q := db คิวรี: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db คิวรี: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q ดึงข้อมูล: { :row
+	rows บวก: 1.
+	{ q ปิด. } ดักจับ: { :e refused บวก: 1. }, เริ่ม.
+	{ other ปิด. } ดักจับ: { :e refused บวก: 1. }, เริ่ม.
+}.
+แสดงผล เขียน: ['rows: '] + rows, ขึ้นบรรทัดใหม่.
+แสดงผล เขียน: ['refused closes: '] + refused, ขึ้นบรรทัดใหม่.
+แสดงผล เขียน: ['close after fetch: '] + q ปิด, ขึ้นบรรทัดใหม่.
+แสดงผล เขียน: ['close other after fetch: '] + other ปิด, ขึ้นบรรทัดใหม่.
+แสดงผล เขียน: ['still running'], ขึ้นบรรทัดใหม่.
+db ปิด.

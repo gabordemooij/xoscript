@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Programa memòria: -1. } captura: { :e Sortida escriu: e, salt-de-línia. }, inicia.
+{ Programa memòria: 0. } captura: { :e Sortida escriu: e, salt-de-línia. }, inicia.
+{ Programa memòria: 99999999999999999999 MB. } captura: { :e Sortida escriu: e, salt-de-línia. }, inicia.
+Programa memòria: 100 MB.
+Sortida escriu: ['memory ok'], salt-de-línia.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Fitxer nou: ['/tmp/t0887.ctr']) escriu: ['Programa utilitza: [\'/tmp/t0887.ctr\'].\n'].
+{ Programa utilitza: ['/tmp/t0887.ctr']. } captura: { :e Sortida escriu: e, salt-de-línia. }, inicia.
+(Fitxer nou: ['/tmp/t0887.ctr']) suprimeix.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> intenta := { :j { Sortida escriu: j + [' => '] + (JSON jsonify: (JSON objecte: j)), salt-de-línia. } captura: { :e Sortida escriu: j + [' => '] + e, salt-de-línia. }, inicia. }.
+intenta aplica: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+intenta aplica: ['{"a": tomato}'].
+intenta aplica: ['{"a": nulx}'].
+intenta aplica: ['{"a": 12abc}'].
+intenta aplica: ['{"a": 1} tomato'].
+intenta aplica: ['{a: 1}'].
+# ipv6?
+(Llista ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) cada: { :i :a
+	Sortida escriu: a + [': '] + a ipv6?, salt-de-línia.
+}.

@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB täze host: ['localhost'],
+	ulanyjy-ady: ['xo'], parol: ['pass123'], binýat-ady: ['xobase'], birikdir.
+>> show := { :label
+	>> n := 0.
+	(db sorag: ['SELECT COUNT(*) AS c FROM xtmp']) getir: { :r n := r ýerinde: ['c']. }.
+	Çykyş ýaz: label + [': '] + n, täze-setir.
+}.
+(db sorag: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ýerine-ýetir.
+show ulan: ['create'].
+>> ins := db sorag: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametrler: (Sanaw täze ; ['a']), ýerine-ýetir.
+Çykyş ýaz: ['insert-id: '] + ins insert-id, täze-setir.
+ins parametrler: (Sanaw täze ; ['b']), ýerine-ýetir.
+ins parametrler: (Sanaw täze ; ['c']), ýerine-ýetir.
+show ulan: ['3 inserts'].
+{ ins parametrler: (Sanaw täze ; ['a']), ýerine-ýetir. } tut: { :e Çykyş ýaz: ['dup error: '] + (e uzynlyk > 0), täze-setir. }, işlet.
+show ulan: ['after failed insert'].
+(db sorag: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametrler: (Sanaw täze ; ['z'] ; ['b'])) ýerine-ýetir.
+>> nm := ['?'].
+(db sorag: ['SELECT name FROM xtmp WHERE id = 2']) getir: { :r nm := r ýerinde: ['name']. }.
+Çykyş ýaz: ['updated: '] + nm, täze-setir.
+(db sorag: ['DELETE FROM xtmp WHERE name = ?'], parametrler: (Sanaw täze ; ['a'])) ýerine-ýetir.
+show ulan: ['after delete'].
+{ (db sorag: ['DELETE FROM nonexisting']) ýerine-ýetir. } tut: { :e Çykyş ýaz: ['missing table error: '] + (e uzynlyk > 0), täze-setir. }, işlet.
+show ulan: ['after error'].
+>> u := db sorag: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametrler: (Sanaw täze ; ['x']), ýerine-ýetir. } × 3.
+(db sorag: ['SELECT name FROM xtmp ORDER BY id']) getir: { :r Çykyş ýaz: (r ýerinde: ['name']), täze-setir. }.
+db ýap.

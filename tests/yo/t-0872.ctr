@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB tuntun agbalejo: ['localhost'],
+	orukọ-olumulo: ['xo'], ọrọ-igbaniwọle: ['pass123'], orukọ-ibi-ipamọ: ['xobase'], sopọ-mọ.
+>> db2 := Maria-DB tuntun agbalejo: ['localhost'],
+	orukọ-olumulo: ['xo'], ọrọ-igbaniwọle: ['pass123'], orukọ-ibi-ipamọ: ['xobase'], sopọ-mọ.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Nkan tuntun.
+o nigbati: ['ọrọ'] ṣe: { { db ti. } mu: { :e Ijade kọ: e, ila-tuntun. }, bẹrẹ. <- ['abc']. }.
+>> q := db ibeere: ['SELECT ? AS v'], awọn-apa-ibeere: (Akojọ tuntun ; o).
+{ q mu-wa: { :row Ijade kọ: (row ni: ['v']), ila-tuntun. }. Ijade kọ: ['executed'], ila-tuntun. } mu: { :e Ijade kọ: e, ila-tuntun. }, bẹrẹ.
+Ijade kọ: db ti-sopọ?, ila-tuntun.
+# the same query again within fetch:
+>> q2 := db ibeere: rows.
+{ q2 mu-wa: { :row Ijade kọ: (row ni: ['n']), ila-tuntun. q2 ṣiṣẹ. }. } mu: { :e Ijade kọ: e, ila-tuntun. }, bẹrẹ.
+# another query on the same connection within fetch:
+{ q2 mu-wa: { :row (db ibeere: ['SELECT 5']) ṣiṣẹ. }. } mu: { :e Ijade kọ: e, ila-tuntun. }, bẹrẹ.
+# close and connect within fetch:
+{ q2 mu-wa: { :row db ti. }. } mu: { :e Ijade kọ: e, ila-tuntun. }, bẹrẹ.
+{ q2 mu-wa: { :row db sopọ-mọ. }. } mu: { :e Ijade kọ: e, ila-tuntun. }, bẹrẹ.
+Ijade kọ: db ti-sopọ?, ila-tuntun.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 mu-wa: { :row (db2 ibeere: ['SELECT 7 AS s']) mu-wa: { :r total := total + (r ni: ['s']). }. }.
+Ijade kọ: total, ila-tuntun.
+# after all this the connection works again
+>> n := 0.
+q2 mu-wa: { :row n := n + 1. }.
+Ijade kọ: n, ila-tuntun.
+db ti.
+db2 ti.
+Ijade kọ: db ti-sopọ?, ila-tuntun.

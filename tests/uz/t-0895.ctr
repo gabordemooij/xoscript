@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB yangi xost: ['localhost'],
+	foydalanuvchi-nomi: ['xo'],
+	parol: ['pass123'],
+	baza-nomi: ['xobase'],
+	ulanish.
+>> q := db soʻrov: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db soʻrov: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q olish: { :row
+	rows qoʻshish: 1.
+	{ q yopish. } ushlash: { :e refused qoʻshish: 1. }, ishga-tushirish.
+	{ other yopish. } ushlash: { :e refused qoʻshish: 1. }, ishga-tushirish.
+}.
+Chiqish yozish: ['rows: '] + rows, yangi-qator.
+Chiqish yozish: ['refused closes: '] + refused, yangi-qator.
+Chiqish yozish: ['close after fetch: '] + q yopish, yangi-qator.
+Chiqish yozish: ['close other after fetch: '] + other yopish, yangi-qator.
+Chiqish yozish: ['still running'], yangi-qator.
+db yopish.

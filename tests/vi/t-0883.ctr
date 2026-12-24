@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :đóng
+	>> s := [''] sao-chép.
+	{ s thêm-cuối: open. } × n.
+	{ s thêm-cuối: đóng. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON đối-tượng: ['{"a":'] + (nest áp-dụng: 99 và: ['\['] và: [']']) + ['}'].
+Xuất ghi: ['99 levels: '] + (ok tại: ['a']) đếm, xuống-dòng.
+{ JSON đối-tượng: ['{"a":'] + (nest áp-dụng: 100 và: ['\['] và: [']']) + ['}']. } bắt-lỗi: { :e Xuất ghi: ['100 levels: '] + e, xuống-dòng. }, chạy.
+# very deep input (it overflowed the C stack)
+>> open := [''] sao-chép.
+>> đóng := [''] sao-chép.
+{ open thêm-cuối: ['[[[[[[[[[\[']. đóng thêm-cuối: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] sao-chép.
+{ deep thêm-cuối: open. } × 200.
+{ deep thêm-cuối: đóng. } × 200.
+deep thêm-cuối: ['}'].
+{ JSON đối-tượng: deep. } bắt-lỗi: { :e Xuất ghi: ['200000 levels: '] + e, xuống-dòng. }, chạy.
+# jsonify: a list or dict that contains itself
+>> l := Danh-sách mới.
+l thêm-cuối: l.
+{ JSON jsonify: l. } bắt-lỗi: { :e Xuất ghi: ['list in itself: '] + e, xuống-dòng. }, chạy.
+>> d := Từ-điển mới.
+d đặt: d tại: ['me'].
+{ JSON jsonify: d. } bắt-lỗi: { :e Xuất ghi: ['dict in itself: '] + e, xuống-dòng. }, chạy.
+>> n := Từ-điển mới.
+>> inner := n.
+{ >> x := Từ-điển mới. inner đặt: x tại: ['k']. inner := x. } × 50.
+Xuất ghi: ['50 levels jsonify: '] + (JSON jsonify: n) độ-dài, xuống-dòng.
+# keys are always quoted and escaped
+>> k := Từ-điển mới.
+k đặt: 1 tại: ['a"b\\c'].
+k đặt: 2 tại: 5.
+Xuất ghi: (JSON jsonify: k), xuống-dòng.
+# large flat input
+>> flat := ['{"a":[1'] sao-chép.
+>> part := [''] sao-chép.
+{ part thêm-cuối: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat thêm-cuối: part. } × 10.
+flat thêm-cuối: [']}'].
+Xuất ghi: ['flat: '] + ((JSON đối-tượng: flat) tại: ['a']) đếm, xuống-dòng.

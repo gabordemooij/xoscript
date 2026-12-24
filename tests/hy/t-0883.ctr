@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :փակել
+	>> s := [''] պատճենել.
+	{ s ավելացնել-վերջում: open. } × n.
+	{ s ավելացնել-վերջում: փակել. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON օբյեկտ: ['{"a":'] + (nest կիրառել: 99 և: ['\['] և: [']']) + ['}'].
+Ելք գրել: ['99 levels: '] + (ok դիրքում: ['a']) քանակ, նոր-տող.
+{ JSON օբյեկտ: ['{"a":'] + (nest կիրառել: 100 և: ['\['] և: [']']) + ['}']. } որսալ: { :e Ելք գրել: ['100 levels: '] + e, նոր-տող. }, գործարկել.
+# very deep input (it overflowed the C stack)
+>> open := [''] պատճենել.
+>> փակել := [''] պատճենել.
+{ open ավելացնել-վերջում: ['[[[[[[[[[\[']. փակել ավելացնել-վերջում: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] պատճենել.
+{ deep ավելացնել-վերջում: open. } × 200.
+{ deep ավելացնել-վերջում: փակել. } × 200.
+deep ավելացնել-վերջում: ['}'].
+{ JSON օբյեկտ: deep. } որսալ: { :e Ելք գրել: ['200000 levels: '] + e, նոր-տող. }, գործարկել.
+# jsonify: a list or dict that contains itself
+>> l := Ցուցակ նոր.
+l ավելացնել-վերջում: l.
+{ JSON jsonify: l. } որսալ: { :e Ելք գրել: ['list in itself: '] + e, նոր-տող. }, գործարկել.
+>> d := Բառարան նոր.
+d դնել: d բանալի: ['me'].
+{ JSON jsonify: d. } որսալ: { :e Ելք գրել: ['dict in itself: '] + e, նոր-տող. }, գործարկել.
+>> n := Բառարան նոր.
+>> inner := n.
+{ >> x := Բառարան նոր. inner դնել: x բանալի: ['k']. inner := x. } × 50.
+Ելք գրել: ['50 levels jsonify: '] + (JSON jsonify: n) երկարություն, նոր-տող.
+# keys are always quoted and escaped
+>> k := Բառարան նոր.
+k դնել: 1 բանալի: ['a"b\\c'].
+k դնել: 2 բանալի: 5.
+Ելք գրել: (JSON jsonify: k), նոր-տող.
+# large flat input
+>> flat := ['{"a":[1'] պատճենել.
+>> part := [''] պատճենել.
+{ part ավելացնել-վերջում: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat ավելացնել-վերջում: part. } × 10.
+flat ավելացնել-վերջում: [']}'].
+Ելք գրել: ['flat: '] + ((JSON օբյեկտ: flat) դիրքում: ['a']) քանակ, նոր-տող.

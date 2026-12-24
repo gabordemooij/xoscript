@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :sulje
+	>> s := [''] kopioi.
+	{ s lisää-loppuun: open. } × n.
+	{ s lisää-loppuun: sulje. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON olio: ['{"a":'] + (nest sovella: 99 ja: ['\['] ja: [']']) + ['}'].
+Tuloste kirjoita: ['99 levels: '] + (ok kohdassa: ['a']) lukumäärä, rivinvaihto.
+{ JSON olio: ['{"a":'] + (nest sovella: 100 ja: ['\['] ja: [']']) + ['}']. } sieppaa: { :e Tuloste kirjoita: ['100 levels: '] + e, rivinvaihto. }, käynnistä.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopioi.
+>> sulje := [''] kopioi.
+{ open lisää-loppuun: ['[[[[[[[[[\[']. sulje lisää-loppuun: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopioi.
+{ deep lisää-loppuun: open. } × 200.
+{ deep lisää-loppuun: sulje. } × 200.
+deep lisää-loppuun: ['}'].
+{ JSON olio: deep. } sieppaa: { :e Tuloste kirjoita: ['200000 levels: '] + e, rivinvaihto. }, käynnistä.
+# jsonify: a list or dict that contains itself
+>> l := Lista uusi.
+l lisää-loppuun: l.
+{ JSON jsonify: l. } sieppaa: { :e Tuloste kirjoita: ['list in itself: '] + e, rivinvaihto. }, käynnistä.
+>> d := Sanakirja uusi.
+d aseta: d kohtaan: ['me'].
+{ JSON jsonify: d. } sieppaa: { :e Tuloste kirjoita: ['dict in itself: '] + e, rivinvaihto. }, käynnistä.
+>> n := Sanakirja uusi.
+>> inner := n.
+{ >> x := Sanakirja uusi. inner aseta: x kohtaan: ['k']. inner := x. } × 50.
+Tuloste kirjoita: ['50 levels jsonify: '] + (JSON jsonify: n) pituus, rivinvaihto.
+# keys are always quoted and escaped
+>> k := Sanakirja uusi.
+k aseta: 1 kohtaan: ['a"b\\c'].
+k aseta: 2 kohtaan: 5.
+Tuloste kirjoita: (JSON jsonify: k), rivinvaihto.
+# large flat input
+>> flat := ['{"a":[1'] kopioi.
+>> part := [''] kopioi.
+{ part lisää-loppuun: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat lisää-loppuun: part. } × 10.
+flat lisää-loppuun: [']}'].
+Tuloste kirjoita: ['flat: '] + ((JSON olio: flat) kohdassa: ['a']) lukumäärä, rivinvaihto.

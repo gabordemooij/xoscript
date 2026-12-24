@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB tuntun agbalejo: ['localhost'],
+	orukọ-olumulo: ['xo'], ọrọ-igbaniwọle: ['pass123'], orukọ-ibi-ipamọ: ['xobase'], sopọ-mọ.
+>> show := { :label
+	>> n := 0.
+	(db ibeere: ['SELECT COUNT(*) AS c FROM xtmp']) mu-wa: { :r n := r ni: ['c']. }.
+	Ijade kọ: label + [': '] + n, ila-tuntun.
+}.
+(db ibeere: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ṣiṣẹ.
+show mulo: ['create'].
+>> ins := db ibeere: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins awọn-apa-ibeere: (Akojọ tuntun ; ['a']), ṣiṣẹ.
+Ijade kọ: ['insert-id: '] + ins insert-id, ila-tuntun.
+ins awọn-apa-ibeere: (Akojọ tuntun ; ['b']), ṣiṣẹ.
+ins awọn-apa-ibeere: (Akojọ tuntun ; ['c']), ṣiṣẹ.
+show mulo: ['3 inserts'].
+{ ins awọn-apa-ibeere: (Akojọ tuntun ; ['a']), ṣiṣẹ. } mu: { :e Ijade kọ: ['dup error: '] + (e gigun > 0), ila-tuntun. }, bẹrẹ.
+show mulo: ['after failed insert'].
+(db ibeere: ['UPDATE xtmp SET name = ? WHERE name = ?'], awọn-apa-ibeere: (Akojọ tuntun ; ['z'] ; ['b'])) ṣiṣẹ.
+>> nm := ['?'].
+(db ibeere: ['SELECT name FROM xtmp WHERE id = 2']) mu-wa: { :r nm := r ni: ['name']. }.
+Ijade kọ: ['updated: '] + nm, ila-tuntun.
+(db ibeere: ['DELETE FROM xtmp WHERE name = ?'], awọn-apa-ibeere: (Akojọ tuntun ; ['a'])) ṣiṣẹ.
+show mulo: ['after delete'].
+{ (db ibeere: ['DELETE FROM nonexisting']) ṣiṣẹ. } mu: { :e Ijade kọ: ['missing table error: '] + (e gigun > 0), ila-tuntun. }, bẹrẹ.
+show mulo: ['after error'].
+>> u := db ibeere: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u awọn-apa-ibeere: (Akojọ tuntun ; ['x']), ṣiṣẹ. } × 3.
+(db ibeere: ['SELECT name FROM xtmp ORDER BY id']) mu-wa: { :r Ijade kọ: (r ni: ['name']), ila-tuntun. }.
+db ti.

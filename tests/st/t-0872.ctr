@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB ncha moamoheli: ['localhost'],
+	lebitso-la-mosebelisi: ['xo'], phasewete: ['pass123'], lebitso-la-database: ['xobase'], hokela.
+>> db2 := Maria-DB ncha moamoheli: ['localhost'],
+	lebitso-la-mosebelisi: ['xo'], phasewete: ['pass123'], lebitso-la-database: ['xobase'], hokela.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Ntho ncha.
+o ha-ho-fihla: ['mongolo'] etsa: { { db koala. } tšoasa: { :e Sephetho ngola: e, mola-o-mocha. }, qala. <- ['abc']. }.
+>> q := db potso: ['SELECT ? AS v'], liparamente: (Lethathamo ncha ; o).
+{ q lata: { :row Sephetho ngola: (row sebakeng: ['v']), mola-o-mocha. }. Sephetho ngola: ['executed'], mola-o-mocha. } tšoasa: { :e Sephetho ngola: e, mola-o-mocha. }, qala.
+Sephetho ngola: db e-hoketsoe?, mola-o-mocha.
+# the same query again within fetch:
+>> q2 := db potso: rows.
+{ q2 lata: { :row Sephetho ngola: (row sebakeng: ['n']), mola-o-mocha. q2 phetha. }. } tšoasa: { :e Sephetho ngola: e, mola-o-mocha. }, qala.
+# another query on the same connection within fetch:
+{ q2 lata: { :row (db potso: ['SELECT 5']) phetha. }. } tšoasa: { :e Sephetho ngola: e, mola-o-mocha. }, qala.
+# close and connect within fetch:
+{ q2 lata: { :row db koala. }. } tšoasa: { :e Sephetho ngola: e, mola-o-mocha. }, qala.
+{ q2 lata: { :row db hokela. }. } tšoasa: { :e Sephetho ngola: e, mola-o-mocha. }, qala.
+Sephetho ngola: db e-hoketsoe?, mola-o-mocha.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 lata: { :row (db2 potso: ['SELECT 7 AS s']) lata: { :r total := total + (r sebakeng: ['s']). }. }.
+Sephetho ngola: total, mola-o-mocha.
+# after all this the connection works again
+>> n := 0.
+q2 lata: { :row n := n + 1. }.
+Sephetho ngola: n, mola-o-mocha.
+db koala.
+db2 koala.
+Sephetho ngola: db e-hoketsoe?, mola-o-mocha.

@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Програма памет: -1. } прихвани: { :e Изход пиши: e, нов-ред. }, стартирай.
+{ Програма памет: 0. } прихвани: { :e Изход пиши: e, нов-ред. }, стартирай.
+{ Програма памет: 99999999999999999999 MB. } прихвани: { :e Изход пиши: e, нов-ред. }, стартирай.
+Програма памет: 100 MB.
+Изход пиши: ['memory ok'], нов-ред.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Файл нов: ['/tmp/t0887.ctr']) пиши: ['Програма използвай: [\'/tmp/t0887.ctr\'].\n'].
+{ Програма използвай: ['/tmp/t0887.ctr']. } прихвани: { :e Изход пиши: e, нов-ред. }, стартирай.
+(Файл нов: ['/tmp/t0887.ctr']) изтрий.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> опитай := { :j { Изход пиши: j + [' => '] + (JSON jsonify: (JSON обект: j)), нов-ред. } прихвани: { :e Изход пиши: j + [' => '] + e, нов-ред. }, стартирай. }.
+опитай приложи: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+опитай приложи: ['{"a": tomato}'].
+опитай приложи: ['{"a": nulx}'].
+опитай приложи: ['{"a": 12abc}'].
+опитай приложи: ['{"a": 1} tomato'].
+опитай приложи: ['{a: 1}'].
+# ipv6?
+(Списък ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) всеки: { :i :a
+	Изход пиши: a + [': '] + a ipv6?, нов-ред.
+}.

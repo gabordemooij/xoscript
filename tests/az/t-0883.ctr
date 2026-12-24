@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :bağla-əlaqəni
+	>> s := [''] surət.
+	{ s sona-əlavə-et: open. } × n.
+	{ s sona-əlavə-et: bağla-əlaqəni. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON obyekt: ['{"a":'] + (nest tətbiq-et: 99 və: ['\['] və: [']']) + ['}'].
+Çıxış yaz: ['99 levels: '] + (ok yerdə: ['a']) say, yeni-sətir.
+{ JSON obyekt: ['{"a":'] + (nest tətbiq-et: 100 və: ['\['] və: [']']) + ['}']. } tut: { :e Çıxış yaz: ['100 levels: '] + e, yeni-sətir. }, başlat.
+# very deep input (it overflowed the C stack)
+>> open := [''] surət.
+>> bağla-əlaqəni := [''] surət.
+{ open sona-əlavə-et: ['[[[[[[[[[\[']. bağla-əlaqəni sona-əlavə-et: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] surət.
+{ deep sona-əlavə-et: open. } × 200.
+{ deep sona-əlavə-et: bağla-əlaqəni. } × 200.
+deep sona-əlavə-et: ['}'].
+{ JSON obyekt: deep. } tut: { :e Çıxış yaz: ['200000 levels: '] + e, yeni-sətir. }, başlat.
+# jsonify: a list or dict that contains itself
+>> l := Siyahı yeni.
+l sona-əlavə-et: l.
+{ JSON jsonify: l. } tut: { :e Çıxış yaz: ['list in itself: '] + e, yeni-sətir. }, başlat.
+>> d := Lüğət yeni.
+d qoy: d yerə: ['me'].
+{ JSON jsonify: d. } tut: { :e Çıxış yaz: ['dict in itself: '] + e, yeni-sətir. }, başlat.
+>> n := Lüğət yeni.
+>> inner := n.
+{ >> x := Lüğət yeni. inner qoy: x yerə: ['k']. inner := x. } × 50.
+Çıxış yaz: ['50 levels jsonify: '] + (JSON jsonify: n) uzunluq, yeni-sətir.
+# keys are always quoted and escaped
+>> k := Lüğət yeni.
+k qoy: 1 yerə: ['a"b\\c'].
+k qoy: 2 yerə: 5.
+Çıxış yaz: (JSON jsonify: k), yeni-sətir.
+# large flat input
+>> flat := ['{"a":[1'] surət.
+>> part := [''] surət.
+{ part sona-əlavə-et: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat sona-əlavə-et: part. } × 10.
+flat sona-əlavə-et: [']}'].
+Çıxış yaz: ['flat: '] + ((JSON obyekt: flat) yerdə: ['a']) say, yeni-sətir.

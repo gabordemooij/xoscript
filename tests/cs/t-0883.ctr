@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :zavřít
+	>> s := [''] kopírovat.
+	{ s připojit: open. } × n.
+	{ s připojit: zavřít. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objekt: ['{"a":'] + (nest aplikovat: 99 a: ['\['] a: [']']) + ['}'].
+Výstup psát: ['99 levels: '] + (ok na: ['a']) počet, nový-řádek.
+{ JSON objekt: ['{"a":'] + (nest aplikovat: 100 a: ['\['] a: [']']) + ['}']. } chytit: { :e Výstup psát: ['100 levels: '] + e, nový-řádek. }, spustit.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopírovat.
+>> zavřít := [''] kopírovat.
+{ open připojit: ['[[[[[[[[[\[']. zavřít připojit: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopírovat.
+{ deep připojit: open. } × 200.
+{ deep připojit: zavřít. } × 200.
+deep připojit: ['}'].
+{ JSON objekt: deep. } chytit: { :e Výstup psát: ['200000 levels: '] + e, nový-řádek. }, spustit.
+# jsonify: a list or dict that contains itself
+>> l := Seznam nový.
+l připojit: l.
+{ JSON jsonify: l. } chytit: { :e Výstup psát: ['list in itself: '] + e, nový-řádek. }, spustit.
+>> d := Slovník nový.
+d umístit: d na: ['me'].
+{ JSON jsonify: d. } chytit: { :e Výstup psát: ['dict in itself: '] + e, nový-řádek. }, spustit.
+>> n := Slovník nový.
+>> inner := n.
+{ >> x := Slovník nový. inner umístit: x na: ['k']. inner := x. } × 50.
+Výstup psát: ['50 levels jsonify: '] + (JSON jsonify: n) délka, nový-řádek.
+# keys are always quoted and escaped
+>> k := Slovník nový.
+k umístit: 1 na: ['a"b\\c'].
+k umístit: 2 na: 5.
+Výstup psát: (JSON jsonify: k), nový-řádek.
+# large flat input
+>> flat := ['{"a":[1'] kopírovat.
+>> part := [''] kopírovat.
+{ part připojit: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat připojit: part. } × 10.
+flat připojit: [']}'].
+Výstup psát: ['flat: '] + ((JSON objekt: flat) na: ['a']) počet, nový-řádek.

@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nuut gasheer: ['localhost'],
+	gebruikersnaam: ['xo'], wagwoord: ['pass123'], databasisnaam: ['xobase'], verbind.
+>> db2 := Maria-DB nuut gasheer: ['localhost'],
+	gebruikersnaam: ['xo'], wagwoord: ['pass123'], databasisnaam: ['xobase'], verbind.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objek nuut.
+o by: ['teks'] doen: { { db maak-toe. } vang: { :e Uitvoer skryf: e, nuwe-reël. }, begin. <- ['abc']. }.
+>> q := db navraag: ['SELECT ? AS v'], parameters: (Lys nuut ; o).
+{ q haal: { :row Uitvoer skryf: (row by: ['v']), nuwe-reël. }. Uitvoer skryf: ['executed'], nuwe-reël. } vang: { :e Uitvoer skryf: e, nuwe-reël. }, begin.
+Uitvoer skryf: db verbind?, nuwe-reël.
+# the same query again within fetch:
+>> q2 := db navraag: rows.
+{ q2 haal: { :row Uitvoer skryf: (row by: ['n']), nuwe-reël. q2 voer-uit. }. } vang: { :e Uitvoer skryf: e, nuwe-reël. }, begin.
+# another query on the same connection within fetch:
+{ q2 haal: { :row (db navraag: ['SELECT 5']) voer-uit. }. } vang: { :e Uitvoer skryf: e, nuwe-reël. }, begin.
+# close and connect within fetch:
+{ q2 haal: { :row db maak-toe. }. } vang: { :e Uitvoer skryf: e, nuwe-reël. }, begin.
+{ q2 haal: { :row db verbind. }. } vang: { :e Uitvoer skryf: e, nuwe-reël. }, begin.
+Uitvoer skryf: db verbind?, nuwe-reël.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 haal: { :row (db2 navraag: ['SELECT 7 AS s']) haal: { :r total := total + (r by: ['s']). }. }.
+Uitvoer skryf: total, nuwe-reël.
+# after all this the connection works again
+>> n := 0.
+q2 haal: { :row n := n + 1. }.
+Uitvoer skryf: n, nuwe-reël.
+db maak-toe.
+db2 maak-toe.
+Uitvoer skryf: db verbind?, nuwe-reël.

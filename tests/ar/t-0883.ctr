@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := ⎬ :n :open :أغلق
+	>> s := ⌝''⌜ انسخ.
+	⎬ s ألحق: open. ⎨ × n.
+	⎬ s ألحق: أغلق. ⎨ × n. <- s.
+⎨.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON كائن: ⌝'{"a":'⌜ + ﴿nest طبق: 99 و: ⌝'\['⌜ و: ⌝']'⌜﴾ + ⌝'}'⌜.
+مخرج اكتب: ⌝'99 levels: '⌜ + ﴿ok في: ⌝'a'⌜﴾ عدد-العناصر, سطر-جديد.
+⎬ JSON كائن: ⌝'{"a":'⌜ + ﴿nest طبق: 100 و: ⌝'\['⌜ و: ⌝']'⌜﴾ + ⌝'}'⌜. ⎨ التقط: ⎬ :e مخرج اكتب: ⌝'100 levels: '⌜ + e, سطر-جديد. ⎨, شغل.
+# very deep input (it overflowed the C stack)
+>> open := ⌝''⌜ انسخ.
+>> أغلق := ⌝''⌜ انسخ.
+⎬ open ألحق: ⌝'[[[[[[[[[\['⌜. أغلق ألحق: ⌝']]]]]]]]]]'⌜. ⎨ × 100.
+>> deep := ⌝'{"a":'⌜ انسخ.
+⎬ deep ألحق: open. ⎨ × 200.
+⎬ deep ألحق: أغلق. ⎨ × 200.
+deep ألحق: ⌝'}'⌜.
+⎬ JSON كائن: deep. ⎨ التقط: ⎬ :e مخرج اكتب: ⌝'200000 levels: '⌜ + e, سطر-جديد. ⎨, شغل.
+# jsonify: a list or dict that contains itself
+>> l := قائمة جديد.
+l ألحق: l.
+⎬ JSON jsonify: l. ⎨ التقط: ⎬ :e مخرج اكتب: ⌝'list in itself: '⌜ + e, سطر-جديد. ⎨, شغل.
+>> d := قاموس جديد.
+d ضع: d عند: ⌝'me'⌜.
+⎬ JSON jsonify: d. ⎨ التقط: ⎬ :e مخرج اكتب: ⌝'dict in itself: '⌜ + e, سطر-جديد. ⎨, شغل.
+>> n := قاموس جديد.
+>> inner := n.
+⎬ >> x := قاموس جديد. inner ضع: x عند: ⌝'k'⌜. inner := x. ⎨ × 50.
+مخرج اكتب: ⌝'50 levels jsonify: '⌜ + ﴿JSON jsonify: n﴾ طول, سطر-جديد.
+# keys are always quoted and escaped
+>> k := قاموس جديد.
+k ضع: 1 عند: ⌝'a"b\\c'⌜.
+k ضع: 2 عند: 5.
+مخرج اكتب: ﴿JSON jsonify: k﴾, سطر-جديد.
+# large flat input
+>> flat := ⌝'{"a":[1'⌜ انسخ.
+>> part := ⌝''⌜ انسخ.
+⎬ part ألحق: ⌝',1,1,1,1,1,1,1,1,1,1'⌜. ⎨ × 100.
+⎬ flat ألحق: part. ⎨ × 10.
+flat ألحق: ⌝']}'⌜.
+مخرج اكتب: ⌝'flat: '⌜ + ﴿﴿JSON كائن: flat﴾ في: ⌝'a'⌜﴾ عدد-العناصر, سطر-جديد.

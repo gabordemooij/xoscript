@@ -1,0 +1,17 @@
+Server init.
+# flags in the pattern itself work together with the built-in UTF mode
+# (*UTF) twice: in the pattern and built in
+Ausgabe schreiben: ((Muster neu: ['(*UTF)日.']) treffer: ['日本語'] tun: { :m <- ['X']. }), stopp.
+# (*UCP): \w also matches non-ASCII letters
+Ausgabe schreiben: ((Muster neu: ['(*UTF)(*UCP)\\w+']) treffer: ['één twee'] tun: { :m <- ['W']. }), stopp.
+Ausgabe schreiben: ((Muster neu: ['(*UCP)\\w+']) treffer: ['naïef café'] tun: { :m <- ['W']. }), stopp.
+# without (*UCP) \w is ASCII only
+Ausgabe schreiben: ((Muster neu: ['\\w+']) treffer: ['café'] tun: { :m <- ['W']. }), stopp.
+# (?i): case-insensitive, also for non-ASCII letters
+Ausgabe schreiben: ((Muster neu: ['(?i)é']) treffer: ['ÉéE'] tun: { :m <- ['x']. }), stopp.
+# (?x): extended mode, spaces in the pattern are ignored
+Ausgabe schreiben: ((Muster neu: ['(?x) a b ']) treffer: ['ab a b'] tun: { :m <- ['Y']. }), stopp.
+# (*LIMIT_MATCH=1): a user limit gives an error, not half a result
+{ Ausgabe schreiben: ((Muster neu: ['(*LIMIT_MATCH=1)(a+)+$']) treffer: ['aaaaaaaaac'] tun: { :m <- ['x']. }), stopp. } abfangen: { :e Ausgabe schreiben: ['limit error caught'], stopp. }, starten.
+# a flag that is not known is a compile error
+{ Ausgabe schreiben: ((Muster neu: ['(*BOGUS)a']) treffer: ['a'] tun: { :m <- ['x']. }), stopp. } abfangen: { :e Ausgabe schreiben: ['compile error caught'], stopp. }, starten.

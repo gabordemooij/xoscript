@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB tshiab tus-tswv-tsev: ['localhost'],
+	npe-neeg-siv: ['xo'], lo-lus-zais: ['pass123'], npe-chaw-khaws-ntaub-ntawv: ['xobase'], txuas-mus.
+>> show := { :label
+	>> n := 0.
+	(db lus-nug: ['SELECT COUNT(*) AS c FROM xtmp']) mus-nqa: { :r n := r ntawm: ['c']. }.
+	Tawm sau-ntawv: label + [': '] + n, kab-tshiab.
+}.
+(db lus-nug: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ua-raws-lus-txib.
+show siv-rau: ['create'].
+>> ins := db lus-nug: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins cov-nqe: (Daim-teev tshiab ; ['a']), ua-raws-lus-txib.
+Tawm sau-ntawv: ['insert-id: '] + ins insert-id, kab-tshiab.
+ins cov-nqe: (Daim-teev tshiab ; ['b']), ua-raws-lus-txib.
+ins cov-nqe: (Daim-teev tshiab ; ['c']), ua-raws-lus-txib.
+show siv-rau: ['3 inserts'].
+{ ins cov-nqe: (Daim-teev tshiab ; ['a']), ua-raws-lus-txib. } txhom: { :e Tawm sau-ntawv: ['dup error: '] + (e qhov-ntev > 0), kab-tshiab. }, pib.
+show siv-rau: ['after failed insert'].
+(db lus-nug: ['UPDATE xtmp SET name = ? WHERE name = ?'], cov-nqe: (Daim-teev tshiab ; ['z'] ; ['b'])) ua-raws-lus-txib.
+>> nm := ['?'].
+(db lus-nug: ['SELECT name FROM xtmp WHERE id = 2']) mus-nqa: { :r nm := r ntawm: ['name']. }.
+Tawm sau-ntawv: ['updated: '] + nm, kab-tshiab.
+(db lus-nug: ['DELETE FROM xtmp WHERE name = ?'], cov-nqe: (Daim-teev tshiab ; ['a'])) ua-raws-lus-txib.
+show siv-rau: ['after delete'].
+{ (db lus-nug: ['DELETE FROM nonexisting']) ua-raws-lus-txib. } txhom: { :e Tawm sau-ntawv: ['missing table error: '] + (e qhov-ntev > 0), kab-tshiab. }, pib.
+show siv-rau: ['after error'].
+>> u := db lus-nug: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u cov-nqe: (Daim-teev tshiab ; ['x']), ua-raws-lus-txib. } × 3.
+(db lus-nug: ['SELECT name FROM xtmp ORDER BY id']) mus-nqa: { :r Tawm sau-ntawv: (r ntawm: ['name']), kab-tshiab. }.
+db kaw.

@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :isara
+	>> s := [''] kopyahin.
+	{ s idagdag-sa-dulo: open. } × n.
+	{ s idagdag-sa-dulo: isara. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON bagay: ['{"a":'] + (nest ilapat: 99 at: ['\['] at: [']']) + ['}'].
+Labas isulat: ['99 levels: '] + (ok sa: ['a']) bilangin, bagong-linya.
+{ JSON bagay: ['{"a":'] + (nest ilapat: 100 at: ['\['] at: [']']) + ['}']. } saluhin: { :e Labas isulat: ['100 levels: '] + e, bagong-linya. }, patakbuhin.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopyahin.
+>> isara := [''] kopyahin.
+{ open idagdag-sa-dulo: ['[[[[[[[[[\[']. isara idagdag-sa-dulo: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopyahin.
+{ deep idagdag-sa-dulo: open. } × 200.
+{ deep idagdag-sa-dulo: isara. } × 200.
+deep idagdag-sa-dulo: ['}'].
+{ JSON bagay: deep. } saluhin: { :e Labas isulat: ['200000 levels: '] + e, bagong-linya. }, patakbuhin.
+# jsonify: a list or dict that contains itself
+>> l := Listahan bago.
+l idagdag-sa-dulo: l.
+{ JSON jsonify: l. } saluhin: { :e Labas isulat: ['list in itself: '] + e, bagong-linya. }, patakbuhin.
+>> d := Diksyunaryo bago.
+d ilagay: d sa: ['me'].
+{ JSON jsonify: d. } saluhin: { :e Labas isulat: ['dict in itself: '] + e, bagong-linya. }, patakbuhin.
+>> n := Diksyunaryo bago.
+>> inner := n.
+{ >> x := Diksyunaryo bago. inner ilagay: x sa: ['k']. inner := x. } × 50.
+Labas isulat: ['50 levels jsonify: '] + (JSON jsonify: n) haba, bagong-linya.
+# keys are always quoted and escaped
+>> k := Diksyunaryo bago.
+k ilagay: 1 sa: ['a"b\\c'].
+k ilagay: 2 sa: 5.
+Labas isulat: (JSON jsonify: k), bagong-linya.
+# large flat input
+>> flat := ['{"a":[1'] kopyahin.
+>> part := [''] kopyahin.
+{ part idagdag-sa-dulo: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat idagdag-sa-dulo: part. } × 10.
+flat idagdag-sa-dulo: [']}'].
+Labas isulat: ['flat: '] + ((JSON bagay: flat) sa: ['a']) bilangin, bagong-linya.

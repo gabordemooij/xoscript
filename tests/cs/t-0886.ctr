@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Soubor nový: ['/tmp/t0886.ctr']) psát: ['Server init.\n>> u := HTTP-Požadavek upload: [\'file\'].\nVýstup psát: [\'uploads: \'] + u počet, nový-řádek.\n(u počet > 0) pravda: { Výstup psát: [\'content: \'] + (Soubor nový: (u na: 1)) číst, nový-řádek. }.\nVýstup psát: [\'field: \'] + (HTTP-Požadavek post: [\'f\']), nový-řádek.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Soubor nový: ['/tmp/t0886.in']) psát: body. <- Program systém: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body délka + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Výstup psát: ['complete:'], nový-řádek.
+Výstup psát: (run aplikovat: full), nový-řádek.
+Výstup psát: ['upload cut off:'], nový-řádek.
+Výstup psát: (run aplikovat: cutfile), nový-řádek.
+Výstup psát: ['field cut off:'], nový-řádek.
+Výstup psát: (run aplikovat: cutfield), nový-řádek.
+(Soubor nový: ['/tmp/t0886.ctr']) smazat.
+(Soubor nový: ['/tmp/t0886.in']) smazat.

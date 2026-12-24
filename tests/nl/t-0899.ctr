@@ -1,0 +1,17 @@
+Server init.
+# patterns match characters, not bytes (UTF-8)
+Uit schrijf: ((Patroon nieuw: ['[äö]']) overeenkomst: ['xöy'] doen: { :m <- ['O']. }), stop.
+Uit schrijf: ((Patroon nieuw: ['^.{3}$']) overeenkomst: ['日本語'] doen: { :m <- ['three']. }), stop.
+Uit schrijf: ((Patroon nieuw: ['語+']) overeenkomst: ['語語'] doen: { :m <- ['Z']. }), stop.
+Uit schrijf: ((Patroon nieuw: ['(.)']) overeenkomst: ['日本'] doen: { :m :g <- m. }), stop.
+Uit schrijf: ((Patroon nieuw: ['.']) overeenkomst: ['äb'] doen: { :m <- ['C']. }), stop.
+# an inline UTF flag in the pattern is allowed too
+Uit schrijf: ((Patroon nieuw: ['(*UTF)[äö]']) overeenkomst: ['xöy'] doen: { :m <- ['O']. }), stop.
+# break: stop replacing, the rest of the text stays as it is
+>> n := 0.
+Uit schrijf: ((Patroon nieuw: ['a']) overeenkomst: ['1a2a3a4'] doen: { :m n optellen: 1. (n > 1) ja: { Ja afbreken. }. <- ['X']. }), stop.
+Uit schrijf: ((Patroon nieuw: ['a']) overeenkomst: ['1a2a3a4'] doen: { :m Ja afbreken. }), stop.
+# continue still replaces with an empty string
+Uit schrijf: ((Patroon nieuw: ['a']) overeenkomst: ['1a2'] doen: { :m Ja doorgaan. }), stop.
+# an error still ends the match
+{ (Patroon nieuw: ['a']) overeenkomst: ['1a2'] doen: { :m Error nieuw: ['stop']. }. } afhandelen: { :e Uit schrijf: ['error caught'], stop. }, start.

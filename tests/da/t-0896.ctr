@@ -1,0 +1,35 @@
+# URL from: the host comes after the user info (user:pw@host) and a // in the path or query does not start a host
+Server init.
+>> show := { :s
+	{ >> u := URL fra: s. Uddata skriv: s + [' -> scheme='] + u skema + [' host='] + u vært + [' port='] + u port + [' path='] + u sti + [' query='] + u søgeparametre, stop. } fang: { :e Uddata skriv: s + [' -> '] + e, stop. }, start.
+}.
+show anvend: ['http://user:pw@host/x'].
+show anvend: ['http://good.com@evil.com/'].
+show anvend: ['http://a@b@c/'].
+show anvend: ['https://user@[::1]:8080/p?q=1'].
+show anvend: ['http://host/a@b'].
+show anvend: ['http://host/?u=a@b'].
+show anvend: ['/login?next=//evil.com'].
+show anvend: ['/a/b//c'].
+show anvend: ['?x=//y'].
+show anvend: ['//evil.com/x'].
+show anvend: ['http://[::1]:8080/'].
+show anvend: ['https://example.com:443/path?x=1#top'].
+# a backslash counts as a slash (like in browsers): it ends the host and can start a host
+show anvend: ['http://evil.com\\@good.com/'].
+show anvend: ['//evil.com\\@good.com/'].
+show anvend: ['/\\evil.com/x'].
+show anvend: ['\\\\evil.com'].
+show anvend: ['http://host:8080\\path'].
+show anvend: ['\\'].
+show anvend: ['/'].
+show anvend: [''].
+# buffer limits (host 511, path 1023 characters) also after user info and a backslash
+>> h := ['h']. { h tilføj: ['h']. } × 510.
+>> p := ['p']. { p tilføj: ['p']. } × 1021.
+>> limit := { :s { >> u := URL fra: s. Uddata skriv: ['host '] + u vært længde + [' path '] + u sti længde, stop. } fang: { :e Uddata skriv: e, stop. }, start. }.
+limit anvend: ['http://u:pw@'] + h + ['/'].
+limit anvend: ['http://u:pw@'] + h + ['h/'].
+limit anvend: ['//'] + h + ['\\'] + p.
+limit anvend: ['//x\\'] + p + ['p'].
+limit anvend: ['//x\\'] + p + ['pp'].

@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB жаңа хост: ['localhost'],
+	пайдаланушы-аты: ['xo'], құпиясөз: ['pass123'], дерекқор-атауы: ['xobase'], қосылу.
+>> show := { :label
+	>> n := 0.
+	(db сұрау: ['SELECT COUNT(*) AS c FROM xtmp']) алу: { :r n := r орнында: ['c']. }.
+	Шығыс жазу: label + [': '] + n, жаңа-жол.
+}.
+(db сұрау: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) орындау.
+show қолдану: ['create'].
+>> ins := db сұрау: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins параметрлер: (Тізім жаңа ; ['a']), орындау.
+Шығыс жазу: ['insert-id: '] + ins insert-id, жаңа-жол.
+ins параметрлер: (Тізім жаңа ; ['b']), орындау.
+ins параметрлер: (Тізім жаңа ; ['c']), орындау.
+show қолдану: ['3 inserts'].
+{ ins параметрлер: (Тізім жаңа ; ['a']), орындау. } ұстау: { :e Шығыс жазу: ['dup error: '] + (e ұзындық > 0), жаңа-жол. }, іске-қосу.
+show қолдану: ['after failed insert'].
+(db сұрау: ['UPDATE xtmp SET name = ? WHERE name = ?'], параметрлер: (Тізім жаңа ; ['z'] ; ['b'])) орындау.
+>> nm := ['?'].
+(db сұрау: ['SELECT name FROM xtmp WHERE id = 2']) алу: { :r nm := r орнында: ['name']. }.
+Шығыс жазу: ['updated: '] + nm, жаңа-жол.
+(db сұрау: ['DELETE FROM xtmp WHERE name = ?'], параметрлер: (Тізім жаңа ; ['a'])) орындау.
+show қолдану: ['after delete'].
+{ (db сұрау: ['DELETE FROM nonexisting']) орындау. } ұстау: { :e Шығыс жазу: ['missing table error: '] + (e ұзындық > 0), жаңа-жол. }, іске-қосу.
+show қолдану: ['after error'].
+>> u := db сұрау: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u параметрлер: (Тізім жаңа ; ['x']), орындау. } × 3.
+(db сұрау: ['SELECT name FROM xtmp ORDER BY id']) алу: { :r Шығыс жазу: (r орнында: ['name']), жаңа-жол. }.
+db жабу.

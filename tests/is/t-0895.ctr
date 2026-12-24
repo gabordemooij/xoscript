@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB nýtt hýsill: ['localhost'],
+	notandanafn: ['xo'],
+	lykilorð: ['pass123'],
+	nafn-gagnagrunns: ['xobase'],
+	tengjast.
+>> q := db fyrirspurn: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db fyrirspurn: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q sækja: { :row
+	rows leggja-við: 1.
+	{ q loka. } grípa: { :e refused leggja-við: 1. }, ræsa.
+	{ other loka. } grípa: { :e refused leggja-við: 1. }, ræsa.
+}.
+Úttak skrifa: ['rows: '] + rows, ný-lína.
+Úttak skrifa: ['refused closes: '] + refused, ný-lína.
+Úttak skrifa: ['close after fetch: '] + q loka, ný-lína.
+Úttak skrifa: ['close other after fetch: '] + other loka, ný-lína.
+Úttak skrifa: ['still running'], ný-lína.
+db loka.

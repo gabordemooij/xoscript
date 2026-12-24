@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :বন্ধ
+	>> s := [''] অনুলিপি.
+	{ s শেষে-যোগ: open. } × n.
+	{ s শেষে-যোগ: বন্ধ. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON বস্তু: ['{"a":'] + (nest প্রয়োগ: 99 এবং: ['\['] এবং: [']']) + ['}'].
+আউটপুট লেখো: ['99 levels: '] + (ok এ: ['a']) গণনা, নতুন-লাইন.
+{ JSON বস্তু: ['{"a":'] + (nest প্রয়োগ: 100 এবং: ['\['] এবং: [']']) + ['}']. } ধরো: { :e আউটপুট লেখো: ['100 levels: '] + e, নতুন-লাইন. }, চালাও.
+# very deep input (it overflowed the C stack)
+>> open := [''] অনুলিপি.
+>> বন্ধ := [''] অনুলিপি.
+{ open শেষে-যোগ: ['[[[[[[[[[\[']. বন্ধ শেষে-যোগ: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] অনুলিপি.
+{ deep শেষে-যোগ: open. } × 200.
+{ deep শেষে-যোগ: বন্ধ. } × 200.
+deep শেষে-যোগ: ['}'].
+{ JSON বস্তু: deep. } ধরো: { :e আউটপুট লেখো: ['200000 levels: '] + e, নতুন-লাইন. }, চালাও.
+# jsonify: a list or dict that contains itself
+>> l := লিস্ট নতুন.
+l শেষে-যোগ: l.
+{ JSON jsonify: l. } ধরো: { :e আউটপুট লেখো: ['list in itself: '] + e, নতুন-লাইন. }, চালাও.
+>> d := অভিধান নতুন.
+d রাখো: d চাবিতে: ['me'].
+{ JSON jsonify: d. } ধরো: { :e আউটপুট লেখো: ['dict in itself: '] + e, নতুন-লাইন. }, চালাও.
+>> n := অভিধান নতুন.
+>> inner := n.
+{ >> x := অভিধান নতুন. inner রাখো: x চাবিতে: ['k']. inner := x. } × 50.
+আউটপুট লেখো: ['50 levels jsonify: '] + (JSON jsonify: n) দৈর্ঘ্য, নতুন-লাইন.
+# keys are always quoted and escaped
+>> k := অভিধান নতুন.
+k রাখো: 1 চাবিতে: ['a"b\\c'].
+k রাখো: 2 চাবিতে: 5.
+আউটপুট লেখো: (JSON jsonify: k), নতুন-লাইন.
+# large flat input
+>> flat := ['{"a":[1'] অনুলিপি.
+>> part := [''] অনুলিপি.
+{ part শেষে-যোগ: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat শেষে-যোগ: part. } × 10.
+flat শেষে-যোগ: [']}'].
+আউটপুট লেখো: ['flat: '] + ((JSON বস্তু: flat) এ: ['a']) গণনা, নতুন-লাইন.

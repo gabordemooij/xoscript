@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB يېڭى باش-ماشىنا: ⌝'localhost'⌜,
+	ئىشلەتكۈچى-ئاتى: ⌝'xo'⌜, ئىم: ⌝'pass123'⌜, ساندان-ئاتى: ⌝'xobase'⌜, باغلان.
+>> db2 := Maria-DB يېڭى باش-ماشىنا: ⌝'localhost'⌜,
+	ئىشلەتكۈچى-ئاتى: ⌝'xo'⌜, ئىم: ⌝'pass123'⌜, ساندان-ئاتى: ⌝'xobase'⌜, باغلان.
+>> rows := ⌝'SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'⌜.
+# a parameter that closes the connection while it is cast
+>> o := ئوبيېكت يېڭى.
+o كەلگەندە: ⌝'تېكىستكە'⌜ قىل: ⎬ ⎬ db تاقا. ⎨ تۇت: ⎬ :e چىقىرىش ياز: e, يېڭى-قۇر. ⎨, ئىجرا. <- ⌝'abc'⌜. ⎨.
+>> q := db سۈرۈشتۈرۈش: ⌝'SELECT ? AS v'⌜, پارامېتىرلار: ﴿تىزىم يېڭى ; o﴾.
+⎬ q ئېلىپ-كەل: ⎬ :row چىقىرىش ياز: ﴿row ئورۇندا: ⌝'v'⌜﴾, يېڭى-قۇر. ⎨. چىقىرىش ياز: ⌝'executed'⌜, يېڭى-قۇر. ⎨ تۇت: ⎬ :e چىقىرىش ياز: e, يېڭى-قۇر. ⎨, ئىجرا.
+چىقىرىش ياز: db باغلاندى?, يېڭى-قۇر.
+# the same query again within fetch:
+>> q2 := db سۈرۈشتۈرۈش: rows.
+⎬ q2 ئېلىپ-كەل: ⎬ :row چىقىرىش ياز: ﴿row ئورۇندا: ⌝'n'⌜﴾, يېڭى-قۇر. q2 ئىجرا-قىل. ⎨. ⎨ تۇت: ⎬ :e چىقىرىش ياز: e, يېڭى-قۇر. ⎨, ئىجرا.
+# another query on the same connection within fetch:
+⎬ q2 ئېلىپ-كەل: ⎬ :row ﴿db سۈرۈشتۈرۈش: ⌝'SELECT 5'⌜﴾ ئىجرا-قىل. ⎨. ⎨ تۇت: ⎬ :e چىقىرىش ياز: e, يېڭى-قۇر. ⎨, ئىجرا.
+# close and connect within fetch:
+⎬ q2 ئېلىپ-كەل: ⎬ :row db تاقا. ⎨. ⎨ تۇت: ⎬ :e چىقىرىش ياز: e, يېڭى-قۇر. ⎨, ئىجرا.
+⎬ q2 ئېلىپ-كەل: ⎬ :row db باغلان. ⎨. ⎨ تۇت: ⎬ :e چىقىرىش ياز: e, يېڭى-قۇر. ⎨, ئىجرا.
+چىقىرىش ياز: db باغلاندى?, يېڭى-قۇر.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ئېلىپ-كەل: ⎬ :row ﴿db2 سۈرۈشتۈرۈش: ⌝'SELECT 7 AS s'⌜﴾ ئېلىپ-كەل: ⎬ :r total := total + ﴿r ئورۇندا: ⌝'s'⌜﴾. ⎨. ⎨.
+چىقىرىش ياز: total, يېڭى-قۇر.
+# after all this the connection works again
+>> n := 0.
+q2 ئېلىپ-كەل: ⎬ :row n := n + 1. ⎨.
+چىقىرىش ياز: n, يېڭى-قۇر.
+db تاقا.
+db2 تاقا.
+چىقىرىش ياز: db باغلاندى?, يېڭى-قۇر.

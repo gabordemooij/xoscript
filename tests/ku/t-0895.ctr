@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB nû mêvandar: ['localhost'],
+	navê-bikarhêner: ['xo'],
+	şîfre: ['pass123'],
+	navê-danegehê: ['xobase'],
+	girêbide-pê.
+>> q := db lêpirsîn: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db lêpirsîn: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q bîne: { :row
+	rows zêde-bike: 1.
+	{ q bigire-girêdanê. } bigire: { :e refused zêde-bike: 1. }, bide-destpêkirin.
+	{ other bigire-girêdanê. } bigire: { :e refused zêde-bike: 1. }, bide-destpêkirin.
+}.
+Derketin binivîse: ['rows: '] + rows, rêza-nû.
+Derketin binivîse: ['refused closes: '] + refused, rêza-nû.
+Derketin binivîse: ['close after fetch: '] + q bigire-girêdanê, rêza-nû.
+Derketin binivîse: ['close other after fetch: '] + other bigire-girêdanê, rêza-nû.
+Derketin binivîse: ['still running'], rêza-nû.
+db bigire-girêdanê.

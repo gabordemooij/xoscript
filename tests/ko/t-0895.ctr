@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB 새로 호스트: ['localhost'],
+	사용자이름: ['xo'],
+	비밀번호: ['pass123'],
+	데이터베이스이름: ['xobase'],
+	접속.
+>> q := db 쿼리: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db 쿼리: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q 가져오기: { :row
+	rows 더하기: 1.
+	{ q 닫기. } 예외시: { :e refused 더하기: 1. }, 시작.
+	{ other 닫기. } 예외시: { :e refused 더하기: 1. }, 시작.
+}.
+출력 쓰기: ['rows: '] + rows, 줄바꿈.
+출력 쓰기: ['refused closes: '] + refused, 줄바꿈.
+출력 쓰기: ['close after fetch: '] + q 닫기, 줄바꿈.
+출력 쓰기: ['close other after fetch: '] + other 닫기, 줄바꿈.
+출력 쓰기: ['still running'], 줄바꿈.
+db 닫기.

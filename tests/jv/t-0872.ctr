@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB anyar hos: ['localhost'],
+	jeneng-panganggo: ['xo'], sandhi: ['pass123'], jeneng-basis-data: ['xobase'], sambung.
+>> db2 := Maria-DB anyar hos: ['localhost'],
+	jeneng-panganggo: ['xo'], sandhi: ['pass123'], jeneng-basis-data: ['xobase'], sambung.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Obyek anyar.
+o nalika: ['tèks'] tindakna: { { db tutup. } cekel: { :e Wetonan tulis: e, baris-anyar. }, wiwiti. <- ['abc']. }.
+>> q := db kueri: ['SELECT ? AS v'], parameter: (Dhaptar anyar ; o).
+{ q jupuk: { :row Wetonan tulis: (row ing: ['v']), baris-anyar. }. Wetonan tulis: ['executed'], baris-anyar. } cekel: { :e Wetonan tulis: e, baris-anyar. }, wiwiti.
+Wetonan tulis: db kasambung?, baris-anyar.
+# the same query again within fetch:
+>> q2 := db kueri: rows.
+{ q2 jupuk: { :row Wetonan tulis: (row ing: ['n']), baris-anyar. q2 lakokna. }. } cekel: { :e Wetonan tulis: e, baris-anyar. }, wiwiti.
+# another query on the same connection within fetch:
+{ q2 jupuk: { :row (db kueri: ['SELECT 5']) lakokna. }. } cekel: { :e Wetonan tulis: e, baris-anyar. }, wiwiti.
+# close and connect within fetch:
+{ q2 jupuk: { :row db tutup. }. } cekel: { :e Wetonan tulis: e, baris-anyar. }, wiwiti.
+{ q2 jupuk: { :row db sambung. }. } cekel: { :e Wetonan tulis: e, baris-anyar. }, wiwiti.
+Wetonan tulis: db kasambung?, baris-anyar.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 jupuk: { :row (db2 kueri: ['SELECT 7 AS s']) jupuk: { :r total := total + (r ing: ['s']). }. }.
+Wetonan tulis: total, baris-anyar.
+# after all this the connection works again
+>> n := 0.
+q2 jupuk: { :row n := n + 1. }.
+Wetonan tulis: n, baris-anyar.
+db tutup.
+db2 tutup.
+Wetonan tulis: db kasambung?, baris-anyar.

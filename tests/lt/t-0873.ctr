@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB naujas mazgas: ['localhost'],
+	naudotojas: ['xo'], slaptažodis: ['pass123'], duomenų-bazės-vardas: ['xobase'], prisijungti.
+>> show := { :label
+	>> n := 0.
+	(db užklausa: ['SELECT COUNT(*) AS c FROM xtmp']) gauti: { :r n := r vietoje: ['c']. }.
+	Išvestis rašyti: label + [': '] + n, nauja-eilutė.
+}.
+(db užklausa: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) vykdyti.
+show taikyti: ['create'].
+>> ins := db užklausa: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametrai: (Sąrašas naujas ; ['a']), vykdyti.
+Išvestis rašyti: ['insert-id: '] + ins insert-id, nauja-eilutė.
+ins parametrai: (Sąrašas naujas ; ['b']), vykdyti.
+ins parametrai: (Sąrašas naujas ; ['c']), vykdyti.
+show taikyti: ['3 inserts'].
+{ ins parametrai: (Sąrašas naujas ; ['a']), vykdyti. } pagauti: { :e Išvestis rašyti: ['dup error: '] + (e ilgis > 0), nauja-eilutė. }, paleisti.
+show taikyti: ['after failed insert'].
+(db užklausa: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametrai: (Sąrašas naujas ; ['z'] ; ['b'])) vykdyti.
+>> nm := ['?'].
+(db užklausa: ['SELECT name FROM xtmp WHERE id = 2']) gauti: { :r nm := r vietoje: ['name']. }.
+Išvestis rašyti: ['updated: '] + nm, nauja-eilutė.
+(db užklausa: ['DELETE FROM xtmp WHERE name = ?'], parametrai: (Sąrašas naujas ; ['a'])) vykdyti.
+show taikyti: ['after delete'].
+{ (db užklausa: ['DELETE FROM nonexisting']) vykdyti. } pagauti: { :e Išvestis rašyti: ['missing table error: '] + (e ilgis > 0), nauja-eilutė. }, paleisti.
+show taikyti: ['after error'].
+>> u := db užklausa: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametrai: (Sąrašas naujas ; ['x']), vykdyti. } × 3.
+(db užklausa: ['SELECT name FROM xtmp ORDER BY id']) gauti: { :r Išvestis rašyti: (r vietoje: ['name']), nauja-eilutė. }.
+db uždaryti.

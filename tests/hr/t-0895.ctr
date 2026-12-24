@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB novi domaćin: ['localhost'],
+	korisnik: ['xo'],
+	lozinka: ['pass123'],
+	naziv-baze: ['xobase'],
+	poveži-se.
+>> q := db upit: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db upit: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q dohvati: { :row
+	rows dodaj: 1.
+	{ q zatvori. } uhvati: { :e refused dodaj: 1. }, pokreni.
+	{ other zatvori. } uhvati: { :e refused dodaj: 1. }, pokreni.
+}.
+Izlaz piši: ['rows: '] + rows, novi-red.
+Izlaz piši: ['refused closes: '] + refused, novi-red.
+Izlaz piši: ['close after fetch: '] + q zatvori, novi-red.
+Izlaz piši: ['close other after fetch: '] + other zatvori, novi-red.
+Izlaz piši: ['still running'], novi-red.
+db zatvori.

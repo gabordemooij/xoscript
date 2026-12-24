@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :ti
+	>> s := [''] ṣe-ẹda.
+	{ s fi-kun-opin: open. } × n.
+	{ s fi-kun-opin: ti. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON nkan: ['{"a":'] + (nest mulo: 99 ati: ['\['] ati: [']']) + ['}'].
+Ijade kọ: ['99 levels: '] + (ok ni: ['a']) iye-nọmba, ila-tuntun.
+{ JSON nkan: ['{"a":'] + (nest mulo: 100 ati: ['\['] ati: [']']) + ['}']. } mu: { :e Ijade kọ: ['100 levels: '] + e, ila-tuntun. }, bẹrẹ.
+# very deep input (it overflowed the C stack)
+>> open := [''] ṣe-ẹda.
+>> ti := [''] ṣe-ẹda.
+{ open fi-kun-opin: ['[[[[[[[[[\[']. ti fi-kun-opin: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] ṣe-ẹda.
+{ deep fi-kun-opin: open. } × 200.
+{ deep fi-kun-opin: ti. } × 200.
+deep fi-kun-opin: ['}'].
+{ JSON nkan: deep. } mu: { :e Ijade kọ: ['200000 levels: '] + e, ila-tuntun. }, bẹrẹ.
+# jsonify: a list or dict that contains itself
+>> l := Akojọ tuntun.
+l fi-kun-opin: l.
+{ JSON jsonify: l. } mu: { :e Ijade kọ: ['list in itself: '] + e, ila-tuntun. }, bẹrẹ.
+>> d := Atumọ-ede tuntun.
+d fi: d si: ['me'].
+{ JSON jsonify: d. } mu: { :e Ijade kọ: ['dict in itself: '] + e, ila-tuntun. }, bẹrẹ.
+>> n := Atumọ-ede tuntun.
+>> inner := n.
+{ >> x := Atumọ-ede tuntun. inner fi: x si: ['k']. inner := x. } × 50.
+Ijade kọ: ['50 levels jsonify: '] + (JSON jsonify: n) gigun, ila-tuntun.
+# keys are always quoted and escaped
+>> k := Atumọ-ede tuntun.
+k fi: 1 si: ['a"b\\c'].
+k fi: 2 si: 5.
+Ijade kọ: (JSON jsonify: k), ila-tuntun.
+# large flat input
+>> flat := ['{"a":[1'] ṣe-ẹda.
+>> part := [''] ṣe-ẹda.
+{ part fi-kun-opin: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat fi-kun-opin: part. } × 10.
+flat fi-kun-opin: [']}'].
+Ijade kọ: ['flat: '] + ((JSON nkan: flat) ni: ['a']) iye-nọmba, ila-tuntun.

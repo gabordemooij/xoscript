@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB جدید میزبان: ⌝'localhost'⌜,
+	نام-کاربری: ⌝'xo'⌜, گذرواژه: ⌝'pass123'⌜, نام-پایگاه: ⌝'xobase'⌜, وصل-شو.
+>> db2 := Maria-DB جدید میزبان: ⌝'localhost'⌜,
+	نام-کاربری: ⌝'xo'⌜, گذرواژه: ⌝'pass123'⌜, نام-پایگاه: ⌝'xobase'⌜, وصل-شو.
+>> rows := ⌝'SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'⌜.
+# a parameter that closes the connection while it is cast
+>> o := شیء جدید.
+o هنگام: ⌝'به-رشته'⌜ انجام: ⎬ ⎬ db ببند. ⎨ بگیر: ⎬ :e خروجی بنویس: e, سطر-نو. ⎨, اجرا. <- ⌝'abc'⌜. ⎨.
+>> q := db پرس-و-جو: ⌝'SELECT ? AS v'⌜, پارامترها: ﴿لیست جدید ; o﴾.
+⎬ q واکشی: ⎬ :row خروجی بنویس: ﴿row در: ⌝'v'⌜﴾, سطر-نو. ⎨. خروجی بنویس: ⌝'executed'⌜, سطر-نو. ⎨ بگیر: ⎬ :e خروجی بنویس: e, سطر-نو. ⎨, اجرا.
+خروجی بنویس: db وصل-است?, سطر-نو.
+# the same query again within fetch:
+>> q2 := db پرس-و-جو: rows.
+⎬ q2 واکشی: ⎬ :row خروجی بنویس: ﴿row در: ⌝'n'⌜﴾, سطر-نو. q2 اجرا-کن. ⎨. ⎨ بگیر: ⎬ :e خروجی بنویس: e, سطر-نو. ⎨, اجرا.
+# another query on the same connection within fetch:
+⎬ q2 واکشی: ⎬ :row ﴿db پرس-و-جو: ⌝'SELECT 5'⌜﴾ اجرا-کن. ⎨. ⎨ بگیر: ⎬ :e خروجی بنویس: e, سطر-نو. ⎨, اجرا.
+# close and connect within fetch:
+⎬ q2 واکشی: ⎬ :row db ببند. ⎨. ⎨ بگیر: ⎬ :e خروجی بنویس: e, سطر-نو. ⎨, اجرا.
+⎬ q2 واکشی: ⎬ :row db وصل-شو. ⎨. ⎨ بگیر: ⎬ :e خروجی بنویس: e, سطر-نو. ⎨, اجرا.
+خروجی بنویس: db وصل-است?, سطر-نو.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 واکشی: ⎬ :row ﴿db2 پرس-و-جو: ⌝'SELECT 7 AS s'⌜﴾ واکشی: ⎬ :r total := total + ﴿r در: ⌝'s'⌜﴾. ⎨. ⎨.
+خروجی بنویس: total, سطر-نو.
+# after all this the connection works again
+>> n := 0.
+q2 واکشی: ⎬ :row n := n + 1. ⎨.
+خروجی بنویس: n, سطر-نو.
+db ببند.
+db2 ببند.
+خروجی بنویس: db وصل-است?, سطر-نو.

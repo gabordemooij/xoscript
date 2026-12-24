@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB entsha umamkeli: ['localhost'],
+	igama-lomsebenzisi: ['xo'], iphasiwedi: ['pass123'], igama-ledatabheyisi: ['xobase'], qhagamshelana.
+>> show := { :label
+	>> n := 0.
+	(db umbuzo: ['SELECT COUNT(*) AS c FROM xtmp']) landa: { :r n := r kwindawo: ['c']. }.
+	Imveliso bhala: label + [': '] + n, umgca-omtsha.
+}.
+(db umbuzo: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) phumeza.
+show sebenzisa-ku: ['create'].
+>> ins := db umbuzo: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins iiparamitha: (Uluhlu entsha ; ['a']), phumeza.
+Imveliso bhala: ['insert-id: '] + ins insert-id, umgca-omtsha.
+ins iiparamitha: (Uluhlu entsha ; ['b']), phumeza.
+ins iiparamitha: (Uluhlu entsha ; ['c']), phumeza.
+show sebenzisa-ku: ['3 inserts'].
+{ ins iiparamitha: (Uluhlu entsha ; ['a']), phumeza. } bamba: { :e Imveliso bhala: ['dup error: '] + (e ubude > 0), umgca-omtsha. }, qala.
+show sebenzisa-ku: ['after failed insert'].
+(db umbuzo: ['UPDATE xtmp SET name = ? WHERE name = ?'], iiparamitha: (Uluhlu entsha ; ['z'] ; ['b'])) phumeza.
+>> nm := ['?'].
+(db umbuzo: ['SELECT name FROM xtmp WHERE id = 2']) landa: { :r nm := r kwindawo: ['name']. }.
+Imveliso bhala: ['updated: '] + nm, umgca-omtsha.
+(db umbuzo: ['DELETE FROM xtmp WHERE name = ?'], iiparamitha: (Uluhlu entsha ; ['a'])) phumeza.
+show sebenzisa-ku: ['after delete'].
+{ (db umbuzo: ['DELETE FROM nonexisting']) phumeza. } bamba: { :e Imveliso bhala: ['missing table error: '] + (e ubude > 0), umgca-omtsha. }, qala.
+show sebenzisa-ku: ['after error'].
+>> u := db umbuzo: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u iiparamitha: (Uluhlu entsha ; ['x']), phumeza. } × 3.
+(db umbuzo: ['SELECT name FROM xtmp ORDER BY id']) landa: { :r Imveliso bhala: (r kwindawo: ['name']), umgca-omtsha. }.
+db vala.

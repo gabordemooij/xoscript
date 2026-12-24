@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB νέο κόμβος: ['localhost'],
+	χρήστης: ['xo'], κωδικός: ['pass123'], όνομα-βάσης: ['xobase'], συνδέσου.
+>> db2 := Maria-DB νέο κόμβος: ['localhost'],
+	χρήστης: ['xo'], κωδικός: ['pass123'], όνομα-βάσης: ['xobase'], συνδέσου.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Αντικείμενο νέο.
+o όταν: ['κείμενο'] κάνε: { { db κλείσιμο. } σύλληψη: { :e Έξοδος γράψε: e, νέα-γραμμή. }, εκκίνηση. <- ['abc']. }.
+>> q := db ερώτημα: ['SELECT ? AS v'], παράμετροι: (Λίστα νέο ; o).
+{ q ανάκτηση: { :row Έξοδος γράψε: (row στο: ['v']), νέα-γραμμή. }. Έξοδος γράψε: ['executed'], νέα-γραμμή. } σύλληψη: { :e Έξοδος γράψε: e, νέα-γραμμή. }, εκκίνηση.
+Έξοδος γράψε: db συνδεδεμένο?, νέα-γραμμή.
+# the same query again within fetch:
+>> q2 := db ερώτημα: rows.
+{ q2 ανάκτηση: { :row Έξοδος γράψε: (row στο: ['n']), νέα-γραμμή. q2 εκτέλεση. }. } σύλληψη: { :e Έξοδος γράψε: e, νέα-γραμμή. }, εκκίνηση.
+# another query on the same connection within fetch:
+{ q2 ανάκτηση: { :row (db ερώτημα: ['SELECT 5']) εκτέλεση. }. } σύλληψη: { :e Έξοδος γράψε: e, νέα-γραμμή. }, εκκίνηση.
+# close and connect within fetch:
+{ q2 ανάκτηση: { :row db κλείσιμο. }. } σύλληψη: { :e Έξοδος γράψε: e, νέα-γραμμή. }, εκκίνηση.
+{ q2 ανάκτηση: { :row db συνδέσου. }. } σύλληψη: { :e Έξοδος γράψε: e, νέα-γραμμή. }, εκκίνηση.
+Έξοδος γράψε: db συνδεδεμένο?, νέα-γραμμή.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ανάκτηση: { :row (db2 ερώτημα: ['SELECT 7 AS s']) ανάκτηση: { :r total := total + (r στο: ['s']). }. }.
+Έξοδος γράψε: total, νέα-γραμμή.
+# after all this the connection works again
+>> n := 0.
+q2 ανάκτηση: { :row n := n + 1. }.
+Έξοδος γράψε: n, νέα-γραμμή.
+db κλείσιμο.
+db2 κλείσιμο.
+Έξοδος γράψε: db συνδεδεμένο?, νέα-γραμμή.

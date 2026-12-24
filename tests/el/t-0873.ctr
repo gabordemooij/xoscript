@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB νέο κόμβος: ['localhost'],
+	χρήστης: ['xo'], κωδικός: ['pass123'], όνομα-βάσης: ['xobase'], συνδέσου.
+>> show := { :label
+	>> n := 0.
+	(db ερώτημα: ['SELECT COUNT(*) AS c FROM xtmp']) ανάκτηση: { :r n := r στο: ['c']. }.
+	Έξοδος γράψε: label + [': '] + n, νέα-γραμμή.
+}.
+(db ερώτημα: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) εκτέλεση.
+show εφαρμογή: ['create'].
+>> ins := db ερώτημα: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins παράμετροι: (Λίστα νέο ; ['a']), εκτέλεση.
+Έξοδος γράψε: ['insert-id: '] + ins insert-id, νέα-γραμμή.
+ins παράμετροι: (Λίστα νέο ; ['b']), εκτέλεση.
+ins παράμετροι: (Λίστα νέο ; ['c']), εκτέλεση.
+show εφαρμογή: ['3 inserts'].
+{ ins παράμετροι: (Λίστα νέο ; ['a']), εκτέλεση. } σύλληψη: { :e Έξοδος γράψε: ['dup error: '] + (e μήκος > 0), νέα-γραμμή. }, εκκίνηση.
+show εφαρμογή: ['after failed insert'].
+(db ερώτημα: ['UPDATE xtmp SET name = ? WHERE name = ?'], παράμετροι: (Λίστα νέο ; ['z'] ; ['b'])) εκτέλεση.
+>> nm := ['?'].
+(db ερώτημα: ['SELECT name FROM xtmp WHERE id = 2']) ανάκτηση: { :r nm := r στο: ['name']. }.
+Έξοδος γράψε: ['updated: '] + nm, νέα-γραμμή.
+(db ερώτημα: ['DELETE FROM xtmp WHERE name = ?'], παράμετροι: (Λίστα νέο ; ['a'])) εκτέλεση.
+show εφαρμογή: ['after delete'].
+{ (db ερώτημα: ['DELETE FROM nonexisting']) εκτέλεση. } σύλληψη: { :e Έξοδος γράψε: ['missing table error: '] + (e μήκος > 0), νέα-γραμμή. }, εκκίνηση.
+show εφαρμογή: ['after error'].
+>> u := db ερώτημα: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u παράμετροι: (Λίστα νέο ; ['x']), εκτέλεση. } × 3.
+(db ερώτημα: ['SELECT name FROM xtmp ORDER BY id']) ανάκτηση: { :r Έξοδος γράψε: (r στο: ['name']), νέα-γραμμή. }.
+db κλείσιμο.

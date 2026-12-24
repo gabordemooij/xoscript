@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB uus host: ['localhost'],
+	kasutajanimi: ['xo'],
+	parool: ['pass123'],
+	andmebaasi-nimi: ['xobase'],
+	ühendu.
+>> q := db päring: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db päring: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q too: { :row
+	rows liida: 1.
+	{ q sulge. } püüa: { :e refused liida: 1. }, käivita.
+	{ other sulge. } püüa: { :e refused liida: 1. }, käivita.
+}.
+Väljund kirjuta: ['rows: '] + rows, reavahetus.
+Väljund kirjuta: ['refused closes: '] + refused, reavahetus.
+Väljund kirjuta: ['close after fetch: '] + q sulge, reavahetus.
+Väljund kirjuta: ['close other after fetch: '] + other sulge, reavahetus.
+Väljund kirjuta: ['still running'], reavahetus.
+db sulge.

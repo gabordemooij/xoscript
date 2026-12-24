@@ -1,0 +1,21 @@
+# Casts that run script code (a method with more than a return) can collect garbage: earlier native casts and new objects stay valid
+Server init.
+>> ev := Objet nouveau.
+ev quand: ['texte'] faire: { >> g := ['abc'] + ['def']. <- g. }.
+ev quand: ['nombre'] faire: { >> g := 3 + 4. <- g. }.
+>> show := { :label :block
+	{ Sortie écrire: label + [': '] + block démarrer, stop. } intercepter: { :e Sortie écrire: label + [': error'], stop. }, démarrer.
+}.
+show appliquer: ['replace:with:'] et: { <- ['hello world'] remplacer: 5 par: ev. }.
+show appliquer: ['replace:with: 2'] et: { <- ['ab5cd'] remplacer: 5 par: ev. }.
+show appliquer: ['from:length:'] et: { <- ['hello world'] de: ['1'] longueur: ev. }.
+show appliquer: ['Motif nouveau:'] et: { <- (Motif nouveau: ev) type. }.
+show appliquer: ['Coffre nouveau:'] et: { <- (Coffre nouveau: ev) type. }.
+show appliquer: ['decrypt:key:'] et: { <- Coffre déchiffrer: 5 clé: ev. }.
+show appliquer: ['password-hash:verify:'] et: { <- Coffre hachage-mot-de-passe: 5 vérifier: ev. }.
+show appliquer: ['sign:with:'] et: { <- Coffre signer: ev avec: 5. }.
+show appliquer: ['check:signature:with:'] et: { <- Coffre vérifier: 5 signature: 6 avec: ev. }.
+show appliquer: ['Blob nouveau:'] et: { >> b := Blob nouveau: ev. >> n := b longueur. b libérer. <- n. }.
+show appliquer: ['get-list:'] et: { <- (Requête-HTTP get-liste: ev) compter. }.
+show appliquer: ['post-list:'] et: { <- (Requête-HTTP post-liste: ev) compter. }.
+show appliquer: ['cookie-list:'] et: { <- (Requête-HTTP cookie-liste: ev) compter. }.

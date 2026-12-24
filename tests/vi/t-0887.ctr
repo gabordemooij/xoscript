@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Chương-trình bộ-nhớ: -1. } bắt-lỗi: { :e Xuất ghi: e, xuống-dòng. }, chạy.
+{ Chương-trình bộ-nhớ: 0. } bắt-lỗi: { :e Xuất ghi: e, xuống-dòng. }, chạy.
+{ Chương-trình bộ-nhớ: 99999999999999999999 MB. } bắt-lỗi: { :e Xuất ghi: e, xuống-dòng. }, chạy.
+Chương-trình bộ-nhớ: 100 MB.
+Xuất ghi: ['memory ok'], xuống-dòng.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Tệp mới: ['/tmp/t0887.ctr']) ghi: ['Chương-trình dùng: [\'/tmp/t0887.ctr\'].\n'].
+{ Chương-trình dùng: ['/tmp/t0887.ctr']. } bắt-lỗi: { :e Xuất ghi: e, xuống-dòng. }, chạy.
+(Tệp mới: ['/tmp/t0887.ctr']) xóa.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> thử := { :j { Xuất ghi: j + [' => '] + (JSON jsonify: (JSON đối-tượng: j)), xuống-dòng. } bắt-lỗi: { :e Xuất ghi: j + [' => '] + e, xuống-dòng. }, chạy. }.
+thử áp-dụng: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+thử áp-dụng: ['{"a": tomato}'].
+thử áp-dụng: ['{"a": nulx}'].
+thử áp-dụng: ['{"a": 12abc}'].
+thử áp-dụng: ['{"a": 1} tomato'].
+thử áp-dụng: ['{a: 1}'].
+# ipv6?
+(Danh-sách ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) mỗi: { :i :a
+	Xuất ghi: a + [': '] + a ipv6?, xuống-dòng.
+}.

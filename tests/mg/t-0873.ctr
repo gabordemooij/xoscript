@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB vaovao mpampiantrano: ['localhost'],
+	anaran-mpampiasa: ['xo'], tenimiafina: ['pass123'], anaran-tahirin-kevitra: ['xobase'], mifandraisa.
+>> show := { :label
+	>> n := 0.
+	(db fanontaniana: ['SELECT COUNT(*) AS c FROM xtmp']) alaivo: { :r n := r eo: ['c']. }.
+	Vokatra soraty: label + [': '] + n, andalana-vaovao.
+}.
+(db fanontaniana: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) tanteraho.
+show ampiharo: ['create'].
+>> ins := db fanontaniana: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins masontsivana: (Lisitra vaovao ; ['a']), tanteraho.
+Vokatra soraty: ['insert-id: '] + ins insert-id, andalana-vaovao.
+ins masontsivana: (Lisitra vaovao ; ['b']), tanteraho.
+ins masontsivana: (Lisitra vaovao ; ['c']), tanteraho.
+show ampiharo: ['3 inserts'].
+{ ins masontsivana: (Lisitra vaovao ; ['a']), tanteraho. } sambory: { :e Vokatra soraty: ['dup error: '] + (e halavany > 0), andalana-vaovao. }, atombohy.
+show ampiharo: ['after failed insert'].
+(db fanontaniana: ['UPDATE xtmp SET name = ? WHERE name = ?'], masontsivana: (Lisitra vaovao ; ['z'] ; ['b'])) tanteraho.
+>> nm := ['?'].
+(db fanontaniana: ['SELECT name FROM xtmp WHERE id = 2']) alaivo: { :r nm := r eo: ['name']. }.
+Vokatra soraty: ['updated: '] + nm, andalana-vaovao.
+(db fanontaniana: ['DELETE FROM xtmp WHERE name = ?'], masontsivana: (Lisitra vaovao ; ['a'])) tanteraho.
+show ampiharo: ['after delete'].
+{ (db fanontaniana: ['DELETE FROM nonexisting']) tanteraho. } sambory: { :e Vokatra soraty: ['missing table error: '] + (e halavany > 0), andalana-vaovao. }, atombohy.
+show ampiharo: ['after error'].
+>> u := db fanontaniana: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u masontsivana: (Lisitra vaovao ; ['x']), tanteraho. } × 3.
+(db fanontaniana: ['SELECT name FROM xtmp ORDER BY id']) alaivo: { :r Vokatra soraty: (r eo: ['name']), andalana-vaovao. }.
+db akatony.

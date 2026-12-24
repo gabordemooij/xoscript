@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB naujas mazgas: ['localhost'],
+	naudotojas: ['xo'], slaptažodis: ['pass123'], duomenų-bazės-vardas: ['xobase'], prisijungti.
+>> db2 := Maria-DB naujas mazgas: ['localhost'],
+	naudotojas: ['xo'], slaptažodis: ['pass123'], duomenų-bazės-vardas: ['xobase'], prisijungti.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objektas naujas.
+o kai: ['tekstas'] daryti: { { db uždaryti. } pagauti: { :e Išvestis rašyti: e, nauja-eilutė. }, paleisti. <- ['abc']. }.
+>> q := db užklausa: ['SELECT ? AS v'], parametrai: (Sąrašas naujas ; o).
+{ q gauti: { :row Išvestis rašyti: (row vietoje: ['v']), nauja-eilutė. }. Išvestis rašyti: ['executed'], nauja-eilutė. } pagauti: { :e Išvestis rašyti: e, nauja-eilutė. }, paleisti.
+Išvestis rašyti: db prisijungta?, nauja-eilutė.
+# the same query again within fetch:
+>> q2 := db užklausa: rows.
+{ q2 gauti: { :row Išvestis rašyti: (row vietoje: ['n']), nauja-eilutė. q2 vykdyti. }. } pagauti: { :e Išvestis rašyti: e, nauja-eilutė. }, paleisti.
+# another query on the same connection within fetch:
+{ q2 gauti: { :row (db užklausa: ['SELECT 5']) vykdyti. }. } pagauti: { :e Išvestis rašyti: e, nauja-eilutė. }, paleisti.
+# close and connect within fetch:
+{ q2 gauti: { :row db uždaryti. }. } pagauti: { :e Išvestis rašyti: e, nauja-eilutė. }, paleisti.
+{ q2 gauti: { :row db prisijungti. }. } pagauti: { :e Išvestis rašyti: e, nauja-eilutė. }, paleisti.
+Išvestis rašyti: db prisijungta?, nauja-eilutė.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 gauti: { :row (db2 užklausa: ['SELECT 7 AS s']) gauti: { :r total := total + (r vietoje: ['s']). }. }.
+Išvestis rašyti: total, nauja-eilutė.
+# after all this the connection works again
+>> n := 0.
+q2 gauti: { :row n := n + 1. }.
+Išvestis rašyti: n, nauja-eilutė.
+db uždaryti.
+db2 uždaryti.
+Išvestis rašyti: db prisijungta?, nauja-eilutė.

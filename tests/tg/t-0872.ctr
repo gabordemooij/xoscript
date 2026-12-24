@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB нав мизбон: ['localhost'],
+	номи-корбар: ['xo'], парол: ['pass123'], номи-пойгоҳ: ['xobase'], пайваст-шав.
+>> db2 := Maria-DB нав мизбон: ['localhost'],
+	номи-корбар: ['xo'], парол: ['pass123'], номи-пойгоҳ: ['xobase'], пайваст-шав.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Объект нав.
+o ҳангоми: ['матн'] иҷро: { { db пӯш. } дошта-гир: { :e Баромад навис: e, сатри-нав. }, оғоз. <- ['abc']. }.
+>> q := db дархост: ['SELECT ? AS v'], параметрҳо: (Феҳрист нав ; o).
+{ q гирифтан: { :row Баромад навис: (row дар: ['v']), сатри-нав. }. Баромад навис: ['executed'], сатри-нав. } дошта-гир: { :e Баромад навис: e, сатри-нав. }, оғоз.
+Баромад навис: db пайваст-аст?, сатри-нав.
+# the same query again within fetch:
+>> q2 := db дархост: rows.
+{ q2 гирифтан: { :row Баромад навис: (row дар: ['n']), сатри-нав. q2 иҷро-кун. }. } дошта-гир: { :e Баромад навис: e, сатри-нав. }, оғоз.
+# another query on the same connection within fetch:
+{ q2 гирифтан: { :row (db дархост: ['SELECT 5']) иҷро-кун. }. } дошта-гир: { :e Баромад навис: e, сатри-нав. }, оғоз.
+# close and connect within fetch:
+{ q2 гирифтан: { :row db пӯш. }. } дошта-гир: { :e Баромад навис: e, сатри-нав. }, оғоз.
+{ q2 гирифтан: { :row db пайваст-шав. }. } дошта-гир: { :e Баромад навис: e, сатри-нав. }, оғоз.
+Баромад навис: db пайваст-аст?, сатри-нав.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 гирифтан: { :row (db2 дархост: ['SELECT 7 AS s']) гирифтан: { :r total := total + (r дар: ['s']). }. }.
+Баромад навис: total, сатри-нав.
+# after all this the connection works again
+>> n := 0.
+q2 гирифтан: { :row n := n + 1. }.
+Баромад навис: n, сатри-нав.
+db пӯш.
+db2 пӯш.
+Баромад навис: db пайваст-аст?, сатри-нав.

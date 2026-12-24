@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Fișier nou: ['/tmp/t0886.ctr']) scrie: ['Server init.\n>> u := Cerere-HTTP upload: [\'file\'].\nIeșire scrie: [\'uploads: \'] + u numără, rând-nou.\n(u numără > 0) adevărat: { Ieșire scrie: [\'content: \'] + (Fișier nou: (u la: 1)) citește, rând-nou. }.\nIeșire scrie: [\'field: \'] + (Cerere-HTTP post: [\'f\']), rând-nou.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Fișier nou: ['/tmp/t0886.in']) scrie: body. <- Program sistem: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body lungime + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Ieșire scrie: ['complete:'], rând-nou.
+Ieșire scrie: (run aplică: full), rând-nou.
+Ieșire scrie: ['upload cut off:'], rând-nou.
+Ieșire scrie: (run aplică: cutfile), rând-nou.
+Ieșire scrie: ['field cut off:'], rând-nou.
+Ieșire scrie: (run aplică: cutfield), rând-nou.
+(Fișier nou: ['/tmp/t0886.ctr']) șterge.
+(Fișier nou: ['/tmp/t0886.in']) șterge.

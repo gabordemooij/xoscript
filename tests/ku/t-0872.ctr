@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nû mêvandar: ['localhost'],
+	navê-bikarhêner: ['xo'], şîfre: ['pass123'], navê-danegehê: ['xobase'], girêbide-pê.
+>> db2 := Maria-DB nû mêvandar: ['localhost'],
+	navê-bikarhêner: ['xo'], şîfre: ['pass123'], navê-danegehê: ['xobase'], girêbide-pê.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Tişt nû.
+o gava: ['nivîs'] bike: { { db bigire-girêdanê. } bigire: { :e Derketin binivîse: e, rêza-nû. }, bide-destpêkirin. <- ['abc']. }.
+>> q := db lêpirsîn: ['SELECT ? AS v'], parametre: (Lîste nû ; o).
+{ q bîne: { :row Derketin binivîse: (row li: ['v']), rêza-nû. }. Derketin binivîse: ['executed'], rêza-nû. } bigire: { :e Derketin binivîse: e, rêza-nû. }, bide-destpêkirin.
+Derketin binivîse: db girêdayî?, rêza-nû.
+# the same query again within fetch:
+>> q2 := db lêpirsîn: rows.
+{ q2 bîne: { :row Derketin binivîse: (row li: ['n']), rêza-nû. q2 bixebitîne. }. } bigire: { :e Derketin binivîse: e, rêza-nû. }, bide-destpêkirin.
+# another query on the same connection within fetch:
+{ q2 bîne: { :row (db lêpirsîn: ['SELECT 5']) bixebitîne. }. } bigire: { :e Derketin binivîse: e, rêza-nû. }, bide-destpêkirin.
+# close and connect within fetch:
+{ q2 bîne: { :row db bigire-girêdanê. }. } bigire: { :e Derketin binivîse: e, rêza-nû. }, bide-destpêkirin.
+{ q2 bîne: { :row db girêbide-pê. }. } bigire: { :e Derketin binivîse: e, rêza-nû. }, bide-destpêkirin.
+Derketin binivîse: db girêdayî?, rêza-nû.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 bîne: { :row (db2 lêpirsîn: ['SELECT 7 AS s']) bîne: { :r total := total + (r li: ['s']). }. }.
+Derketin binivîse: total, rêza-nû.
+# after all this the connection works again
+>> n := 0.
+q2 bîne: { :row n := n + 1. }.
+Derketin binivîse: n, rêza-nû.
+db bigire-girêdanê.
+db2 bigire-girêdanê.
+Derketin binivîse: db girêdayî?, rêza-nû.

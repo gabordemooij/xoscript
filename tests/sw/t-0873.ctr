@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB mpya mwenyeji: ['localhost'],
+	jina-la-mtumiaji: ['xo'], nywila: ['pass123'], jina-la-hifadhidata: ['xobase'], unganika.
+>> show := { :label
+	>> n := 0.
+	(db ulizo: ['SELECT COUNT(*) AS c FROM xtmp']) leta: { :r n := r katika: ['c']. }.
+	Towe andika: label + [': '] + n, mstari-mpya.
+}.
+(db ulizo: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) endesha.
+show tekeleza: ['create'].
+>> ins := db ulizo: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins vigezo: (Orodha mpya ; ['a']), endesha.
+Towe andika: ['insert-id: '] + ins insert-id, mstari-mpya.
+ins vigezo: (Orodha mpya ; ['b']), endesha.
+ins vigezo: (Orodha mpya ; ['c']), endesha.
+show tekeleza: ['3 inserts'].
+{ ins vigezo: (Orodha mpya ; ['a']), endesha. } nasa: { :e Towe andika: ['dup error: '] + (e urefu > 0), mstari-mpya. }, anza.
+show tekeleza: ['after failed insert'].
+(db ulizo: ['UPDATE xtmp SET name = ? WHERE name = ?'], vigezo: (Orodha mpya ; ['z'] ; ['b'])) endesha.
+>> nm := ['?'].
+(db ulizo: ['SELECT name FROM xtmp WHERE id = 2']) leta: { :r nm := r katika: ['name']. }.
+Towe andika: ['updated: '] + nm, mstari-mpya.
+(db ulizo: ['DELETE FROM xtmp WHERE name = ?'], vigezo: (Orodha mpya ; ['a'])) endesha.
+show tekeleza: ['after delete'].
+{ (db ulizo: ['DELETE FROM nonexisting']) endesha. } nasa: { :e Towe andika: ['missing table error: '] + (e urefu > 0), mstari-mpya. }, anza.
+show tekeleza: ['after error'].
+>> u := db ulizo: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u vigezo: (Orodha mpya ; ['x']), endesha. } × 3.
+(db ulizo: ['SELECT name FROM xtmp ORDER BY id']) leta: { :r Towe andika: (r katika: ['name']), mstari-mpya. }.
+db funga.

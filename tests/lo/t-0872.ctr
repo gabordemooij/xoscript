@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB ໃໝ່ ໂຮສ: ['localhost'],
+	ຊື່ຜູ້ໃຊ້: ['xo'], ລະຫັດຜ່ານ: ['pass123'], ຊື່ຖານຂໍ້ມູນ: ['xobase'], ເຊື່ອມຕໍ່.
+>> db2 := Maria-DB ໃໝ່ ໂຮສ: ['localhost'],
+	ຊື່ຜູ້ໃຊ້: ['xo'], ລະຫັດຜ່ານ: ['pass123'], ຊື່ຖານຂໍ້ມູນ: ['xobase'], ເຊື່ອມຕໍ່.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := ວັດຖຸ ໃໝ່.
+o ເມື່ອ: ['ເປັນຂໍ້ຄວາມ'] ເຮັດ: { { db ປິດ. } ຈັບ: { :e ຜົນອອກ ຂຽນ: e, ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ. <- ['abc']. }.
+>> q := db ຄິວຣີ: ['SELECT ? AS v'], ພາຣາມິເຕີ: (ລິສ ໃໝ່ ; o).
+{ q ດຶງຂໍ້ມູນ: { :row ຜົນອອກ ຂຽນ: (row ທີ່: ['v']), ຂຶ້ນແຖວໃໝ່. }. ຜົນອອກ ຂຽນ: ['executed'], ຂຶ້ນແຖວໃໝ່. } ຈັບ: { :e ຜົນອອກ ຂຽນ: e, ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+ຜົນອອກ ຂຽນ: db ເຊື່ອມຕໍ່ຢູ່?, ຂຶ້ນແຖວໃໝ່.
+# the same query again within fetch:
+>> q2 := db ຄິວຣີ: rows.
+{ q2 ດຶງຂໍ້ມູນ: { :row ຜົນອອກ ຂຽນ: (row ທີ່: ['n']), ຂຶ້ນແຖວໃໝ່. q2 ດຳເນີນການ. }. } ຈັບ: { :e ຜົນອອກ ຂຽນ: e, ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+# another query on the same connection within fetch:
+{ q2 ດຶງຂໍ້ມູນ: { :row (db ຄິວຣີ: ['SELECT 5']) ດຳເນີນການ. }. } ຈັບ: { :e ຜົນອອກ ຂຽນ: e, ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+# close and connect within fetch:
+{ q2 ດຶງຂໍ້ມູນ: { :row db ປິດ. }. } ຈັບ: { :e ຜົນອອກ ຂຽນ: e, ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+{ q2 ດຶງຂໍ້ມູນ: { :row db ເຊື່ອມຕໍ່. }. } ຈັບ: { :e ຜົນອອກ ຂຽນ: e, ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+ຜົນອອກ ຂຽນ: db ເຊື່ອມຕໍ່ຢູ່?, ຂຶ້ນແຖວໃໝ່.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ດຶງຂໍ້ມູນ: { :row (db2 ຄິວຣີ: ['SELECT 7 AS s']) ດຶງຂໍ້ມູນ: { :r total := total + (r ທີ່: ['s']). }. }.
+ຜົນອອກ ຂຽນ: total, ຂຶ້ນແຖວໃໝ່.
+# after all this the connection works again
+>> n := 0.
+q2 ດຶງຂໍ້ມູນ: { :row n := n + 1. }.
+ຜົນອອກ ຂຽນ: n, ຂຶ້ນແຖວໃໝ່.
+db ປິດ.
+db2 ປິດ.
+ຜົນອອກ ຂຽນ: db ເຊື່ອມຕໍ່ຢູ່?, ຂຶ້ນແຖວໃໝ່.

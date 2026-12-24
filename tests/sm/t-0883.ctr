@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :tapuni
+	>> s := [''] kopi-mea.
+	{ s faaopoopo-i-le-iuga: open. } × n.
+	{ s faaopoopo-i-le-iuga: tapuni. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON mea: ['{"a":'] + (nest faʻaaoga: 99 ma: ['\['] ma: [']']) + ['}'].
+Tuuina-atu tusi: ['99 levels: '] + (ok i: ['a']) aofaiga, laina-fou.
+{ JSON mea: ['{"a":'] + (nest faʻaaoga: 100 ma: ['\['] ma: [']']) + ['}']. } puʻe: { :e Tuuina-atu tusi: ['100 levels: '] + e, laina-fou. }, amata.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopi-mea.
+>> tapuni := [''] kopi-mea.
+{ open faaopoopo-i-le-iuga: ['[[[[[[[[[\[']. tapuni faaopoopo-i-le-iuga: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopi-mea.
+{ deep faaopoopo-i-le-iuga: open. } × 200.
+{ deep faaopoopo-i-le-iuga: tapuni. } × 200.
+deep faaopoopo-i-le-iuga: ['}'].
+{ JSON mea: deep. } puʻe: { :e Tuuina-atu tusi: ['200000 levels: '] + e, laina-fou. }, amata.
+# jsonify: a list or dict that contains itself
+>> l := Lisi fou.
+l faaopoopo-i-le-iuga: l.
+{ JSON jsonify: l. } puʻe: { :e Tuuina-atu tusi: ['list in itself: '] + e, laina-fou. }, amata.
+>> d := Lomifefiloi fou.
+d tuʻu: d i: ['me'].
+{ JSON jsonify: d. } puʻe: { :e Tuuina-atu tusi: ['dict in itself: '] + e, laina-fou. }, amata.
+>> n := Lomifefiloi fou.
+>> inner := n.
+{ >> x := Lomifefiloi fou. inner tuʻu: x i: ['k']. inner := x. } × 50.
+Tuuina-atu tusi: ['50 levels jsonify: '] + (JSON jsonify: n) umi, laina-fou.
+# keys are always quoted and escaped
+>> k := Lomifefiloi fou.
+k tuʻu: 1 i: ['a"b\\c'].
+k tuʻu: 2 i: 5.
+Tuuina-atu tusi: (JSON jsonify: k), laina-fou.
+# large flat input
+>> flat := ['{"a":[1'] kopi-mea.
+>> part := [''] kopi-mea.
+{ part faaopoopo-i-le-iuga: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat faaopoopo-i-le-iuga: part. } × 10.
+flat faaopoopo-i-le-iuga: [']}'].
+Tuuina-atu tusi: ['flat: '] + ((JSON mea: flat) i: ['a']) aofaiga, laina-fou.

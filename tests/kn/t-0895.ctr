@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB ಹೊಸ ಹೋಸ್ಟ್: ['localhost'],
+	ಬಳಕೆದಾರ-ಹೆಸರು: ['xo'],
+	ಗುಪ್ತಪದ: ['pass123'],
+	ದತ್ತಸಂಚಯ-ಹೆಸರು: ['xobase'],
+	ಸಂಪರ್ಕಿಸು.
+>> q := db ಪ್ರಶ್ನೆ: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db ಪ್ರಶ್ನೆ: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q ತರು: { :row
+	rows ಕೂಡಿಸು: 1.
+	{ q ಮುಚ್ಚು. } ಹಿಡಿ: { :e refused ಕೂಡಿಸು: 1. }, ಚಲಾಯಿಸು.
+	{ other ಮುಚ್ಚು. } ಹಿಡಿ: { :e refused ಕೂಡಿಸು: 1. }, ಚಲಾಯಿಸು.
+}.
+ಔಟ್-ಪುಟ್ ಬರೆ: ['rows: '] + rows, ಹೊಸ-ಸಾಲು.
+ಔಟ್-ಪುಟ್ ಬರೆ: ['refused closes: '] + refused, ಹೊಸ-ಸಾಲು.
+ಔಟ್-ಪುಟ್ ಬರೆ: ['close after fetch: '] + q ಮುಚ್ಚು, ಹೊಸ-ಸಾಲು.
+ಔಟ್-ಪುಟ್ ಬರೆ: ['close other after fetch: '] + other ಮುಚ್ಚು, ಹೊಸ-ಸಾಲು.
+ಔಟ್-ಪುಟ್ ಬರೆ: ['still running'], ಹೊಸ-ಸಾಲು.
+db ಮುಚ್ಚು.

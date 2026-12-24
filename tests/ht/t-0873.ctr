@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB nouvo lame: ['localhost'],
+	non-itilizatè: ['xo'], modpas: ['pass123'], non-baz: ['xobase'], konekte.
+>> show := { :label
+	>> n := 0.
+	(db rekèt: ['SELECT COUNT(*) AS c FROM xtmp']) chache: { :r n := r nan: ['c']. }.
+	Sòti ekri: label + [': '] + n, nouvo-liy.
+}.
+(db rekèt: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) egzekite.
+show aplike: ['create'].
+>> ins := db rekèt: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins paramèt-yo: (Lis nouvo ; ['a']), egzekite.
+Sòti ekri: ['insert-id: '] + ins insert-id, nouvo-liy.
+ins paramèt-yo: (Lis nouvo ; ['b']), egzekite.
+ins paramèt-yo: (Lis nouvo ; ['c']), egzekite.
+show aplike: ['3 inserts'].
+{ ins paramèt-yo: (Lis nouvo ; ['a']), egzekite. } trape: { :e Sòti ekri: ['dup error: '] + (e longè > 0), nouvo-liy. }, lanse.
+show aplike: ['after failed insert'].
+(db rekèt: ['UPDATE xtmp SET name = ? WHERE name = ?'], paramèt-yo: (Lis nouvo ; ['z'] ; ['b'])) egzekite.
+>> nm := ['?'].
+(db rekèt: ['SELECT name FROM xtmp WHERE id = 2']) chache: { :r nm := r nan: ['name']. }.
+Sòti ekri: ['updated: '] + nm, nouvo-liy.
+(db rekèt: ['DELETE FROM xtmp WHERE name = ?'], paramèt-yo: (Lis nouvo ; ['a'])) egzekite.
+show aplike: ['after delete'].
+{ (db rekèt: ['DELETE FROM nonexisting']) egzekite. } trape: { :e Sòti ekri: ['missing table error: '] + (e longè > 0), nouvo-liy. }, lanse.
+show aplike: ['after error'].
+>> u := db rekèt: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u paramèt-yo: (Lis nouvo ; ['x']), egzekite. } × 3.
+(db rekèt: ['SELECT name FROM xtmp ORDER BY id']) chache: { :r Sòti ekri: (r nan: ['name']), nouvo-liy. }.
+db fèmen.

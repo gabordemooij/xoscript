@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB novu ospite: ['localhost'],
+	nome-di-utilizatore: ['xo'], parolla-secreta: ['pass123'], nome-di-basa: ['xobase'], cunnette.
+>> db2 := Maria-DB novu ospite: ['localhost'],
+	nome-di-utilizatore: ['xo'], parolla-secreta: ['pass123'], nome-di-basa: ['xobase'], cunnette.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Ughjettu novu.
+o quandu: ['testu'] fà: { { db chjode. } catturà: { :e Esciuta scrive: e, linea-nova. }, lancià. <- ['abc']. }.
+>> q := db richiesta: ['SELECT ? AS v'], parametri: (Lista novu ; o).
+{ q ricuperà: { :row Esciuta scrive: (row à: ['v']), linea-nova. }. Esciuta scrive: ['executed'], linea-nova. } catturà: { :e Esciuta scrive: e, linea-nova. }, lancià.
+Esciuta scrive: db cunnessu?, linea-nova.
+# the same query again within fetch:
+>> q2 := db richiesta: rows.
+{ q2 ricuperà: { :row Esciuta scrive: (row à: ['n']), linea-nova. q2 eseguisce. }. } catturà: { :e Esciuta scrive: e, linea-nova. }, lancià.
+# another query on the same connection within fetch:
+{ q2 ricuperà: { :row (db richiesta: ['SELECT 5']) eseguisce. }. } catturà: { :e Esciuta scrive: e, linea-nova. }, lancià.
+# close and connect within fetch:
+{ q2 ricuperà: { :row db chjode. }. } catturà: { :e Esciuta scrive: e, linea-nova. }, lancià.
+{ q2 ricuperà: { :row db cunnette. }. } catturà: { :e Esciuta scrive: e, linea-nova. }, lancià.
+Esciuta scrive: db cunnessu?, linea-nova.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ricuperà: { :row (db2 richiesta: ['SELECT 7 AS s']) ricuperà: { :r total := total + (r à: ['s']). }. }.
+Esciuta scrive: total, linea-nova.
+# after all this the connection works again
+>> n := 0.
+q2 ricuperà: { :row n := n + 1. }.
+Esciuta scrive: n, linea-nova.
+db chjode.
+db2 chjode.
+Esciuta scrive: db cunnessu?, linea-nova.

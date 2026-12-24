@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB gishya uwakira: ['localhost'],
+	izina-ryukoresha: ['xo'], ijambobanga: ['pass123'], izina-ryububikoshingiro: ['xobase'], ihuze.
+>> show := { :label
+	>> n := 0.
+	(db ikibazo: ['SELECT COUNT(*) AS c FROM xtmp']) zana: { :r n := r ahantu: ['c']. }.
+	Ibisohoka andika: label + [': '] + n, umurongo-mushya.
+}.
+(db ikibazo: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) shyira-mu-bikorwa.
+show shyira-kuri: ['create'].
+>> ins := db ikibazo: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins ibipimo: (Urutonde gishya ; ['a']), shyira-mu-bikorwa.
+Ibisohoka andika: ['insert-id: '] + ins insert-id, umurongo-mushya.
+ins ibipimo: (Urutonde gishya ; ['b']), shyira-mu-bikorwa.
+ins ibipimo: (Urutonde gishya ; ['c']), shyira-mu-bikorwa.
+show shyira-kuri: ['3 inserts'].
+{ ins ibipimo: (Urutonde gishya ; ['a']), shyira-mu-bikorwa. } fata-ikosa: { :e Ibisohoka andika: ['dup error: '] + (e uburebure > 0), umurongo-mushya. }, tangira.
+show shyira-kuri: ['after failed insert'].
+(db ikibazo: ['UPDATE xtmp SET name = ? WHERE name = ?'], ibipimo: (Urutonde gishya ; ['z'] ; ['b'])) shyira-mu-bikorwa.
+>> nm := ['?'].
+(db ikibazo: ['SELECT name FROM xtmp WHERE id = 2']) zana: { :r nm := r ahantu: ['name']. }.
+Ibisohoka andika: ['updated: '] + nm, umurongo-mushya.
+(db ikibazo: ['DELETE FROM xtmp WHERE name = ?'], ibipimo: (Urutonde gishya ; ['a'])) shyira-mu-bikorwa.
+show shyira-kuri: ['after delete'].
+{ (db ikibazo: ['DELETE FROM nonexisting']) shyira-mu-bikorwa. } fata-ikosa: { :e Ibisohoka andika: ['missing table error: '] + (e uburebure > 0), umurongo-mushya. }, tangira.
+show shyira-kuri: ['after error'].
+>> u := db ikibazo: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u ibipimo: (Urutonde gishya ; ['x']), shyira-mu-bikorwa. } × 3.
+(db ikibazo: ['SELECT name FROM xtmp ORDER BY id']) zana: { :r Ibisohoka andika: (r ahantu: ['name']), umurongo-mushya. }.
+db funga-ihuza.

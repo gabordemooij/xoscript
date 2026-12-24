@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nyowani mugamuchiri: ['localhost'],
+	zita-remushandisi: ['xo'], pasiwedhi: ['pass123'], zita-redhatabhesi: ['xobase'], batana.
+>> db2 := Maria-DB nyowani mugamuchiri: ['localhost'],
+	zita-remushandisi: ['xo'], pasiwedhi: ['pass123'], zita-redhatabhesi: ['xobase'], batana.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Chinhu nyowani.
+o kana-zvasvika: ['mavara-emashoko'] ita: { { db vhara. } bata: { :e Zvabuda nyora: e, mutsara-mutsva. }, tanga. <- ['abc']. }.
+>> q := db mubvunzo: ['SELECT ? AS v'], maparamita: (Rondedzero nyowani ; o).
+{ q tora: { :row Zvabuda nyora: (row pa: ['v']), mutsara-mutsva. }. Zvabuda nyora: ['executed'], mutsara-mutsva. } bata: { :e Zvabuda nyora: e, mutsara-mutsva. }, tanga.
+Zvabuda nyora: db zvabatana?, mutsara-mutsva.
+# the same query again within fetch:
+>> q2 := db mubvunzo: rows.
+{ q2 tora: { :row Zvabuda nyora: (row pa: ['n']), mutsara-mutsva. q2 ita-murairo. }. } bata: { :e Zvabuda nyora: e, mutsara-mutsva. }, tanga.
+# another query on the same connection within fetch:
+{ q2 tora: { :row (db mubvunzo: ['SELECT 5']) ita-murairo. }. } bata: { :e Zvabuda nyora: e, mutsara-mutsva. }, tanga.
+# close and connect within fetch:
+{ q2 tora: { :row db vhara. }. } bata: { :e Zvabuda nyora: e, mutsara-mutsva. }, tanga.
+{ q2 tora: { :row db batana. }. } bata: { :e Zvabuda nyora: e, mutsara-mutsva. }, tanga.
+Zvabuda nyora: db zvabatana?, mutsara-mutsva.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 tora: { :row (db2 mubvunzo: ['SELECT 7 AS s']) tora: { :r total := total + (r pa: ['s']). }. }.
+Zvabuda nyora: total, mutsara-mutsva.
+# after all this the connection works again
+>> n := 0.
+q2 tora: { :row n := n + 1. }.
+Zvabuda nyora: n, mutsara-mutsva.
+db vhara.
+db2 vhara.
+Zvabuda nyora: db zvabatana?, mutsara-mutsva.

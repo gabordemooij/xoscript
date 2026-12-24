@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB 새로 호스트: ['localhost'],
+	사용자이름: ['xo'], 비밀번호: ['pass123'], 데이터베이스이름: ['xobase'], 접속.
+>> show := { :label
+	>> n := 0.
+	(db 쿼리: ['SELECT COUNT(*) AS c FROM xtmp']) 가져오기: { :r n := r 위치에서: ['c']. }.
+	출력 쓰기: label + [': '] + n, 줄바꿈.
+}.
+(db 쿼리: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) 실행.
+show 적용: ['create'].
+>> ins := db 쿼리: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins 매개변수: (리스트 새로 ; ['a']), 실행.
+출력 쓰기: ['insert-id: '] + ins insert-id, 줄바꿈.
+ins 매개변수: (리스트 새로 ; ['b']), 실행.
+ins 매개변수: (리스트 새로 ; ['c']), 실행.
+show 적용: ['3 inserts'].
+{ ins 매개변수: (리스트 새로 ; ['a']), 실행. } 예외시: { :e 출력 쓰기: ['dup error: '] + (e 길이 > 0), 줄바꿈. }, 시작.
+show 적용: ['after failed insert'].
+(db 쿼리: ['UPDATE xtmp SET name = ? WHERE name = ?'], 매개변수: (리스트 새로 ; ['z'] ; ['b'])) 실행.
+>> nm := ['?'].
+(db 쿼리: ['SELECT name FROM xtmp WHERE id = 2']) 가져오기: { :r nm := r 위치에서: ['name']. }.
+출력 쓰기: ['updated: '] + nm, 줄바꿈.
+(db 쿼리: ['DELETE FROM xtmp WHERE name = ?'], 매개변수: (리스트 새로 ; ['a'])) 실행.
+show 적용: ['after delete'].
+{ (db 쿼리: ['DELETE FROM nonexisting']) 실행. } 예외시: { :e 출력 쓰기: ['missing table error: '] + (e 길이 > 0), 줄바꿈. }, 시작.
+show 적용: ['after error'].
+>> u := db 쿼리: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u 매개변수: (리스트 새로 ; ['x']), 실행. } × 3.
+(db 쿼리: ['SELECT name FROM xtmp ORDER BY id']) 가져오기: { :r 출력 쓰기: (r 위치에서: ['name']), 줄바꿈. }.
+db 닫기.

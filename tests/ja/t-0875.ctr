@@ -1,0 +1,21 @@
+# Casts that run script code (a method with more than a return) can collect garbage: earlier native casts and new objects stay valid
+Server init.
+>> ev := オブジェクト 新規.
+ev 受信時: ['文字列化'] 実行: { >> g := ['abc'] + ['def']. <- g. }.
+ev 受信時: ['数値化'] 実行: { >> g := 3 + 4. <- g. }.
+>> show := { :label :block
+	{ 出力 書く: label + [': '] + block 開始, 改行. } 例外時: { :e 出力 書く: label + [': error'], 改行. }, 開始.
+}.
+show 適用: ['replace:with:'] かつ: { <- ['hello world'] 置換: 5 新: ev. }.
+show 適用: ['replace:with: 2'] かつ: { <- ['ab5cd'] 置換: 5 新: ev. }.
+show 適用: ['from:length:'] かつ: { <- ['hello world'] 開始: ['1'] 長さ: ev. }.
+show 適用: ['パターン 新規:'] かつ: { <- (パターン 新規: ev) 型名. }.
+show 適用: ['金庫 新規:'] かつ: { <- (金庫 新規: ev) 型名. }.
+show 適用: ['decrypt:key:'] かつ: { <- 金庫 復号: 5 鍵: ev. }.
+show 適用: ['password-hash:verify:'] かつ: { <- 金庫 パスワードハッシュ: 5 検証: ev. }.
+show 適用: ['sign:with:'] かつ: { <- 金庫 署名: ev 鍵: 5. }.
+show 適用: ['check:signature:with:'] かつ: { <- 金庫 確認: 5 署名: 6 鍵: ev. }.
+show 適用: ['Blob 新規:'] かつ: { >> b := Blob 新規: ev. >> n := b 長さ. b 解放. <- n. }.
+show 適用: ['get-list:'] かつ: { <- (HTTP-リクエスト get-リスト: ev) 個数. }.
+show 適用: ['post-list:'] かつ: { <- (HTTP-リクエスト post-リスト: ev) 個数. }.
+show 適用: ['cookie-list:'] かつ: { <- (HTTP-リクエスト cookie-リスト: ev) 個数. }.

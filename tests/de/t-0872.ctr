@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB neu host: ['localhost'],
+	benutzername: ['xo'], passwort: ['pass123'], datenbankname: ['xobase'], verbinden.
+>> db2 := Maria-DB neu host: ['localhost'],
+	benutzername: ['xo'], passwort: ['pass123'], datenbankname: ['xobase'], verbinden.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objekt neu.
+o wenn: ['text'] tun: { { db schließen. } abfangen: { :e Ausgabe schreiben: e, stopp. }, starten. <- ['abc']. }.
+>> q := db abfrage: ['SELECT ? AS v'], parameter: (Liste neu ; o).
+{ q abrufen: { :row Ausgabe schreiben: (row bei: ['v']), stopp. }. Ausgabe schreiben: ['executed'], stopp. } abfangen: { :e Ausgabe schreiben: e, stopp. }, starten.
+Ausgabe schreiben: db verbunden?, stopp.
+# the same query again within fetch:
+>> q2 := db abfrage: rows.
+{ q2 abrufen: { :row Ausgabe schreiben: (row bei: ['n']), stopp. q2 ausführen. }. } abfangen: { :e Ausgabe schreiben: e, stopp. }, starten.
+# another query on the same connection within fetch:
+{ q2 abrufen: { :row (db abfrage: ['SELECT 5']) ausführen. }. } abfangen: { :e Ausgabe schreiben: e, stopp. }, starten.
+# close and connect within fetch:
+{ q2 abrufen: { :row db schließen. }. } abfangen: { :e Ausgabe schreiben: e, stopp. }, starten.
+{ q2 abrufen: { :row db verbinden. }. } abfangen: { :e Ausgabe schreiben: e, stopp. }, starten.
+Ausgabe schreiben: db verbunden?, stopp.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 abrufen: { :row (db2 abfrage: ['SELECT 7 AS s']) abrufen: { :r total := total + (r bei: ['s']). }. }.
+Ausgabe schreiben: total, stopp.
+# after all this the connection works again
+>> n := 0.
+q2 abrufen: { :row n := n + 1. }.
+Ausgabe schreiben: n, stopp.
+db schließen.
+db2 schließen.
+Ausgabe schreiben: db verbunden?, stopp.

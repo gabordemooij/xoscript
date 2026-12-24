@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :pechar
+	>> s := [''] copiar.
+	{ s engadir-ao-final: open. } × n.
+	{ s engadir-ao-final: pechar. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON obxecto: ['{"a":'] + (nest aplicar: 99 e: ['\['] e: [']']) + ['}'].
+Saída escribir: ['99 levels: '] + (ok en: ['a']) contar, salto-de-liña.
+{ JSON obxecto: ['{"a":'] + (nest aplicar: 100 e: ['\['] e: [']']) + ['}']. } capturar: { :e Saída escribir: ['100 levels: '] + e, salto-de-liña. }, iniciar.
+# very deep input (it overflowed the C stack)
+>> open := [''] copiar.
+>> pechar := [''] copiar.
+{ open engadir-ao-final: ['[[[[[[[[[\[']. pechar engadir-ao-final: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] copiar.
+{ deep engadir-ao-final: open. } × 200.
+{ deep engadir-ao-final: pechar. } × 200.
+deep engadir-ao-final: ['}'].
+{ JSON obxecto: deep. } capturar: { :e Saída escribir: ['200000 levels: '] + e, salto-de-liña. }, iniciar.
+# jsonify: a list or dict that contains itself
+>> l := Lista novo.
+l engadir-ao-final: l.
+{ JSON jsonify: l. } capturar: { :e Saída escribir: ['list in itself: '] + e, salto-de-liña. }, iniciar.
+>> d := Dicionario novo.
+d poñer: d en: ['me'].
+{ JSON jsonify: d. } capturar: { :e Saída escribir: ['dict in itself: '] + e, salto-de-liña. }, iniciar.
+>> n := Dicionario novo.
+>> inner := n.
+{ >> x := Dicionario novo. inner poñer: x en: ['k']. inner := x. } × 50.
+Saída escribir: ['50 levels jsonify: '] + (JSON jsonify: n) lonxitude, salto-de-liña.
+# keys are always quoted and escaped
+>> k := Dicionario novo.
+k poñer: 1 en: ['a"b\\c'].
+k poñer: 2 en: 5.
+Saída escribir: (JSON jsonify: k), salto-de-liña.
+# large flat input
+>> flat := ['{"a":[1'] copiar.
+>> part := [''] copiar.
+{ part engadir-ao-final: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat engadir-ao-final: part. } × 10.
+flat engadir-ao-final: [']}'].
+Saída escribir: ['flat: '] + ((JSON obxecto: flat) en: ['a']) contar, salto-de-liña.

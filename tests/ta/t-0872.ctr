@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB புதிய புரவலன்: ['localhost'],
+	பயனர்-பெயர்: ['xo'], கடவுச்சொல்: ['pass123'], தரவுத்தள-பெயர்: ['xobase'], இணைந்திடு.
+>> db2 := Maria-DB புதிய புரவலன்: ['localhost'],
+	பயனர்-பெயர்: ['xo'], கடவுச்சொல்: ['pass123'], தரவுத்தள-பெயர்: ['xobase'], இணைந்திடு.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := பொருள் புதிய.
+o பெறும்போது: ['சரமாக'] செய்: { { db மூடு. } பிடி: { :e வெளியீடு எழுது: e, புதிய-வரி. }, இயக்கு. <- ['abc']. }.
+>> q := db வினவல்: ['SELECT ? AS v'], அளவுருக்கள்: (வரிசை புதிய ; o).
+{ q கொணர்: { :row வெளியீடு எழுது: (row இடத்தில்: ['v']), புதிய-வரி. }. வெளியீடு எழுது: ['executed'], புதிய-வரி. } பிடி: { :e வெளியீடு எழுது: e, புதிய-வரி. }, இயக்கு.
+வெளியீடு எழுது: db இணைந்ததா?, புதிய-வரி.
+# the same query again within fetch:
+>> q2 := db வினவல்: rows.
+{ q2 கொணர்: { :row வெளியீடு எழுது: (row இடத்தில்: ['n']), புதிய-வரி. q2 செயல்படுத்து. }. } பிடி: { :e வெளியீடு எழுது: e, புதிய-வரி. }, இயக்கு.
+# another query on the same connection within fetch:
+{ q2 கொணர்: { :row (db வினவல்: ['SELECT 5']) செயல்படுத்து. }. } பிடி: { :e வெளியீடு எழுது: e, புதிய-வரி. }, இயக்கு.
+# close and connect within fetch:
+{ q2 கொணர்: { :row db மூடு. }. } பிடி: { :e வெளியீடு எழுது: e, புதிய-வரி. }, இயக்கு.
+{ q2 கொணர்: { :row db இணைந்திடு. }. } பிடி: { :e வெளியீடு எழுது: e, புதிய-வரி. }, இயக்கு.
+வெளியீடு எழுது: db இணைந்ததா?, புதிய-வரி.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 கொணர்: { :row (db2 வினவல்: ['SELECT 7 AS s']) கொணர்: { :r total := total + (r இடத்தில்: ['s']). }. }.
+வெளியீடு எழுது: total, புதிய-வரி.
+# after all this the connection works again
+>> n := 0.
+q2 கொணர்: { :row n := n + 1. }.
+வெளியீடு எழுது: n, புதிய-வரி.
+db மூடு.
+db2 மூடு.
+வெளியீடு எழுது: db இணைந்ததா?, புதிய-வரி.

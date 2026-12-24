@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB chatsopano wolandira: ['localhost'],
+	dzina-la-wogwiritsa: ['xo'], mawu-achinsinsi: ['pass123'], dzina-la-nkhokwe-ya-deta: ['xobase'], lumikizana.
+>> show := { :label
+	>> n := 0.
+	(db funso: ['SELECT COUNT(*) AS c FROM xtmp']) tenga: { :r n := r pamalo: ['c']. }.
+	Zotuluka lembani: label + [': '] + n, mzere-watsopano.
+}.
+(db funso: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) chita-lamulo.
+show gwiritsa-pa: ['create'].
+>> ins := db funso: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins zolowetsa-za-funso: (Mndandanda chatsopano ; ['a']), chita-lamulo.
+Zotuluka lembani: ['insert-id: '] + ins insert-id, mzere-watsopano.
+ins zolowetsa-za-funso: (Mndandanda chatsopano ; ['b']), chita-lamulo.
+ins zolowetsa-za-funso: (Mndandanda chatsopano ; ['c']), chita-lamulo.
+show gwiritsa-pa: ['3 inserts'].
+{ ins zolowetsa-za-funso: (Mndandanda chatsopano ; ['a']), chita-lamulo. } gwira: { :e Zotuluka lembani: ['dup error: '] + (e kutalika > 0), mzere-watsopano. }, yamba.
+show gwiritsa-pa: ['after failed insert'].
+(db funso: ['UPDATE xtmp SET name = ? WHERE name = ?'], zolowetsa-za-funso: (Mndandanda chatsopano ; ['z'] ; ['b'])) chita-lamulo.
+>> nm := ['?'].
+(db funso: ['SELECT name FROM xtmp WHERE id = 2']) tenga: { :r nm := r pamalo: ['name']. }.
+Zotuluka lembani: ['updated: '] + nm, mzere-watsopano.
+(db funso: ['DELETE FROM xtmp WHERE name = ?'], zolowetsa-za-funso: (Mndandanda chatsopano ; ['a'])) chita-lamulo.
+show gwiritsa-pa: ['after delete'].
+{ (db funso: ['DELETE FROM nonexisting']) chita-lamulo. } gwira: { :e Zotuluka lembani: ['missing table error: '] + (e kutalika > 0), mzere-watsopano. }, yamba.
+show gwiritsa-pa: ['after error'].
+>> u := db funso: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u zolowetsa-za-funso: (Mndandanda chatsopano ; ['x']), chita-lamulo. } × 3.
+(db funso: ['SELECT name FROM xtmp ORDER BY id']) tenga: { :r Zotuluka lembani: (r pamalo: ['name']), mzere-watsopano. }.
+db tseka.

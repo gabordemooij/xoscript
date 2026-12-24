@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB 新規 ホスト: ['localhost'],
+	ユーザー名: ['xo'], パスワード: ['pass123'], データベース名: ['xobase'], 接続.
+>> show := { :label
+	>> n := 0.
+	(db クエリ: ['SELECT COUNT(*) AS c FROM xtmp']) 取得: { :r n := r 位置で: ['c']. }.
+	出力 書く: label + [': '] + n, 改行.
+}.
+(db クエリ: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) 実行.
+show 適用: ['create'].
+>> ins := db クエリ: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins パラメータ: (リスト 新規 ; ['a']), 実行.
+出力 書く: ['insert-id: '] + ins insert-id, 改行.
+ins パラメータ: (リスト 新規 ; ['b']), 実行.
+ins パラメータ: (リスト 新規 ; ['c']), 実行.
+show 適用: ['3 inserts'].
+{ ins パラメータ: (リスト 新規 ; ['a']), 実行. } 例外時: { :e 出力 書く: ['dup error: '] + (e 長さ > 0), 改行. }, 開始.
+show 適用: ['after failed insert'].
+(db クエリ: ['UPDATE xtmp SET name = ? WHERE name = ?'], パラメータ: (リスト 新規 ; ['z'] ; ['b'])) 実行.
+>> nm := ['?'].
+(db クエリ: ['SELECT name FROM xtmp WHERE id = 2']) 取得: { :r nm := r 位置で: ['name']. }.
+出力 書く: ['updated: '] + nm, 改行.
+(db クエリ: ['DELETE FROM xtmp WHERE name = ?'], パラメータ: (リスト 新規 ; ['a'])) 実行.
+show 適用: ['after delete'].
+{ (db クエリ: ['DELETE FROM nonexisting']) 実行. } 例外時: { :e 出力 書く: ['missing table error: '] + (e 長さ > 0), 改行. }, 開始.
+show 適用: ['after error'].
+>> u := db クエリ: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u パラメータ: (リスト 新規 ; ['x']), 実行. } × 3.
+(db クエリ: ['SELECT name FROM xtmp ORDER BY id']) 取得: { :r 出力 書く: (r 位置で: ['name']), 改行. }.
+db 閉じる.

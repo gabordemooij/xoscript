@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Programm mälu: -1. } püüa: { :e Väljund kirjuta: e, reavahetus. }, käivita.
+{ Programm mälu: 0. } püüa: { :e Väljund kirjuta: e, reavahetus. }, käivita.
+{ Programm mälu: 99999999999999999999 MB. } püüa: { :e Väljund kirjuta: e, reavahetus. }, käivita.
+Programm mälu: 100 MB.
+Väljund kirjuta: ['memory ok'], reavahetus.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Fail uus: ['/tmp/t0887.ctr']) kirjuta: ['Programm kasuta: [\'/tmp/t0887.ctr\'].\n'].
+{ Programm kasuta: ['/tmp/t0887.ctr']. } püüa: { :e Väljund kirjuta: e, reavahetus. }, käivita.
+(Fail uus: ['/tmp/t0887.ctr']) kustuta.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> proovi := { :j { Väljund kirjuta: j + [' => '] + (JSON jsonify: (JSON objekt: j)), reavahetus. } püüa: { :e Väljund kirjuta: j + [' => '] + e, reavahetus. }, käivita. }.
+proovi rakenda: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+proovi rakenda: ['{"a": tomato}'].
+proovi rakenda: ['{"a": nulx}'].
+proovi rakenda: ['{"a": 12abc}'].
+proovi rakenda: ['{"a": 1} tomato'].
+proovi rakenda: ['{a: 1}'].
+# ipv6?
+(Loend ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) iga: { :i :a
+	Väljund kirjuta: a + [': '] + a ipv6?, reavahetus.
+}.

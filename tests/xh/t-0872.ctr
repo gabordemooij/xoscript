@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB entsha umamkeli: ['localhost'],
+	igama-lomsebenzisi: ['xo'], iphasiwedi: ['pass123'], igama-ledatabheyisi: ['xobase'], qhagamshelana.
+>> db2 := Maria-DB entsha umamkeli: ['localhost'],
+	igama-lomsebenzisi: ['xo'], iphasiwedi: ['pass123'], igama-ledatabheyisi: ['xobase'], qhagamshelana.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Into entsha.
+o xa-kufika: ['umbhalo'] yenza: { { db vala. } bamba: { :e Imveliso bhala: e, umgca-omtsha. }, qala. <- ['abc']. }.
+>> q := db umbuzo: ['SELECT ? AS v'], iiparamitha: (Uluhlu entsha ; o).
+{ q landa: { :row Imveliso bhala: (row kwindawo: ['v']), umgca-omtsha. }. Imveliso bhala: ['executed'], umgca-omtsha. } bamba: { :e Imveliso bhala: e, umgca-omtsha. }, qala.
+Imveliso bhala: db kuqhagamshelwe?, umgca-omtsha.
+# the same query again within fetch:
+>> q2 := db umbuzo: rows.
+{ q2 landa: { :row Imveliso bhala: (row kwindawo: ['n']), umgca-omtsha. q2 phumeza. }. } bamba: { :e Imveliso bhala: e, umgca-omtsha. }, qala.
+# another query on the same connection within fetch:
+{ q2 landa: { :row (db umbuzo: ['SELECT 5']) phumeza. }. } bamba: { :e Imveliso bhala: e, umgca-omtsha. }, qala.
+# close and connect within fetch:
+{ q2 landa: { :row db vala. }. } bamba: { :e Imveliso bhala: e, umgca-omtsha. }, qala.
+{ q2 landa: { :row db qhagamshelana. }. } bamba: { :e Imveliso bhala: e, umgca-omtsha. }, qala.
+Imveliso bhala: db kuqhagamshelwe?, umgca-omtsha.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 landa: { :row (db2 umbuzo: ['SELECT 7 AS s']) landa: { :r total := total + (r kwindawo: ['s']). }. }.
+Imveliso bhala: total, umgca-omtsha.
+# after all this the connection works again
+>> n := 0.
+q2 landa: { :row n := n + 1. }.
+Imveliso bhala: n, umgca-omtsha.
+db vala.
+db2 vala.
+Imveliso bhala: db kuqhagamshelwe?, umgca-omtsha.

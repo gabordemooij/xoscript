@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB ġdid host: ['localhost'],
+	isem-utent: ['xo'], password: ['pass123'], isem-database: ['xobase'], qabbad.
+>> show := { :label
+	>> n := 0.
+	(db mistoqsija: ['SELECT COUNT(*) AS c FROM xtmp']) ġib: { :r n := r fi: ['c']. }.
+	Ħruġ ikteb: label + [': '] + n, linja-ġdida.
+}.
+(db mistoqsija: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) esegwixxi.
+show applika: ['create'].
+>> ins := db mistoqsija: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametri: (Lista ġdid ; ['a']), esegwixxi.
+Ħruġ ikteb: ['insert-id: '] + ins insert-id, linja-ġdida.
+ins parametri: (Lista ġdid ; ['b']), esegwixxi.
+ins parametri: (Lista ġdid ; ['c']), esegwixxi.
+show applika: ['3 inserts'].
+{ ins parametri: (Lista ġdid ; ['a']), esegwixxi. } aqbad: { :e Ħruġ ikteb: ['dup error: '] + (e tul > 0), linja-ġdida. }, ibda.
+show applika: ['after failed insert'].
+(db mistoqsija: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametri: (Lista ġdid ; ['z'] ; ['b'])) esegwixxi.
+>> nm := ['?'].
+(db mistoqsija: ['SELECT name FROM xtmp WHERE id = 2']) ġib: { :r nm := r fi: ['name']. }.
+Ħruġ ikteb: ['updated: '] + nm, linja-ġdida.
+(db mistoqsija: ['DELETE FROM xtmp WHERE name = ?'], parametri: (Lista ġdid ; ['a'])) esegwixxi.
+show applika: ['after delete'].
+{ (db mistoqsija: ['DELETE FROM nonexisting']) esegwixxi. } aqbad: { :e Ħruġ ikteb: ['missing table error: '] + (e tul > 0), linja-ġdida. }, ibda.
+show applika: ['after error'].
+>> u := db mistoqsija: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametri: (Lista ġdid ; ['x']), esegwixxi. } × 3.
+(db mistoqsija: ['SELECT name FROM xtmp ORDER BY id']) ġib: { :r Ħruġ ikteb: (r fi: ['name']), linja-ġdida. }.
+db agħlaq.

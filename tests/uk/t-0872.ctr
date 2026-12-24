@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB новий хост: ['localhost'],
+	користувач: ['xo'], пароль: ['pass123'], назва-бази: ['xobase'], підключити.
+>> db2 := Maria-DB новий хост: ['localhost'],
+	користувач: ['xo'], пароль: ['pass123'], назва-бази: ['xobase'], підключити.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Обʼєкт новий.
+o при: ['текст'] виконати: { { db закрити. } перехопити: { :e Вивід написати: e, новий-рядок. }, запустити. <- ['abc']. }.
+>> q := db запит: ['SELECT ? AS v'], параметри: (Список новий ; o).
+{ q отримати: { :row Вивід написати: (row на: ['v']), новий-рядок. }. Вивід написати: ['executed'], новий-рядок. } перехопити: { :e Вивід написати: e, новий-рядок. }, запустити.
+Вивід написати: db підключено?, новий-рядок.
+# the same query again within fetch:
+>> q2 := db запит: rows.
+{ q2 отримати: { :row Вивід написати: (row на: ['n']), новий-рядок. q2 виконати. }. } перехопити: { :e Вивід написати: e, новий-рядок. }, запустити.
+# another query on the same connection within fetch:
+{ q2 отримати: { :row (db запит: ['SELECT 5']) виконати. }. } перехопити: { :e Вивід написати: e, новий-рядок. }, запустити.
+# close and connect within fetch:
+{ q2 отримати: { :row db закрити. }. } перехопити: { :e Вивід написати: e, новий-рядок. }, запустити.
+{ q2 отримати: { :row db підключити. }. } перехопити: { :e Вивід написати: e, новий-рядок. }, запустити.
+Вивід написати: db підключено?, новий-рядок.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 отримати: { :row (db2 запит: ['SELECT 7 AS s']) отримати: { :r total := total + (r на: ['s']). }. }.
+Вивід написати: total, новий-рядок.
+# after all this the connection works again
+>> n := 0.
+q2 отримати: { :row n := n + 1. }.
+Вивід написати: n, новий-рядок.
+db закрити.
+db2 закрити.
+Вивід написати: db підключено?, новий-рядок.

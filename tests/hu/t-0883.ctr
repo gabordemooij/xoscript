@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :bezár
+	>> s := [''] másol.
+	{ s hozzáfűz: open. } × n.
+	{ s hozzáfűz: bezár. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objektum: ['{"a":'] + (nest alkalmaz: 99 és: ['\['] és: [']']) + ['}'].
+Kimenet ír: ['99 levels: '] + (ok itt: ['a']) darabszám, újsor.
+{ JSON objektum: ['{"a":'] + (nest alkalmaz: 100 és: ['\['] és: [']']) + ['}']. } elkap: { :e Kimenet ír: ['100 levels: '] + e, újsor. }, indít.
+# very deep input (it overflowed the C stack)
+>> open := [''] másol.
+>> bezár := [''] másol.
+{ open hozzáfűz: ['[[[[[[[[[\[']. bezár hozzáfűz: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] másol.
+{ deep hozzáfűz: open. } × 200.
+{ deep hozzáfűz: bezár. } × 200.
+deep hozzáfűz: ['}'].
+{ JSON objektum: deep. } elkap: { :e Kimenet ír: ['200000 levels: '] + e, újsor. }, indít.
+# jsonify: a list or dict that contains itself
+>> l := Lista új.
+l hozzáfűz: l.
+{ JSON jsonify: l. } elkap: { :e Kimenet ír: ['list in itself: '] + e, újsor. }, indít.
+>> d := Szótár új.
+d tesz: d ide: ['me'].
+{ JSON jsonify: d. } elkap: { :e Kimenet ír: ['dict in itself: '] + e, újsor. }, indít.
+>> n := Szótár új.
+>> inner := n.
+{ >> x := Szótár új. inner tesz: x ide: ['k']. inner := x. } × 50.
+Kimenet ír: ['50 levels jsonify: '] + (JSON jsonify: n) hossz, újsor.
+# keys are always quoted and escaped
+>> k := Szótár új.
+k tesz: 1 ide: ['a"b\\c'].
+k tesz: 2 ide: 5.
+Kimenet ír: (JSON jsonify: k), újsor.
+# large flat input
+>> flat := ['{"a":[1'] másol.
+>> part := [''] másol.
+{ part hozzáfűz: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat hozzáfűz: part. } × 10.
+flat hozzáfűz: [']}'].
+Kimenet ír: ['flat: '] + ((JSON objektum: flat) itt: ['a']) darabszám, újsor.

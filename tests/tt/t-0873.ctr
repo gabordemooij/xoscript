@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB яңа хост: ['localhost'],
+	кулланучы-исеме: ['xo'], серсүз: ['pass123'], база-исеме: ['xobase'], тоташ.
+>> show := { :label
+	>> n := 0.
+	(db сорау: ['SELECT COUNT(*) AS c FROM xtmp']) алып-кил: { :r n := r урында: ['c']. }.
+	Чыгыш яз: label + [': '] + n, яңа-юл.
+}.
+(db сорау: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) башкар.
+show куллан: ['create'].
+>> ins := db сорау: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins параметрлар: (Тезмә яңа ; ['a']), башкар.
+Чыгыш яз: ['insert-id: '] + ins insert-id, яңа-юл.
+ins параметрлар: (Тезмә яңа ; ['b']), башкар.
+ins параметрлар: (Тезмә яңа ; ['c']), башкар.
+show куллан: ['3 inserts'].
+{ ins параметрлар: (Тезмә яңа ; ['a']), башкар. } тот: { :e Чыгыш яз: ['dup error: '] + (e озынлык > 0), яңа-юл. }, җибәр.
+show куллан: ['after failed insert'].
+(db сорау: ['UPDATE xtmp SET name = ? WHERE name = ?'], параметрлар: (Тезмә яңа ; ['z'] ; ['b'])) башкар.
+>> nm := ['?'].
+(db сорау: ['SELECT name FROM xtmp WHERE id = 2']) алып-кил: { :r nm := r урында: ['name']. }.
+Чыгыш яз: ['updated: '] + nm, яңа-юл.
+(db сорау: ['DELETE FROM xtmp WHERE name = ?'], параметрлар: (Тезмә яңа ; ['a'])) башкар.
+show куллан: ['after delete'].
+{ (db сорау: ['DELETE FROM nonexisting']) башкар. } тот: { :e Чыгыш яз: ['missing table error: '] + (e озынлык > 0), яңа-юл. }, җибәр.
+show куллан: ['after error'].
+>> u := db сорау: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u параметрлар: (Тезмә яңа ; ['x']), башкар. } × 3.
+(db сорау: ['SELECT name FROM xtmp ORDER BY id']) алып-кил: { :r Чыгыш яз: (r урында: ['name']), яңа-юл. }.
+db яп.

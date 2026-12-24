@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :yopish
+	>> s := [''] nusxa.
+	{ s oxiriga-qoʻshish: open. } × n.
+	{ s oxiriga-qoʻshish: yopish. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON obyekt: ['{"a":'] + (nest qoʻllash: 99 va: ['\['] va: [']']) + ['}'].
+Chiqish yozish: ['99 levels: '] + (ok oʻrnida: ['a']) soni, yangi-qator.
+{ JSON obyekt: ['{"a":'] + (nest qoʻllash: 100 va: ['\['] va: [']']) + ['}']. } ushlash: { :e Chiqish yozish: ['100 levels: '] + e, yangi-qator. }, ishga-tushirish.
+# very deep input (it overflowed the C stack)
+>> open := [''] nusxa.
+>> yopish := [''] nusxa.
+{ open oxiriga-qoʻshish: ['[[[[[[[[[\[']. yopish oxiriga-qoʻshish: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] nusxa.
+{ deep oxiriga-qoʻshish: open. } × 200.
+{ deep oxiriga-qoʻshish: yopish. } × 200.
+deep oxiriga-qoʻshish: ['}'].
+{ JSON obyekt: deep. } ushlash: { :e Chiqish yozish: ['200000 levels: '] + e, yangi-qator. }, ishga-tushirish.
+# jsonify: a list or dict that contains itself
+>> l := Roʻyxat yangi.
+l oxiriga-qoʻshish: l.
+{ JSON jsonify: l. } ushlash: { :e Chiqish yozish: ['list in itself: '] + e, yangi-qator. }, ishga-tushirish.
+>> d := Lugʻat yangi.
+d qoʻyish: d kalit: ['me'].
+{ JSON jsonify: d. } ushlash: { :e Chiqish yozish: ['dict in itself: '] + e, yangi-qator. }, ishga-tushirish.
+>> n := Lugʻat yangi.
+>> inner := n.
+{ >> x := Lugʻat yangi. inner qoʻyish: x kalit: ['k']. inner := x. } × 50.
+Chiqish yozish: ['50 levels jsonify: '] + (JSON jsonify: n) uzunlik, yangi-qator.
+# keys are always quoted and escaped
+>> k := Lugʻat yangi.
+k qoʻyish: 1 kalit: ['a"b\\c'].
+k qoʻyish: 2 kalit: 5.
+Chiqish yozish: (JSON jsonify: k), yangi-qator.
+# large flat input
+>> flat := ['{"a":[1'] nusxa.
+>> part := [''] nusxa.
+{ part oxiriga-qoʻshish: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat oxiriga-qoʻshish: part. } × 10.
+flat oxiriga-qoʻshish: [']}'].
+Chiqish yozish: ['flat: '] + ((JSON obyekt: flat) oʻrnida: ['a']) soni, yangi-qator.

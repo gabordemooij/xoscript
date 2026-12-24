@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB novi domaćin: ['localhost'],
+	korisnik: ['xo'], lozinka: ['pass123'], naziv-baze: ['xobase'], poveži-se.
+>> db2 := Maria-DB novi domaćin: ['localhost'],
+	korisnik: ['xo'], lozinka: ['pass123'], naziv-baze: ['xobase'], poveži-se.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objekat novi.
+o na: ['tekst'] uradi: { { db zatvori. } uhvati: { :e Izlaz piši: e, novi-red. }, pokreni. <- ['abc']. }.
+>> q := db upit: ['SELECT ? AS v'], parametri: (Lista novi ; o).
+{ q dohvati: { :row Izlaz piši: (row na: ['v']), novi-red. }. Izlaz piši: ['executed'], novi-red. } uhvati: { :e Izlaz piši: e, novi-red. }, pokreni.
+Izlaz piši: db povezano?, novi-red.
+# the same query again within fetch:
+>> q2 := db upit: rows.
+{ q2 dohvati: { :row Izlaz piši: (row na: ['n']), novi-red. q2 izvrši. }. } uhvati: { :e Izlaz piši: e, novi-red. }, pokreni.
+# another query on the same connection within fetch:
+{ q2 dohvati: { :row (db upit: ['SELECT 5']) izvrši. }. } uhvati: { :e Izlaz piši: e, novi-red. }, pokreni.
+# close and connect within fetch:
+{ q2 dohvati: { :row db zatvori. }. } uhvati: { :e Izlaz piši: e, novi-red. }, pokreni.
+{ q2 dohvati: { :row db poveži-se. }. } uhvati: { :e Izlaz piši: e, novi-red. }, pokreni.
+Izlaz piši: db povezano?, novi-red.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 dohvati: { :row (db2 upit: ['SELECT 7 AS s']) dohvati: { :r total := total + (r na: ['s']). }. }.
+Izlaz piši: total, novi-red.
+# after all this the connection works again
+>> n := 0.
+q2 dohvati: { :row n := n + 1. }.
+Izlaz piši: n, novi-red.
+db zatvori.
+db2 zatvori.
+Izlaz piši: db povezano?, novi-red.

@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB newydd gwesteiwr: ['localhost'],
+	enw-defnyddiwr: ['xo'], cyfrinair: ['pass123'], enw-cronfa: ['xobase'], cysylltu.
+>> db2 := Maria-DB newydd gwesteiwr: ['localhost'],
+	enw-defnyddiwr: ['xo'], cyfrinair: ['pass123'], enw-cronfa: ['xobase'], cysylltu.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Gwrthrych newydd.
+o ar: ['llinyn'] gwneud: { { db cau. } dal: { :e Allbwn ysgrifennu: e, llinell-newydd. }, cychwyn. <- ['abc']. }.
+>> q := db ymholiad: ['SELECT ? AS v'], paramedrau: (Rhestr newydd ; o).
+{ q nôl: { :row Allbwn ysgrifennu: (row yn: ['v']), llinell-newydd. }. Allbwn ysgrifennu: ['executed'], llinell-newydd. } dal: { :e Allbwn ysgrifennu: e, llinell-newydd. }, cychwyn.
+Allbwn ysgrifennu: db wedi-cysylltu?, llinell-newydd.
+# the same query again within fetch:
+>> q2 := db ymholiad: rows.
+{ q2 nôl: { :row Allbwn ysgrifennu: (row yn: ['n']), llinell-newydd. q2 gweithredu. }. } dal: { :e Allbwn ysgrifennu: e, llinell-newydd. }, cychwyn.
+# another query on the same connection within fetch:
+{ q2 nôl: { :row (db ymholiad: ['SELECT 5']) gweithredu. }. } dal: { :e Allbwn ysgrifennu: e, llinell-newydd. }, cychwyn.
+# close and connect within fetch:
+{ q2 nôl: { :row db cau. }. } dal: { :e Allbwn ysgrifennu: e, llinell-newydd. }, cychwyn.
+{ q2 nôl: { :row db cysylltu. }. } dal: { :e Allbwn ysgrifennu: e, llinell-newydd. }, cychwyn.
+Allbwn ysgrifennu: db wedi-cysylltu?, llinell-newydd.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 nôl: { :row (db2 ymholiad: ['SELECT 7 AS s']) nôl: { :r total := total + (r yn: ['s']). }. }.
+Allbwn ysgrifennu: total, llinell-newydd.
+# after all this the connection works again
+>> n := 0.
+q2 nôl: { :row n := n + 1. }.
+Allbwn ysgrifennu: n, llinell-newydd.
+db cau.
+db2 cau.
+Allbwn ysgrifennu: db wedi-cysylltu?, llinell-newydd.

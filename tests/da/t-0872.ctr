@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB ny vært: ['localhost'],
+	brugernavn: ['xo'], adgangskode: ['pass123'], databasenavn: ['xobase'], tilslut.
+>> db2 := Maria-DB ny vært: ['localhost'],
+	brugernavn: ['xo'], adgangskode: ['pass123'], databasenavn: ['xobase'], tilslut.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objekt ny.
+o ved: ['tekst'] gør: { { db luk. } fang: { :e Uddata skriv: e, stop. }, start. <- ['abc']. }.
+>> q := db forespørgsel: ['SELECT ? AS v'], parametre: (Liste ny ; o).
+{ q hent: { :row Uddata skriv: (row ved: ['v']), stop. }. Uddata skriv: ['executed'], stop. } fang: { :e Uddata skriv: e, stop. }, start.
+Uddata skriv: db tilsluttet?, stop.
+# the same query again within fetch:
+>> q2 := db forespørgsel: rows.
+{ q2 hent: { :row Uddata skriv: (row ved: ['n']), stop. q2 udfør. }. } fang: { :e Uddata skriv: e, stop. }, start.
+# another query on the same connection within fetch:
+{ q2 hent: { :row (db forespørgsel: ['SELECT 5']) udfør. }. } fang: { :e Uddata skriv: e, stop. }, start.
+# close and connect within fetch:
+{ q2 hent: { :row db luk. }. } fang: { :e Uddata skriv: e, stop. }, start.
+{ q2 hent: { :row db tilslut. }. } fang: { :e Uddata skriv: e, stop. }, start.
+Uddata skriv: db tilsluttet?, stop.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 hent: { :row (db2 forespørgsel: ['SELECT 7 AS s']) hent: { :r total := total + (r ved: ['s']). }. }.
+Uddata skriv: total, stop.
+# after all this the connection works again
+>> n := 0.
+q2 hent: { :row n := n + 1. }.
+Uddata skriv: n, stop.
+db luk.
+db2 luk.
+Uddata skriv: db tilsluttet?, stop.

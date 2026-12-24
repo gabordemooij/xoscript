@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :slute
+	>> s := [''] kopiearje.
+	{ s tafoegje: open. } × n.
+	{ s tafoegje: slute. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objekt: ['{"a":'] + (nest tapasse: 99 en: ['\['] en: [']']) + ['}'].
+Utfier skriuwe: ['99 levels: '] + (ok by: ['a']) telle, nije-rigel.
+{ JSON objekt: ['{"a":'] + (nest tapasse: 100 en: ['\['] en: [']']) + ['}']. } fange: { :e Utfier skriuwe: ['100 levels: '] + e, nije-rigel. }, begjinne.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopiearje.
+>> slute := [''] kopiearje.
+{ open tafoegje: ['[[[[[[[[[\[']. slute tafoegje: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopiearje.
+{ deep tafoegje: open. } × 200.
+{ deep tafoegje: slute. } × 200.
+deep tafoegje: ['}'].
+{ JSON objekt: deep. } fange: { :e Utfier skriuwe: ['200000 levels: '] + e, nije-rigel. }, begjinne.
+# jsonify: a list or dict that contains itself
+>> l := Rige nĳ.
+l tafoegje: l.
+{ JSON jsonify: l. } fange: { :e Utfier skriuwe: ['list in itself: '] + e, nije-rigel. }, begjinne.
+>> d := List nĳ.
+d set: d by: ['me'].
+{ JSON jsonify: d. } fange: { :e Utfier skriuwe: ['dict in itself: '] + e, nije-rigel. }, begjinne.
+>> n := List nĳ.
+>> inner := n.
+{ >> x := List nĳ. inner set: x by: ['k']. inner := x. } × 50.
+Utfier skriuwe: ['50 levels jsonify: '] + (JSON jsonify: n) lingte, nije-rigel.
+# keys are always quoted and escaped
+>> k := List nĳ.
+k set: 1 by: ['a"b\\c'].
+k set: 2 by: 5.
+Utfier skriuwe: (JSON jsonify: k), nije-rigel.
+# large flat input
+>> flat := ['{"a":[1'] kopiearje.
+>> part := [''] kopiearje.
+{ part tafoegje: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat tafoegje: part. } × 10.
+flat tafoegje: [']}'].
+Utfier skriuwe: ['flat: '] + ((JSON objekt: flat) by: ['a']) telle, nije-rigel.

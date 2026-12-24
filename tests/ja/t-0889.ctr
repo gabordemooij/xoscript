@@ -1,0 +1,13 @@
+# JSON has no infinity or NaN: the parser refuses numbers out of range, jsonify: gives an error instead of inf or nan
+Server init.
+>> inf := ['1e309'] 数値化.
+>> nan := inf - inf.
+>> 試行 := { :label :block { 出力 書く: label + [': '] + block 開始, 改行. } 例外時: { :e 出力 書く: label + [': '] + e, 改行. }, 開始. }.
+試行 適用: ['parse 1e309'] かつ: { <- JSON jsonify: (JSON オブジェクト: ['{"a":1e309}']). }.
+試行 適用: ['parse -1e309'] かつ: { <- JSON jsonify: (JSON オブジェクト: ['{"a":-1e309}']). }.
+試行 適用: ['parse 1e308'] かつ: { <- ((JSON オブジェクト: ['{"a":1e308}']) 位置で: ['a']) 文字列化 長さ. }.
+試行 適用: ['parse 1e-400'] かつ: { <- JSON jsonify: (JSON オブジェクト: ['{"a":1e-400}']). }.
+試行 適用: ['jsonify inf in dict'] かつ: { <- JSON jsonify: ((辞書 新規) 格納: inf 場所: ['a']). }.
+試行 適用: ['jsonify -inf in list'] かつ: { <- JSON jsonify: (リスト ← 1 ; (inf * -1)). }.
+試行 適用: ['jsonify nan nested'] かつ: { <- JSON jsonify: ((辞書 新規) 格納: (リスト ← nan) 場所: ['a']). }.
+試行 適用: ['jsonify normal'] かつ: { <- JSON jsonify: ((辞書 新規) 格納: (リスト ← 1 ; 2.5 ; -3) 場所: ['a']). }.

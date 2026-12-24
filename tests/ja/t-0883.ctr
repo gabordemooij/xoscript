@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :閉じる
+	>> s := [''] 複製.
+	{ s 末尾に追加: open. } × n.
+	{ s 末尾に追加: 閉じる. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON オブジェクト: ['{"a":'] + (nest 適用: 99 かつ: ['\['] かつ: [']']) + ['}'].
+出力 書く: ['99 levels: '] + (ok 位置で: ['a']) 個数, 改行.
+{ JSON オブジェクト: ['{"a":'] + (nest 適用: 100 かつ: ['\['] かつ: [']']) + ['}']. } 例外時: { :e 出力 書く: ['100 levels: '] + e, 改行. }, 開始.
+# very deep input (it overflowed the C stack)
+>> open := [''] 複製.
+>> 閉じる := [''] 複製.
+{ open 末尾に追加: ['[[[[[[[[[\[']. 閉じる 末尾に追加: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] 複製.
+{ deep 末尾に追加: open. } × 200.
+{ deep 末尾に追加: 閉じる. } × 200.
+deep 末尾に追加: ['}'].
+{ JSON オブジェクト: deep. } 例外時: { :e 出力 書く: ['200000 levels: '] + e, 改行. }, 開始.
+# jsonify: a list or dict that contains itself
+>> l := リスト 新規.
+l 末尾に追加: l.
+{ JSON jsonify: l. } 例外時: { :e 出力 書く: ['list in itself: '] + e, 改行. }, 開始.
+>> d := 辞書 新規.
+d 格納: d 場所: ['me'].
+{ JSON jsonify: d. } 例外時: { :e 出力 書く: ['dict in itself: '] + e, 改行. }, 開始.
+>> n := 辞書 新規.
+>> inner := n.
+{ >> x := 辞書 新規. inner 格納: x 場所: ['k']. inner := x. } × 50.
+出力 書く: ['50 levels jsonify: '] + (JSON jsonify: n) 長さ, 改行.
+# keys are always quoted and escaped
+>> k := 辞書 新規.
+k 格納: 1 場所: ['a"b\\c'].
+k 格納: 2 場所: 5.
+出力 書く: (JSON jsonify: k), 改行.
+# large flat input
+>> flat := ['{"a":[1'] 複製.
+>> part := [''] 複製.
+{ part 末尾に追加: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat 末尾に追加: part. } × 10.
+flat 末尾に追加: [']}'].
+出力 書く: ['flat: '] + ((JSON オブジェクト: flat) 位置で: ['a']) 個数, 改行.

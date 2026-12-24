@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ プログラム メモリ: -1. } 例外時: { :e 出力 書く: e, 改行. }, 開始.
+{ プログラム メモリ: 0. } 例外時: { :e 出力 書く: e, 改行. }, 開始.
+{ プログラム メモリ: 99999999999999999999 MB. } 例外時: { :e 出力 書く: e, 改行. }, 開始.
+プログラム メモリ: 100 MB.
+出力 書く: ['memory ok'], 改行.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(ファイル 新規: ['/tmp/t0887.ctr']) 書く: ['プログラム 使用: [\'/tmp/t0887.ctr\'].\n'].
+{ プログラム 使用: ['/tmp/t0887.ctr']. } 例外時: { :e 出力 書く: e, 改行. }, 開始.
+(ファイル 新規: ['/tmp/t0887.ctr']) 削除.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> 試行 := { :j { 出力 書く: j + [' => '] + (JSON jsonify: (JSON オブジェクト: j)), 改行. } 例外時: { :e 出力 書く: j + [' => '] + e, 改行. }, 開始. }.
+試行 適用: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+試行 適用: ['{"a": tomato}'].
+試行 適用: ['{"a": nulx}'].
+試行 適用: ['{"a": 12abc}'].
+試行 適用: ['{"a": 1} tomato'].
+試行 適用: ['{a: 1}'].
+# ipv6?
+(リスト ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) 各要素: { :i :a
+	出力 書く: a + [': '] + a ipv6?, 改行.
+}.

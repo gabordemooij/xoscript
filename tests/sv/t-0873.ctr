@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB ny värd: ['localhost'],
+	användarnamn: ['xo'], lösenord: ['pass123'], databasnamn: ['xobase'], anslut.
+>> show := { :label
+	>> n := 0.
+	(db fråga: ['SELECT COUNT(*) AS c FROM xtmp']) hämta: { :r n := r vid: ['c']. }.
+	Utdata skriv: label + [': '] + n, stop.
+}.
+(db fråga: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) utför.
+show tillämpa: ['create'].
+>> ins := db fråga: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametrar: (Lista ny ; ['a']), utför.
+Utdata skriv: ['insert-id: '] + ins insert-id, stop.
+ins parametrar: (Lista ny ; ['b']), utför.
+ins parametrar: (Lista ny ; ['c']), utför.
+show tillämpa: ['3 inserts'].
+{ ins parametrar: (Lista ny ; ['a']), utför. } fånga: { :e Utdata skriv: ['dup error: '] + (e längd > 0), stop. }, starta.
+show tillämpa: ['after failed insert'].
+(db fråga: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametrar: (Lista ny ; ['z'] ; ['b'])) utför.
+>> nm := ['?'].
+(db fråga: ['SELECT name FROM xtmp WHERE id = 2']) hämta: { :r nm := r vid: ['name']. }.
+Utdata skriv: ['updated: '] + nm, stop.
+(db fråga: ['DELETE FROM xtmp WHERE name = ?'], parametrar: (Lista ny ; ['a'])) utför.
+show tillämpa: ['after delete'].
+{ (db fråga: ['DELETE FROM nonexisting']) utför. } fånga: { :e Utdata skriv: ['missing table error: '] + (e längd > 0), stop. }, starta.
+show tillämpa: ['after error'].
+>> u := db fråga: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametrar: (Lista ny ; ['x']), utför. } × 3.
+(db fråga: ['SELECT name FROM xtmp ORDER BY id']) hämta: { :r Utdata skriv: (r vid: ['name']), stop. }.
+db stäng.

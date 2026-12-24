@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB nobo anfitrion: ['localhost'],
+	nòmber-di-usuario: ['xo'], kontraseña: ['pass123'], nòmber-di-base: ['xobase'], konektá.
+>> show := { :label
+	>> n := 0.
+	(db konsulta: ['SELECT COUNT(*) AS c FROM xtmp']) trese: { :r n := r na: ['c']. }.
+	Salida skirbi: label + [': '] + n, liña-nobo.
+}.
+(db konsulta: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ehekutá.
+show apliká: ['create'].
+>> ins := db konsulta: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parameternan: (Lista nobo ; ['a']), ehekutá.
+Salida skirbi: ['insert-id: '] + ins insert-id, liña-nobo.
+ins parameternan: (Lista nobo ; ['b']), ehekutá.
+ins parameternan: (Lista nobo ; ['c']), ehekutá.
+show apliká: ['3 inserts'].
+{ ins parameternan: (Lista nobo ; ['a']), ehekutá. } kapta: { :e Salida skirbi: ['dup error: '] + (e largura > 0), liña-nobo. }, kuminsá.
+show apliká: ['after failed insert'].
+(db konsulta: ['UPDATE xtmp SET name = ? WHERE name = ?'], parameternan: (Lista nobo ; ['z'] ; ['b'])) ehekutá.
+>> nm := ['?'].
+(db konsulta: ['SELECT name FROM xtmp WHERE id = 2']) trese: { :r nm := r na: ['name']. }.
+Salida skirbi: ['updated: '] + nm, liña-nobo.
+(db konsulta: ['DELETE FROM xtmp WHERE name = ?'], parameternan: (Lista nobo ; ['a'])) ehekutá.
+show apliká: ['after delete'].
+{ (db konsulta: ['DELETE FROM nonexisting']) ehekutá. } kapta: { :e Salida skirbi: ['missing table error: '] + (e largura > 0), liña-nobo. }, kuminsá.
+show apliká: ['after error'].
+>> u := db konsulta: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parameternan: (Lista nobo ; ['x']), ehekutá. } × 3.
+(db konsulta: ['SELECT name FROM xtmp ORDER BY id']) trese: { :r Salida skirbi: (r na: ['name']), liña-nobo. }.
+db sera.

@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB okusha umsingathi: ['localhost'],
+	igama-lomsebenzisi: ['xo'], iphasiwedi: ['pass123'], igama-lesizindalwazi: ['xobase'], xhumana.
+>> db2 := Maria-DB okusha umsingathi: ['localhost'],
+	igama-lomsebenzisi: ['xo'], iphasiwedi: ['pass123'], igama-lesizindalwazi: ['xobase'], xhumana.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Into okusha.
+o uma-kufika: ['umbhalo'] yenza: { { db vala. } bamba: { :e Okuphumayo bhala: e, umugqa-omusha. }, qala. <- ['abc']. }.
+>> q := db umbuzo: ['SELECT ? AS v'], amapharamitha: (Uhlu okusha ; o).
+{ q landa: { :row Okuphumayo bhala: (row endaweni: ['v']), umugqa-omusha. }. Okuphumayo bhala: ['executed'], umugqa-omusha. } bamba: { :e Okuphumayo bhala: e, umugqa-omusha. }, qala.
+Okuphumayo bhala: db kuxhunyiwe?, umugqa-omusha.
+# the same query again within fetch:
+>> q2 := db umbuzo: rows.
+{ q2 landa: { :row Okuphumayo bhala: (row endaweni: ['n']), umugqa-omusha. q2 enza-umyalo. }. } bamba: { :e Okuphumayo bhala: e, umugqa-omusha. }, qala.
+# another query on the same connection within fetch:
+{ q2 landa: { :row (db umbuzo: ['SELECT 5']) enza-umyalo. }. } bamba: { :e Okuphumayo bhala: e, umugqa-omusha. }, qala.
+# close and connect within fetch:
+{ q2 landa: { :row db vala. }. } bamba: { :e Okuphumayo bhala: e, umugqa-omusha. }, qala.
+{ q2 landa: { :row db xhumana. }. } bamba: { :e Okuphumayo bhala: e, umugqa-omusha. }, qala.
+Okuphumayo bhala: db kuxhunyiwe?, umugqa-omusha.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 landa: { :row (db2 umbuzo: ['SELECT 7 AS s']) landa: { :r total := total + (r endaweni: ['s']). }. }.
+Okuphumayo bhala: total, umugqa-omusha.
+# after all this the connection works again
+>> n := 0.
+q2 landa: { :row n := n + 1. }.
+Okuphumayo bhala: n, umugqa-omusha.
+db vala.
+db2 vala.
+Okuphumayo bhala: db kuxhunyiwe?, umugqa-omusha.

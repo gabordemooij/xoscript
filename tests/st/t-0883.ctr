@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :koala
+	>> s := [''] kopitsa.
+	{ s eketsa-qetellong: open. } × n.
+	{ s eketsa-qetellong: koala. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON ntho: ['{"a":'] + (nest sebelisa-ho: 99 le: ['\['] le: [']']) + ['}'].
+Sephetho ngola: ['99 levels: '] + (ok sebakeng: ['a']) palo-ea-lintho, mola-o-mocha.
+{ JSON ntho: ['{"a":'] + (nest sebelisa-ho: 100 le: ['\['] le: [']']) + ['}']. } tšoasa: { :e Sephetho ngola: ['100 levels: '] + e, mola-o-mocha. }, qala.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopitsa.
+>> koala := [''] kopitsa.
+{ open eketsa-qetellong: ['[[[[[[[[[\[']. koala eketsa-qetellong: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopitsa.
+{ deep eketsa-qetellong: open. } × 200.
+{ deep eketsa-qetellong: koala. } × 200.
+deep eketsa-qetellong: ['}'].
+{ JSON ntho: deep. } tšoasa: { :e Sephetho ngola: ['200000 levels: '] + e, mola-o-mocha. }, qala.
+# jsonify: a list or dict that contains itself
+>> l := Lethathamo ncha.
+l eketsa-qetellong: l.
+{ JSON jsonify: l. } tšoasa: { :e Sephetho ngola: ['list in itself: '] + e, mola-o-mocha. }, qala.
+>> d := Bukantswe ncha.
+d beha: d sebakeng: ['me'].
+{ JSON jsonify: d. } tšoasa: { :e Sephetho ngola: ['dict in itself: '] + e, mola-o-mocha. }, qala.
+>> n := Bukantswe ncha.
+>> inner := n.
+{ >> x := Bukantswe ncha. inner beha: x sebakeng: ['k']. inner := x. } × 50.
+Sephetho ngola: ['50 levels jsonify: '] + (JSON jsonify: n) bolelele, mola-o-mocha.
+# keys are always quoted and escaped
+>> k := Bukantswe ncha.
+k beha: 1 sebakeng: ['a"b\\c'].
+k beha: 2 sebakeng: 5.
+Sephetho ngola: (JSON jsonify: k), mola-o-mocha.
+# large flat input
+>> flat := ['{"a":[1'] kopitsa.
+>> part := [''] kopitsa.
+{ part eketsa-qetellong: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat eketsa-qetellong: part. } × 10.
+flat eketsa-qetellong: [']}'].
+Sephetho ngola: ['flat: '] + ((JSON ntho: flat) sebakeng: ['a']) palo-ea-lintho, mola-o-mocha.

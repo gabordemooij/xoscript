@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :ปิด
+	>> s := [''] คัดลอก.
+	{ s ต่อท้าย: open. } × n.
+	{ s ต่อท้าย: ปิด. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON ออบเจกต์: ['{"a":'] + (nest ใช้กับ: 99 และ: ['\['] และ: [']']) + ['}'].
+แสดงผล เขียน: ['99 levels: '] + (ok ที่: ['a']) จำนวน, ขึ้นบรรทัดใหม่.
+{ JSON ออบเจกต์: ['{"a":'] + (nest ใช้กับ: 100 และ: ['\['] และ: [']']) + ['}']. } ดักจับ: { :e แสดงผล เขียน: ['100 levels: '] + e, ขึ้นบรรทัดใหม่. }, เริ่ม.
+# very deep input (it overflowed the C stack)
+>> open := [''] คัดลอก.
+>> ปิด := [''] คัดลอก.
+{ open ต่อท้าย: ['[[[[[[[[[\[']. ปิด ต่อท้าย: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] คัดลอก.
+{ deep ต่อท้าย: open. } × 200.
+{ deep ต่อท้าย: ปิด. } × 200.
+deep ต่อท้าย: ['}'].
+{ JSON ออบเจกต์: deep. } ดักจับ: { :e แสดงผล เขียน: ['200000 levels: '] + e, ขึ้นบรรทัดใหม่. }, เริ่ม.
+# jsonify: a list or dict that contains itself
+>> l := ลิสต์ สร้างใหม่.
+l ต่อท้าย: l.
+{ JSON jsonify: l. } ดักจับ: { :e แสดงผล เขียน: ['list in itself: '] + e, ขึ้นบรรทัดใหม่. }, เริ่ม.
+>> d := พจนานุกรม สร้างใหม่.
+d ใส่: d ที่: ['me'].
+{ JSON jsonify: d. } ดักจับ: { :e แสดงผล เขียน: ['dict in itself: '] + e, ขึ้นบรรทัดใหม่. }, เริ่ม.
+>> n := พจนานุกรม สร้างใหม่.
+>> inner := n.
+{ >> x := พจนานุกรม สร้างใหม่. inner ใส่: x ที่: ['k']. inner := x. } × 50.
+แสดงผล เขียน: ['50 levels jsonify: '] + (JSON jsonify: n) ความยาว, ขึ้นบรรทัดใหม่.
+# keys are always quoted and escaped
+>> k := พจนานุกรม สร้างใหม่.
+k ใส่: 1 ที่: ['a"b\\c'].
+k ใส่: 2 ที่: 5.
+แสดงผล เขียน: (JSON jsonify: k), ขึ้นบรรทัดใหม่.
+# large flat input
+>> flat := ['{"a":[1'] คัดลอก.
+>> part := [''] คัดลอก.
+{ part ต่อท้าย: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat ต่อท้าย: part. } × 10.
+flat ต่อท้าย: [']}'].
+แสดงผล เขียน: ['flat: '] + ((JSON ออบเจกต์: flat) ที่: ['a']) จำนวน, ขึ้นบรรทัดใหม่.

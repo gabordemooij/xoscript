@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB bago host: ['localhost'],
+	pangalan-ng-user: ['xo'], password: ['pass123'], pangalan-ng-database: ['xobase'], kumonekta.
+>> show := { :label
+	>> n := 0.
+	(db tanong: ['SELECT COUNT(*) AS c FROM xtmp']) kunin: { :r n := r sa: ['c']. }.
+	Labas isulat: label + [': '] + n, bagong-linya.
+}.
+(db tanong: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) isagawa.
+show ilapat: ['create'].
+>> ins := db tanong: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins mga-parametro: (Listahan bago ; ['a']), isagawa.
+Labas isulat: ['insert-id: '] + ins insert-id, bagong-linya.
+ins mga-parametro: (Listahan bago ; ['b']), isagawa.
+ins mga-parametro: (Listahan bago ; ['c']), isagawa.
+show ilapat: ['3 inserts'].
+{ ins mga-parametro: (Listahan bago ; ['a']), isagawa. } saluhin: { :e Labas isulat: ['dup error: '] + (e haba > 0), bagong-linya. }, patakbuhin.
+show ilapat: ['after failed insert'].
+(db tanong: ['UPDATE xtmp SET name = ? WHERE name = ?'], mga-parametro: (Listahan bago ; ['z'] ; ['b'])) isagawa.
+>> nm := ['?'].
+(db tanong: ['SELECT name FROM xtmp WHERE id = 2']) kunin: { :r nm := r sa: ['name']. }.
+Labas isulat: ['updated: '] + nm, bagong-linya.
+(db tanong: ['DELETE FROM xtmp WHERE name = ?'], mga-parametro: (Listahan bago ; ['a'])) isagawa.
+show ilapat: ['after delete'].
+{ (db tanong: ['DELETE FROM nonexisting']) isagawa. } saluhin: { :e Labas isulat: ['missing table error: '] + (e haba > 0), bagong-linya. }, patakbuhin.
+show ilapat: ['after error'].
+>> u := db tanong: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u mga-parametro: (Listahan bago ; ['x']), isagawa. } × 3.
+(db tanong: ['SELECT name FROM xtmp ORDER BY id']) kunin: { :r Labas isulat: (r sa: ['name']), bagong-linya. }.
+db isara.

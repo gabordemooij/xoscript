@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB নতুন হোস্ট: ['localhost'],
+	ব্যবহারকারী-নাম: ['xo'], পাসওয়ার্ড: ['pass123'], ডেটাবেস-নাম: ['xobase'], যুক্ত-হও.
+>> db2 := Maria-DB নতুন হোস্ট: ['localhost'],
+	ব্যবহারকারী-নাম: ['xo'], পাসওয়ার্ড: ['pass123'], ডেটাবেস-নাম: ['xobase'], যুক্ত-হও.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := বস্তু নতুন.
+o যখন: ['পাঠে'] করো: { { db বন্ধ. } ধরো: { :e আউটপুট লেখো: e, নতুন-লাইন. }, চালাও. <- ['abc']. }.
+>> q := db কোয়েরি: ['SELECT ? AS v'], প্যারামিটার: (লিস্ট নতুন ; o).
+{ q আনো: { :row আউটপুট লেখো: (row এ: ['v']), নতুন-লাইন. }. আউটপুট লেখো: ['executed'], নতুন-লাইন. } ধরো: { :e আউটপুট লেখো: e, নতুন-লাইন. }, চালাও.
+আউটপুট লেখো: db যুক্ত?, নতুন-লাইন.
+# the same query again within fetch:
+>> q2 := db কোয়েরি: rows.
+{ q2 আনো: { :row আউটপুট লেখো: (row এ: ['n']), নতুন-লাইন. q2 নির্বাহ. }. } ধরো: { :e আউটপুট লেখো: e, নতুন-লাইন. }, চালাও.
+# another query on the same connection within fetch:
+{ q2 আনো: { :row (db কোয়েরি: ['SELECT 5']) নির্বাহ. }. } ধরো: { :e আউটপুট লেখো: e, নতুন-লাইন. }, চালাও.
+# close and connect within fetch:
+{ q2 আনো: { :row db বন্ধ. }. } ধরো: { :e আউটপুট লেখো: e, নতুন-লাইন. }, চালাও.
+{ q2 আনো: { :row db যুক্ত-হও. }. } ধরো: { :e আউটপুট লেখো: e, নতুন-লাইন. }, চালাও.
+আউটপুট লেখো: db যুক্ত?, নতুন-লাইন.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 আনো: { :row (db2 কোয়েরি: ['SELECT 7 AS s']) আনো: { :r total := total + (r এ: ['s']). }. }.
+আউটপুট লেখো: total, নতুন-লাইন.
+# after all this the connection works again
+>> n := 0.
+q2 আনো: { :row n := n + 1. }.
+আউটপুট লেখো: n, নতুন-লাইন.
+db বন্ধ.
+db2 বন্ধ.
+আউটপুট লেখো: db যুক্ত?, নতুন-লাইন.

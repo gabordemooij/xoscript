@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB sabo mai-masauki: ['localhost'],
+	sunan-mai-amfani: ['xo'], kalmar-sirri: ['pass123'], sunan-rumbun-bayanai: ['xobase'], haɗu.
+>> show := { :label
+	>> n := 0.
+	(db tambaya: ['SELECT COUNT(*) AS c FROM xtmp']) ɗauko: { :r n := r a: ['c']. }.
+	Fitarwa rubuta: label + [': '] + n, sabon-layi.
+}.
+(db tambaya: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) zartar.
+show aiwatar: ['create'].
+>> ins := db tambaya: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins sigogi: (Jeri sabo ; ['a']), zartar.
+Fitarwa rubuta: ['insert-id: '] + ins insert-id, sabon-layi.
+ins sigogi: (Jeri sabo ; ['b']), zartar.
+ins sigogi: (Jeri sabo ; ['c']), zartar.
+show aiwatar: ['3 inserts'].
+{ ins sigogi: (Jeri sabo ; ['a']), zartar. } kama: { :e Fitarwa rubuta: ['dup error: '] + (e tsawo > 0), sabon-layi. }, fara.
+show aiwatar: ['after failed insert'].
+(db tambaya: ['UPDATE xtmp SET name = ? WHERE name = ?'], sigogi: (Jeri sabo ; ['z'] ; ['b'])) zartar.
+>> nm := ['?'].
+(db tambaya: ['SELECT name FROM xtmp WHERE id = 2']) ɗauko: { :r nm := r a: ['name']. }.
+Fitarwa rubuta: ['updated: '] + nm, sabon-layi.
+(db tambaya: ['DELETE FROM xtmp WHERE name = ?'], sigogi: (Jeri sabo ; ['a'])) zartar.
+show aiwatar: ['after delete'].
+{ (db tambaya: ['DELETE FROM nonexisting']) zartar. } kama: { :e Fitarwa rubuta: ['missing table error: '] + (e tsawo > 0), sabon-layi. }, fara.
+show aiwatar: ['after error'].
+>> u := db tambaya: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u sigogi: (Jeri sabo ; ['x']), zartar. } × 3.
+(db tambaya: ['SELECT name FROM xtmp ORDER BY id']) ɗauko: { :r Fitarwa rubuta: (r a: ['name']), sabon-layi. }.
+db rufe.

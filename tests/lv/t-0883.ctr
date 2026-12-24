@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :aizvērt
+	>> s := [''] kopēt.
+	{ s pievienot-beigās: open. } × n.
+	{ s pievienot-beigās: aizvērt. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objekts: ['{"a":'] + (nest lietot: 99 un: ['\['] un: [']']) + ['}'].
+Izvade rakstīt: ['99 levels: '] + (ok pie: ['a']) skaits, jauna-rinda.
+{ JSON objekts: ['{"a":'] + (nest lietot: 100 un: ['\['] un: [']']) + ['}']. } tvert: { :e Izvade rakstīt: ['100 levels: '] + e, jauna-rinda. }, palaist.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopēt.
+>> aizvērt := [''] kopēt.
+{ open pievienot-beigās: ['[[[[[[[[[\[']. aizvērt pievienot-beigās: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopēt.
+{ deep pievienot-beigās: open. } × 200.
+{ deep pievienot-beigās: aizvērt. } × 200.
+deep pievienot-beigās: ['}'].
+{ JSON objekts: deep. } tvert: { :e Izvade rakstīt: ['200000 levels: '] + e, jauna-rinda. }, palaist.
+# jsonify: a list or dict that contains itself
+>> l := Saraksts jauns.
+l pievienot-beigās: l.
+{ JSON jsonify: l. } tvert: { :e Izvade rakstīt: ['list in itself: '] + e, jauna-rinda. }, palaist.
+>> d := Vārdnīca jauns.
+d ielikt: d pie: ['me'].
+{ JSON jsonify: d. } tvert: { :e Izvade rakstīt: ['dict in itself: '] + e, jauna-rinda. }, palaist.
+>> n := Vārdnīca jauns.
+>> inner := n.
+{ >> x := Vārdnīca jauns. inner ielikt: x pie: ['k']. inner := x. } × 50.
+Izvade rakstīt: ['50 levels jsonify: '] + (JSON jsonify: n) garums, jauna-rinda.
+# keys are always quoted and escaped
+>> k := Vārdnīca jauns.
+k ielikt: 1 pie: ['a"b\\c'].
+k ielikt: 2 pie: 5.
+Izvade rakstīt: (JSON jsonify: k), jauna-rinda.
+# large flat input
+>> flat := ['{"a":[1'] kopēt.
+>> part := [''] kopēt.
+{ part pievienot-beigās: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat pievienot-beigās: part. } × 10.
+flat pievienot-beigās: [']}'].
+Izvade rakstīt: ['flat: '] + ((JSON objekts: flat) pie: ['a']) skaits, jauna-rinda.

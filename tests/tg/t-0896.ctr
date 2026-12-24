@@ -1,0 +1,35 @@
+# URL from: the host comes after the user info (user:pw@host) and a // in the path or query does not start a host
+Server init.
+>> show := { :s
+	{ >> u := URL манбаъ: s. Баромад навис: s + [' -> scheme='] + u схема + [' host='] + u мизбон + [' port='] + u порт + [' path='] + u роҳ + [' query='] + u параметрҳои-ҷустуҷӯ, сатри-нав. } дошта-гир: { :e Баромад навис: s + [' -> '] + e, сатри-нав. }, оғоз.
+}.
+show татбиқ: ['http://user:pw@host/x'].
+show татбиқ: ['http://good.com@evil.com/'].
+show татбиқ: ['http://a@b@c/'].
+show татбиқ: ['https://user@[::1]:8080/p?q=1'].
+show татбиқ: ['http://host/a@b'].
+show татбиқ: ['http://host/?u=a@b'].
+show татбиқ: ['/login?next=//evil.com'].
+show татбиқ: ['/a/b//c'].
+show татбиқ: ['?x=//y'].
+show татбиқ: ['//evil.com/x'].
+show татбиқ: ['http://[::1]:8080/'].
+show татбиқ: ['https://example.com:443/path?x=1#top'].
+# a backslash counts as a slash (like in browsers): it ends the host and can start a host
+show татбиқ: ['http://evil.com\\@good.com/'].
+show татбиқ: ['//evil.com\\@good.com/'].
+show татбиқ: ['/\\evil.com/x'].
+show татбиқ: ['\\\\evil.com'].
+show татбиқ: ['http://host:8080\\path'].
+show татбиқ: ['\\'].
+show татбиқ: ['/'].
+show татбиқ: [''].
+# buffer limits (host 511, path 1023 characters) also after user info and a backslash
+>> h := ['h']. { h ба-охир-илова: ['h']. } × 510.
+>> p := ['p']. { p ба-охир-илова: ['p']. } × 1021.
+>> limit := { :s { >> u := URL манбаъ: s. Баромад навис: ['host '] + u мизбон дарозӣ + [' path '] + u роҳ дарозӣ, сатри-нав. } дошта-гир: { :e Баромад навис: e, сатри-нав. }, оғоз. }.
+limit татбиқ: ['http://u:pw@'] + h + ['/'].
+limit татбиқ: ['http://u:pw@'] + h + ['h/'].
+limit татбиқ: ['//'] + h + ['\\'] + p.
+limit татбиқ: ['//x\\'] + p + ['p'].
+limit татбиқ: ['//x\\'] + p + ['pp'].

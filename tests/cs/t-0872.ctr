@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nový hostitel: ['localhost'],
+	uživatel: ['xo'], heslo: ['pass123'], název-databáze: ['xobase'], připojit.
+>> db2 := Maria-DB nový hostitel: ['localhost'],
+	uživatel: ['xo'], heslo: ['pass123'], název-databáze: ['xobase'], připojit.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objekt nový.
+o při: ['řetězec'] udělat: { { db zavřít. } chytit: { :e Výstup psát: e, nový-řádek. }, spustit. <- ['abc']. }.
+>> q := db dotaz: ['SELECT ? AS v'], parametry: (Seznam nový ; o).
+{ q načíst: { :row Výstup psát: (row na: ['v']), nový-řádek. }. Výstup psát: ['executed'], nový-řádek. } chytit: { :e Výstup psát: e, nový-řádek. }, spustit.
+Výstup psát: db připojeno?, nový-řádek.
+# the same query again within fetch:
+>> q2 := db dotaz: rows.
+{ q2 načíst: { :row Výstup psát: (row na: ['n']), nový-řádek. q2 provést. }. } chytit: { :e Výstup psát: e, nový-řádek. }, spustit.
+# another query on the same connection within fetch:
+{ q2 načíst: { :row (db dotaz: ['SELECT 5']) provést. }. } chytit: { :e Výstup psát: e, nový-řádek. }, spustit.
+# close and connect within fetch:
+{ q2 načíst: { :row db zavřít. }. } chytit: { :e Výstup psát: e, nový-řádek. }, spustit.
+{ q2 načíst: { :row db připojit. }. } chytit: { :e Výstup psát: e, nový-řádek. }, spustit.
+Výstup psát: db připojeno?, nový-řádek.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 načíst: { :row (db2 dotaz: ['SELECT 7 AS s']) načíst: { :r total := total + (r na: ['s']). }. }.
+Výstup psát: total, nový-řádek.
+# after all this the connection works again
+>> n := 0.
+q2 načíst: { :row n := n + 1. }.
+Výstup psát: n, nový-řádek.
+db zavřít.
+db2 zavřít.
+Výstup psát: db připojeno?, nový-řádek.

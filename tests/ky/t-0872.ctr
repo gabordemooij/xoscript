@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB жаңы хост: ['localhost'],
+	колдонуучу-аты: ['xo'], сырсөз: ['pass123'], маалымат-базасынын-аты: ['xobase'], туташуу.
+>> db2 := Maria-DB жаңы хост: ['localhost'],
+	колдонуучу-аты: ['xo'], сырсөз: ['pass123'], маалымат-базасынын-аты: ['xobase'], туташуу.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Объект жаңы.
+o келгенде: ['текст'] аткар: { { db жабуу. } кармоо: { :e Чыгаруу жазуу: e, жаңы-сап. }, иштетүү. <- ['abc']. }.
+>> q := db суроо-талап: ['SELECT ? AS v'], параметрлер: (Тизме жаңы ; o).
+{ q алуу: { :row Чыгаруу жазуу: (row ордунда: ['v']), жаңы-сап. }. Чыгаруу жазуу: ['executed'], жаңы-сап. } кармоо: { :e Чыгаруу жазуу: e, жаңы-сап. }, иштетүү.
+Чыгаруу жазуу: db туташканбы?, жаңы-сап.
+# the same query again within fetch:
+>> q2 := db суроо-талап: rows.
+{ q2 алуу: { :row Чыгаруу жазуу: (row ордунда: ['n']), жаңы-сап. q2 аткаруу. }. } кармоо: { :e Чыгаруу жазуу: e, жаңы-сап. }, иштетүү.
+# another query on the same connection within fetch:
+{ q2 алуу: { :row (db суроо-талап: ['SELECT 5']) аткаруу. }. } кармоо: { :e Чыгаруу жазуу: e, жаңы-сап. }, иштетүү.
+# close and connect within fetch:
+{ q2 алуу: { :row db жабуу. }. } кармоо: { :e Чыгаруу жазуу: e, жаңы-сап. }, иштетүү.
+{ q2 алуу: { :row db туташуу. }. } кармоо: { :e Чыгаруу жазуу: e, жаңы-сап. }, иштетүү.
+Чыгаруу жазуу: db туташканбы?, жаңы-сап.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 алуу: { :row (db2 суроо-талап: ['SELECT 7 AS s']) алуу: { :r total := total + (r ордунда: ['s']). }. }.
+Чыгаруу жазуу: total, жаңы-сап.
+# after all this the connection works again
+>> n := 0.
+q2 алуу: { :row n := n + 1. }.
+Чыгаруу жазуу: n, жаңы-сап.
+db жабуу.
+db2 жабуу.
+Чыгаруу жазуу: db туташканбы?, жаңы-сап.

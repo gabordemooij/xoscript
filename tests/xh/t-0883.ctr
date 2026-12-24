@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :vala
+	>> s := [''] kopa.
+	{ s yongeza-ekugqibeleni: open. } × n.
+	{ s yongeza-ekugqibeleni: vala. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON into: ['{"a":'] + (nest sebenzisa-ku: 99 kwaye: ['\['] kwaye: [']']) + ['}'].
+Imveliso bhala: ['99 levels: '] + (ok kwindawo: ['a']) inani-lezinto, umgca-omtsha.
+{ JSON into: ['{"a":'] + (nest sebenzisa-ku: 100 kwaye: ['\['] kwaye: [']']) + ['}']. } bamba: { :e Imveliso bhala: ['100 levels: '] + e, umgca-omtsha. }, qala.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopa.
+>> vala := [''] kopa.
+{ open yongeza-ekugqibeleni: ['[[[[[[[[[\[']. vala yongeza-ekugqibeleni: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopa.
+{ deep yongeza-ekugqibeleni: open. } × 200.
+{ deep yongeza-ekugqibeleni: vala. } × 200.
+deep yongeza-ekugqibeleni: ['}'].
+{ JSON into: deep. } bamba: { :e Imveliso bhala: ['200000 levels: '] + e, umgca-omtsha. }, qala.
+# jsonify: a list or dict that contains itself
+>> l := Uluhlu entsha.
+l yongeza-ekugqibeleni: l.
+{ JSON jsonify: l. } bamba: { :e Imveliso bhala: ['list in itself: '] + e, umgca-omtsha. }, qala.
+>> d := Isichazimagama entsha.
+d beka: d kwindawo: ['me'].
+{ JSON jsonify: d. } bamba: { :e Imveliso bhala: ['dict in itself: '] + e, umgca-omtsha. }, qala.
+>> n := Isichazimagama entsha.
+>> inner := n.
+{ >> x := Isichazimagama entsha. inner beka: x kwindawo: ['k']. inner := x. } × 50.
+Imveliso bhala: ['50 levels jsonify: '] + (JSON jsonify: n) ubude, umgca-omtsha.
+# keys are always quoted and escaped
+>> k := Isichazimagama entsha.
+k beka: 1 kwindawo: ['a"b\\c'].
+k beka: 2 kwindawo: 5.
+Imveliso bhala: (JSON jsonify: k), umgca-omtsha.
+# large flat input
+>> flat := ['{"a":[1'] kopa.
+>> part := [''] kopa.
+{ part yongeza-ekugqibeleni: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat yongeza-ekugqibeleni: part. } × 10.
+flat yongeza-ekugqibeleni: [']}'].
+Imveliso bhala: ['flat: '] + ((JSON into: flat) kwindawo: ['a']) inani-lezinto, umgca-omtsha.

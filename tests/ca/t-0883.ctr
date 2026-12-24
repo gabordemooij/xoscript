@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :tanca
+	>> s := [''] copia.
+	{ s afegeix-al-final: open. } × n.
+	{ s afegeix-al-final: tanca. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objecte: ['{"a":'] + (nest aplica: 99 i: ['\['] i: [']']) + ['}'].
+Sortida escriu: ['99 levels: '] + (ok a: ['a']) compta, salt-de-línia.
+{ JSON objecte: ['{"a":'] + (nest aplica: 100 i: ['\['] i: [']']) + ['}']. } captura: { :e Sortida escriu: ['100 levels: '] + e, salt-de-línia. }, inicia.
+# very deep input (it overflowed the C stack)
+>> open := [''] copia.
+>> tanca := [''] copia.
+{ open afegeix-al-final: ['[[[[[[[[[\[']. tanca afegeix-al-final: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] copia.
+{ deep afegeix-al-final: open. } × 200.
+{ deep afegeix-al-final: tanca. } × 200.
+deep afegeix-al-final: ['}'].
+{ JSON objecte: deep. } captura: { :e Sortida escriu: ['200000 levels: '] + e, salt-de-línia. }, inicia.
+# jsonify: a list or dict that contains itself
+>> l := Llista nou.
+l afegeix-al-final: l.
+{ JSON jsonify: l. } captura: { :e Sortida escriu: ['list in itself: '] + e, salt-de-línia. }, inicia.
+>> d := Diccionari nou.
+d posa: d a: ['me'].
+{ JSON jsonify: d. } captura: { :e Sortida escriu: ['dict in itself: '] + e, salt-de-línia. }, inicia.
+>> n := Diccionari nou.
+>> inner := n.
+{ >> x := Diccionari nou. inner posa: x a: ['k']. inner := x. } × 50.
+Sortida escriu: ['50 levels jsonify: '] + (JSON jsonify: n) longitud, salt-de-línia.
+# keys are always quoted and escaped
+>> k := Diccionari nou.
+k posa: 1 a: ['a"b\\c'].
+k posa: 2 a: 5.
+Sortida escriu: (JSON jsonify: k), salt-de-línia.
+# large flat input
+>> flat := ['{"a":[1'] copia.
+>> part := [''] copia.
+{ part afegeix-al-final: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat afegeix-al-final: part. } × 10.
+flat afegeix-al-final: [']}'].
+Sortida escriu: ['flat: '] + ((JSON objecte: flat) a: ['a']) compta, salt-de-línia.

@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := ⎬ :n :open :بند-ڪريو
+	>> s := ⌝''⌜ نقل.
+	⎬ s آخر-۾-جوڙيو: open. ⎨ × n.
+	⎬ s آخر-۾-جوڙيو: بند-ڪريو. ⎨ × n. <- s.
+⎨.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON شيء: ⌝'{"a":'⌜ + ﴿nest لاڳو: 99 ۽: ⌝'\['⌜ ۽: ⌝']'⌜﴾ + ⌝'}'⌜.
+آئوٽ-پٽ لکو: ⌝'99 levels: '⌜ + ﴿ok تي: ⌝'a'⌜﴾ ڳڻپ, نئين-سٽ.
+⎬ JSON شيء: ⌝'{"a":'⌜ + ﴿nest لاڳو: 100 ۽: ⌝'\['⌜ ۽: ⌝']'⌜﴾ + ⌝'}'⌜. ⎨ پڪڙيو: ⎬ :e آئوٽ-پٽ لکو: ⌝'100 levels: '⌜ + e, نئين-سٽ. ⎨, هلايو.
+# very deep input (it overflowed the C stack)
+>> open := ⌝''⌜ نقل.
+>> بند-ڪريو := ⌝''⌜ نقل.
+⎬ open آخر-۾-جوڙيو: ⌝'[[[[[[[[[\['⌜. بند-ڪريو آخر-۾-جوڙيو: ⌝']]]]]]]]]]'⌜. ⎨ × 100.
+>> deep := ⌝'{"a":'⌜ نقل.
+⎬ deep آخر-۾-جوڙيو: open. ⎨ × 200.
+⎬ deep آخر-۾-جوڙيو: بند-ڪريو. ⎨ × 200.
+deep آخر-۾-جوڙيو: ⌝'}'⌜.
+⎬ JSON شيء: deep. ⎨ پڪڙيو: ⎬ :e آئوٽ-پٽ لکو: ⌝'200000 levels: '⌜ + e, نئين-سٽ. ⎨, هلايو.
+# jsonify: a list or dict that contains itself
+>> l := لسٽ نئون.
+l آخر-۾-جوڙيو: l.
+⎬ JSON jsonify: l. ⎨ پڪڙيو: ⎬ :e آئوٽ-پٽ لکو: ⌝'list in itself: '⌜ + e, نئين-سٽ. ⎨, هلايو.
+>> d := لغت نئون.
+d رکو: d ڪنجي: ⌝'me'⌜.
+⎬ JSON jsonify: d. ⎨ پڪڙيو: ⎬ :e آئوٽ-پٽ لکو: ⌝'dict in itself: '⌜ + e, نئين-سٽ. ⎨, هلايو.
+>> n := لغت نئون.
+>> inner := n.
+⎬ >> x := لغت نئون. inner رکو: x ڪنجي: ⌝'k'⌜. inner := x. ⎨ × 50.
+آئوٽ-پٽ لکو: ⌝'50 levels jsonify: '⌜ + ﴿JSON jsonify: n﴾ ڊيگهه, نئين-سٽ.
+# keys are always quoted and escaped
+>> k := لغت نئون.
+k رکو: 1 ڪنجي: ⌝'a"b\\c'⌜.
+k رکو: 2 ڪنجي: 5.
+آئوٽ-پٽ لکو: ﴿JSON jsonify: k﴾, نئين-سٽ.
+# large flat input
+>> flat := ⌝'{"a":[1'⌜ نقل.
+>> part := ⌝''⌜ نقل.
+⎬ part آخر-۾-جوڙيو: ⌝',1,1,1,1,1,1,1,1,1,1'⌜. ⎨ × 100.
+⎬ flat آخر-۾-جوڙيو: part. ⎨ × 10.
+flat آخر-۾-جوڙيو: ⌝']}'⌜.
+آئوٽ-پٽ لکو: ⌝'flat: '⌜ + ﴿﴿JSON شيء: flat﴾ تي: ⌝'a'⌜﴾ ڳڻپ, نئين-سٽ.

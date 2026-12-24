@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB አዲስ አስተናጋጅ: ['localhost'],
+	የተጠቃሚ-ስም: ['xo'],
+	የይለፍ-ቃል: ['pass123'],
+	የውሂብ-ጎታ-ስም: ['xobase'],
+	ተገናኝ.
+>> q := db መጠይቅ: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db መጠይቅ: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q አምጣ: { :row
+	rows ደምር: 1.
+	{ q ዝጋ. } ያዝ: { :e refused ደምር: 1. }, ጀምር.
+	{ other ዝጋ. } ያዝ: { :e refused ደምር: 1. }, ጀምር.
+}.
+ውጤት ፃፍ: ['rows: '] + rows, አዲስ-መስመር.
+ውጤት ፃፍ: ['refused closes: '] + refused, አዲስ-መስመር.
+ውጤት ፃፍ: ['close after fetch: '] + q ዝጋ, አዲስ-መስመር.
+ውጤት ፃፍ: ['close other after fetch: '] + other ዝጋ, አዲስ-መስመር.
+ውጤት ፃፍ: ['still running'], አዲስ-መስመር.
+db ዝጋ.

@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB berria ostalaria: ['localhost'],
+	erabiltzailea: ['xo'], pasahitza: ['pass123'], datu-base-izena: ['xobase'], konektatu.
+>> show := { :label
+	>> n := 0.
+	(db kontsulta: ['SELECT COUNT(*) AS c FROM xtmp']) eskuratu: { :r n := r non: ['c']. }.
+	Irteera idatzi: label + [': '] + n, lerro-jauzia.
+}.
+(db kontsulta: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) exekutatu.
+show aplikatu: ['create'].
+>> ins := db kontsulta: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametroak: (Zerrenda berria ; ['a']), exekutatu.
+Irteera idatzi: ['insert-id: '] + ins insert-id, lerro-jauzia.
+ins parametroak: (Zerrenda berria ; ['b']), exekutatu.
+ins parametroak: (Zerrenda berria ; ['c']), exekutatu.
+show aplikatu: ['3 inserts'].
+{ ins parametroak: (Zerrenda berria ; ['a']), exekutatu. } harrapatu: { :e Irteera idatzi: ['dup error: '] + (e luzera > 0), lerro-jauzia. }, hasi.
+show aplikatu: ['after failed insert'].
+(db kontsulta: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametroak: (Zerrenda berria ; ['z'] ; ['b'])) exekutatu.
+>> nm := ['?'].
+(db kontsulta: ['SELECT name FROM xtmp WHERE id = 2']) eskuratu: { :r nm := r non: ['name']. }.
+Irteera idatzi: ['updated: '] + nm, lerro-jauzia.
+(db kontsulta: ['DELETE FROM xtmp WHERE name = ?'], parametroak: (Zerrenda berria ; ['a'])) exekutatu.
+show aplikatu: ['after delete'].
+{ (db kontsulta: ['DELETE FROM nonexisting']) exekutatu. } harrapatu: { :e Irteera idatzi: ['missing table error: '] + (e luzera > 0), lerro-jauzia. }, hasi.
+show aplikatu: ['after error'].
+>> u := db kontsulta: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametroak: (Zerrenda berria ; ['x']), exekutatu. } × 3.
+(db kontsulta: ['SELECT name FROM xtmp ORDER BY id']) eskuratu: { :r Irteera idatzi: (r non: ['name']), lerro-jauzia. }.
+db itxi.

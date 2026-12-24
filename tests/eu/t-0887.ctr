@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Programa memoria: -1. } harrapatu: { :e Irteera idatzi: e, lerro-jauzia. }, hasi.
+{ Programa memoria: 0. } harrapatu: { :e Irteera idatzi: e, lerro-jauzia. }, hasi.
+{ Programa memoria: 99999999999999999999 MB. } harrapatu: { :e Irteera idatzi: e, lerro-jauzia. }, hasi.
+Programa memoria: 100 MB.
+Irteera idatzi: ['memory ok'], lerro-jauzia.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Fitxategia berria: ['/tmp/t0887.ctr']) idatzi: ['Programa erabili: [\'/tmp/t0887.ctr\'].\n'].
+{ Programa erabili: ['/tmp/t0887.ctr']. } harrapatu: { :e Irteera idatzi: e, lerro-jauzia. }, hasi.
+(Fitxategia berria: ['/tmp/t0887.ctr']) ezabatu.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> saiatu := { :j { Irteera idatzi: j + [' => '] + (JSON jsonify: (JSON objektua: j)), lerro-jauzia. } harrapatu: { :e Irteera idatzi: j + [' => '] + e, lerro-jauzia. }, hasi. }.
+saiatu aplikatu: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+saiatu aplikatu: ['{"a": tomato}'].
+saiatu aplikatu: ['{"a": nulx}'].
+saiatu aplikatu: ['{"a": 12abc}'].
+saiatu aplikatu: ['{"a": 1} tomato'].
+saiatu aplikatu: ['{a: 1}'].
+# ipv6?
+(Zerrenda ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) bakoitza: { :i :a
+	Irteera idatzi: a + [': '] + a ipv6?, lerro-jauzia.
+}.

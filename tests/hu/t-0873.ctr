@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB új gazdagép: ['localhost'],
+	felhasználónév: ['xo'], jelszó: ['pass123'], adatbázisnév: ['xobase'], csatlakozik.
+>> show := { :label
+	>> n := 0.
+	(db lekérdezés: ['SELECT COUNT(*) AS c FROM xtmp']) lekér: { :r n := r itt: ['c']. }.
+	Kimenet ír: label + [': '] + n, újsor.
+}.
+(db lekérdezés: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) végrehajt.
+show alkalmaz: ['create'].
+>> ins := db lekérdezés: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins paraméterek: (Lista új ; ['a']), végrehajt.
+Kimenet ír: ['insert-id: '] + ins insert-id, újsor.
+ins paraméterek: (Lista új ; ['b']), végrehajt.
+ins paraméterek: (Lista új ; ['c']), végrehajt.
+show alkalmaz: ['3 inserts'].
+{ ins paraméterek: (Lista új ; ['a']), végrehajt. } elkap: { :e Kimenet ír: ['dup error: '] + (e hossz > 0), újsor. }, indít.
+show alkalmaz: ['after failed insert'].
+(db lekérdezés: ['UPDATE xtmp SET name = ? WHERE name = ?'], paraméterek: (Lista új ; ['z'] ; ['b'])) végrehajt.
+>> nm := ['?'].
+(db lekérdezés: ['SELECT name FROM xtmp WHERE id = 2']) lekér: { :r nm := r itt: ['name']. }.
+Kimenet ír: ['updated: '] + nm, újsor.
+(db lekérdezés: ['DELETE FROM xtmp WHERE name = ?'], paraméterek: (Lista új ; ['a'])) végrehajt.
+show alkalmaz: ['after delete'].
+{ (db lekérdezés: ['DELETE FROM nonexisting']) végrehajt. } elkap: { :e Kimenet ír: ['missing table error: '] + (e hossz > 0), újsor. }, indít.
+show alkalmaz: ['after error'].
+>> u := db lekérdezés: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u paraméterek: (Lista új ; ['x']), végrehajt. } × 3.
+(db lekérdezés: ['SELECT name FROM xtmp ORDER BY id']) lekér: { :r Kimenet ír: (r itt: ['name']), újsor. }.
+db bezár.

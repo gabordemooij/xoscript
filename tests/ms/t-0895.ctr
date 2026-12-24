@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB baharu hos: ['localhost'],
+	nama-pengguna: ['xo'],
+	kata-laluan: ['pass123'],
+	nama-pangkalan-data: ['xobase'],
+	sambung.
+>> q := db pertanyaan: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db pertanyaan: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q dapatkan: { :row
+	rows tambah: 1.
+	{ q tutup. } tangkap: { :e refused tambah: 1. }, mula.
+	{ other tutup. } tangkap: { :e refused tambah: 1. }, mula.
+}.
+Keluaran tulis: ['rows: '] + rows, baris-baharu.
+Keluaran tulis: ['refused closes: '] + refused, baris-baharu.
+Keluaran tulis: ['close after fetch: '] + q tutup, baris-baharu.
+Keluaran tulis: ['close other after fetch: '] + other tutup, baris-baharu.
+Keluaran tulis: ['still running'], baris-baharu.
+db tutup.

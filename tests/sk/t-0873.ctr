@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB nový hostiteľ: ['localhost'],
+	používateľ: ['xo'], heslo: ['pass123'], názov-databázy: ['xobase'], pripojiť-sa.
+>> show := { :label
+	>> n := 0.
+	(db dopyt: ['SELECT COUNT(*) AS c FROM xtmp']) načítať: { :r n := r na: ['c']. }.
+	Výstup písať: label + [': '] + n, nový-riadok.
+}.
+(db dopyt: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) vykonať.
+show aplikovať: ['create'].
+>> ins := db dopyt: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametre: (Zoznam nový ; ['a']), vykonať.
+Výstup písať: ['insert-id: '] + ins insert-id, nový-riadok.
+ins parametre: (Zoznam nový ; ['b']), vykonať.
+ins parametre: (Zoznam nový ; ['c']), vykonať.
+show aplikovať: ['3 inserts'].
+{ ins parametre: (Zoznam nový ; ['a']), vykonať. } zachytiť: { :e Výstup písať: ['dup error: '] + (e dĺžka > 0), nový-riadok. }, spustiť.
+show aplikovať: ['after failed insert'].
+(db dopyt: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametre: (Zoznam nový ; ['z'] ; ['b'])) vykonať.
+>> nm := ['?'].
+(db dopyt: ['SELECT name FROM xtmp WHERE id = 2']) načítať: { :r nm := r na: ['name']. }.
+Výstup písať: ['updated: '] + nm, nový-riadok.
+(db dopyt: ['DELETE FROM xtmp WHERE name = ?'], parametre: (Zoznam nový ; ['a'])) vykonať.
+show aplikovať: ['after delete'].
+{ (db dopyt: ['DELETE FROM nonexisting']) vykonať. } zachytiť: { :e Výstup písať: ['missing table error: '] + (e dĺžka > 0), nový-riadok. }, spustiť.
+show aplikovať: ['after error'].
+>> u := db dopyt: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametre: (Zoznam nový ; ['x']), vykonať. } × 3.
+(db dopyt: ['SELECT name FROM xtmp ORDER BY id']) načítať: { :r Výstup písať: (r na: ['name']), nový-riadok. }.
+db zavrieť.

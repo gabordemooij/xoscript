@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Ffeil newydd: ['/tmp/t0886.ctr']) ysgrifennu: ['Server init.\n>> u := HTTP-Cais upload: [\'file\'].\nAllbwn ysgrifennu: [\'uploads: \'] + u cyfrif, llinell-newydd.\n(u cyfrif > 0) gwir: { Allbwn ysgrifennu: [\'content: \'] + (Ffeil newydd: (u yn: 1)) darllen, llinell-newydd. }.\nAllbwn ysgrifennu: [\'field: \'] + (HTTP-Cais post: [\'f\']), llinell-newydd.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Ffeil newydd: ['/tmp/t0886.in']) ysgrifennu: body. <- Rhaglen system: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body hyd + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Allbwn ysgrifennu: ['complete:'], llinell-newydd.
+Allbwn ysgrifennu: (run cymhwyso: full), llinell-newydd.
+Allbwn ysgrifennu: ['upload cut off:'], llinell-newydd.
+Allbwn ysgrifennu: (run cymhwyso: cutfile), llinell-newydd.
+Allbwn ysgrifennu: ['field cut off:'], llinell-newydd.
+Allbwn ysgrifennu: (run cymhwyso: cutfield), llinell-newydd.
+(Ffeil newydd: ['/tmp/t0886.ctr']) dileu.
+(Ffeil newydd: ['/tmp/t0886.in']) dileu.

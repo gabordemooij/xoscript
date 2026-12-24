@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Tiedosto uusi: ['/tmp/t0886.ctr']) kirjoita: ['Server init.\n>> u := HTTP-Pyyntö upload: [\'file\'].\nTuloste kirjoita: [\'uploads: \'] + u lukumäärä, rivinvaihto.\n(u lukumäärä > 0) tosi: { Tuloste kirjoita: [\'content: \'] + (Tiedosto uusi: (u kohdassa: 1)) lue, rivinvaihto. }.\nTuloste kirjoita: [\'field: \'] + (HTTP-Pyyntö post: [\'f\']), rivinvaihto.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Tiedosto uusi: ['/tmp/t0886.in']) kirjoita: body. <- Ohjelma järjestelmä: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body pituus + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Tuloste kirjoita: ['complete:'], rivinvaihto.
+Tuloste kirjoita: (run sovella: full), rivinvaihto.
+Tuloste kirjoita: ['upload cut off:'], rivinvaihto.
+Tuloste kirjoita: (run sovella: cutfile), rivinvaihto.
+Tuloste kirjoita: ['field cut off:'], rivinvaihto.
+Tuloste kirjoita: (run sovella: cutfield), rivinvaihto.
+(Tiedosto uusi: ['/tmp/t0886.ctr']) poista.
+(Tiedosto uusi: ['/tmp/t0886.in']) poista.

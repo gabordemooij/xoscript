@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB ùr òstair: ['localhost'],
+	ainm-cleachdaiche: ['xo'], facal-faire: ['pass123'], ainm-stòir-dàta: ['xobase'], ceangail-ris.
+>> db2 := Maria-DB ùr òstair: ['localhost'],
+	ainm-cleachdaiche: ['xo'], facal-faire: ['pass123'], ainm-stòir-dàta: ['xobase'], ceangail-ris.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Oibseact ùr.
+o air: ['sreang'] dèan: { { db dùin. } glac: { :e Às-chur sgrìobh: e, loidhne-ùr. }, tòisich. <- ['abc']. }.
+>> q := db ceist: ['SELECT ? AS v'], paramadairean: (Liosta ùr ; o).
+{ q faigh: { :row Às-chur sgrìobh: (row aig: ['v']), loidhne-ùr. }. Às-chur sgrìobh: ['executed'], loidhne-ùr. } glac: { :e Às-chur sgrìobh: e, loidhne-ùr. }, tòisich.
+Às-chur sgrìobh: db ceangailte?, loidhne-ùr.
+# the same query again within fetch:
+>> q2 := db ceist: rows.
+{ q2 faigh: { :row Às-chur sgrìobh: (row aig: ['n']), loidhne-ùr. q2 ruith-àithne. }. } glac: { :e Às-chur sgrìobh: e, loidhne-ùr. }, tòisich.
+# another query on the same connection within fetch:
+{ q2 faigh: { :row (db ceist: ['SELECT 5']) ruith-àithne. }. } glac: { :e Às-chur sgrìobh: e, loidhne-ùr. }, tòisich.
+# close and connect within fetch:
+{ q2 faigh: { :row db dùin. }. } glac: { :e Às-chur sgrìobh: e, loidhne-ùr. }, tòisich.
+{ q2 faigh: { :row db ceangail-ris. }. } glac: { :e Às-chur sgrìobh: e, loidhne-ùr. }, tòisich.
+Às-chur sgrìobh: db ceangailte?, loidhne-ùr.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 faigh: { :row (db2 ceist: ['SELECT 7 AS s']) faigh: { :r total := total + (r aig: ['s']). }. }.
+Às-chur sgrìobh: total, loidhne-ùr.
+# after all this the connection works again
+>> n := 0.
+q2 faigh: { :row n := n + 1. }.
+Às-chur sgrìobh: n, loidhne-ùr.
+db dùin.
+db2 dùin.
+Às-chur sgrìobh: db ceangailte?, loidhne-ùr.

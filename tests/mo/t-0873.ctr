@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB nou gazdă: ['localhost'],
+	utilizator: ['xo'], parolă: ['pass123'], nume-bază: ['xobase'], conectează.
+>> show := { :label
+	>> n := 0.
+	(db interogare: ['SELECT COUNT(*) AS c FROM xtmp']) preia: { :r n := r la: ['c']. }.
+	Ieșire scrie: label + [': '] + n, rând-nou.
+}.
+(db interogare: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) execută-interogare.
+show aplică: ['create'].
+>> ins := db interogare: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametri: (Listă nou ; ['a']), execută-interogare.
+Ieșire scrie: ['insert-id: '] + ins insert-id, rând-nou.
+ins parametri: (Listă nou ; ['b']), execută-interogare.
+ins parametri: (Listă nou ; ['c']), execută-interogare.
+show aplică: ['3 inserts'].
+{ ins parametri: (Listă nou ; ['a']), execută-interogare. } prinde: { :e Ieșire scrie: ['dup error: '] + (e lungime > 0), rând-nou. }, pornește.
+show aplică: ['after failed insert'].
+(db interogare: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametri: (Listă nou ; ['z'] ; ['b'])) execută-interogare.
+>> nm := ['?'].
+(db interogare: ['SELECT name FROM xtmp WHERE id = 2']) preia: { :r nm := r la: ['name']. }.
+Ieșire scrie: ['updated: '] + nm, rând-nou.
+(db interogare: ['DELETE FROM xtmp WHERE name = ?'], parametri: (Listă nou ; ['a'])) execută-interogare.
+show aplică: ['after delete'].
+{ (db interogare: ['DELETE FROM nonexisting']) execută-interogare. } prinde: { :e Ieșire scrie: ['missing table error: '] + (e lungime > 0), rând-nou. }, pornește.
+show aplică: ['after error'].
+>> u := db interogare: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametri: (Listă nou ; ['x']), execută-interogare. } × 3.
+(db interogare: ['SELECT name FROM xtmp ORDER BY id']) preia: { :r Ieșire scrie: (r la: ['name']), rând-nou. }.
+db închide.

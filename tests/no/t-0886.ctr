@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Fil ny: ['/tmp/t0886.ctr']) skriv: ['Server init.\n>> u := HTTP-Forespørsel upload: [\'file\'].\nUtdata skriv: [\'uploads: \'] + u antall, stop.\n(u antall > 0) sann: { Utdata skriv: [\'content: \'] + (Fil ny: (u ved: 1)) les, stop. }.\nUtdata skriv: [\'field: \'] + (HTTP-Forespørsel post: [\'f\']), stop.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Fil ny: ['/tmp/t0886.in']) skriv: body. <- Program system: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body lengde + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Utdata skriv: ['complete:'], stop.
+Utdata skriv: (run bruk: full), stop.
+Utdata skriv: ['upload cut off:'], stop.
+Utdata skriv: (run bruk: cutfile), stop.
+Utdata skriv: ['field cut off:'], stop.
+Utdata skriv: (run bruk: cutfield), stop.
+(Fil ny: ['/tmp/t0886.ctr']) slett.
+(Fil ny: ['/tmp/t0886.in']) slett.

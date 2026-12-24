@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Program pamäť: -1. } zachytiť: { :e Výstup písať: e, nový-riadok. }, spustiť.
+{ Program pamäť: 0. } zachytiť: { :e Výstup písať: e, nový-riadok. }, spustiť.
+{ Program pamäť: 99999999999999999999 MB. } zachytiť: { :e Výstup písať: e, nový-riadok. }, spustiť.
+Program pamäť: 100 MB.
+Výstup písať: ['memory ok'], nový-riadok.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Súbor nový: ['/tmp/t0887.ctr']) písať: ['Program použiť: [\'/tmp/t0887.ctr\'].\n'].
+{ Program použiť: ['/tmp/t0887.ctr']. } zachytiť: { :e Výstup písať: e, nový-riadok. }, spustiť.
+(Súbor nový: ['/tmp/t0887.ctr']) vymazať.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> skúsiť := { :j { Výstup písať: j + [' => '] + (JSON jsonify: (JSON objekt: j)), nový-riadok. } zachytiť: { :e Výstup písať: j + [' => '] + e, nový-riadok. }, spustiť. }.
+skúsiť aplikovať: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+skúsiť aplikovať: ['{"a": tomato}'].
+skúsiť aplikovať: ['{"a": nulx}'].
+skúsiť aplikovať: ['{"a": 12abc}'].
+skúsiť aplikovať: ['{"a": 1} tomato'].
+skúsiť aplikovať: ['{a: 1}'].
+# ipv6?
+(Zoznam ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) každý: { :i :a
+	Výstup písať: a + [': '] + a ipv6?, nový-riadok.
+}.

@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :sirad-i
+	>> s := [''] kopyaha.
+	{ s idugang-sa-tumoy: open. } × n.
+	{ s idugang-sa-tumoy: sirad-i. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON butang: ['{"a":'] + (nest ipadapat: 99 ug: ['\['] ug: [']']) + ['}'].
+Gawas isulat: ['99 levels: '] + (ok sa: ['a']) ihap, bag-ong-linya.
+{ JSON butang: ['{"a":'] + (nest ipadapat: 100 ug: ['\['] ug: [']']) + ['}']. } dakpon: { :e Gawas isulat: ['100 levels: '] + e, bag-ong-linya. }, padagana.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopyaha.
+>> sirad-i := [''] kopyaha.
+{ open idugang-sa-tumoy: ['[[[[[[[[[\[']. sirad-i idugang-sa-tumoy: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopyaha.
+{ deep idugang-sa-tumoy: open. } × 200.
+{ deep idugang-sa-tumoy: sirad-i. } × 200.
+deep idugang-sa-tumoy: ['}'].
+{ JSON butang: deep. } dakpon: { :e Gawas isulat: ['200000 levels: '] + e, bag-ong-linya. }, padagana.
+# jsonify: a list or dict that contains itself
+>> l := Lista bag-o.
+l idugang-sa-tumoy: l.
+{ JSON jsonify: l. } dakpon: { :e Gawas isulat: ['list in itself: '] + e, bag-ong-linya. }, padagana.
+>> d := Diksyonaryo bag-o.
+d ibutang: d sa: ['me'].
+{ JSON jsonify: d. } dakpon: { :e Gawas isulat: ['dict in itself: '] + e, bag-ong-linya. }, padagana.
+>> n := Diksyonaryo bag-o.
+>> inner := n.
+{ >> x := Diksyonaryo bag-o. inner ibutang: x sa: ['k']. inner := x. } × 50.
+Gawas isulat: ['50 levels jsonify: '] + (JSON jsonify: n) gitas-on, bag-ong-linya.
+# keys are always quoted and escaped
+>> k := Diksyonaryo bag-o.
+k ibutang: 1 sa: ['a"b\\c'].
+k ibutang: 2 sa: 5.
+Gawas isulat: (JSON jsonify: k), bag-ong-linya.
+# large flat input
+>> flat := ['{"a":[1'] kopyaha.
+>> part := [''] kopyaha.
+{ part idugang-sa-tumoy: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat idugang-sa-tumoy: part. } × 10.
+flat idugang-sa-tumoy: [']}'].
+Gawas isulat: ['flat: '] + ((JSON butang: flat) sa: ['a']) ihap, bag-ong-linya.

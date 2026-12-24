@@ -1,0 +1,21 @@
+# Casts that run script code (a method with more than a return) can collect garbage: earlier native casts and new objects stay valid
+Server init.
+>> ev := Объект новый.
+ev в: ['к-тексту'] сделать: { >> g := ['abc'] + ['def']. <- g. }.
+ev в: ['к-числу'] сделать: { >> g := 3 + 4. <- g. }.
+>> show := { :label :block
+	{ Выход написать: label + [': '] + block запуск, стоп. } впоймать: { :e Выход написать: label + [': error'], стоп. }, запуск.
+}.
+show применить: ['replace:with:'] и: { <- ['hello world'] заменить: 5 на: ev. }.
+show применить: ['replace:with: 2'] и: { <- ['ab5cd'] заменить: 5 на: ev. }.
+show применить: ['from:length:'] и: { <- ['hello world'] от: ['1'] длина: ev. }.
+show применить: ['Шаблон новый:'] и: { <- (Шаблон новый: ev) тип. }.
+show применить: ['Хранилище новый:'] и: { <- (Хранилище новый: ev) тип. }.
+show применить: ['decrypt:key:'] и: { <- Хранилище расшифровать: 5 ключ: ev. }.
+show применить: ['password-hash:verify:'] и: { <- Хранилище хэш-пароля: 5 проверить: ev. }.
+show применить: ['sign:with:'] и: { <- Хранилище подписать: ev с: 5. }.
+show применить: ['check:signature:with:'] и: { <- Хранилище проверить: 5 подпись: 6 с: ev. }.
+show применить: ['Blob новый:'] и: { >> b := Blob новый: ev. >> n := b длина. b свободно. <- n. }.
+show применить: ['get-list:'] и: { <- (HTTP-запрос get-список: ev) счетчик. }.
+show применить: ['post-list:'] и: { <- (HTTP-запрос post-список: ev) счетчик. }.
+show применить: ['cookie-list:'] и: { <- (HTTP-запрос cookie-список: ev) счетчик. }.

@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB шинэ хост: ['localhost'],
+	хэрэглэгчийн-нэр: ['xo'], нууц-үг: ['pass123'], өгөгдлийн-сангийн-нэр: ['xobase'], холбогдох.
+>> db2 := Maria-DB шинэ хост: ['localhost'],
+	хэрэглэгчийн-нэр: ['xo'], нууц-үг: ['pass123'], өгөгдлийн-сангийн-нэр: ['xobase'], холбогдох.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Объект шинэ.
+o ирэхэд: ['тэмдэгт-мөр'] гүйцэтгэ: { { db хаах. } барих: { :e Гаралт бичих: e, шинэ-мөр. }, ажиллуулах. <- ['abc']. }.
+>> q := db асуулга: ['SELECT ? AS v'], параметрүүд: (Жагсаалт шинэ ; o).
+{ q татах: { :row Гаралт бичих: (row байрлалд: ['v']), шинэ-мөр. }. Гаралт бичих: ['executed'], шинэ-мөр. } барих: { :e Гаралт бичих: e, шинэ-мөр. }, ажиллуулах.
+Гаралт бичих: db холбогдсон?, шинэ-мөр.
+# the same query again within fetch:
+>> q2 := db асуулга: rows.
+{ q2 татах: { :row Гаралт бичих: (row байрлалд: ['n']), шинэ-мөр. q2 гүйцэтгэх. }. } барих: { :e Гаралт бичих: e, шинэ-мөр. }, ажиллуулах.
+# another query on the same connection within fetch:
+{ q2 татах: { :row (db асуулга: ['SELECT 5']) гүйцэтгэх. }. } барих: { :e Гаралт бичих: e, шинэ-мөр. }, ажиллуулах.
+# close and connect within fetch:
+{ q2 татах: { :row db хаах. }. } барих: { :e Гаралт бичих: e, шинэ-мөр. }, ажиллуулах.
+{ q2 татах: { :row db холбогдох. }. } барих: { :e Гаралт бичих: e, шинэ-мөр. }, ажиллуулах.
+Гаралт бичих: db холбогдсон?, шинэ-мөр.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 татах: { :row (db2 асуулга: ['SELECT 7 AS s']) татах: { :r total := total + (r байрлалд: ['s']). }. }.
+Гаралт бичих: total, шинэ-мөр.
+# after all this the connection works again
+>> n := 0.
+q2 татах: { :row n := n + 1. }.
+Гаралт бичих: n, шинэ-мөр.
+db хаах.
+db2 хаах.
+Гаралт бичих: db холбогдсон?, шинэ-мөр.

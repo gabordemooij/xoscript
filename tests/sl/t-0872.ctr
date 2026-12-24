@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nov gostitelj: ['localhost'],
+	uporabnik: ['xo'], geslo: ['pass123'], ime-baze: ['xobase'], poveži-se.
+>> db2 := Maria-DB nov gostitelj: ['localhost'],
+	uporabnik: ['xo'], geslo: ['pass123'], ime-baze: ['xobase'], poveži-se.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objekt nov.
+o ob: ['besedilo'] izvedi: { { db zapri. } ujemi: { :e Izhod piši: e, nova-vrstica. }, zaženi. <- ['abc']. }.
+>> q := db poizvedba: ['SELECT ? AS v'], parametri: (Seznam nov ; o).
+{ q pridobi: { :row Izhod piši: (row na: ['v']), nova-vrstica. }. Izhod piši: ['executed'], nova-vrstica. } ujemi: { :e Izhod piši: e, nova-vrstica. }, zaženi.
+Izhod piši: db povezano?, nova-vrstica.
+# the same query again within fetch:
+>> q2 := db poizvedba: rows.
+{ q2 pridobi: { :row Izhod piši: (row na: ['n']), nova-vrstica. q2 izvedi. }. } ujemi: { :e Izhod piši: e, nova-vrstica. }, zaženi.
+# another query on the same connection within fetch:
+{ q2 pridobi: { :row (db poizvedba: ['SELECT 5']) izvedi. }. } ujemi: { :e Izhod piši: e, nova-vrstica. }, zaženi.
+# close and connect within fetch:
+{ q2 pridobi: { :row db zapri. }. } ujemi: { :e Izhod piši: e, nova-vrstica. }, zaženi.
+{ q2 pridobi: { :row db poveži-se. }. } ujemi: { :e Izhod piši: e, nova-vrstica. }, zaženi.
+Izhod piši: db povezano?, nova-vrstica.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 pridobi: { :row (db2 poizvedba: ['SELECT 7 AS s']) pridobi: { :r total := total + (r na: ['s']). }. }.
+Izhod piši: total, nova-vrstica.
+# after all this the connection works again
+>> n := 0.
+q2 pridobi: { :row n := n + 1. }.
+Izhod piši: n, nova-vrstica.
+db zapri.
+db2 zapri.
+Izhod piši: db povezano?, nova-vrstica.

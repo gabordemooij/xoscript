@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB ùr òstair: ['localhost'],
+	ainm-cleachdaiche: ['xo'],
+	facal-faire: ['pass123'],
+	ainm-stòir-dàta: ['xobase'],
+	ceangail-ris.
+>> q := db ceist: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db ceist: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q faigh: { :row
+	rows cuir-ris-àireamh: 1.
+	{ q dùin. } glac: { :e refused cuir-ris-àireamh: 1. }, tòisich.
+	{ other dùin. } glac: { :e refused cuir-ris-àireamh: 1. }, tòisich.
+}.
+Às-chur sgrìobh: ['rows: '] + rows, loidhne-ùr.
+Às-chur sgrìobh: ['refused closes: '] + refused, loidhne-ùr.
+Às-chur sgrìobh: ['close after fetch: '] + q dùin, loidhne-ùr.
+Às-chur sgrìobh: ['close other after fetch: '] + other dùin, loidhne-ùr.
+Às-chur sgrìobh: ['still running'], loidhne-ùr.
+db dùin.

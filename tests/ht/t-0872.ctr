@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nouvo lame: ['localhost'],
+	non-itilizatè: ['xo'], modpas: ['pass123'], non-baz: ['xobase'], konekte.
+>> db2 := Maria-DB nouvo lame: ['localhost'],
+	non-itilizatè: ['xo'], modpas: ['pass123'], non-baz: ['xobase'], konekte.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objè nouvo.
+o lè: ['tèks'] fè: { { db fèmen. } trape: { :e Sòti ekri: e, nouvo-liy. }, lanse. <- ['abc']. }.
+>> q := db rekèt: ['SELECT ? AS v'], paramèt-yo: (Lis nouvo ; o).
+{ q chache: { :row Sòti ekri: (row nan: ['v']), nouvo-liy. }. Sòti ekri: ['executed'], nouvo-liy. } trape: { :e Sòti ekri: e, nouvo-liy. }, lanse.
+Sòti ekri: db konekte?, nouvo-liy.
+# the same query again within fetch:
+>> q2 := db rekèt: rows.
+{ q2 chache: { :row Sòti ekri: (row nan: ['n']), nouvo-liy. q2 egzekite. }. } trape: { :e Sòti ekri: e, nouvo-liy. }, lanse.
+# another query on the same connection within fetch:
+{ q2 chache: { :row (db rekèt: ['SELECT 5']) egzekite. }. } trape: { :e Sòti ekri: e, nouvo-liy. }, lanse.
+# close and connect within fetch:
+{ q2 chache: { :row db fèmen. }. } trape: { :e Sòti ekri: e, nouvo-liy. }, lanse.
+{ q2 chache: { :row db konekte. }. } trape: { :e Sòti ekri: e, nouvo-liy. }, lanse.
+Sòti ekri: db konekte?, nouvo-liy.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 chache: { :row (db2 rekèt: ['SELECT 7 AS s']) chache: { :r total := total + (r nan: ['s']). }. }.
+Sòti ekri: total, nouvo-liy.
+# after all this the connection works again
+>> n := 0.
+q2 chache: { :row n := n + 1. }.
+Sòti ekri: n, nouvo-liy.
+db fèmen.
+db2 fèmen.
+Sòti ekri: db konekte?, nouvo-liy.

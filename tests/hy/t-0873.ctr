@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB նոր հոսթ: ['localhost'],
+	օգտանուն: ['xo'], գաղտնաբառ: ['pass123'], բազայի-անուն: ['xobase'], միանալ.
+>> show := { :label
+	>> n := 0.
+	(db հարցում: ['SELECT COUNT(*) AS c FROM xtmp']) ստանալ: { :r n := r դիրքում: ['c']. }.
+	Ելք գրել: label + [': '] + n, նոր-տող.
+}.
+(db հարցում: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) կատարել.
+show կիրառել: ['create'].
+>> ins := db հարցում: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins պարամետրեր: (Ցուցակ նոր ; ['a']), կատարել.
+Ելք գրել: ['insert-id: '] + ins insert-id, նոր-տող.
+ins պարամետրեր: (Ցուցակ նոր ; ['b']), կատարել.
+ins պարամետրեր: (Ցուցակ նոր ; ['c']), կատարել.
+show կիրառել: ['3 inserts'].
+{ ins պարամետրեր: (Ցուցակ նոր ; ['a']), կատարել. } որսալ: { :e Ելք գրել: ['dup error: '] + (e երկարություն > 0), նոր-տող. }, գործարկել.
+show կիրառել: ['after failed insert'].
+(db հարցում: ['UPDATE xtmp SET name = ? WHERE name = ?'], պարամետրեր: (Ցուցակ նոր ; ['z'] ; ['b'])) կատարել.
+>> nm := ['?'].
+(db հարցում: ['SELECT name FROM xtmp WHERE id = 2']) ստանալ: { :r nm := r դիրքում: ['name']. }.
+Ելք գրել: ['updated: '] + nm, նոր-տող.
+(db հարցում: ['DELETE FROM xtmp WHERE name = ?'], պարամետրեր: (Ցուցակ նոր ; ['a'])) կատարել.
+show կիրառել: ['after delete'].
+{ (db հարցում: ['DELETE FROM nonexisting']) կատարել. } որսալ: { :e Ելք գրել: ['missing table error: '] + (e երկարություն > 0), նոր-տող. }, գործարկել.
+show կիրառել: ['after error'].
+>> u := db հարցում: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u պարամետրեր: (Ցուցակ նոր ; ['x']), կատարել. } × 3.
+(db հարցում: ['SELECT name FROM xtmp ORDER BY id']) ստանալ: { :r Ելք գրել: (r դիրքում: ['name']), նոր-տող. }.
+db փակել.

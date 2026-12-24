@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB berria ostalaria: ['localhost'],
+	erabiltzailea: ['xo'], pasahitza: ['pass123'], datu-base-izena: ['xobase'], konektatu.
+>> db2 := Maria-DB berria ostalaria: ['localhost'],
+	erabiltzailea: ['xo'], pasahitza: ['pass123'], datu-base-izena: ['xobase'], konektatu.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objektua berria.
+o noiz: ['testua'] egin: { { db itxi. } harrapatu: { :e Irteera idatzi: e, lerro-jauzia. }, hasi. <- ['abc']. }.
+>> q := db kontsulta: ['SELECT ? AS v'], parametroak: (Zerrenda berria ; o).
+{ q eskuratu: { :row Irteera idatzi: (row non: ['v']), lerro-jauzia. }. Irteera idatzi: ['executed'], lerro-jauzia. } harrapatu: { :e Irteera idatzi: e, lerro-jauzia. }, hasi.
+Irteera idatzi: db konektatuta?, lerro-jauzia.
+# the same query again within fetch:
+>> q2 := db kontsulta: rows.
+{ q2 eskuratu: { :row Irteera idatzi: (row non: ['n']), lerro-jauzia. q2 exekutatu. }. } harrapatu: { :e Irteera idatzi: e, lerro-jauzia. }, hasi.
+# another query on the same connection within fetch:
+{ q2 eskuratu: { :row (db kontsulta: ['SELECT 5']) exekutatu. }. } harrapatu: { :e Irteera idatzi: e, lerro-jauzia. }, hasi.
+# close and connect within fetch:
+{ q2 eskuratu: { :row db itxi. }. } harrapatu: { :e Irteera idatzi: e, lerro-jauzia. }, hasi.
+{ q2 eskuratu: { :row db konektatu. }. } harrapatu: { :e Irteera idatzi: e, lerro-jauzia. }, hasi.
+Irteera idatzi: db konektatuta?, lerro-jauzia.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 eskuratu: { :row (db2 kontsulta: ['SELECT 7 AS s']) eskuratu: { :r total := total + (r non: ['s']). }. }.
+Irteera idatzi: total, lerro-jauzia.
+# after all this the connection works again
+>> n := 0.
+q2 eskuratu: { :row n := n + 1. }.
+Irteera idatzi: n, lerro-jauzia.
+db itxi.
+db2 itxi.
+Irteera idatzi: db konektatuta?, lerro-jauzia.

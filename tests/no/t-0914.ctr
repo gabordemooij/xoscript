@@ -1,0 +1,13 @@
+# Maria-DB: the string cast of a parameter runs code that replaces the parameters (the list in use was freed)
+Program minnehåndtering: 4.
+Server init.
+>> db := Maria-DB ny vert: ['localhost'], brukernavn: ['xo'], passord: ['pass123'], databasenavn: ['xobase'], koble-til.
+>> søkeparametere := db spørring: ['SELECT ? AS a, ? AS b, ? AS c'].
+>> evil := Objekt ny.
+evil ved: ['tekst'] gjør: {
+	søkeparametere parametere: (Liste ny ; ['x'] ; ['y'] ; ['z']).
+	>> junk := Liste ny.
+	1 to: 2000 step: 1 do: { :i junk legg-til-sist: (['j'] + i). }. <- ['1'].
+}.
+søkeparametere parametere: (Liste ny ; evil ; ['2'] ; ['3']).
+søkeparametere hent: { :row Utdata skriv: (row ved: ['a']), skriv: (row ved: ['b']), skriv: (row ved: ['c']), stop. }.

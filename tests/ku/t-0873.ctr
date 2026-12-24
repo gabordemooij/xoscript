@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB nû mêvandar: ['localhost'],
+	navê-bikarhêner: ['xo'], şîfre: ['pass123'], navê-danegehê: ['xobase'], girêbide-pê.
+>> show := { :label
+	>> n := 0.
+	(db lêpirsîn: ['SELECT COUNT(*) AS c FROM xtmp']) bîne: { :r n := r li: ['c']. }.
+	Derketin binivîse: label + [': '] + n, rêza-nû.
+}.
+(db lêpirsîn: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) bixebitîne.
+show bisepîne: ['create'].
+>> ins := db lêpirsîn: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametre: (Lîste nû ; ['a']), bixebitîne.
+Derketin binivîse: ['insert-id: '] + ins insert-id, rêza-nû.
+ins parametre: (Lîste nû ; ['b']), bixebitîne.
+ins parametre: (Lîste nû ; ['c']), bixebitîne.
+show bisepîne: ['3 inserts'].
+{ ins parametre: (Lîste nû ; ['a']), bixebitîne. } bigire: { :e Derketin binivîse: ['dup error: '] + (e dirêjî > 0), rêza-nû. }, bide-destpêkirin.
+show bisepîne: ['after failed insert'].
+(db lêpirsîn: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametre: (Lîste nû ; ['z'] ; ['b'])) bixebitîne.
+>> nm := ['?'].
+(db lêpirsîn: ['SELECT name FROM xtmp WHERE id = 2']) bîne: { :r nm := r li: ['name']. }.
+Derketin binivîse: ['updated: '] + nm, rêza-nû.
+(db lêpirsîn: ['DELETE FROM xtmp WHERE name = ?'], parametre: (Lîste nû ; ['a'])) bixebitîne.
+show bisepîne: ['after delete'].
+{ (db lêpirsîn: ['DELETE FROM nonexisting']) bixebitîne. } bigire: { :e Derketin binivîse: ['missing table error: '] + (e dirêjî > 0), rêza-nû. }, bide-destpêkirin.
+show bisepîne: ['after error'].
+>> u := db lêpirsîn: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametre: (Lîste nû ; ['x']), bixebitîne. } × 3.
+(db lêpirsîn: ['SELECT name FROM xtmp ORDER BY id']) bîne: { :r Derketin binivîse: (r li: ['name']), rêza-nû. }.
+db bigire-girêdanê.

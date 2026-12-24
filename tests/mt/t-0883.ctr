@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :agħlaq
+	>> s := [''] ikkopja.
+	{ s żid-fit-tmiem: open. } × n.
+	{ s żid-fit-tmiem: agħlaq. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON oġġett: ['{"a":'] + (nest applika: 99 u: ['\['] u: [']']) + ['}'].
+Ħruġ ikteb: ['99 levels: '] + (ok fi: ['a']) għodd, linja-ġdida.
+{ JSON oġġett: ['{"a":'] + (nest applika: 100 u: ['\['] u: [']']) + ['}']. } aqbad: { :e Ħruġ ikteb: ['100 levels: '] + e, linja-ġdida. }, ibda.
+# very deep input (it overflowed the C stack)
+>> open := [''] ikkopja.
+>> agħlaq := [''] ikkopja.
+{ open żid-fit-tmiem: ['[[[[[[[[[\[']. agħlaq żid-fit-tmiem: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] ikkopja.
+{ deep żid-fit-tmiem: open. } × 200.
+{ deep żid-fit-tmiem: agħlaq. } × 200.
+deep żid-fit-tmiem: ['}'].
+{ JSON oġġett: deep. } aqbad: { :e Ħruġ ikteb: ['200000 levels: '] + e, linja-ġdida. }, ibda.
+# jsonify: a list or dict that contains itself
+>> l := Lista ġdid.
+l żid-fit-tmiem: l.
+{ JSON jsonify: l. } aqbad: { :e Ħruġ ikteb: ['list in itself: '] + e, linja-ġdida. }, ibda.
+>> d := Dizzjunarju ġdid.
+d poġġi: d fi: ['me'].
+{ JSON jsonify: d. } aqbad: { :e Ħruġ ikteb: ['dict in itself: '] + e, linja-ġdida. }, ibda.
+>> n := Dizzjunarju ġdid.
+>> inner := n.
+{ >> x := Dizzjunarju ġdid. inner poġġi: x fi: ['k']. inner := x. } × 50.
+Ħruġ ikteb: ['50 levels jsonify: '] + (JSON jsonify: n) tul, linja-ġdida.
+# keys are always quoted and escaped
+>> k := Dizzjunarju ġdid.
+k poġġi: 1 fi: ['a"b\\c'].
+k poġġi: 2 fi: 5.
+Ħruġ ikteb: (JSON jsonify: k), linja-ġdida.
+# large flat input
+>> flat := ['{"a":[1'] ikkopja.
+>> part := [''] ikkopja.
+{ part żid-fit-tmiem: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat żid-fit-tmiem: part. } × 10.
+flat żid-fit-tmiem: [']}'].
+Ħruġ ikteb: ['flat: '] + ((JSON oġġett: flat) fi: ['a']) għodd, linja-ġdida.

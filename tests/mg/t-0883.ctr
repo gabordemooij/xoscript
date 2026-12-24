@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :akatony
+	>> s := [''] adikao.
+	{ s ampio-any-amin-ny-farany: open. } × n.
+	{ s ampio-any-amin-ny-farany: akatony. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON zavatra: ['{"a":'] + (nest ampiharo: 99 ary: ['\['] ary: [']']) + ['}'].
+Vokatra soraty: ['99 levels: '] + (ok eo: ['a']) isan-javatra, andalana-vaovao.
+{ JSON zavatra: ['{"a":'] + (nest ampiharo: 100 ary: ['\['] ary: [']']) + ['}']. } sambory: { :e Vokatra soraty: ['100 levels: '] + e, andalana-vaovao. }, atombohy.
+# very deep input (it overflowed the C stack)
+>> open := [''] adikao.
+>> akatony := [''] adikao.
+{ open ampio-any-amin-ny-farany: ['[[[[[[[[[\[']. akatony ampio-any-amin-ny-farany: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] adikao.
+{ deep ampio-any-amin-ny-farany: open. } × 200.
+{ deep ampio-any-amin-ny-farany: akatony. } × 200.
+deep ampio-any-amin-ny-farany: ['}'].
+{ JSON zavatra: deep. } sambory: { :e Vokatra soraty: ['200000 levels: '] + e, andalana-vaovao. }, atombohy.
+# jsonify: a list or dict that contains itself
+>> l := Lisitra vaovao.
+l ampio-any-amin-ny-farany: l.
+{ JSON jsonify: l. } sambory: { :e Vokatra soraty: ['list in itself: '] + e, andalana-vaovao. }, atombohy.
+>> d := Rakibolana vaovao.
+d apetraho: d eo: ['me'].
+{ JSON jsonify: d. } sambory: { :e Vokatra soraty: ['dict in itself: '] + e, andalana-vaovao. }, atombohy.
+>> n := Rakibolana vaovao.
+>> inner := n.
+{ >> x := Rakibolana vaovao. inner apetraho: x eo: ['k']. inner := x. } × 50.
+Vokatra soraty: ['50 levels jsonify: '] + (JSON jsonify: n) halavany, andalana-vaovao.
+# keys are always quoted and escaped
+>> k := Rakibolana vaovao.
+k apetraho: 1 eo: ['a"b\\c'].
+k apetraho: 2 eo: 5.
+Vokatra soraty: (JSON jsonify: k), andalana-vaovao.
+# large flat input
+>> flat := ['{"a":[1'] adikao.
+>> part := [''] adikao.
+{ part ampio-any-amin-ny-farany: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat ampio-any-amin-ny-farany: part. } × 10.
+flat ampio-any-amin-ny-farany: [']}'].
+Vokatra soraty: ['flat: '] + ((JSON zavatra: flat) eo: ['a']) isan-javatra, andalana-vaovao.

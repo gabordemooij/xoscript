@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :сап
+	>> s := [''] скопировать.
+	{ s эбэн-биэр: open. } × n.
+	{ s эбэн-биэр: сап. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON объект: ['{"a":'] + (nest туһан: 99 и: ['\['] и: [']']) + ['}'].
+Таһаарыы суруй: ['99 levels: '] + (ok в: ['a']) счетчик, стоп.
+{ JSON объект: ['{"a":'] + (nest туһан: 100 и: ['\['] и: [']']) + ['}']. } проблеманы-быһаарыы: { :e Таһаарыы суруй: ['100 levels: '] + e, стоп. }, саҕалаа.
+# very deep input (it overflowed the C stack)
+>> open := [''] скопировать.
+>> сап := [''] скопировать.
+{ open эбэн-биэр: ['[[[[[[[[[\[']. сап эбэн-биэр: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] скопировать.
+{ deep эбэн-биэр: open. } × 200.
+{ deep эбэн-биэр: сап. } × 200.
+deep эбэн-биэр: ['}'].
+{ JSON объект: deep. } проблеманы-быһаарыы: { :e Таһаарыы суруй: ['200000 levels: '] + e, стоп. }, саҕалаа.
+# jsonify: a list or dict that contains itself
+>> l := Испииһэк саҥа.
+l эбэн-биэр: l.
+{ JSON jsonify: l. } проблеманы-быһаарыы: { :e Таһаарыы суруй: ['list in itself: '] + e, стоп. }, саҕалаа.
+>> d := Тылдьыт саҥа.
+d олоохсуй: d в: ['me'].
+{ JSON jsonify: d. } проблеманы-быһаарыы: { :e Таһаарыы суруй: ['dict in itself: '] + e, стоп. }, саҕалаа.
+>> n := Тылдьыт саҥа.
+>> inner := n.
+{ >> x := Тылдьыт саҥа. inner олоохсуй: x в: ['k']. inner := x. } × 50.
+Таһаарыы суруй: ['50 levels jsonify: '] + (JSON jsonify: n) уһуна, стоп.
+# keys are always quoted and escaped
+>> k := Тылдьыт саҥа.
+k олоохсуй: 1 в: ['a"b\\c'].
+k олоохсуй: 2 в: 5.
+Таһаарыы суруй: (JSON jsonify: k), стоп.
+# large flat input
+>> flat := ['{"a":[1'] скопировать.
+>> part := [''] скопировать.
+{ part эбэн-биэр: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat эбэн-биэр: part. } × 10.
+flat эбэн-биэр: [']}'].
+Таһаарыы суруй: ['flat: '] + ((JSON объект: flat) в: ['a']) счетчик, стоп.

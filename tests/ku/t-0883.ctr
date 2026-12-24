@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :bigire-girêdanê
+	>> s := [''] kopî-bike.
+	{ s li-dawiyê-zêde-bike: open. } × n.
+	{ s li-dawiyê-zêde-bike: bigire-girêdanê. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON tişt: ['{"a":'] + (nest bisepîne: 99 û: ['\['] û: [']']) + ['}'].
+Derketin binivîse: ['99 levels: '] + (ok li: ['a']) hejmara-tiştan, rêza-nû.
+{ JSON tişt: ['{"a":'] + (nest bisepîne: 100 û: ['\['] û: [']']) + ['}']. } bigire: { :e Derketin binivîse: ['100 levels: '] + e, rêza-nû. }, bide-destpêkirin.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopî-bike.
+>> bigire-girêdanê := [''] kopî-bike.
+{ open li-dawiyê-zêde-bike: ['[[[[[[[[[\[']. bigire-girêdanê li-dawiyê-zêde-bike: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopî-bike.
+{ deep li-dawiyê-zêde-bike: open. } × 200.
+{ deep li-dawiyê-zêde-bike: bigire-girêdanê. } × 200.
+deep li-dawiyê-zêde-bike: ['}'].
+{ JSON tişt: deep. } bigire: { :e Derketin binivîse: ['200000 levels: '] + e, rêza-nû. }, bide-destpêkirin.
+# jsonify: a list or dict that contains itself
+>> l := Lîste nû.
+l li-dawiyê-zêde-bike: l.
+{ JSON jsonify: l. } bigire: { :e Derketin binivîse: ['list in itself: '] + e, rêza-nû. }, bide-destpêkirin.
+>> d := Ferheng nû.
+d deyne: d li: ['me'].
+{ JSON jsonify: d. } bigire: { :e Derketin binivîse: ['dict in itself: '] + e, rêza-nû. }, bide-destpêkirin.
+>> n := Ferheng nû.
+>> inner := n.
+{ >> x := Ferheng nû. inner deyne: x li: ['k']. inner := x. } × 50.
+Derketin binivîse: ['50 levels jsonify: '] + (JSON jsonify: n) dirêjî, rêza-nû.
+# keys are always quoted and escaped
+>> k := Ferheng nû.
+k deyne: 1 li: ['a"b\\c'].
+k deyne: 2 li: 5.
+Derketin binivîse: (JSON jsonify: k), rêza-nû.
+# large flat input
+>> flat := ['{"a":[1'] kopî-bike.
+>> part := [''] kopî-bike.
+{ part li-dawiyê-zêde-bike: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat li-dawiyê-zêde-bike: part. } × 10.
+flat li-dawiyê-zêde-bike: [']}'].
+Derketin binivîse: ['flat: '] + ((JSON tişt: flat) li: ['a']) hejmara-tiştan, rêza-nû.

@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB ny vært: ['localhost'],
+	brugernavn: ['xo'],
+	adgangskode: ['pass123'],
+	databasenavn: ['xobase'],
+	tilslut.
+>> q := db forespørgsel: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db forespørgsel: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q hent: { :row
+	rows læg-til: 1.
+	{ q luk. } fang: { :e refused læg-til: 1. }, start.
+	{ other luk. } fang: { :e refused læg-til: 1. }, start.
+}.
+Uddata skriv: ['rows: '] + rows, stop.
+Uddata skriv: ['refused closes: '] + refused, stop.
+Uddata skriv: ['close after fetch: '] + q luk, stop.
+Uddata skriv: ['close other after fetch: '] + other luk, stop.
+Uddata skriv: ['still running'], stop.
+db luk.

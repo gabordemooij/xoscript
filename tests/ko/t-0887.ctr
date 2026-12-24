@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ 프로그램 메모리: -1. } 예외시: { :e 출력 쓰기: e, 줄바꿈. }, 시작.
+{ 프로그램 메모리: 0. } 예외시: { :e 출력 쓰기: e, 줄바꿈. }, 시작.
+{ 프로그램 메모리: 99999999999999999999 MB. } 예외시: { :e 출력 쓰기: e, 줄바꿈. }, 시작.
+프로그램 메모리: 100 MB.
+출력 쓰기: ['memory ok'], 줄바꿈.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(파일 새로: ['/tmp/t0887.ctr']) 쓰기: ['프로그램 사용: [\'/tmp/t0887.ctr\'].\n'].
+{ 프로그램 사용: ['/tmp/t0887.ctr']. } 예외시: { :e 출력 쓰기: e, 줄바꿈. }, 시작.
+(파일 새로: ['/tmp/t0887.ctr']) 삭제.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> 시도 := { :j { 출력 쓰기: j + [' => '] + (JSON jsonify: (JSON 객체: j)), 줄바꿈. } 예외시: { :e 출력 쓰기: j + [' => '] + e, 줄바꿈. }, 시작. }.
+시도 적용: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+시도 적용: ['{"a": tomato}'].
+시도 적용: ['{"a": nulx}'].
+시도 적용: ['{"a": 12abc}'].
+시도 적용: ['{"a": 1} tomato'].
+시도 적용: ['{a: 1}'].
+# ipv6?
+(리스트 ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) 각각: { :i :a
+	출력 쓰기: a + [': '] + a ipv6?, 줄바꿈.
+}.

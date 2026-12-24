@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :cau
+	>> s := [''] copïo.
+	{ s atodi: open. } × n.
+	{ s atodi: cau. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON gwrthrych: ['{"a":'] + (nest cymhwyso: 99 a: ['\['] a: [']']) + ['}'].
+Allbwn ysgrifennu: ['99 levels: '] + (ok yn: ['a']) cyfrif, llinell-newydd.
+{ JSON gwrthrych: ['{"a":'] + (nest cymhwyso: 100 a: ['\['] a: [']']) + ['}']. } dal: { :e Allbwn ysgrifennu: ['100 levels: '] + e, llinell-newydd. }, cychwyn.
+# very deep input (it overflowed the C stack)
+>> open := [''] copïo.
+>> cau := [''] copïo.
+{ open atodi: ['[[[[[[[[[\[']. cau atodi: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] copïo.
+{ deep atodi: open. } × 200.
+{ deep atodi: cau. } × 200.
+deep atodi: ['}'].
+{ JSON gwrthrych: deep. } dal: { :e Allbwn ysgrifennu: ['200000 levels: '] + e, llinell-newydd. }, cychwyn.
+# jsonify: a list or dict that contains itself
+>> l := Rhestr newydd.
+l atodi: l.
+{ JSON jsonify: l. } dal: { :e Allbwn ysgrifennu: ['list in itself: '] + e, llinell-newydd. }, cychwyn.
+>> d := Geiriadur newydd.
+d rhoi: d yn: ['me'].
+{ JSON jsonify: d. } dal: { :e Allbwn ysgrifennu: ['dict in itself: '] + e, llinell-newydd. }, cychwyn.
+>> n := Geiriadur newydd.
+>> inner := n.
+{ >> x := Geiriadur newydd. inner rhoi: x yn: ['k']. inner := x. } × 50.
+Allbwn ysgrifennu: ['50 levels jsonify: '] + (JSON jsonify: n) hyd, llinell-newydd.
+# keys are always quoted and escaped
+>> k := Geiriadur newydd.
+k rhoi: 1 yn: ['a"b\\c'].
+k rhoi: 2 yn: 5.
+Allbwn ysgrifennu: (JSON jsonify: k), llinell-newydd.
+# large flat input
+>> flat := ['{"a":[1'] copïo.
+>> part := [''] copïo.
+{ part atodi: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat atodi: part. } × 10.
+flat atodi: [']}'].
+Allbwn ysgrifennu: ['flat: '] + ((JSON gwrthrych: flat) yn: ['a']) cyfrif, llinell-newydd.

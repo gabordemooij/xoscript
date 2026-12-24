@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB కొత్త హోస్ట్: ['localhost'],
+	వాడుకరి-పేరు: ['xo'], పాస్-వర్డ్: ['pass123'], డేటాబేస్-పేరు: ['xobase'], అనుసంధానించు.
+>> show := { :label
+	>> n := 0.
+	(db క్వెరీ: ['SELECT COUNT(*) AS c FROM xtmp']) తెచ్చు: { :r n := r వద్ద: ['c']. }.
+	అవుట్-పుట్ రాయి: label + [': '] + n, కొత్త-పంక్తి.
+}.
+(db క్వెరీ: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) అమలు.
+show వర్తింపజేయి: ['create'].
+>> ins := db క్వెరీ: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins పరామితులు: (వరుస కొత్త ; ['a']), అమలు.
+అవుట్-పుట్ రాయి: ['insert-id: '] + ins insert-id, కొత్త-పంక్తి.
+ins పరామితులు: (వరుస కొత్త ; ['b']), అమలు.
+ins పరామితులు: (వరుస కొత్త ; ['c']), అమలు.
+show వర్తింపజేయి: ['3 inserts'].
+{ ins పరామితులు: (వరుస కొత్త ; ['a']), అమలు. } పట్టుకో: { :e అవుట్-పుట్ రాయి: ['dup error: '] + (e పొడవు > 0), కొత్త-పంక్తి. }, నడుపు.
+show వర్తింపజేయి: ['after failed insert'].
+(db క్వెరీ: ['UPDATE xtmp SET name = ? WHERE name = ?'], పరామితులు: (వరుస కొత్త ; ['z'] ; ['b'])) అమలు.
+>> nm := ['?'].
+(db క్వెరీ: ['SELECT name FROM xtmp WHERE id = 2']) తెచ్చు: { :r nm := r వద్ద: ['name']. }.
+అవుట్-పుట్ రాయి: ['updated: '] + nm, కొత్త-పంక్తి.
+(db క్వెరీ: ['DELETE FROM xtmp WHERE name = ?'], పరామితులు: (వరుస కొత్త ; ['a'])) అమలు.
+show వర్తింపజేయి: ['after delete'].
+{ (db క్వెరీ: ['DELETE FROM nonexisting']) అమలు. } పట్టుకో: { :e అవుట్-పుట్ రాయి: ['missing table error: '] + (e పొడవు > 0), కొత్త-పంక్తి. }, నడుపు.
+show వర్తింపజేయి: ['after error'].
+>> u := db క్వెరీ: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u పరామితులు: (వరుస కొత్త ; ['x']), అమలు. } × 3.
+(db క్వెరీ: ['SELECT name FROM xtmp ORDER BY id']) తెచ్చు: { :r అవుట్-పుట్ రాయి: (r వద్ద: ['name']), కొత్త-పంక్తి. }.
+db మూసివేయి.

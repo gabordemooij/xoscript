@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :vhara
+	>> s := [''] kopa.
+	{ s wedzera-kumagumo: open. } × n.
+	{ s wedzera-kumagumo: vhara. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON chinhu: ['{"a":'] + (nest shandisa: 99 uye: ['\['] uye: [']']) + ['}'].
+Zvabuda nyora: ['99 levels: '] + (ok pa: ['a']) huwandu, mutsara-mutsva.
+{ JSON chinhu: ['{"a":'] + (nest shandisa: 100 uye: ['\['] uye: [']']) + ['}']. } bata: { :e Zvabuda nyora: ['100 levels: '] + e, mutsara-mutsva. }, tanga.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopa.
+>> vhara := [''] kopa.
+{ open wedzera-kumagumo: ['[[[[[[[[[\[']. vhara wedzera-kumagumo: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopa.
+{ deep wedzera-kumagumo: open. } × 200.
+{ deep wedzera-kumagumo: vhara. } × 200.
+deep wedzera-kumagumo: ['}'].
+{ JSON chinhu: deep. } bata: { :e Zvabuda nyora: ['200000 levels: '] + e, mutsara-mutsva. }, tanga.
+# jsonify: a list or dict that contains itself
+>> l := Rondedzero nyowani.
+l wedzera-kumagumo: l.
+{ JSON jsonify: l. } bata: { :e Zvabuda nyora: ['list in itself: '] + e, mutsara-mutsva. }, tanga.
+>> d := Duramazwi nyowani.
+d isa: d pa: ['me'].
+{ JSON jsonify: d. } bata: { :e Zvabuda nyora: ['dict in itself: '] + e, mutsara-mutsva. }, tanga.
+>> n := Duramazwi nyowani.
+>> inner := n.
+{ >> x := Duramazwi nyowani. inner isa: x pa: ['k']. inner := x. } × 50.
+Zvabuda nyora: ['50 levels jsonify: '] + (JSON jsonify: n) kureba, mutsara-mutsva.
+# keys are always quoted and escaped
+>> k := Duramazwi nyowani.
+k isa: 1 pa: ['a"b\\c'].
+k isa: 2 pa: 5.
+Zvabuda nyora: (JSON jsonify: k), mutsara-mutsva.
+# large flat input
+>> flat := ['{"a":[1'] kopa.
+>> part := [''] kopa.
+{ part wedzera-kumagumo: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat wedzera-kumagumo: part. } × 10.
+flat wedzera-kumagumo: [']}'].
+Zvabuda nyora: ['flat: '] + ((JSON chinhu: flat) pa: ['a']) huwandu, mutsara-mutsva.

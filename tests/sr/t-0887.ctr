@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Програм меморија: -1. } ухвати: { :e Излаз пиши: e, нови-ред. }, покрени.
+{ Програм меморија: 0. } ухвати: { :e Излаз пиши: e, нови-ред. }, покрени.
+{ Програм меморија: 99999999999999999999 MB. } ухвати: { :e Излаз пиши: e, нови-ред. }, покрени.
+Програм меморија: 100 MB.
+Излаз пиши: ['memory ok'], нови-ред.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Датотека нови: ['/tmp/t0887.ctr']) пиши: ['Програм користи: [\'/tmp/t0887.ctr\'].\n'].
+{ Програм користи: ['/tmp/t0887.ctr']. } ухвати: { :e Излаз пиши: e, нови-ред. }, покрени.
+(Датотека нови: ['/tmp/t0887.ctr']) избриши.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> покушај := { :j { Излаз пиши: j + [' => '] + (JSON jsonify: (JSON објекат: j)), нови-ред. } ухвати: { :e Излаз пиши: j + [' => '] + e, нови-ред. }, покрени. }.
+покушај примени: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+покушај примени: ['{"a": tomato}'].
+покушај примени: ['{"a": nulx}'].
+покушај примени: ['{"a": 12abc}'].
+покушај примени: ['{"a": 1} tomato'].
+покушај примени: ['{a: 1}'].
+# ipv6?
+(Листа ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) сваки: { :i :a
+	Излаз пиши: a + [': '] + a ipv6?, нови-ред.
+}.

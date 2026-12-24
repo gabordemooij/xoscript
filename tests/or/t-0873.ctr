@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB ନୂତନ ହୋଷ୍ଟ: ['localhost'],
+	ଉପଯୋଗକର୍ତ୍ତା-ନାମ: ['xo'], ପାସୱାର୍ଡ: ['pass123'], ଡାଟାବେସ୍-ନାମ: ['xobase'], ସଂଯୋଗ.
+>> show := { :label
+	>> n := 0.
+	(db କ୍ୱେରୀ: ['SELECT COUNT(*) AS c FROM xtmp']) ଆଣ: { :r n := r ଠାରେ: ['c']. }.
+	ଆଉଟପୁଟ୍ ଲେଖ: label + [': '] + n, ନୂଆ-ଧାଡ଼ି.
+}.
+(db କ୍ୱେରୀ: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ନିର୍ବାହ.
+show ପ୍ରୟୋଗ: ['create'].
+>> ins := db କ୍ୱେରୀ: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins ପାରାମିଟର: (ସାରଣୀ ନୂତନ ; ['a']), ନିର୍ବାହ.
+ଆଉଟପୁଟ୍ ଲେଖ: ['insert-id: '] + ins insert-id, ନୂଆ-ଧାଡ଼ି.
+ins ପାରାମିଟର: (ସାରଣୀ ନୂତନ ; ['b']), ନିର୍ବାହ.
+ins ପାରାମିଟର: (ସାରଣୀ ନୂତନ ; ['c']), ନିର୍ବାହ.
+show ପ୍ରୟୋଗ: ['3 inserts'].
+{ ins ପାରାମିଟର: (ସାରଣୀ ନୂତନ ; ['a']), ନିର୍ବାହ. } ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: ['dup error: '] + (e ଲମ୍ବ > 0), ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+show ପ୍ରୟୋଗ: ['after failed insert'].
+(db କ୍ୱେରୀ: ['UPDATE xtmp SET name = ? WHERE name = ?'], ପାରାମିଟର: (ସାରଣୀ ନୂତନ ; ['z'] ; ['b'])) ନିର୍ବାହ.
+>> nm := ['?'].
+(db କ୍ୱେରୀ: ['SELECT name FROM xtmp WHERE id = 2']) ଆଣ: { :r nm := r ଠାରେ: ['name']. }.
+ଆଉଟପୁଟ୍ ଲେଖ: ['updated: '] + nm, ନୂଆ-ଧାଡ଼ି.
+(db କ୍ୱେରୀ: ['DELETE FROM xtmp WHERE name = ?'], ପାରାମିଟର: (ସାରଣୀ ନୂତନ ; ['a'])) ନିର୍ବାହ.
+show ପ୍ରୟୋଗ: ['after delete'].
+{ (db କ୍ୱେରୀ: ['DELETE FROM nonexisting']) ନିର୍ବାହ. } ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: ['missing table error: '] + (e ଲମ୍ବ > 0), ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+show ପ୍ରୟୋଗ: ['after error'].
+>> u := db କ୍ୱେରୀ: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u ପାରାମିଟର: (ସାରଣୀ ନୂତନ ; ['x']), ନିର୍ବାହ. } × 3.
+(db କ୍ୱେରୀ: ['SELECT name FROM xtmp ORDER BY id']) ଆଣ: { :r ଆଉଟପୁଟ୍ ଲେଖ: (r ଠାରେ: ['name']), ନୂଆ-ଧାଡ଼ି. }.
+db ବନ୍ଦ.

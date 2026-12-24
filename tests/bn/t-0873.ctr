@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB নতুন হোস্ট: ['localhost'],
+	ব্যবহারকারী-নাম: ['xo'], পাসওয়ার্ড: ['pass123'], ডেটাবেস-নাম: ['xobase'], যুক্ত-হও.
+>> show := { :label
+	>> n := 0.
+	(db কোয়েরি: ['SELECT COUNT(*) AS c FROM xtmp']) আনো: { :r n := r এ: ['c']. }.
+	আউটপুট লেখো: label + [': '] + n, নতুন-লাইন.
+}.
+(db কোয়েরি: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) নির্বাহ.
+show প্রয়োগ: ['create'].
+>> ins := db কোয়েরি: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins প্যারামিটার: (লিস্ট নতুন ; ['a']), নির্বাহ.
+আউটপুট লেখো: ['insert-id: '] + ins insert-id, নতুন-লাইন.
+ins প্যারামিটার: (লিস্ট নতুন ; ['b']), নির্বাহ.
+ins প্যারামিটার: (লিস্ট নতুন ; ['c']), নির্বাহ.
+show প্রয়োগ: ['3 inserts'].
+{ ins প্যারামিটার: (লিস্ট নতুন ; ['a']), নির্বাহ. } ধরো: { :e আউটপুট লেখো: ['dup error: '] + (e দৈর্ঘ্য > 0), নতুন-লাইন. }, চালাও.
+show প্রয়োগ: ['after failed insert'].
+(db কোয়েরি: ['UPDATE xtmp SET name = ? WHERE name = ?'], প্যারামিটার: (লিস্ট নতুন ; ['z'] ; ['b'])) নির্বাহ.
+>> nm := ['?'].
+(db কোয়েরি: ['SELECT name FROM xtmp WHERE id = 2']) আনো: { :r nm := r এ: ['name']. }.
+আউটপুট লেখো: ['updated: '] + nm, নতুন-লাইন.
+(db কোয়েরি: ['DELETE FROM xtmp WHERE name = ?'], প্যারামিটার: (লিস্ট নতুন ; ['a'])) নির্বাহ.
+show প্রয়োগ: ['after delete'].
+{ (db কোয়েরি: ['DELETE FROM nonexisting']) নির্বাহ. } ধরো: { :e আউটপুট লেখো: ['missing table error: '] + (e দৈর্ঘ্য > 0), নতুন-লাইন. }, চালাও.
+show প্রয়োগ: ['after error'].
+>> u := db কোয়েরি: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u প্যারামিটার: (লিস্ট নতুন ; ['x']), নির্বাহ. } × 3.
+(db কোয়েরি: ['SELECT name FROM xtmp ORDER BY id']) আনো: { :r আউটপুট লেখো: (r এ: ['name']), নতুন-লাইন. }.
+db বন্ধ.

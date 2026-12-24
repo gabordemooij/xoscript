@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB gishya uwakira: ['localhost'],
+	izina-ryukoresha: ['xo'], ijambobanga: ['pass123'], izina-ryububikoshingiro: ['xobase'], ihuze.
+>> db2 := Maria-DB gishya uwakira: ['localhost'],
+	izina-ryukoresha: ['xo'], ijambobanga: ['pass123'], izina-ryububikoshingiro: ['xobase'], ihuze.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Ikintu gishya.
+o bigeze: ['inyandiko'] kora: { { db funga-ihuza. } fata-ikosa: { :e Ibisohoka andika: e, umurongo-mushya. }, tangira. <- ['abc']. }.
+>> q := db ikibazo: ['SELECT ? AS v'], ibipimo: (Urutonde gishya ; o).
+{ q zana: { :row Ibisohoka andika: (row ahantu: ['v']), umurongo-mushya. }. Ibisohoka andika: ['executed'], umurongo-mushya. } fata-ikosa: { :e Ibisohoka andika: e, umurongo-mushya. }, tangira.
+Ibisohoka andika: db byahujwe?, umurongo-mushya.
+# the same query again within fetch:
+>> q2 := db ikibazo: rows.
+{ q2 zana: { :row Ibisohoka andika: (row ahantu: ['n']), umurongo-mushya. q2 shyira-mu-bikorwa. }. } fata-ikosa: { :e Ibisohoka andika: e, umurongo-mushya. }, tangira.
+# another query on the same connection within fetch:
+{ q2 zana: { :row (db ikibazo: ['SELECT 5']) shyira-mu-bikorwa. }. } fata-ikosa: { :e Ibisohoka andika: e, umurongo-mushya. }, tangira.
+# close and connect within fetch:
+{ q2 zana: { :row db funga-ihuza. }. } fata-ikosa: { :e Ibisohoka andika: e, umurongo-mushya. }, tangira.
+{ q2 zana: { :row db ihuze. }. } fata-ikosa: { :e Ibisohoka andika: e, umurongo-mushya. }, tangira.
+Ibisohoka andika: db byahujwe?, umurongo-mushya.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 zana: { :row (db2 ikibazo: ['SELECT 7 AS s']) zana: { :r total := total + (r ahantu: ['s']). }. }.
+Ibisohoka andika: total, umurongo-mushya.
+# after all this the connection works again
+>> n := 0.
+q2 zana: { :row n := n + 1. }.
+Ibisohoka andika: n, umurongo-mushya.
+db funga-ihuza.
+db2 funga-ihuza.
+Ibisohoka andika: db byahujwe?, umurongo-mushya.

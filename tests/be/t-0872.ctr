@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB новы хост: ['localhost'],
+	карыстальнік: ['xo'], пароль: ['pass123'], назва-базы: ['xobase'], падключыць.
+>> db2 := Maria-DB новы хост: ['localhost'],
+	карыстальнік: ['xo'], пароль: ['pass123'], назва-базы: ['xobase'], падключыць.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Абʼект новы.
+o пры: ['тэкст'] выканаць: { { db закрыць. } перахапіць: { :e Вывад пісаць: e, новы-радок. }, запусціць. <- ['abc']. }.
+>> q := db запыт: ['SELECT ? AS v'], параметры: (Спіс новы ; o).
+{ q атрымаць: { :row Вывад пісаць: (row на: ['v']), новы-радок. }. Вывад пісаць: ['executed'], новы-радок. } перахапіць: { :e Вывад пісаць: e, новы-радок. }, запусціць.
+Вывад пісаць: db падключана?, новы-радок.
+# the same query again within fetch:
+>> q2 := db запыт: rows.
+{ q2 атрымаць: { :row Вывад пісаць: (row на: ['n']), новы-радок. q2 выканаць. }. } перахапіць: { :e Вывад пісаць: e, новы-радок. }, запусціць.
+# another query on the same connection within fetch:
+{ q2 атрымаць: { :row (db запыт: ['SELECT 5']) выканаць. }. } перахапіць: { :e Вывад пісаць: e, новы-радок. }, запусціць.
+# close and connect within fetch:
+{ q2 атрымаць: { :row db закрыць. }. } перахапіць: { :e Вывад пісаць: e, новы-радок. }, запусціць.
+{ q2 атрымаць: { :row db падключыць. }. } перахапіць: { :e Вывад пісаць: e, новы-радок. }, запусціць.
+Вывад пісаць: db падключана?, новы-радок.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 атрымаць: { :row (db2 запыт: ['SELECT 7 AS s']) атрымаць: { :r total := total + (r на: ['s']). }. }.
+Вывад пісаць: total, новы-радок.
+# after all this the connection works again
+>> n := 0.
+q2 атрымаць: { :row n := n + 1. }.
+Вывад пісаць: n, новы-радок.
+db закрыць.
+db2 закрыць.
+Вывад пісаць: db падключана?, новы-радок.

@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB новы хост: ['localhost'],
+	карыстальнік: ['xo'],
+	пароль: ['pass123'],
+	назва-базы: ['xobase'],
+	падключыць.
+>> q := db запыт: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db запыт: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q атрымаць: { :row
+	rows дадаць: 1.
+	{ q закрыць. } перахапіць: { :e refused дадаць: 1. }, запусціць.
+	{ other закрыць. } перахапіць: { :e refused дадаць: 1. }, запусціць.
+}.
+Вывад пісаць: ['rows: '] + rows, новы-радок.
+Вывад пісаць: ['refused closes: '] + refused, новы-радок.
+Вывад пісаць: ['close after fetch: '] + q закрыць, новы-радок.
+Вывад пісаць: ['close other after fetch: '] + other закрыць, новы-радок.
+Вывад пісаць: ['still running'], новы-радок.
+db закрыць.

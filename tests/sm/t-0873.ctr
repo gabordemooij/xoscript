@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB fou talimalo: ['localhost'],
+	igoa-tagata-faaaoga: ['xo'], upu-faataga: ['pass123'], igoa-faaputuga-faamatalaga: ['xobase'], fesootai-atu.
+>> show := { :label
+	>> n := 0.
+	(db fesili-faamatalaga: ['SELECT COUNT(*) AS c FROM xtmp']) aumai: { :r n := r i: ['c']. }.
+	Tuuina-atu tusi: label + [': '] + n, laina-fou.
+}.
+(db fesili-faamatalaga: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) faatino.
+show faʻaaoga: ['create'].
+>> ins := db fesili-faamatalaga: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins mea-suesue-uma: (Lisi fou ; ['a']), faatino.
+Tuuina-atu tusi: ['insert-id: '] + ins insert-id, laina-fou.
+ins mea-suesue-uma: (Lisi fou ; ['b']), faatino.
+ins mea-suesue-uma: (Lisi fou ; ['c']), faatino.
+show faʻaaoga: ['3 inserts'].
+{ ins mea-suesue-uma: (Lisi fou ; ['a']), faatino. } puʻe: { :e Tuuina-atu tusi: ['dup error: '] + (e umi > 0), laina-fou. }, amata.
+show faʻaaoga: ['after failed insert'].
+(db fesili-faamatalaga: ['UPDATE xtmp SET name = ? WHERE name = ?'], mea-suesue-uma: (Lisi fou ; ['z'] ; ['b'])) faatino.
+>> nm := ['?'].
+(db fesili-faamatalaga: ['SELECT name FROM xtmp WHERE id = 2']) aumai: { :r nm := r i: ['name']. }.
+Tuuina-atu tusi: ['updated: '] + nm, laina-fou.
+(db fesili-faamatalaga: ['DELETE FROM xtmp WHERE name = ?'], mea-suesue-uma: (Lisi fou ; ['a'])) faatino.
+show faʻaaoga: ['after delete'].
+{ (db fesili-faamatalaga: ['DELETE FROM nonexisting']) faatino. } puʻe: { :e Tuuina-atu tusi: ['missing table error: '] + (e umi > 0), laina-fou. }, amata.
+show faʻaaoga: ['after error'].
+>> u := db fesili-faamatalaga: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u mea-suesue-uma: (Lisi fou ; ['x']), faatino. } × 3.
+(db fesili-faamatalaga: ['SELECT name FROM xtmp ORDER BY id']) aumai: { :r Tuuina-atu tusi: (r i: ['name']), laina-fou. }.
+db tapuni.

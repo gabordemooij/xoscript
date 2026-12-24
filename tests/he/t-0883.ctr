@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := ⎬ :n :open :סגור
+	>> s := ⌝''⌜ העתק.
+	⎬ s הוסף-בסוף: open. ⎨ × n.
+	⎬ s הוסף-בסוף: סגור. ⎨ × n. <- s.
+⎨.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON אובייקט: ⌝'{"a":'⌜ + ﴿nest החל: 99 וגם: ⌝'\['⌜ וגם: ⌝']'⌜﴾ + ⌝'}'⌜.
+פלט כתוב: ⌝'99 levels: '⌜ + ﴿ok במקום: ⌝'a'⌜﴾ כמות, שורה-חדשה.
+⎬ JSON אובייקט: ⌝'{"a":'⌜ + ﴿nest החל: 100 וגם: ⌝'\['⌜ וגם: ⌝']'⌜﴾ + ⌝'}'⌜. ⎨ תפוס: ⎬ :e פלט כתוב: ⌝'100 levels: '⌜ + e, שורה-חדשה. ⎨, הפעל.
+# very deep input (it overflowed the C stack)
+>> open := ⌝''⌜ העתק.
+>> סגור := ⌝''⌜ העתק.
+⎬ open הוסף-בסוף: ⌝'[[[[[[[[[\['⌜. סגור הוסף-בסוף: ⌝']]]]]]]]]]'⌜. ⎨ × 100.
+>> deep := ⌝'{"a":'⌜ העתק.
+⎬ deep הוסף-בסוף: open. ⎨ × 200.
+⎬ deep הוסף-בסוף: סגור. ⎨ × 200.
+deep הוסף-בסוף: ⌝'}'⌜.
+⎬ JSON אובייקט: deep. ⎨ תפוס: ⎬ :e פלט כתוב: ⌝'200000 levels: '⌜ + e, שורה-חדשה. ⎨, הפעל.
+# jsonify: a list or dict that contains itself
+>> l := רשימה חדש.
+l הוסף-בסוף: l.
+⎬ JSON jsonify: l. ⎨ תפוס: ⎬ :e פלט כתוב: ⌝'list in itself: '⌜ + e, שורה-חדשה. ⎨, הפעל.
+>> d := מילון חדש.
+d שים: d במפתח: ⌝'me'⌜.
+⎬ JSON jsonify: d. ⎨ תפוס: ⎬ :e פלט כתוב: ⌝'dict in itself: '⌜ + e, שורה-חדשה. ⎨, הפעל.
+>> n := מילון חדש.
+>> inner := n.
+⎬ >> x := מילון חדש. inner שים: x במפתח: ⌝'k'⌜. inner := x. ⎨ × 50.
+פלט כתוב: ⌝'50 levels jsonify: '⌜ + ﴿JSON jsonify: n﴾ אורך, שורה-חדשה.
+# keys are always quoted and escaped
+>> k := מילון חדש.
+k שים: 1 במפתח: ⌝'a"b\\c'⌜.
+k שים: 2 במפתח: 5.
+פלט כתוב: ﴿JSON jsonify: k﴾, שורה-חדשה.
+# large flat input
+>> flat := ⌝'{"a":[1'⌜ העתק.
+>> part := ⌝''⌜ העתק.
+⎬ part הוסף-בסוף: ⌝',1,1,1,1,1,1,1,1,1,1'⌜. ⎨ × 100.
+⎬ flat הוסף-בסוף: part. ⎨ × 10.
+flat הוסף-בסוף: ⌝']}'⌜.
+פלט כתוב: ⌝'flat: '⌜ + ﴿﴿JSON אובייקט: flat﴾ במקום: ⌝'a'⌜﴾ כמות, שורה-חדשה.

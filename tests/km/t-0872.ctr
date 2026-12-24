@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB ថ្មី ម៉ាស៊ីនបង្ហោះ: ['localhost'],
+	ឈ្មោះអ្នកប្រើ: ['xo'], ពាក្យសម្ងាត់: ['pass123'], ឈ្មោះមូលដ្ឋានទិន្នន័យ: ['xobase'], ភ្ជាប់ទៅ.
+>> db2 := Maria-DB ថ្មី ម៉ាស៊ីនបង្ហោះ: ['localhost'],
+	ឈ្មោះអ្នកប្រើ: ['xo'], ពាក្យសម្ងាត់: ['pass123'], ឈ្មោះមូលដ្ឋានទិន្នន័យ: ['xobase'], ភ្ជាប់ទៅ.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := វត្ថុ ថ្មី.
+o ពេលទទួល: ['ជាអត្ថបទ'] ធ្វើ: { { db បិទ. } ចាប់: { :e លទ្ធផល សរសេរ: e, បន្ទាត់ថ្មី. }, ដំណើរការ. <- ['abc']. }.
+>> q := db សំណួរ: ['SELECT ? AS v'], ប៉ារ៉ាម៉ែត្រ: (ស៊េរី ថ្មី ; o).
+{ q ទាញយក: { :row លទ្ធផល សរសេរ: (row នៅ: ['v']), បន្ទាត់ថ្មី. }. លទ្ធផល សរសេរ: ['executed'], បន្ទាត់ថ្មី. } ចាប់: { :e លទ្ធផល សរសេរ: e, បន្ទាត់ថ្មី. }, ដំណើរការ.
+លទ្ធផល សរសេរ: db បានភ្ជាប់?, បន្ទាត់ថ្មី.
+# the same query again within fetch:
+>> q2 := db សំណួរ: rows.
+{ q2 ទាញយក: { :row លទ្ធផល សរសេរ: (row នៅ: ['n']), បន្ទាត់ថ្មី. q2 ប្រតិបត្តិ. }. } ចាប់: { :e លទ្ធផល សរសេរ: e, បន្ទាត់ថ្មី. }, ដំណើរការ.
+# another query on the same connection within fetch:
+{ q2 ទាញយក: { :row (db សំណួរ: ['SELECT 5']) ប្រតិបត្តិ. }. } ចាប់: { :e លទ្ធផល សរសេរ: e, បន្ទាត់ថ្មី. }, ដំណើរការ.
+# close and connect within fetch:
+{ q2 ទាញយក: { :row db បិទ. }. } ចាប់: { :e លទ្ធផល សរសេរ: e, បន្ទាត់ថ្មី. }, ដំណើរការ.
+{ q2 ទាញយក: { :row db ភ្ជាប់ទៅ. }. } ចាប់: { :e លទ្ធផល សរសេរ: e, បន្ទាត់ថ្មី. }, ដំណើរការ.
+លទ្ធផល សរសេរ: db បានភ្ជាប់?, បន្ទាត់ថ្មី.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ទាញយក: { :row (db2 សំណួរ: ['SELECT 7 AS s']) ទាញយក: { :r total := total + (r នៅ: ['s']). }. }.
+លទ្ធផល សរសេរ: total, បន្ទាត់ថ្មី.
+# after all this the connection works again
+>> n := 0.
+q2 ទាញយក: { :row n := n + 1. }.
+លទ្ធផល សរសេរ: n, បន្ទាត់ថ្មី.
+db បិទ.
+db2 បិទ.
+លទ្ធផល សរសេរ: db បានភ្ជាប់?, បន្ទាត់ថ្មី.

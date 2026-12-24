@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nový hostiteľ: ['localhost'],
+	používateľ: ['xo'], heslo: ['pass123'], názov-databázy: ['xobase'], pripojiť-sa.
+>> db2 := Maria-DB nový hostiteľ: ['localhost'],
+	používateľ: ['xo'], heslo: ['pass123'], názov-databázy: ['xobase'], pripojiť-sa.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objekt nový.
+o pri: ['text'] urobiť: { { db zavrieť. } zachytiť: { :e Výstup písať: e, nový-riadok. }, spustiť. <- ['abc']. }.
+>> q := db dopyt: ['SELECT ? AS v'], parametre: (Zoznam nový ; o).
+{ q načítať: { :row Výstup písať: (row na: ['v']), nový-riadok. }. Výstup písať: ['executed'], nový-riadok. } zachytiť: { :e Výstup písať: e, nový-riadok. }, spustiť.
+Výstup písať: db pripojené?, nový-riadok.
+# the same query again within fetch:
+>> q2 := db dopyt: rows.
+{ q2 načítať: { :row Výstup písať: (row na: ['n']), nový-riadok. q2 vykonať. }. } zachytiť: { :e Výstup písať: e, nový-riadok. }, spustiť.
+# another query on the same connection within fetch:
+{ q2 načítať: { :row (db dopyt: ['SELECT 5']) vykonať. }. } zachytiť: { :e Výstup písať: e, nový-riadok. }, spustiť.
+# close and connect within fetch:
+{ q2 načítať: { :row db zavrieť. }. } zachytiť: { :e Výstup písať: e, nový-riadok. }, spustiť.
+{ q2 načítať: { :row db pripojiť-sa. }. } zachytiť: { :e Výstup písať: e, nový-riadok. }, spustiť.
+Výstup písať: db pripojené?, nový-riadok.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 načítať: { :row (db2 dopyt: ['SELECT 7 AS s']) načítať: { :r total := total + (r na: ['s']). }. }.
+Výstup písať: total, nový-riadok.
+# after all this the connection works again
+>> n := 0.
+q2 načítať: { :row n := n + 1. }.
+Výstup písať: n, nový-riadok.
+db zavrieť.
+db2 zavrieť.
+Výstup písať: db pripojené?, nový-riadok.

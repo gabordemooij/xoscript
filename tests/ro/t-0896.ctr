@@ -1,0 +1,35 @@
+# URL from: the host comes after the user info (user:pw@host) and a // in the path or query does not start a host
+Server init.
+>> show := { :s
+	{ >> u := URL din: s. Ieșire scrie: s + [' -> scheme='] + u schemă + [' host='] + u gazdă + [' port='] + u port + [' path='] + u cale + [' query='] + u parametri-căutare, rând-nou. } prinde: { :e Ieșire scrie: s + [' -> '] + e, rând-nou. }, pornește.
+}.
+show aplică: ['http://user:pw@host/x'].
+show aplică: ['http://good.com@evil.com/'].
+show aplică: ['http://a@b@c/'].
+show aplică: ['https://user@[::1]:8080/p?q=1'].
+show aplică: ['http://host/a@b'].
+show aplică: ['http://host/?u=a@b'].
+show aplică: ['/login?next=//evil.com'].
+show aplică: ['/a/b//c'].
+show aplică: ['?x=//y'].
+show aplică: ['//evil.com/x'].
+show aplică: ['http://[::1]:8080/'].
+show aplică: ['https://example.com:443/path?x=1#top'].
+# a backslash counts as a slash (like in browsers): it ends the host and can start a host
+show aplică: ['http://evil.com\\@good.com/'].
+show aplică: ['//evil.com\\@good.com/'].
+show aplică: ['/\\evil.com/x'].
+show aplică: ['\\\\evil.com'].
+show aplică: ['http://host:8080\\path'].
+show aplică: ['\\'].
+show aplică: ['/'].
+show aplică: [''].
+# buffer limits (host 511, path 1023 characters) also after user info and a backslash
+>> h := ['h']. { h adaugă-la-sfârșit: ['h']. } × 510.
+>> p := ['p']. { p adaugă-la-sfârșit: ['p']. } × 1021.
+>> limit := { :s { >> u := URL din: s. Ieșire scrie: ['host '] + u gazdă lungime + [' path '] + u cale lungime, rând-nou. } prinde: { :e Ieșire scrie: e, rând-nou. }, pornește. }.
+limit aplică: ['http://u:pw@'] + h + ['/'].
+limit aplică: ['http://u:pw@'] + h + ['h/'].
+limit aplică: ['//'] + h + ['\\'] + p.
+limit aplică: ['//x\\'] + p + ['p'].
+limit aplică: ['//x\\'] + p + ['pp'].

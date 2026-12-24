@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB hou hoʻokipa: ['localhost'],
+	inoa-mea-hoʻohana: ['xo'], ʻōlelo-huna: ['pass123'], inoa-waihona-ʻikepili: ['xobase'], hoʻohui-pū.
+>> db2 := Maria-DB hou hoʻokipa: ['localhost'],
+	inoa-mea-hoʻohana: ['xo'], ʻōlelo-huna: ['pass123'], inoa-waihona-ʻikepili: ['xobase'], hoʻohui-pū.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Mea hou.
+o i: ['kaula'] hana: { { db pani-puka. } hopu: { :e Huapuka kākau: e, laina-hou. }, hoʻomaka. <- ['abc']. }.
+>> q := db nīnau: ['SELECT ? AS v'], nā-koina: (Papa hou ; o).
+{ q kiʻi: { :row Huapuka kākau: (row i: ['v']), laina-hou. }. Huapuka kākau: ['executed'], laina-hou. } hopu: { :e Huapuka kākau: e, laina-hou. }, hoʻomaka.
+Huapuka kākau: db pili?, laina-hou.
+# the same query again within fetch:
+>> q2 := db nīnau: rows.
+{ q2 kiʻi: { :row Huapuka kākau: (row i: ['n']), laina-hou. q2 hoʻokō. }. } hopu: { :e Huapuka kākau: e, laina-hou. }, hoʻomaka.
+# another query on the same connection within fetch:
+{ q2 kiʻi: { :row (db nīnau: ['SELECT 5']) hoʻokō. }. } hopu: { :e Huapuka kākau: e, laina-hou. }, hoʻomaka.
+# close and connect within fetch:
+{ q2 kiʻi: { :row db pani-puka. }. } hopu: { :e Huapuka kākau: e, laina-hou. }, hoʻomaka.
+{ q2 kiʻi: { :row db hoʻohui-pū. }. } hopu: { :e Huapuka kākau: e, laina-hou. }, hoʻomaka.
+Huapuka kākau: db pili?, laina-hou.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 kiʻi: { :row (db2 nīnau: ['SELECT 7 AS s']) kiʻi: { :r total := total + (r i: ['s']). }. }.
+Huapuka kākau: total, laina-hou.
+# after all this the connection works again
+>> n := 0.
+q2 kiʻi: { :row n := n + 1. }.
+Huapuka kākau: n, laina-hou.
+db pani-puka.
+db2 pani-puka.
+Huapuka kākau: db pili?, laina-hou.

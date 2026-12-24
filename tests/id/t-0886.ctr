@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Berkas baru: ['/tmp/t0886.ctr']) tulis: ['Server init.\n>> u := Permintaan-HTTP upload: [\'file\'].\nKeluaran tulis: [\'uploads: \'] + u jumlah, baris-baru.\n(u jumlah > 0) benar: { Keluaran tulis: [\'content: \'] + (Berkas baru: (u di: 1)) baca, baris-baru. }.\nKeluaran tulis: [\'field: \'] + (Permintaan-HTTP post: [\'f\']), baris-baru.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Berkas baru: ['/tmp/t0886.in']) tulis: body. <- Program sistem: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body panjang + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Keluaran tulis: ['complete:'], baris-baru.
+Keluaran tulis: (run terapkan: full), baris-baru.
+Keluaran tulis: ['upload cut off:'], baris-baru.
+Keluaran tulis: (run terapkan: cutfile), baris-baru.
+Keluaran tulis: ['field cut off:'], baris-baru.
+Keluaran tulis: (run terapkan: cutfield), baris-baru.
+(Berkas baru: ['/tmp/t0886.ctr']) hapus.
+(Berkas baru: ['/tmp/t0886.in']) hapus.

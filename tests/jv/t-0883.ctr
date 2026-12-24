@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :tutup
+	>> s := [''] salin.
+	{ s tambah-ing-mburi: open. } × n.
+	{ s tambah-ing-mburi: tutup. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON obyek: ['{"a":'] + (nest trapna: 99 lan: ['\['] lan: [']']) + ['}'].
+Wetonan tulis: ['99 levels: '] + (ok ing: ['a']) cacah, baris-anyar.
+{ JSON obyek: ['{"a":'] + (nest trapna: 100 lan: ['\['] lan: [']']) + ['}']. } cekel: { :e Wetonan tulis: ['100 levels: '] + e, baris-anyar. }, wiwiti.
+# very deep input (it overflowed the C stack)
+>> open := [''] salin.
+>> tutup := [''] salin.
+{ open tambah-ing-mburi: ['[[[[[[[[[\[']. tutup tambah-ing-mburi: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] salin.
+{ deep tambah-ing-mburi: open. } × 200.
+{ deep tambah-ing-mburi: tutup. } × 200.
+deep tambah-ing-mburi: ['}'].
+{ JSON obyek: deep. } cekel: { :e Wetonan tulis: ['200000 levels: '] + e, baris-anyar. }, wiwiti.
+# jsonify: a list or dict that contains itself
+>> l := Dhaptar anyar.
+l tambah-ing-mburi: l.
+{ JSON jsonify: l. } cekel: { :e Wetonan tulis: ['list in itself: '] + e, baris-anyar. }, wiwiti.
+>> d := Kamus anyar.
+d seleh: d ing: ['me'].
+{ JSON jsonify: d. } cekel: { :e Wetonan tulis: ['dict in itself: '] + e, baris-anyar. }, wiwiti.
+>> n := Kamus anyar.
+>> inner := n.
+{ >> x := Kamus anyar. inner seleh: x ing: ['k']. inner := x. } × 50.
+Wetonan tulis: ['50 levels jsonify: '] + (JSON jsonify: n) dawa, baris-anyar.
+# keys are always quoted and escaped
+>> k := Kamus anyar.
+k seleh: 1 ing: ['a"b\\c'].
+k seleh: 2 ing: 5.
+Wetonan tulis: (JSON jsonify: k), baris-anyar.
+# large flat input
+>> flat := ['{"a":[1'] salin.
+>> part := [''] salin.
+{ part tambah-ing-mburi: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat tambah-ing-mburi: part. } × 10.
+flat tambah-ing-mburi: [']}'].
+Wetonan tulis: ['flat: '] + ((JSON obyek: flat) ing: ['a']) cacah, baris-anyar.

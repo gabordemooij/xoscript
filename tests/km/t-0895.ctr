@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB ថ្មី ម៉ាស៊ីនបង្ហោះ: ['localhost'],
+	ឈ្មោះអ្នកប្រើ: ['xo'],
+	ពាក្យសម្ងាត់: ['pass123'],
+	ឈ្មោះមូលដ្ឋានទិន្នន័យ: ['xobase'],
+	ភ្ជាប់ទៅ.
+>> q := db សំណួរ: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db សំណួរ: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q ទាញយក: { :row
+	rows បូក: 1.
+	{ q បិទ. } ចាប់: { :e refused បូក: 1. }, ដំណើរការ.
+	{ other បិទ. } ចាប់: { :e refused បូក: 1. }, ដំណើរការ.
+}.
+លទ្ធផល សរសេរ: ['rows: '] + rows, បន្ទាត់ថ្មី.
+លទ្ធផល សរសេរ: ['refused closes: '] + refused, បន្ទាត់ថ្មី.
+លទ្ធផល សរសេរ: ['close after fetch: '] + q បិទ, បន្ទាត់ថ្មី.
+លទ្ធផល សរសេរ: ['close other after fetch: '] + other បិទ, បន្ទាត់ថ្មី.
+លទ្ធផល សរសេរ: ['still running'], បន្ទាត់ថ្មី.
+db បិទ.

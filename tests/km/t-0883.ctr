@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :បិទ
+	>> s := [''] ចម្លង.
+	{ s បន្ថែមខាងចុង: open. } × n.
+	{ s បន្ថែមខាងចុង: បិទ. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON វត្ថុ: ['{"a":'] + (nest អនុវត្ត: 99 និង: ['\['] និង: [']']) + ['}'].
+លទ្ធផល សរសេរ: ['99 levels: '] + (ok នៅ: ['a']) ចំនួនធាតុ, បន្ទាត់ថ្មី.
+{ JSON វត្ថុ: ['{"a":'] + (nest អនុវត្ត: 100 និង: ['\['] និង: [']']) + ['}']. } ចាប់: { :e លទ្ធផល សរសេរ: ['100 levels: '] + e, បន្ទាត់ថ្មី. }, ដំណើរការ.
+# very deep input (it overflowed the C stack)
+>> open := [''] ចម្លង.
+>> បិទ := [''] ចម្លង.
+{ open បន្ថែមខាងចុង: ['[[[[[[[[[\[']. បិទ បន្ថែមខាងចុង: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] ចម្លង.
+{ deep បន្ថែមខាងចុង: open. } × 200.
+{ deep បន្ថែមខាងចុង: បិទ. } × 200.
+deep បន្ថែមខាងចុង: ['}'].
+{ JSON វត្ថុ: deep. } ចាប់: { :e លទ្ធផល សរសេរ: ['200000 levels: '] + e, បន្ទាត់ថ្មី. }, ដំណើរការ.
+# jsonify: a list or dict that contains itself
+>> l := ស៊េរី ថ្មី.
+l បន្ថែមខាងចុង: l.
+{ JSON jsonify: l. } ចាប់: { :e លទ្ធផល សរសេរ: ['list in itself: '] + e, បន្ទាត់ថ្មី. }, ដំណើរការ.
+>> d := វចនានុក្រម ថ្មី.
+d ដាក់: d សោ: ['me'].
+{ JSON jsonify: d. } ចាប់: { :e លទ្ធផល សរសេរ: ['dict in itself: '] + e, បន្ទាត់ថ្មី. }, ដំណើរការ.
+>> n := វចនានុក្រម ថ្មី.
+>> inner := n.
+{ >> x := វចនានុក្រម ថ្មី. inner ដាក់: x សោ: ['k']. inner := x. } × 50.
+លទ្ធផល សរសេរ: ['50 levels jsonify: '] + (JSON jsonify: n) ប្រវែង, បន្ទាត់ថ្មី.
+# keys are always quoted and escaped
+>> k := វចនានុក្រម ថ្មី.
+k ដាក់: 1 សោ: ['a"b\\c'].
+k ដាក់: 2 សោ: 5.
+លទ្ធផល សរសេរ: (JSON jsonify: k), បន្ទាត់ថ្មី.
+# large flat input
+>> flat := ['{"a":[1'] ចម្លង.
+>> part := [''] ចម្លង.
+{ part បន្ថែមខាងចុង: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat បន្ថែមខាងចុង: part. } × 10.
+flat បន្ថែមខាងចុង: [']}'].
+លទ្ធផល សរសេរ: ['flat: '] + ((JSON វត្ថុ: flat) នៅ: ['a']) ចំនួនធាតុ, បន្ទាត់ថ្មី.

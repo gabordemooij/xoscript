@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :बंद
+	>> s := [''] प्रतिलिपि.
+	{ s अंत-में-जोड़ो: open. } × n.
+	{ s अंत-में-जोड़ो: बंद. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON वस्तु: ['{"a":'] + (nest लागू: 99 और: ['\['] और: [']']) + ['}'].
+निर्गम लिखो: ['99 levels: '] + (ok पर: ['a']) गिनती, नई-पंक्ति.
+{ JSON वस्तु: ['{"a":'] + (nest लागू: 100 और: ['\['] और: [']']) + ['}']. } पकड़ो: { :e निर्गम लिखो: ['100 levels: '] + e, नई-पंक्ति. }, चलाओ.
+# very deep input (it overflowed the C stack)
+>> open := [''] प्रतिलिपि.
+>> बंद := [''] प्रतिलिपि.
+{ open अंत-में-जोड़ो: ['[[[[[[[[[\[']. बंद अंत-में-जोड़ो: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] प्रतिलिपि.
+{ deep अंत-में-जोड़ो: open. } × 200.
+{ deep अंत-में-जोड़ो: बंद. } × 200.
+deep अंत-में-जोड़ो: ['}'].
+{ JSON वस्तु: deep. } पकड़ो: { :e निर्गम लिखो: ['200000 levels: '] + e, नई-पंक्ति. }, चलाओ.
+# jsonify: a list or dict that contains itself
+>> l := सूची नया.
+l अंत-में-जोड़ो: l.
+{ JSON jsonify: l. } पकड़ो: { :e निर्गम लिखो: ['list in itself: '] + e, नई-पंक्ति. }, चलाओ.
+>> d := शब्दकोश नया.
+d रखो: d कुंजी: ['me'].
+{ JSON jsonify: d. } पकड़ो: { :e निर्गम लिखो: ['dict in itself: '] + e, नई-पंक्ति. }, चलाओ.
+>> n := शब्दकोश नया.
+>> inner := n.
+{ >> x := शब्दकोश नया. inner रखो: x कुंजी: ['k']. inner := x. } × 50.
+निर्गम लिखो: ['50 levels jsonify: '] + (JSON jsonify: n) लंबाई, नई-पंक्ति.
+# keys are always quoted and escaped
+>> k := शब्दकोश नया.
+k रखो: 1 कुंजी: ['a"b\\c'].
+k रखो: 2 कुंजी: 5.
+निर्गम लिखो: (JSON jsonify: k), नई-पंक्ति.
+# large flat input
+>> flat := ['{"a":[1'] प्रतिलिपि.
+>> part := [''] प्रतिलिपि.
+{ part अंत-में-जोड़ो: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat अंत-में-जोड़ो: part. } × 10.
+flat अंत-में-जोड़ो: [']}'].
+निर्गम लिखो: ['flat: '] + ((JSON वस्तु: flat) पर: ['a']) गिनती, नई-पंक्ति.

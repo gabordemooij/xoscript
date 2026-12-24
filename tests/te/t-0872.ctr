@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB కొత్త హోస్ట్: ['localhost'],
+	వాడుకరి-పేరు: ['xo'], పాస్-వర్డ్: ['pass123'], డేటాబేస్-పేరు: ['xobase'], అనుసంధానించు.
+>> db2 := Maria-DB కొత్త హోస్ట్: ['localhost'],
+	వాడుకరి-పేరు: ['xo'], పాస్-వర్డ్: ['pass123'], డేటాబేస్-పేరు: ['xobase'], అనుసంధానించు.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := వస్తువు కొత్త.
+o అందినప్పుడు: ['పాఠ్యంగా'] చేయి: { { db మూసివేయి. } పట్టుకో: { :e అవుట్-పుట్ రాయి: e, కొత్త-పంక్తి. }, నడుపు. <- ['abc']. }.
+>> q := db క్వెరీ: ['SELECT ? AS v'], పరామితులు: (వరుస కొత్త ; o).
+{ q తెచ్చు: { :row అవుట్-పుట్ రాయి: (row వద్ద: ['v']), కొత్త-పంక్తి. }. అవుట్-పుట్ రాయి: ['executed'], కొత్త-పంక్తి. } పట్టుకో: { :e అవుట్-పుట్ రాయి: e, కొత్త-పంక్తి. }, నడుపు.
+అవుట్-పుట్ రాయి: db అనుసంధానమైందా?, కొత్త-పంక్తి.
+# the same query again within fetch:
+>> q2 := db క్వెరీ: rows.
+{ q2 తెచ్చు: { :row అవుట్-పుట్ రాయి: (row వద్ద: ['n']), కొత్త-పంక్తి. q2 అమలు. }. } పట్టుకో: { :e అవుట్-పుట్ రాయి: e, కొత్త-పంక్తి. }, నడుపు.
+# another query on the same connection within fetch:
+{ q2 తెచ్చు: { :row (db క్వెరీ: ['SELECT 5']) అమలు. }. } పట్టుకో: { :e అవుట్-పుట్ రాయి: e, కొత్త-పంక్తి. }, నడుపు.
+# close and connect within fetch:
+{ q2 తెచ్చు: { :row db మూసివేయి. }. } పట్టుకో: { :e అవుట్-పుట్ రాయి: e, కొత్త-పంక్తి. }, నడుపు.
+{ q2 తెచ్చు: { :row db అనుసంధానించు. }. } పట్టుకో: { :e అవుట్-పుట్ రాయి: e, కొత్త-పంక్తి. }, నడుపు.
+అవుట్-పుట్ రాయి: db అనుసంధానమైందా?, కొత్త-పంక్తి.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 తెచ్చు: { :row (db2 క్వెరీ: ['SELECT 7 AS s']) తెచ్చు: { :r total := total + (r వద్ద: ['s']). }. }.
+అవుట్-పుట్ రాయి: total, కొత్త-పంక్తి.
+# after all this the connection works again
+>> n := 0.
+q2 తెచ్చు: { :row n := n + 1. }.
+అవుట్-పుట్ రాయి: n, కొత్త-పంక్తి.
+db మూసివేయి.
+db2 మూసివేయి.
+అవుట్-పుట్ రాయి: db అనుసంధానమైందా?, కొత్త-పంక్తి.

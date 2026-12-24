@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB ਨਵਾਂ ਹੋਸਟ: ['localhost'],
+	ਵਰਤੋਂਕਾਰ-ਨਾਮ: ['xo'], ਪਾਸਵਰਡ: ['pass123'], ਡਾਟਾਬੇਸ-ਨਾਮ: ['xobase'], ਜੁੜੋ.
+>> db2 := Maria-DB ਨਵਾਂ ਹੋਸਟ: ['localhost'],
+	ਵਰਤੋਂਕਾਰ-ਨਾਮ: ['xo'], ਪਾਸਵਰਡ: ['pass123'], ਡਾਟਾਬੇਸ-ਨਾਮ: ['xobase'], ਜੁੜੋ.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := ਵਸਤੂ ਨਵਾਂ.
+o ਜਦੋਂ: ['ਲਿਖਤ-ਵਿੱਚ'] ਕਰੋ: { { db ਬੰਦ. } ਫੜੋ: { :e ਆਉਟਪੁੱਟ ਲਿਖੋ: e, ਨਵੀਂ-ਲਾਈਨ. }, ਚਲਾਓ. <- ['abc']. }.
+>> q := db ਕਿਊਰੀ: ['SELECT ? AS v'], ਪੈਰਾਮੀਟਰ: (ਲਿਸਟ ਨਵਾਂ ; o).
+{ q ਲਿਆਓ: { :row ਆਉਟਪੁੱਟ ਲਿਖੋ: (row ਉੱਤੇ: ['v']), ਨਵੀਂ-ਲਾਈਨ. }. ਆਉਟਪੁੱਟ ਲਿਖੋ: ['executed'], ਨਵੀਂ-ਲਾਈਨ. } ਫੜੋ: { :e ਆਉਟਪੁੱਟ ਲਿਖੋ: e, ਨਵੀਂ-ਲਾਈਨ. }, ਚਲਾਓ.
+ਆਉਟਪੁੱਟ ਲਿਖੋ: db ਜੁੜਿਆ?, ਨਵੀਂ-ਲਾਈਨ.
+# the same query again within fetch:
+>> q2 := db ਕਿਊਰੀ: rows.
+{ q2 ਲਿਆਓ: { :row ਆਉਟਪੁੱਟ ਲਿਖੋ: (row ਉੱਤੇ: ['n']), ਨਵੀਂ-ਲਾਈਨ. q2 ਅਮਲ. }. } ਫੜੋ: { :e ਆਉਟਪੁੱਟ ਲਿਖੋ: e, ਨਵੀਂ-ਲਾਈਨ. }, ਚਲਾਓ.
+# another query on the same connection within fetch:
+{ q2 ਲਿਆਓ: { :row (db ਕਿਊਰੀ: ['SELECT 5']) ਅਮਲ. }. } ਫੜੋ: { :e ਆਉਟਪੁੱਟ ਲਿਖੋ: e, ਨਵੀਂ-ਲਾਈਨ. }, ਚਲਾਓ.
+# close and connect within fetch:
+{ q2 ਲਿਆਓ: { :row db ਬੰਦ. }. } ਫੜੋ: { :e ਆਉਟਪੁੱਟ ਲਿਖੋ: e, ਨਵੀਂ-ਲਾਈਨ. }, ਚਲਾਓ.
+{ q2 ਲਿਆਓ: { :row db ਜੁੜੋ. }. } ਫੜੋ: { :e ਆਉਟਪੁੱਟ ਲਿਖੋ: e, ਨਵੀਂ-ਲਾਈਨ. }, ਚਲਾਓ.
+ਆਉਟਪੁੱਟ ਲਿਖੋ: db ਜੁੜਿਆ?, ਨਵੀਂ-ਲਾਈਨ.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ਲਿਆਓ: { :row (db2 ਕਿਊਰੀ: ['SELECT 7 AS s']) ਲਿਆਓ: { :r total := total + (r ਉੱਤੇ: ['s']). }. }.
+ਆਉਟਪੁੱਟ ਲਿਖੋ: total, ਨਵੀਂ-ਲਾਈਨ.
+# after all this the connection works again
+>> n := 0.
+q2 ਲਿਆਓ: { :row n := n + 1. }.
+ਆਉਟਪੁੱਟ ਲਿਖੋ: n, ਨਵੀਂ-ਲਾਈਨ.
+db ਬੰਦ.
+db2 ਬੰਦ.
+ਆਉਟਪੁੱਟ ਲਿਖੋ: db ਜੁੜਿਆ?, ਨਵੀਂ-ਲਾਈਨ.

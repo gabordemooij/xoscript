@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(파일 새로: ['/tmp/t0886.ctr']) 쓰기: ['Server init.\n>> u := HTTP-요청 upload: [\'file\'].\n출력 쓰기: [\'uploads: \'] + u 개수, 줄바꿈.\n(u 개수 > 0) 참이면: { 출력 쓰기: [\'content: \'] + (파일 새로: (u 위치에서: 1)) 읽기, 줄바꿈. }.\n출력 쓰기: [\'field: \'] + (HTTP-요청 post: [\'f\']), 줄바꿈.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(파일 새로: ['/tmp/t0886.in']) 쓰기: body. <- 프로그램 시스템: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body 길이 + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+출력 쓰기: ['complete:'], 줄바꿈.
+출력 쓰기: (run 적용: full), 줄바꿈.
+출력 쓰기: ['upload cut off:'], 줄바꿈.
+출력 쓰기: (run 적용: cutfile), 줄바꿈.
+출력 쓰기: ['field cut off:'], 줄바꿈.
+출력 쓰기: (run 적용: cutfield), 줄바꿈.
+(파일 새로: ['/tmp/t0886.ctr']) 삭제.
+(파일 새로: ['/tmp/t0886.in']) 삭제.

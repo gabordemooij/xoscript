@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB baharu hos: ['localhost'],
+	nama-pengguna: ['xo'], kata-laluan: ['pass123'], nama-pangkalan-data: ['xobase'], sambung.
+>> show := { :label
+	>> n := 0.
+	(db pertanyaan: ['SELECT COUNT(*) AS c FROM xtmp']) dapatkan: { :r n := r di: ['c']. }.
+	Keluaran tulis: label + [': '] + n, baris-baharu.
+}.
+(db pertanyaan: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) laksana.
+show gunakan-pada: ['create'].
+>> ins := db pertanyaan: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parameter: (Senarai baharu ; ['a']), laksana.
+Keluaran tulis: ['insert-id: '] + ins insert-id, baris-baharu.
+ins parameter: (Senarai baharu ; ['b']), laksana.
+ins parameter: (Senarai baharu ; ['c']), laksana.
+show gunakan-pada: ['3 inserts'].
+{ ins parameter: (Senarai baharu ; ['a']), laksana. } tangkap: { :e Keluaran tulis: ['dup error: '] + (e panjang > 0), baris-baharu. }, mula.
+show gunakan-pada: ['after failed insert'].
+(db pertanyaan: ['UPDATE xtmp SET name = ? WHERE name = ?'], parameter: (Senarai baharu ; ['z'] ; ['b'])) laksana.
+>> nm := ['?'].
+(db pertanyaan: ['SELECT name FROM xtmp WHERE id = 2']) dapatkan: { :r nm := r di: ['name']. }.
+Keluaran tulis: ['updated: '] + nm, baris-baharu.
+(db pertanyaan: ['DELETE FROM xtmp WHERE name = ?'], parameter: (Senarai baharu ; ['a'])) laksana.
+show gunakan-pada: ['after delete'].
+{ (db pertanyaan: ['DELETE FROM nonexisting']) laksana. } tangkap: { :e Keluaran tulis: ['missing table error: '] + (e panjang > 0), baris-baharu. }, mula.
+show gunakan-pada: ['after error'].
+>> u := db pertanyaan: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parameter: (Senarai baharu ; ['x']), laksana. } × 3.
+(db pertanyaan: ['SELECT name FROM xtmp ORDER BY id']) dapatkan: { :r Keluaran tulis: (r di: ['name']), baris-baharu. }.
+db tutup.

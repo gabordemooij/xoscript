@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(ไฟล์ สร้างใหม่: ['/tmp/t0886.ctr']) เขียน: ['Server init.\n>> u := HTTP-คำขอ upload: [\'file\'].\nแสดงผล เขียน: [\'uploads: \'] + u จำนวน, ขึ้นบรรทัดใหม่.\n(u จำนวน > 0) ถ้าจริง: { แสดงผล เขียน: [\'content: \'] + (ไฟล์ สร้างใหม่: (u ที่: 1)) อ่าน, ขึ้นบรรทัดใหม่. }.\nแสดงผล เขียน: [\'field: \'] + (HTTP-คำขอ post: [\'f\']), ขึ้นบรรทัดใหม่.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(ไฟล์ สร้างใหม่: ['/tmp/t0886.in']) เขียน: body. <- โปรแกรม ระบบ: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body ความยาว + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+แสดงผล เขียน: ['complete:'], ขึ้นบรรทัดใหม่.
+แสดงผล เขียน: (run ใช้กับ: full), ขึ้นบรรทัดใหม่.
+แสดงผล เขียน: ['upload cut off:'], ขึ้นบรรทัดใหม่.
+แสดงผล เขียน: (run ใช้กับ: cutfile), ขึ้นบรรทัดใหม่.
+แสดงผล เขียน: ['field cut off:'], ขึ้นบรรทัดใหม่.
+แสดงผล เขียน: (run ใช้กับ: cutfield), ขึ้นบรรทัดใหม่.
+(ไฟล์ สร้างใหม่: ['/tmp/t0886.ctr']) ลบ.
+(ไฟล์ สร้างใหม่: ['/tmp/t0886.in']) ลบ.

@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB mới máy-trạm: ['localhost'],
+	tên-người-dùng: ['xo'], mật-khẩu: ['pass123'], tên-cơ-sở-dữ-liệu: ['xobase'], kết-nối.
+>> show := { :label
+	>> n := 0.
+	(db truy-vấn: ['SELECT COUNT(*) AS c FROM xtmp']) lấy: { :r n := r tại: ['c']. }.
+	Xuất ghi: label + [': '] + n, xuống-dòng.
+}.
+(db truy-vấn: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) thực-thi.
+show áp-dụng: ['create'].
+>> ins := db truy-vấn: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins tham-số: (Danh-sách mới ; ['a']), thực-thi.
+Xuất ghi: ['insert-id: '] + ins insert-id, xuống-dòng.
+ins tham-số: (Danh-sách mới ; ['b']), thực-thi.
+ins tham-số: (Danh-sách mới ; ['c']), thực-thi.
+show áp-dụng: ['3 inserts'].
+{ ins tham-số: (Danh-sách mới ; ['a']), thực-thi. } bắt-lỗi: { :e Xuất ghi: ['dup error: '] + (e độ-dài > 0), xuống-dòng. }, chạy.
+show áp-dụng: ['after failed insert'].
+(db truy-vấn: ['UPDATE xtmp SET name = ? WHERE name = ?'], tham-số: (Danh-sách mới ; ['z'] ; ['b'])) thực-thi.
+>> nm := ['?'].
+(db truy-vấn: ['SELECT name FROM xtmp WHERE id = 2']) lấy: { :r nm := r tại: ['name']. }.
+Xuất ghi: ['updated: '] + nm, xuống-dòng.
+(db truy-vấn: ['DELETE FROM xtmp WHERE name = ?'], tham-số: (Danh-sách mới ; ['a'])) thực-thi.
+show áp-dụng: ['after delete'].
+{ (db truy-vấn: ['DELETE FROM nonexisting']) thực-thi. } bắt-lỗi: { :e Xuất ghi: ['missing table error: '] + (e độ-dài > 0), xuống-dòng. }, chạy.
+show áp-dụng: ['after error'].
+>> u := db truy-vấn: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u tham-số: (Danh-sách mới ; ['x']), thực-thi. } × 3.
+(db truy-vấn: ['SELECT name FROM xtmp ORDER BY id']) lấy: { :r Xuất ghi: (r tại: ['name']), xuống-dòng. }.
+db đóng.

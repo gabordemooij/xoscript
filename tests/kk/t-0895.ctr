@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB жаңа хост: ['localhost'],
+	пайдаланушы-аты: ['xo'],
+	құпиясөз: ['pass123'],
+	дерекқор-атауы: ['xobase'],
+	қосылу.
+>> q := db сұрау: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db сұрау: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q алу: { :row
+	rows қосу: 1.
+	{ q жабу. } ұстау: { :e refused қосу: 1. }, іске-қосу.
+	{ other жабу. } ұстау: { :e refused қосу: 1. }, іске-қосу.
+}.
+Шығыс жазу: ['rows: '] + rows, жаңа-жол.
+Шығыс жазу: ['refused closes: '] + refused, жаңа-жол.
+Шығыс жазу: ['close after fetch: '] + q жабу, жаңа-жол.
+Шығыс жазу: ['close other after fetch: '] + other жабу, жаңа-жол.
+Шығыс жазу: ['still running'], жаңа-жол.
+db жабу.

@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB نئون ميزبان: ⌝'localhost'⌜,
+	يوزر-نالو: ⌝'xo'⌜, پاسورڊ: ⌝'pass123'⌜, ڊيٽابيس-نالو: ⌝'xobase'⌜, ڳنڍجو.
+>> show := ⎬ :label
+	>> n := 0.
+	﴿db سوال: ⌝'SELECT COUNT(*) AS c FROM xtmp'⌜﴾ آڻيو: ⎬ :r n := r تي: ⌝'c'⌜. ⎨.
+	آئوٽ-پٽ لکو: label + ⌝': '⌜ + n, نئين-سٽ.
+⎨.
+﴿db سوال: ⌝'CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)'⌜﴾ عمل-ڪريو.
+show لاڳو: ⌝'create'⌜.
+>> ins := db سوال: ⌝'INSERT INTO xtmp (name) VALUES (?)'⌜.
+ins پيراميٽر: ﴿لسٽ نئون ; ⌝'a'⌜﴾, عمل-ڪريو.
+آئوٽ-پٽ لکو: ⌝'insert-id: '⌜ + ins insert-id, نئين-سٽ.
+ins پيراميٽر: ﴿لسٽ نئون ; ⌝'b'⌜﴾, عمل-ڪريو.
+ins پيراميٽر: ﴿لسٽ نئون ; ⌝'c'⌜﴾, عمل-ڪريو.
+show لاڳو: ⌝'3 inserts'⌜.
+⎬ ins پيراميٽر: ﴿لسٽ نئون ; ⌝'a'⌜﴾, عمل-ڪريو. ⎨ پڪڙيو: ⎬ :e آئوٽ-پٽ لکو: ⌝'dup error: '⌜ + ﴿e ڊيگهه > 0﴾, نئين-سٽ. ⎨, هلايو.
+show لاڳو: ⌝'after failed insert'⌜.
+﴿db سوال: ⌝'UPDATE xtmp SET name = ? WHERE name = ?'⌜, پيراميٽر: ﴿لسٽ نئون ; ⌝'z'⌜ ; ⌝'b'⌜﴾﴾ عمل-ڪريو.
+>> nm := ⌝'?'⌜.
+﴿db سوال: ⌝'SELECT name FROM xtmp WHERE id = 2'⌜﴾ آڻيو: ⎬ :r nm := r تي: ⌝'name'⌜. ⎨.
+آئوٽ-پٽ لکو: ⌝'updated: '⌜ + nm, نئين-سٽ.
+﴿db سوال: ⌝'DELETE FROM xtmp WHERE name = ?'⌜, پيراميٽر: ﴿لسٽ نئون ; ⌝'a'⌜﴾﴾ عمل-ڪريو.
+show لاڳو: ⌝'after delete'⌜.
+⎬ ﴿db سوال: ⌝'DELETE FROM nonexisting'⌜﴾ عمل-ڪريو. ⎨ پڪڙيو: ⎬ :e آئوٽ-پٽ لکو: ⌝'missing table error: '⌜ + ﴿e ڊيگهه > 0﴾, نئين-سٽ. ⎨, هلايو.
+show لاڳو: ⌝'after error'⌜.
+>> u := db سوال: ⌝'UPDATE xtmp SET name = CONCAT(name, ?)'⌜.
+⎬ u پيراميٽر: ﴿لسٽ نئون ; ⌝'x'⌜﴾, عمل-ڪريو. ⎨ × 3.
+﴿db سوال: ⌝'SELECT name FROM xtmp ORDER BY id'⌜﴾ آڻيو: ⎬ :r آئوٽ-پٽ لکو: ﴿r تي: ⌝'name'⌜﴾, نئين-سٽ. ⎨.
+db بند-ڪريو.

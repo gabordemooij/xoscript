@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nua óstach: ['localhost'],
+	ainm-úsáideora: ['xo'], pasfhocal: ['pass123'], ainm-bunachair: ['xobase'], ceangail.
+>> db2 := Maria-DB nua óstach: ['localhost'],
+	ainm-úsáideora: ['xo'], pasfhocal: ['pass123'], ainm-bunachair: ['xobase'], ceangail.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Réad nua.
+o ar: ['teaghrán'] déan: { { db dún. } gabh: { :e Aschur scríobh: e, líne-nua. }, tosaigh. <- ['abc']. }.
+>> q := db iarratas: ['SELECT ? AS v'], paraiméadair: (Liosta nua ; o).
+{ q faigh-sonraí: { :row Aschur scríobh: (row ag: ['v']), líne-nua. }. Aschur scríobh: ['executed'], líne-nua. } gabh: { :e Aschur scríobh: e, líne-nua. }, tosaigh.
+Aschur scríobh: db ceangailte?, líne-nua.
+# the same query again within fetch:
+>> q2 := db iarratas: rows.
+{ q2 faigh-sonraí: { :row Aschur scríobh: (row ag: ['n']), líne-nua. q2 rith-ordú. }. } gabh: { :e Aschur scríobh: e, líne-nua. }, tosaigh.
+# another query on the same connection within fetch:
+{ q2 faigh-sonraí: { :row (db iarratas: ['SELECT 5']) rith-ordú. }. } gabh: { :e Aschur scríobh: e, líne-nua. }, tosaigh.
+# close and connect within fetch:
+{ q2 faigh-sonraí: { :row db dún. }. } gabh: { :e Aschur scríobh: e, líne-nua. }, tosaigh.
+{ q2 faigh-sonraí: { :row db ceangail. }. } gabh: { :e Aschur scríobh: e, líne-nua. }, tosaigh.
+Aschur scríobh: db ceangailte?, líne-nua.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 faigh-sonraí: { :row (db2 iarratas: ['SELECT 7 AS s']) faigh-sonraí: { :r total := total + (r ag: ['s']). }. }.
+Aschur scríobh: total, líne-nua.
+# after all this the connection works again
+>> n := 0.
+q2 faigh-sonraí: { :row n := n + 1. }.
+Aschur scríobh: n, líne-nua.
+db dún.
+db2 dún.
+Aschur scríobh: db ceangailte?, líne-nua.

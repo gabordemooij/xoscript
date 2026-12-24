@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :loka
+	>> s := [''] afrita.
+	{ s bæta-aftast: open. } × n.
+	{ s bæta-aftast: loka. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON hlutur: ['{"a":'] + (nest beita: 99 og: ['\['] og: [']']) + ['}'].
+Úttak skrifa: ['99 levels: '] + (ok við: ['a']) fjöldi, ný-lína.
+{ JSON hlutur: ['{"a":'] + (nest beita: 100 og: ['\['] og: [']']) + ['}']. } grípa: { :e Úttak skrifa: ['100 levels: '] + e, ný-lína. }, ræsa.
+# very deep input (it overflowed the C stack)
+>> open := [''] afrita.
+>> loka := [''] afrita.
+{ open bæta-aftast: ['[[[[[[[[[\[']. loka bæta-aftast: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] afrita.
+{ deep bæta-aftast: open. } × 200.
+{ deep bæta-aftast: loka. } × 200.
+deep bæta-aftast: ['}'].
+{ JSON hlutur: deep. } grípa: { :e Úttak skrifa: ['200000 levels: '] + e, ný-lína. }, ræsa.
+# jsonify: a list or dict that contains itself
+>> l := Listi nýtt.
+l bæta-aftast: l.
+{ JSON jsonify: l. } grípa: { :e Úttak skrifa: ['list in itself: '] + e, ný-lína. }, ræsa.
+>> d := Orðabók nýtt.
+d setja: d við: ['me'].
+{ JSON jsonify: d. } grípa: { :e Úttak skrifa: ['dict in itself: '] + e, ný-lína. }, ræsa.
+>> n := Orðabók nýtt.
+>> inner := n.
+{ >> x := Orðabók nýtt. inner setja: x við: ['k']. inner := x. } × 50.
+Úttak skrifa: ['50 levels jsonify: '] + (JSON jsonify: n) lengd, ný-lína.
+# keys are always quoted and escaped
+>> k := Orðabók nýtt.
+k setja: 1 við: ['a"b\\c'].
+k setja: 2 við: 5.
+Úttak skrifa: (JSON jsonify: k), ný-lína.
+# large flat input
+>> flat := ['{"a":[1'] afrita.
+>> part := [''] afrita.
+{ part bæta-aftast: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat bæta-aftast: part. } × 10.
+flat bæta-aftast: [']}'].
+Úttak skrifa: ['flat: '] + ((JSON hlutur: flat) við: ['a']) fjöldi, ný-lína.

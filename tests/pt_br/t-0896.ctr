@@ -1,0 +1,35 @@
+# URL from: the host comes after the user info (user:pw@host) and a // in the path or query does not start a host
+Server init.
+>> show := { :s
+	{ >> u := URL de: s. Saída escrever: s + [' -> scheme='] + u esquema + [' host='] + u host + [' port='] + u porta + [' path='] + u caminho + [' query='] + u parametros, stop. } pegar: { :e Saída escrever: s + [' -> '] + e, stop. }, iniciar.
+}.
+show aplicar: ['http://user:pw@host/x'].
+show aplicar: ['http://good.com@evil.com/'].
+show aplicar: ['http://a@b@c/'].
+show aplicar: ['https://user@[::1]:8080/p?q=1'].
+show aplicar: ['http://host/a@b'].
+show aplicar: ['http://host/?u=a@b'].
+show aplicar: ['/login?next=//evil.com'].
+show aplicar: ['/a/b//c'].
+show aplicar: ['?x=//y'].
+show aplicar: ['//evil.com/x'].
+show aplicar: ['http://[::1]:8080/'].
+show aplicar: ['https://example.com:443/path?x=1#top'].
+# a backslash counts as a slash (like in browsers): it ends the host and can start a host
+show aplicar: ['http://evil.com\\@good.com/'].
+show aplicar: ['//evil.com\\@good.com/'].
+show aplicar: ['/\\evil.com/x'].
+show aplicar: ['\\\\evil.com'].
+show aplicar: ['http://host:8080\\path'].
+show aplicar: ['\\'].
+show aplicar: ['/'].
+show aplicar: [''].
+# buffer limits (host 511, path 1023 characters) also after user info and a backslash
+>> h := ['h']. { h acrescentar: ['h']. } × 510.
+>> p := ['p']. { p acrescentar: ['p']. } × 1021.
+>> limit := { :s { >> u := URL de: s. Saída escrever: ['host '] + u host comprimento + [' path '] + u caminho comprimento, stop. } pegar: { :e Saída escrever: e, stop. }, iniciar. }.
+limit aplicar: ['http://u:pw@'] + h + ['/'].
+limit aplicar: ['http://u:pw@'] + h + ['h/'].
+limit aplicar: ['//'] + h + ['\\'] + p.
+limit aplicar: ['//x\\'] + p + ['p'].
+limit aplicar: ['//x\\'] + p + ['pp'].

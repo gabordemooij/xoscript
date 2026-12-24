@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB cusub martigeliye: ['localhost'],
+	magaca-isticmaalaha: ['xo'], furaha-sirta: ['pass123'], magaca-xogta: ['xobase'], ku-xirmo.
+>> show := { :label
+	>> n := 0.
+	(db weydiin: ['SELECT COUNT(*) AS c FROM xtmp']) soo-qaad: { :r n := r meesha: ['c']. }.
+	Soo-saar qor: label + [': '] + n, sadar-cusub.
+}.
+(db weydiin: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) fuli.
+show ku-dabaq: ['create'].
+>> ins := db weydiin: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins xuduudo: (Liis cusub ; ['a']), fuli.
+Soo-saar qor: ['insert-id: '] + ins insert-id, sadar-cusub.
+ins xuduudo: (Liis cusub ; ['b']), fuli.
+ins xuduudo: (Liis cusub ; ['c']), fuli.
+show ku-dabaq: ['3 inserts'].
+{ ins xuduudo: (Liis cusub ; ['a']), fuli. } qabo: { :e Soo-saar qor: ['dup error: '] + (e dherer > 0), sadar-cusub. }, bilow.
+show ku-dabaq: ['after failed insert'].
+(db weydiin: ['UPDATE xtmp SET name = ? WHERE name = ?'], xuduudo: (Liis cusub ; ['z'] ; ['b'])) fuli.
+>> nm := ['?'].
+(db weydiin: ['SELECT name FROM xtmp WHERE id = 2']) soo-qaad: { :r nm := r meesha: ['name']. }.
+Soo-saar qor: ['updated: '] + nm, sadar-cusub.
+(db weydiin: ['DELETE FROM xtmp WHERE name = ?'], xuduudo: (Liis cusub ; ['a'])) fuli.
+show ku-dabaq: ['after delete'].
+{ (db weydiin: ['DELETE FROM nonexisting']) fuli. } qabo: { :e Soo-saar qor: ['missing table error: '] + (e dherer > 0), sadar-cusub. }, bilow.
+show ku-dabaq: ['after error'].
+>> u := db weydiin: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u xuduudo: (Liis cusub ; ['x']), fuli. } × 3.
+(db weydiin: ['SELECT name FROM xtmp ORDER BY id']) soo-qaad: { :r Soo-saar qor: (r meesha: ['name']), sadar-cusub. }.
+db xir.

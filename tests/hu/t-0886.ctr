@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Fájl új: ['/tmp/t0886.ctr']) ír: ['Server init.\n>> u := HTTP-Kérés upload: [\'file\'].\nKimenet ír: [\'uploads: \'] + u darabszám, újsor.\n(u darabszám > 0) igaz: { Kimenet ír: [\'content: \'] + (Fájl új: (u itt: 1)) olvas, újsor. }.\nKimenet ír: [\'field: \'] + (HTTP-Kérés post: [\'f\']), újsor.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Fájl új: ['/tmp/t0886.in']) ír: body. <- Program rendszer: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body hossz + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Kimenet ír: ['complete:'], újsor.
+Kimenet ír: (run alkalmaz: full), újsor.
+Kimenet ír: ['upload cut off:'], újsor.
+Kimenet ír: (run alkalmaz: cutfile), újsor.
+Kimenet ír: ['field cut off:'], újsor.
+Kimenet ír: (run alkalmaz: cutfield), újsor.
+(Fájl új: ['/tmp/t0886.ctr']) töröl.
+(Fájl új: ['/tmp/t0886.in']) töröl.

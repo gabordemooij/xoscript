@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :kaw
+	>> s := [''] luam.
+	{ s ntxiv-tom-kawg: open. } × n.
+	{ s ntxiv-tom-kawg: kaw. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON yam-khoom: ['{"a":'] + (nest siv-rau: 99 thiab: ['\['] thiab: [']']) + ['}'].
+Tawm sau-ntawv: ['99 levels: '] + (ok ntawm: ['a']) tus-lej-suav, kab-tshiab.
+{ JSON yam-khoom: ['{"a":'] + (nest siv-rau: 100 thiab: ['\['] thiab: [']']) + ['}']. } txhom: { :e Tawm sau-ntawv: ['100 levels: '] + e, kab-tshiab. }, pib.
+# very deep input (it overflowed the C stack)
+>> open := [''] luam.
+>> kaw := [''] luam.
+{ open ntxiv-tom-kawg: ['[[[[[[[[[\[']. kaw ntxiv-tom-kawg: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] luam.
+{ deep ntxiv-tom-kawg: open. } × 200.
+{ deep ntxiv-tom-kawg: kaw. } × 200.
+deep ntxiv-tom-kawg: ['}'].
+{ JSON yam-khoom: deep. } txhom: { :e Tawm sau-ntawv: ['200000 levels: '] + e, kab-tshiab. }, pib.
+# jsonify: a list or dict that contains itself
+>> l := Daim-teev tshiab.
+l ntxiv-tom-kawg: l.
+{ JSON jsonify: l. } txhom: { :e Tawm sau-ntawv: ['list in itself: '] + e, kab-tshiab. }, pib.
+>> d := Phau-txhais-lus tshiab.
+d muab: d rau: ['me'].
+{ JSON jsonify: d. } txhom: { :e Tawm sau-ntawv: ['dict in itself: '] + e, kab-tshiab. }, pib.
+>> n := Phau-txhais-lus tshiab.
+>> inner := n.
+{ >> x := Phau-txhais-lus tshiab. inner muab: x rau: ['k']. inner := x. } × 50.
+Tawm sau-ntawv: ['50 levels jsonify: '] + (JSON jsonify: n) qhov-ntev, kab-tshiab.
+# keys are always quoted and escaped
+>> k := Phau-txhais-lus tshiab.
+k muab: 1 rau: ['a"b\\c'].
+k muab: 2 rau: 5.
+Tawm sau-ntawv: (JSON jsonify: k), kab-tshiab.
+# large flat input
+>> flat := ['{"a":[1'] luam.
+>> part := [''] luam.
+{ part ntxiv-tom-kawg: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat ntxiv-tom-kawg: part. } × 10.
+flat ntxiv-tom-kawg: [']}'].
+Tawm sau-ntawv: ['flat: '] + ((JSON yam-khoom: flat) ntawm: ['a']) tus-lej-suav, kab-tshiab.

@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :닫기
+	>> s := [''] 복사.
+	{ s 뒤에추가: open. } × n.
+	{ s 뒤에추가: 닫기. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON 객체: ['{"a":'] + (nest 적용: 99 그리고: ['\['] 그리고: [']']) + ['}'].
+출력 쓰기: ['99 levels: '] + (ok 위치에서: ['a']) 개수, 줄바꿈.
+{ JSON 객체: ['{"a":'] + (nest 적용: 100 그리고: ['\['] 그리고: [']']) + ['}']. } 예외시: { :e 출력 쓰기: ['100 levels: '] + e, 줄바꿈. }, 시작.
+# very deep input (it overflowed the C stack)
+>> open := [''] 복사.
+>> 닫기 := [''] 복사.
+{ open 뒤에추가: ['[[[[[[[[[\[']. 닫기 뒤에추가: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] 복사.
+{ deep 뒤에추가: open. } × 200.
+{ deep 뒤에추가: 닫기. } × 200.
+deep 뒤에추가: ['}'].
+{ JSON 객체: deep. } 예외시: { :e 출력 쓰기: ['200000 levels: '] + e, 줄바꿈. }, 시작.
+# jsonify: a list or dict that contains itself
+>> l := 리스트 새로.
+l 뒤에추가: l.
+{ JSON jsonify: l. } 예외시: { :e 출력 쓰기: ['list in itself: '] + e, 줄바꿈. }, 시작.
+>> d := 사전 새로.
+d 넣기: d 위치: ['me'].
+{ JSON jsonify: d. } 예외시: { :e 출력 쓰기: ['dict in itself: '] + e, 줄바꿈. }, 시작.
+>> n := 사전 새로.
+>> inner := n.
+{ >> x := 사전 새로. inner 넣기: x 위치: ['k']. inner := x. } × 50.
+출력 쓰기: ['50 levels jsonify: '] + (JSON jsonify: n) 길이, 줄바꿈.
+# keys are always quoted and escaped
+>> k := 사전 새로.
+k 넣기: 1 위치: ['a"b\\c'].
+k 넣기: 2 위치: 5.
+출력 쓰기: (JSON jsonify: k), 줄바꿈.
+# large flat input
+>> flat := ['{"a":[1'] 복사.
+>> part := [''] 복사.
+{ part 뒤에추가: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat 뒤에추가: part. } × 10.
+flat 뒤에추가: [']}'].
+출력 쓰기: ['flat: '] + ((JSON 객체: flat) 위치에서: ['a']) 개수, 줄바꿈.

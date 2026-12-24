@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB яңа хост: ['localhost'],
+	кулланучы-исеме: ['xo'], серсүз: ['pass123'], база-исеме: ['xobase'], тоташ.
+>> db2 := Maria-DB яңа хост: ['localhost'],
+	кулланучы-исеме: ['xo'], серсүз: ['pass123'], база-исеме: ['xobase'], тоташ.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Объект яңа.
+o килгәндә: ['текст'] эшлә: { { db яп. } тот: { :e Чыгыш яз: e, яңа-юл. }, җибәр. <- ['abc']. }.
+>> q := db сорау: ['SELECT ? AS v'], параметрлар: (Тезмә яңа ; o).
+{ q алып-кил: { :row Чыгыш яз: (row урында: ['v']), яңа-юл. }. Чыгыш яз: ['executed'], яңа-юл. } тот: { :e Чыгыш яз: e, яңа-юл. }, җибәр.
+Чыгыш яз: db тоташканмы?, яңа-юл.
+# the same query again within fetch:
+>> q2 := db сорау: rows.
+{ q2 алып-кил: { :row Чыгыш яз: (row урында: ['n']), яңа-юл. q2 башкар. }. } тот: { :e Чыгыш яз: e, яңа-юл. }, җибәр.
+# another query on the same connection within fetch:
+{ q2 алып-кил: { :row (db сорау: ['SELECT 5']) башкар. }. } тот: { :e Чыгыш яз: e, яңа-юл. }, җибәр.
+# close and connect within fetch:
+{ q2 алып-кил: { :row db яп. }. } тот: { :e Чыгыш яз: e, яңа-юл. }, җибәр.
+{ q2 алып-кил: { :row db тоташ. }. } тот: { :e Чыгыш яз: e, яңа-юл. }, җибәр.
+Чыгыш яз: db тоташканмы?, яңа-юл.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 алып-кил: { :row (db2 сорау: ['SELECT 7 AS s']) алып-кил: { :r total := total + (r урында: ['s']). }. }.
+Чыгыш яз: total, яңа-юл.
+# after all this the connection works again
+>> n := 0.
+q2 алып-кил: { :row n := n + 1. }.
+Чыгыш яз: n, яңа-юл.
+db яп.
+db2 яп.
+Чыгыш яз: db тоташканмы?, яңа-юл.

@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :яп
+	>> s := [''] күчермә.
+	{ s ахырга-өстә: open. } × n.
+	{ s ахырга-өстә: яп. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON объект: ['{"a":'] + (nest куллан: 99 һәм: ['\['] һәм: [']']) + ['}'].
+Чыгыш яз: ['99 levels: '] + (ok урында: ['a']) саны, яңа-юл.
+{ JSON объект: ['{"a":'] + (nest куллан: 100 һәм: ['\['] һәм: [']']) + ['}']. } тот: { :e Чыгыш яз: ['100 levels: '] + e, яңа-юл. }, җибәр.
+# very deep input (it overflowed the C stack)
+>> open := [''] күчермә.
+>> яп := [''] күчермә.
+{ open ахырга-өстә: ['[[[[[[[[[\[']. яп ахырга-өстә: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] күчермә.
+{ deep ахырга-өстә: open. } × 200.
+{ deep ахырга-өстә: яп. } × 200.
+deep ахырга-өстә: ['}'].
+{ JSON объект: deep. } тот: { :e Чыгыш яз: ['200000 levels: '] + e, яңа-юл. }, җибәр.
+# jsonify: a list or dict that contains itself
+>> l := Тезмә яңа.
+l ахырга-өстә: l.
+{ JSON jsonify: l. } тот: { :e Чыгыш яз: ['list in itself: '] + e, яңа-юл. }, җибәр.
+>> d := Сүзлек яңа.
+d куй: d ачкыч: ['me'].
+{ JSON jsonify: d. } тот: { :e Чыгыш яз: ['dict in itself: '] + e, яңа-юл. }, җибәр.
+>> n := Сүзлек яңа.
+>> inner := n.
+{ >> x := Сүзлек яңа. inner куй: x ачкыч: ['k']. inner := x. } × 50.
+Чыгыш яз: ['50 levels jsonify: '] + (JSON jsonify: n) озынлык, яңа-юл.
+# keys are always quoted and escaped
+>> k := Сүзлек яңа.
+k куй: 1 ачкыч: ['a"b\\c'].
+k куй: 2 ачкыч: 5.
+Чыгыш яз: (JSON jsonify: k), яңа-юл.
+# large flat input
+>> flat := ['{"a":[1'] күчермә.
+>> part := [''] күчермә.
+{ part ахырга-өстә: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat ахырга-өстә: part. } × 10.
+flat ахырга-өстә: [']}'].
+Чыгыш яз: ['flat: '] + ((JSON объект: flat) урында: ['a']) саны, яңа-юл.

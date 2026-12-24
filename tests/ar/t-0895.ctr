@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB جديد مضيف: ⌝'localhost'⌜,
+	اسم-المستخدم: ⌝'xo'⌜,
+	كلمة-السر: ⌝'pass123'⌜,
+	اسم-القاعدة: ⌝'xobase'⌜,
+	اتصل.
+>> q := db استعلام: ⌝'SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'⌜.
+>> other := db استعلام: ⌝'SELECT 4'⌜.
+>> rows := 0.
+>> refused := 0.
+q اجلب: ⎬ :row
+	rows أضف: 1.
+	⎬ q أغلق. ⎨ التقط: ⎬ :e refused أضف: 1. ⎨, شغل.
+	⎬ other أغلق. ⎨ التقط: ⎬ :e refused أضف: 1. ⎨, شغل.
+⎨.
+مخرج اكتب: ⌝'rows: '⌜ + rows, سطر-جديد.
+مخرج اكتب: ⌝'refused closes: '⌜ + refused, سطر-جديد.
+مخرج اكتب: ⌝'close after fetch: '⌜ + q أغلق, سطر-جديد.
+مخرج اكتب: ⌝'close other after fetch: '⌜ + other أغلق, سطر-جديد.
+مخرج اكتب: ⌝'still running'⌜, سطر-جديد.
+db أغلق.

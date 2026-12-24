@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :rufe
+	>> s := [''] kwafi.
+	{ s ƙara-a-ƙarshe: open. } × n.
+	{ s ƙara-a-ƙarshe: rufe. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON abu: ['{"a":'] + (nest aiwatar: 99 da: ['\['] da: [']']) + ['}'].
+Fitarwa rubuta: ['99 levels: '] + (ok a: ['a']) ƙidaya, sabon-layi.
+{ JSON abu: ['{"a":'] + (nest aiwatar: 100 da: ['\['] da: [']']) + ['}']. } kama: { :e Fitarwa rubuta: ['100 levels: '] + e, sabon-layi. }, fara.
+# very deep input (it overflowed the C stack)
+>> open := [''] kwafi.
+>> rufe := [''] kwafi.
+{ open ƙara-a-ƙarshe: ['[[[[[[[[[\[']. rufe ƙara-a-ƙarshe: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kwafi.
+{ deep ƙara-a-ƙarshe: open. } × 200.
+{ deep ƙara-a-ƙarshe: rufe. } × 200.
+deep ƙara-a-ƙarshe: ['}'].
+{ JSON abu: deep. } kama: { :e Fitarwa rubuta: ['200000 levels: '] + e, sabon-layi. }, fara.
+# jsonify: a list or dict that contains itself
+>> l := Jeri sabo.
+l ƙara-a-ƙarshe: l.
+{ JSON jsonify: l. } kama: { :e Fitarwa rubuta: ['list in itself: '] + e, sabon-layi. }, fara.
+>> d := Ƙamus sabo.
+d sanya: d a: ['me'].
+{ JSON jsonify: d. } kama: { :e Fitarwa rubuta: ['dict in itself: '] + e, sabon-layi. }, fara.
+>> n := Ƙamus sabo.
+>> inner := n.
+{ >> x := Ƙamus sabo. inner sanya: x a: ['k']. inner := x. } × 50.
+Fitarwa rubuta: ['50 levels jsonify: '] + (JSON jsonify: n) tsawo, sabon-layi.
+# keys are always quoted and escaped
+>> k := Ƙamus sabo.
+k sanya: 1 a: ['a"b\\c'].
+k sanya: 2 a: 5.
+Fitarwa rubuta: (JSON jsonify: k), sabon-layi.
+# large flat input
+>> flat := ['{"a":[1'] kwafi.
+>> part := [''] kwafi.
+{ part ƙara-a-ƙarshe: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat ƙara-a-ƙarshe: part. } × 10.
+flat ƙara-a-ƙarshe: [']}'].
+Fitarwa rubuta: ['flat: '] + ((JSON abu: flat) a: ['a']) ƙidaya, sabon-layi.

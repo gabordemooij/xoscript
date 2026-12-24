@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB саҥа хост: ['localhost'],
+	туһааччы-аата: ['xo'], пароль: ['pass123'], база-аата: ['xobase'], холбон.
+>> db2 := Maria-DB саҥа хост: ['localhost'],
+	туһааччы-аата: ['xo'], пароль: ['pass123'], база-аата: ['xobase'], холбон.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Объект саҥа.
+o в: ['к-тексту'] сделать: { { db сап. } проблеманы-быһаарыы: { :e Таһаарыы суруй: e, стоп. }, саҕалаа. <- ['abc']. }.
+>> q := db запрос: ['SELECT ? AS v'], параметрдар: (Испииһэк саҥа ; o).
+{ q аҕал: { :row Таһаарыы суруй: (row в: ['v']), стоп. }. Таһаарыы суруй: ['executed'], стоп. } проблеманы-быһаарыы: { :e Таһаарыы суруй: e, стоп. }, саҕалаа.
+Таһаарыы суруй: db холбоммут?, стоп.
+# the same query again within fetch:
+>> q2 := db запрос: rows.
+{ q2 аҕал: { :row Таһаарыы суруй: (row в: ['n']), стоп. q2 толор. }. } проблеманы-быһаарыы: { :e Таһаарыы суруй: e, стоп. }, саҕалаа.
+# another query on the same connection within fetch:
+{ q2 аҕал: { :row (db запрос: ['SELECT 5']) толор. }. } проблеманы-быһаарыы: { :e Таһаарыы суруй: e, стоп. }, саҕалаа.
+# close and connect within fetch:
+{ q2 аҕал: { :row db сап. }. } проблеманы-быһаарыы: { :e Таһаарыы суруй: e, стоп. }, саҕалаа.
+{ q2 аҕал: { :row db холбон. }. } проблеманы-быһаарыы: { :e Таһаарыы суруй: e, стоп. }, саҕалаа.
+Таһаарыы суруй: db холбоммут?, стоп.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 аҕал: { :row (db2 запрос: ['SELECT 7 AS s']) аҕал: { :r total := total + (r в: ['s']). }. }.
+Таһаарыы суруй: total, стоп.
+# after all this the connection works again
+>> n := 0.
+q2 аҕал: { :row n := n + 1. }.
+Таһаарыы суруй: n, стоп.
+db сап.
+db2 сап.
+Таһаарыы суруй: db холбоммут?, стоп.

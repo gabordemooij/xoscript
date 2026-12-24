@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB musuq samachiq: ['localhost'],
+	ruraqpa-sutin: ['xo'], pakasqa-simi: ['pass123'], willay-waqaychanap-sutin: ['xobase'], tinkiy.
+>> db2 := Maria-DB musuq samachiq: ['localhost'],
+	ruraqpa-sutin: ['xo'], pakasqa-simi: ['pass123'], willay-waqaychanap-sutin: ['xobase'], tinkiy.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Ima musuq.
+o patapi: ['qillqaman'] ruway: { { db wichqaykuy. } hapiy: { :e Lluqsiy qillqay: e, sayay. }, kallpay. <- ['abc']. }.
+>> q := db tapuy: ['SELECT ? AS v'], tupukuna: (Katiray musuq ; o).
+{ q apamuy: { :row Lluqsiy qillqay: (row maypi: ['v']), sayay. }. Lluqsiy qillqay: ['executed'], sayay. } hapiy: { :e Lluqsiy qillqay: e, sayay. }, kallpay.
+Lluqsiy qillqay: db tinkisqachu?, sayay.
+# the same query again within fetch:
+>> q2 := db tapuy: rows.
+{ q2 apamuy: { :row Lluqsiy qillqay: (row maypi: ['n']), sayay. q2 huntʼachiy. }. } hapiy: { :e Lluqsiy qillqay: e, sayay. }, kallpay.
+# another query on the same connection within fetch:
+{ q2 apamuy: { :row (db tapuy: ['SELECT 5']) huntʼachiy. }. } hapiy: { :e Lluqsiy qillqay: e, sayay. }, kallpay.
+# close and connect within fetch:
+{ q2 apamuy: { :row db wichqaykuy. }. } hapiy: { :e Lluqsiy qillqay: e, sayay. }, kallpay.
+{ q2 apamuy: { :row db tinkiy. }. } hapiy: { :e Lluqsiy qillqay: e, sayay. }, kallpay.
+Lluqsiy qillqay: db tinkisqachu?, sayay.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 apamuy: { :row (db2 tapuy: ['SELECT 7 AS s']) apamuy: { :r total := total + (r maypi: ['s']). }. }.
+Lluqsiy qillqay: total, sayay.
+# after all this the connection works again
+>> n := 0.
+q2 apamuy: { :row n := n + 1. }.
+Lluqsiy qillqay: n, sayay.
+db wichqaykuy.
+db2 wichqaykuy.
+Lluqsiy qillqay: db tinkisqachu?, sayay.

@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB նոր հոսթ: ['localhost'],
+	օգտանուն: ['xo'], գաղտնաբառ: ['pass123'], բազայի-անուն: ['xobase'], միանալ.
+>> db2 := Maria-DB նոր հոսթ: ['localhost'],
+	օգտանուն: ['xo'], գաղտնաբառ: ['pass123'], բազայի-անուն: ['xobase'], միանալ.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Օբյեկտ նոր.
+o ստանալիս: ['տող'] կատարել: { { db փակել. } որսալ: { :e Ելք գրել: e, նոր-տող. }, գործարկել. <- ['abc']. }.
+>> q := db հարցում: ['SELECT ? AS v'], պարամետրեր: (Ցուցակ նոր ; o).
+{ q ստանալ: { :row Ելք գրել: (row դիրքում: ['v']), նոր-տող. }. Ելք գրել: ['executed'], նոր-տող. } որսալ: { :e Ելք գրել: e, նոր-տող. }, գործարկել.
+Ելք գրել: db միացված?, նոր-տող.
+# the same query again within fetch:
+>> q2 := db հարցում: rows.
+{ q2 ստանալ: { :row Ելք գրել: (row դիրքում: ['n']), նոր-տող. q2 կատարել. }. } որսալ: { :e Ելք գրել: e, նոր-տող. }, գործարկել.
+# another query on the same connection within fetch:
+{ q2 ստանալ: { :row (db հարցում: ['SELECT 5']) կատարել. }. } որսալ: { :e Ելք գրել: e, նոր-տող. }, գործարկել.
+# close and connect within fetch:
+{ q2 ստանալ: { :row db փակել. }. } որսալ: { :e Ելք գրել: e, նոր-տող. }, գործարկել.
+{ q2 ստանալ: { :row db միանալ. }. } որսալ: { :e Ելք գրել: e, նոր-տող. }, գործարկել.
+Ելք գրել: db միացված?, նոր-տող.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ստանալ: { :row (db2 հարցում: ['SELECT 7 AS s']) ստանալ: { :r total := total + (r դիրքում: ['s']). }. }.
+Ելք գրել: total, նոր-տող.
+# after all this the connection works again
+>> n := 0.
+q2 ստանալ: { :row n := n + 1. }.
+Ելք գրել: n, նոր-տող.
+db փակել.
+db2 փակել.
+Ելք գրել: db միացված?, նոր-տող.

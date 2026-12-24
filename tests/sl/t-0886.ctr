@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Datoteka nov: ['/tmp/t0886.ctr']) piši: ['Server init.\n>> u := HTTP-Zahteva upload: [\'file\'].\nIzhod piši: [\'uploads: \'] + u število-elementov, nova-vrstica.\n(u število-elementov > 0) resnično: { Izhod piši: [\'content: \'] + (Datoteka nov: (u na: 1)) beri, nova-vrstica. }.\nIzhod piši: [\'field: \'] + (HTTP-Zahteva post: [\'f\']), nova-vrstica.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Datoteka nov: ['/tmp/t0886.in']) piši: body. <- Program sistem: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body dolžina + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Izhod piši: ['complete:'], nova-vrstica.
+Izhod piši: (run uporabi: full), nova-vrstica.
+Izhod piši: ['upload cut off:'], nova-vrstica.
+Izhod piši: (run uporabi: cutfile), nova-vrstica.
+Izhod piši: ['field cut off:'], nova-vrstica.
+Izhod piši: (run uporabi: cutfield), nova-vrstica.
+(Datoteka nov: ['/tmp/t0886.ctr']) izbriši.
+(Datoteka nov: ['/tmp/t0886.in']) izbriši.

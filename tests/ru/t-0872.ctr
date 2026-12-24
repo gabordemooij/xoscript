@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := MariaDB новый хост: ['localhost'],
+	пользователь: ['xo'], пароль: ['pass123'], имя-базы: ['xobase'], подключить.
+>> db2 := MariaDB новый хост: ['localhost'],
+	пользователь: ['xo'], пароль: ['pass123'], имя-базы: ['xobase'], подключить.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Объект новый.
+o в: ['к-тексту'] сделать: { { db закрыть. } впоймать: { :e Выход написать: e, стоп. }, запуск. <- ['abc']. }.
+>> q := db запрос: ['SELECT ? AS v'], параметры: (Список новый ; o).
+{ q получить: { :row Выход написать: (row в: ['v']), стоп. }. Выход написать: ['executed'], стоп. } впоймать: { :e Выход написать: e, стоп. }, запуск.
+Выход написать: db подключено?, стоп.
+# the same query again within fetch:
+>> q2 := db запрос: rows.
+{ q2 получить: { :row Выход написать: (row в: ['n']), стоп. q2 мутация. }. } впоймать: { :e Выход написать: e, стоп. }, запуск.
+# another query on the same connection within fetch:
+{ q2 получить: { :row (db запрос: ['SELECT 5']) мутация. }. } впоймать: { :e Выход написать: e, стоп. }, запуск.
+# close and connect within fetch:
+{ q2 получить: { :row db закрыть. }. } впоймать: { :e Выход написать: e, стоп. }, запуск.
+{ q2 получить: { :row db подключить. }. } впоймать: { :e Выход написать: e, стоп. }, запуск.
+Выход написать: db подключено?, стоп.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 получить: { :row (db2 запрос: ['SELECT 7 AS s']) получить: { :r total := total + (r в: ['s']). }. }.
+Выход написать: total, стоп.
+# after all this the connection works again
+>> n := 0.
+q2 получить: { :row n := n + 1. }.
+Выход написать: n, стоп.
+db закрыть.
+db2 закрыть.
+Выход написать: db подключено?, стоп.

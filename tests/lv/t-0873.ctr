@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB jauns resursdators: ['localhost'],
+	lietotājs: ['xo'], parole: ['pass123'], datubāzes-nosaukums: ['xobase'], savienot.
+>> show := { :label
+	>> n := 0.
+	(db vaicājums: ['SELECT COUNT(*) AS c FROM xtmp']) iegūt: { :r n := r pie: ['c']. }.
+	Izvade rakstīt: label + [': '] + n, jauna-rinda.
+}.
+(db vaicājums: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) izpildīt.
+show lietot: ['create'].
+>> ins := db vaicājums: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametri: (Saraksts jauns ; ['a']), izpildīt.
+Izvade rakstīt: ['insert-id: '] + ins insert-id, jauna-rinda.
+ins parametri: (Saraksts jauns ; ['b']), izpildīt.
+ins parametri: (Saraksts jauns ; ['c']), izpildīt.
+show lietot: ['3 inserts'].
+{ ins parametri: (Saraksts jauns ; ['a']), izpildīt. } tvert: { :e Izvade rakstīt: ['dup error: '] + (e garums > 0), jauna-rinda. }, palaist.
+show lietot: ['after failed insert'].
+(db vaicājums: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametri: (Saraksts jauns ; ['z'] ; ['b'])) izpildīt.
+>> nm := ['?'].
+(db vaicājums: ['SELECT name FROM xtmp WHERE id = 2']) iegūt: { :r nm := r pie: ['name']. }.
+Izvade rakstīt: ['updated: '] + nm, jauna-rinda.
+(db vaicājums: ['DELETE FROM xtmp WHERE name = ?'], parametri: (Saraksts jauns ; ['a'])) izpildīt.
+show lietot: ['after delete'].
+{ (db vaicājums: ['DELETE FROM nonexisting']) izpildīt. } tvert: { :e Izvade rakstīt: ['missing table error: '] + (e garums > 0), jauna-rinda. }, palaist.
+show lietot: ['after error'].
+>> u := db vaicājums: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametri: (Saraksts jauns ; ['x']), izpildīt. } × 3.
+(db vaicājums: ['SELECT name FROM xtmp ORDER BY id']) iegūt: { :r Izvade rakstīt: (r pie: ['name']), jauna-rinda. }.
+db aizvērt.

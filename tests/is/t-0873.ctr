@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB nýtt hýsill: ['localhost'],
+	notandanafn: ['xo'], lykilorð: ['pass123'], nafn-gagnagrunns: ['xobase'], tengjast.
+>> show := { :label
+	>> n := 0.
+	(db fyrirspurn: ['SELECT COUNT(*) AS c FROM xtmp']) sækja: { :r n := r við: ['c']. }.
+	Úttak skrifa: label + [': '] + n, ný-lína.
+}.
+(db fyrirspurn: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) keyra.
+show beita: ['create'].
+>> ins := db fyrirspurn: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins færibreytur: (Listi nýtt ; ['a']), keyra.
+Úttak skrifa: ['insert-id: '] + ins insert-id, ný-lína.
+ins færibreytur: (Listi nýtt ; ['b']), keyra.
+ins færibreytur: (Listi nýtt ; ['c']), keyra.
+show beita: ['3 inserts'].
+{ ins færibreytur: (Listi nýtt ; ['a']), keyra. } grípa: { :e Úttak skrifa: ['dup error: '] + (e lengd > 0), ný-lína. }, ræsa.
+show beita: ['after failed insert'].
+(db fyrirspurn: ['UPDATE xtmp SET name = ? WHERE name = ?'], færibreytur: (Listi nýtt ; ['z'] ; ['b'])) keyra.
+>> nm := ['?'].
+(db fyrirspurn: ['SELECT name FROM xtmp WHERE id = 2']) sækja: { :r nm := r við: ['name']. }.
+Úttak skrifa: ['updated: '] + nm, ný-lína.
+(db fyrirspurn: ['DELETE FROM xtmp WHERE name = ?'], færibreytur: (Listi nýtt ; ['a'])) keyra.
+show beita: ['after delete'].
+{ (db fyrirspurn: ['DELETE FROM nonexisting']) keyra. } grípa: { :e Úttak skrifa: ['missing table error: '] + (e lengd > 0), ný-lína. }, ræsa.
+show beita: ['after error'].
+>> u := db fyrirspurn: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u færibreytur: (Listi nýtt ; ['x']), keyra. } × 3.
+(db fyrirspurn: ['SELECT name FROM xtmp ORDER BY id']) sækja: { :r Úttak skrifa: (r við: ['name']), ný-lína. }.
+db loka.

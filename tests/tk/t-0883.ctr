@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :ýap
+	>> s := [''] göçür.
+	{ s soňuna-goş: open. } × n.
+	{ s soňuna-goş: ýap. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON obýekt: ['{"a":'] + (nest ulan: 99 we: ['\['] we: [']']) + ['}'].
+Çykyş ýaz: ['99 levels: '] + (ok ýerinde: ['a']) sany, täze-setir.
+{ JSON obýekt: ['{"a":'] + (nest ulan: 100 we: ['\['] we: [']']) + ['}']. } tut: { :e Çykyş ýaz: ['100 levels: '] + e, täze-setir. }, işlet.
+# very deep input (it overflowed the C stack)
+>> open := [''] göçür.
+>> ýap := [''] göçür.
+{ open soňuna-goş: ['[[[[[[[[[\[']. ýap soňuna-goş: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] göçür.
+{ deep soňuna-goş: open. } × 200.
+{ deep soňuna-goş: ýap. } × 200.
+deep soňuna-goş: ['}'].
+{ JSON obýekt: deep. } tut: { :e Çykyş ýaz: ['200000 levels: '] + e, täze-setir. }, işlet.
+# jsonify: a list or dict that contains itself
+>> l := Sanaw täze.
+l soňuna-goş: l.
+{ JSON jsonify: l. } tut: { :e Çykyş ýaz: ['list in itself: '] + e, täze-setir. }, işlet.
+>> d := Sözlük täze.
+d goý: d açar: ['me'].
+{ JSON jsonify: d. } tut: { :e Çykyş ýaz: ['dict in itself: '] + e, täze-setir. }, işlet.
+>> n := Sözlük täze.
+>> inner := n.
+{ >> x := Sözlük täze. inner goý: x açar: ['k']. inner := x. } × 50.
+Çykyş ýaz: ['50 levels jsonify: '] + (JSON jsonify: n) uzynlyk, täze-setir.
+# keys are always quoted and escaped
+>> k := Sözlük täze.
+k goý: 1 açar: ['a"b\\c'].
+k goý: 2 açar: 5.
+Çykyş ýaz: (JSON jsonify: k), täze-setir.
+# large flat input
+>> flat := ['{"a":[1'] göçür.
+>> part := [''] göçür.
+{ part soňuna-goş: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat soňuna-goş: part. } × 10.
+flat soňuna-goş: [']}'].
+Çykyş ýaz: ['flat: '] + ((JSON obýekt: flat) ýerinde: ['a']) sany, täze-setir.

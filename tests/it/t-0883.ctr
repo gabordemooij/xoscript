@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :chiudi
+	>> s := [''] copia.
+	{ s aggiungere: open. } × n.
+	{ s aggiungere: chiudi. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON oggetto: ['{"a":'] + (nest applica: 99 e: ['\['] e: [']']) + ['}'].
+Uscita scrivi: ['99 levels: '] + (ok a: ['a']) contare, stop.
+{ JSON oggetto: ['{"a":'] + (nest applica: 100 e: ['\['] e: [']']) + ['}']. } catturare: { :e Uscita scrivi: ['100 levels: '] + e, stop. }, correre.
+# very deep input (it overflowed the C stack)
+>> open := [''] copia.
+>> chiudi := [''] copia.
+{ open aggiungere: ['[[[[[[[[[\[']. chiudi aggiungere: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] copia.
+{ deep aggiungere: open. } × 200.
+{ deep aggiungere: chiudi. } × 200.
+deep aggiungere: ['}'].
+{ JSON oggetto: deep. } catturare: { :e Uscita scrivi: ['200000 levels: '] + e, stop. }, correre.
+# jsonify: a list or dict that contains itself
+>> l := Serie nuovo.
+l aggiungere: l.
+{ JSON jsonifica: l. } catturare: { :e Uscita scrivi: ['list in itself: '] + e, stop. }, correre.
+>> d := Elenco nuovo.
+d met: d a: ['me'].
+{ JSON jsonifica: d. } catturare: { :e Uscita scrivi: ['dict in itself: '] + e, stop. }, correre.
+>> n := Elenco nuovo.
+>> inner := n.
+{ >> x := Elenco nuovo. inner met: x a: ['k']. inner := x. } × 50.
+Uscita scrivi: ['50 levels jsonify: '] + (JSON jsonifica: n) lunghezza, stop.
+# keys are always quoted and escaped
+>> k := Elenco nuovo.
+k met: 1 a: ['a"b\\c'].
+k met: 2 a: 5.
+Uscita scrivi: (JSON jsonifica: k), stop.
+# large flat input
+>> flat := ['{"a":[1'] copia.
+>> part := [''] copia.
+{ part aggiungere: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat aggiungere: part. } × 10.
+flat aggiungere: [']}'].
+Uscita scrivi: ['flat: '] + ((JSON oggetto: flat) a: ['a']) contare, stop.

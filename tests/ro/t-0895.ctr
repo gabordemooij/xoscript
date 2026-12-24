@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB nou gazdă: ['localhost'],
+	utilizator: ['xo'],
+	parolă: ['pass123'],
+	nume-bază: ['xobase'],
+	conectează.
+>> q := db interogare: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db interogare: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q preia: { :row
+	rows adaugă: 1.
+	{ q închide. } prinde: { :e refused adaugă: 1. }, pornește.
+	{ other închide. } prinde: { :e refused adaugă: 1. }, pornește.
+}.
+Ieșire scrie: ['rows: '] + rows, rând-nou.
+Ieșire scrie: ['refused closes: '] + refused, rând-nou.
+Ieșire scrie: ['close after fetch: '] + q închide, rând-nou.
+Ieșire scrie: ['close other after fetch: '] + other închide, rând-nou.
+Ieșire scrie: ['still running'], rând-nou.
+db închide.

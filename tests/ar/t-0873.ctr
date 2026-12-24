@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB جديد مضيف: ⌝'localhost'⌜,
+	اسم-المستخدم: ⌝'xo'⌜, كلمة-السر: ⌝'pass123'⌜, اسم-القاعدة: ⌝'xobase'⌜, اتصل.
+>> show := ⎬ :label
+	>> n := 0.
+	﴿db استعلام: ⌝'SELECT COUNT(*) AS c FROM xtmp'⌜﴾ اجلب: ⎬ :r n := r في: ⌝'c'⌜. ⎨.
+	مخرج اكتب: label + ⌝': '⌜ + n, سطر-جديد.
+⎨.
+﴿db استعلام: ⌝'CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)'⌜﴾ نفذ.
+show طبق: ⌝'create'⌜.
+>> ins := db استعلام: ⌝'INSERT INTO xtmp (name) VALUES (?)'⌜.
+ins معاملات: ﴿قائمة جديد ; ⌝'a'⌜﴾, نفذ.
+مخرج اكتب: ⌝'insert-id: '⌜ + ins insert-id, سطر-جديد.
+ins معاملات: ﴿قائمة جديد ; ⌝'b'⌜﴾, نفذ.
+ins معاملات: ﴿قائمة جديد ; ⌝'c'⌜﴾, نفذ.
+show طبق: ⌝'3 inserts'⌜.
+⎬ ins معاملات: ﴿قائمة جديد ; ⌝'a'⌜﴾, نفذ. ⎨ التقط: ⎬ :e مخرج اكتب: ⌝'dup error: '⌜ + ﴿e طول > 0﴾, سطر-جديد. ⎨, شغل.
+show طبق: ⌝'after failed insert'⌜.
+﴿db استعلام: ⌝'UPDATE xtmp SET name = ? WHERE name = ?'⌜, معاملات: ﴿قائمة جديد ; ⌝'z'⌜ ; ⌝'b'⌜﴾﴾ نفذ.
+>> nm := ⌝'?'⌜.
+﴿db استعلام: ⌝'SELECT name FROM xtmp WHERE id = 2'⌜﴾ اجلب: ⎬ :r nm := r في: ⌝'name'⌜. ⎨.
+مخرج اكتب: ⌝'updated: '⌜ + nm, سطر-جديد.
+﴿db استعلام: ⌝'DELETE FROM xtmp WHERE name = ?'⌜, معاملات: ﴿قائمة جديد ; ⌝'a'⌜﴾﴾ نفذ.
+show طبق: ⌝'after delete'⌜.
+⎬ ﴿db استعلام: ⌝'DELETE FROM nonexisting'⌜﴾ نفذ. ⎨ التقط: ⎬ :e مخرج اكتب: ⌝'missing table error: '⌜ + ﴿e طول > 0﴾, سطر-جديد. ⎨, شغل.
+show طبق: ⌝'after error'⌜.
+>> u := db استعلام: ⌝'UPDATE xtmp SET name = CONCAT(name, ?)'⌜.
+⎬ u معاملات: ﴿قائمة جديد ; ⌝'x'⌜﴾, نفذ. ⎨ × 3.
+﴿db استعلام: ⌝'SELECT name FROM xtmp ORDER BY id'⌜﴾ اجلب: ⎬ :r مخرج اكتب: ﴿r في: ⌝'name'⌜﴾, سطر-جديد. ⎨.
+db أغلق.

@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :kapat
+	>> s := [''] kopyala.
+	{ s sona-ekle: open. } × n.
+	{ s sona-ekle: kapat. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON nesne: ['{"a":'] + (nest uygula: 99 ve: ['\['] ve: [']']) + ['}'].
+Çıktı yaz: ['99 levels: '] + (ok konum: ['a']) adet, yeni-satır.
+{ JSON nesne: ['{"a":'] + (nest uygula: 100 ve: ['\['] ve: [']']) + ['}']. } yakala: { :e Çıktı yaz: ['100 levels: '] + e, yeni-satır. }, başlat.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopyala.
+>> kapat := [''] kopyala.
+{ open sona-ekle: ['[[[[[[[[[\[']. kapat sona-ekle: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopyala.
+{ deep sona-ekle: open. } × 200.
+{ deep sona-ekle: kapat. } × 200.
+deep sona-ekle: ['}'].
+{ JSON nesne: deep. } yakala: { :e Çıktı yaz: ['200000 levels: '] + e, yeni-satır. }, başlat.
+# jsonify: a list or dict that contains itself
+>> l := Liste yeni.
+l sona-ekle: l.
+{ JSON jsonify: l. } yakala: { :e Çıktı yaz: ['list in itself: '] + e, yeni-satır. }, başlat.
+>> d := Sözlük yeni.
+d koy: d konum: ['me'].
+{ JSON jsonify: d. } yakala: { :e Çıktı yaz: ['dict in itself: '] + e, yeni-satır. }, başlat.
+>> n := Sözlük yeni.
+>> inner := n.
+{ >> x := Sözlük yeni. inner koy: x konum: ['k']. inner := x. } × 50.
+Çıktı yaz: ['50 levels jsonify: '] + (JSON jsonify: n) uzunluk, yeni-satır.
+# keys are always quoted and escaped
+>> k := Sözlük yeni.
+k koy: 1 konum: ['a"b\\c'].
+k koy: 2 konum: 5.
+Çıktı yaz: (JSON jsonify: k), yeni-satır.
+# large flat input
+>> flat := ['{"a":[1'] kopyala.
+>> part := [''] kopyala.
+{ part sona-ekle: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat sona-ekle: part. } × 10.
+flat sona-ekle: [']}'].
+Çıktı yaz: ['flat: '] + ((JSON nesne: flat) konum: ['a']) adet, yeni-satır.

@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB အသစ် ဟို့စ်: ['localhost'],
+	အသုံးပြုသူအမည်: ['xo'], စကားဝှက်: ['pass123'], ဒေတာဘေ့စ်အမည်: ['xobase'], ဆက်သွယ်.
+>> show := { :label
+	>> n := 0.
+	(db မေးမြန်းချက်: ['SELECT COUNT(*) AS c FROM xtmp']) ယူဆောင်: { :r n := r တွင်: ['c']. }.
+	အထွက် ရေး: label + [': '] + n, စာကြောင်းသစ်.
+}.
+(db မေးမြန်းချက်: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ဆောင်ရွက်.
+show အသုံးချ: ['create'].
+>> ins := db မေးမြန်းချက်: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins ပါရာမီတာများ: (အစီအစဉ် အသစ် ; ['a']), ဆောင်ရွက်.
+အထွက် ရေး: ['insert-id: '] + ins insert-id, စာကြောင်းသစ်.
+ins ပါရာမီတာများ: (အစီအစဉ် အသစ် ; ['b']), ဆောင်ရွက်.
+ins ပါရာမီတာများ: (အစီအစဉ် အသစ် ; ['c']), ဆောင်ရွက်.
+show အသုံးချ: ['3 inserts'].
+{ ins ပါရာမီတာများ: (အစီအစဉ် အသစ် ; ['a']), ဆောင်ရွက်. } ဖမ်း: { :e အထွက် ရေး: ['dup error: '] + (e အရှည် > 0), စာကြောင်းသစ်. }, စတင်.
+show အသုံးချ: ['after failed insert'].
+(db မေးမြန်းချက်: ['UPDATE xtmp SET name = ? WHERE name = ?'], ပါရာမီတာများ: (အစီအစဉ် အသစ် ; ['z'] ; ['b'])) ဆောင်ရွက်.
+>> nm := ['?'].
+(db မေးမြန်းချက်: ['SELECT name FROM xtmp WHERE id = 2']) ယူဆောင်: { :r nm := r တွင်: ['name']. }.
+အထွက် ရေး: ['updated: '] + nm, စာကြောင်းသစ်.
+(db မေးမြန်းချက်: ['DELETE FROM xtmp WHERE name = ?'], ပါရာမီတာများ: (အစီအစဉ် အသစ် ; ['a'])) ဆောင်ရွက်.
+show အသုံးချ: ['after delete'].
+{ (db မေးမြန်းချက်: ['DELETE FROM nonexisting']) ဆောင်ရွက်. } ဖမ်း: { :e အထွက် ရေး: ['missing table error: '] + (e အရှည် > 0), စာကြောင်းသစ်. }, စတင်.
+show အသုံးချ: ['after error'].
+>> u := db မေးမြန်းချက်: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u ပါရာမီတာများ: (အစီအစဉ် အသစ် ; ['x']), ဆောင်ရွက်. } × 3.
+(db မေးမြန်းချက်: ['SELECT name FROM xtmp ORDER BY id']) ယူဆောင်: { :r အထွက် ရေး: (r တွင်: ['name']), စာကြောင်းသစ်. }.
+db ပိတ်.

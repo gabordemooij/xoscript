@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB hou hoʻokipa: ['localhost'],
+	inoa-mea-hoʻohana: ['xo'], ʻōlelo-huna: ['pass123'], inoa-waihona-ʻikepili: ['xobase'], hoʻohui-pū.
+>> show := { :label
+	>> n := 0.
+	(db nīnau: ['SELECT COUNT(*) AS c FROM xtmp']) kiʻi: { :r n := r i: ['c']. }.
+	Huapuka kākau: label + [': '] + n, laina-hou.
+}.
+(db nīnau: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) hoʻokō.
+show hoʻopili: ['create'].
+>> ins := db nīnau: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins nā-koina: (Papa hou ; ['a']), hoʻokō.
+Huapuka kākau: ['insert-id: '] + ins insert-id, laina-hou.
+ins nā-koina: (Papa hou ; ['b']), hoʻokō.
+ins nā-koina: (Papa hou ; ['c']), hoʻokō.
+show hoʻopili: ['3 inserts'].
+{ ins nā-koina: (Papa hou ; ['a']), hoʻokō. } hopu: { :e Huapuka kākau: ['dup error: '] + (e lōʻihi > 0), laina-hou. }, hoʻomaka.
+show hoʻopili: ['after failed insert'].
+(db nīnau: ['UPDATE xtmp SET name = ? WHERE name = ?'], nā-koina: (Papa hou ; ['z'] ; ['b'])) hoʻokō.
+>> nm := ['?'].
+(db nīnau: ['SELECT name FROM xtmp WHERE id = 2']) kiʻi: { :r nm := r i: ['name']. }.
+Huapuka kākau: ['updated: '] + nm, laina-hou.
+(db nīnau: ['DELETE FROM xtmp WHERE name = ?'], nā-koina: (Papa hou ; ['a'])) hoʻokō.
+show hoʻopili: ['after delete'].
+{ (db nīnau: ['DELETE FROM nonexisting']) hoʻokō. } hopu: { :e Huapuka kākau: ['missing table error: '] + (e lōʻihi > 0), laina-hou. }, hoʻomaka.
+show hoʻopili: ['after error'].
+>> u := db nīnau: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u nā-koina: (Papa hou ; ['x']), hoʻokō. } × 3.
+(db nīnau: ['SELECT name FROM xtmp ORDER BY id']) kiʻi: { :r Huapuka kākau: (r i: ['name']), laina-hou. }.
+db pani-puka.

@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB يېڭى باش-ماشىنا: ⌝'localhost'⌜,
+	ئىشلەتكۈچى-ئاتى: ⌝'xo'⌜, ئىم: ⌝'pass123'⌜, ساندان-ئاتى: ⌝'xobase'⌜, باغلان.
+>> show := ⎬ :label
+	>> n := 0.
+	﴿db سۈرۈشتۈرۈش: ⌝'SELECT COUNT(*) AS c FROM xtmp'⌜﴾ ئېلىپ-كەل: ⎬ :r n := r ئورۇندا: ⌝'c'⌜. ⎨.
+	چىقىرىش ياز: label + ⌝': '⌜ + n, يېڭى-قۇر.
+⎨.
+﴿db سۈرۈشتۈرۈش: ⌝'CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)'⌜﴾ ئىجرا-قىل.
+show قوللان: ⌝'create'⌜.
+>> ins := db سۈرۈشتۈرۈش: ⌝'INSERT INTO xtmp (name) VALUES (?)'⌜.
+ins پارامېتىرلار: ﴿تىزىم يېڭى ; ⌝'a'⌜﴾, ئىجرا-قىل.
+چىقىرىش ياز: ⌝'insert-id: '⌜ + ins insert-id, يېڭى-قۇر.
+ins پارامېتىرلار: ﴿تىزىم يېڭى ; ⌝'b'⌜﴾, ئىجرا-قىل.
+ins پارامېتىرلار: ﴿تىزىم يېڭى ; ⌝'c'⌜﴾, ئىجرا-قىل.
+show قوللان: ⌝'3 inserts'⌜.
+⎬ ins پارامېتىرلار: ﴿تىزىم يېڭى ; ⌝'a'⌜﴾, ئىجرا-قىل. ⎨ تۇت: ⎬ :e چىقىرىش ياز: ⌝'dup error: '⌜ + ﴿e ئۇزۇنلۇق > 0﴾, يېڭى-قۇر. ⎨, ئىجرا.
+show قوللان: ⌝'after failed insert'⌜.
+﴿db سۈرۈشتۈرۈش: ⌝'UPDATE xtmp SET name = ? WHERE name = ?'⌜, پارامېتىرلار: ﴿تىزىم يېڭى ; ⌝'z'⌜ ; ⌝'b'⌜﴾﴾ ئىجرا-قىل.
+>> nm := ⌝'?'⌜.
+﴿db سۈرۈشتۈرۈش: ⌝'SELECT name FROM xtmp WHERE id = 2'⌜﴾ ئېلىپ-كەل: ⎬ :r nm := r ئورۇندا: ⌝'name'⌜. ⎨.
+چىقىرىش ياز: ⌝'updated: '⌜ + nm, يېڭى-قۇر.
+﴿db سۈرۈشتۈرۈش: ⌝'DELETE FROM xtmp WHERE name = ?'⌜, پارامېتىرلار: ﴿تىزىم يېڭى ; ⌝'a'⌜﴾﴾ ئىجرا-قىل.
+show قوللان: ⌝'after delete'⌜.
+⎬ ﴿db سۈرۈشتۈرۈش: ⌝'DELETE FROM nonexisting'⌜﴾ ئىجرا-قىل. ⎨ تۇت: ⎬ :e چىقىرىش ياز: ⌝'missing table error: '⌜ + ﴿e ئۇزۇنلۇق > 0﴾, يېڭى-قۇر. ⎨, ئىجرا.
+show قوللان: ⌝'after error'⌜.
+>> u := db سۈرۈشتۈرۈش: ⌝'UPDATE xtmp SET name = CONCAT(name, ?)'⌜.
+⎬ u پارامېتىرلار: ﴿تىزىم يېڭى ; ⌝'x'⌜﴾, ئىجرا-قىل. ⎨ × 3.
+﴿db سۈرۈشتۈرۈش: ⌝'SELECT name FROM xtmp ORDER BY id'⌜﴾ ئېلىپ-كەل: ⎬ :r چىقىرىش ياز: ﴿r ئورۇندا: ⌝'name'⌜﴾, يېڭى-قۇر. ⎨.
+db تاقا.

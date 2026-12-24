@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB baru hos: ['localhost'],
+	nama-pengguna: ['xo'], kata-sandi: ['pass123'], nama-basis-data: ['xobase'], sambungkan.
+>> db2 := Maria-DB baru hos: ['localhost'],
+	nama-pengguna: ['xo'], kata-sandi: ['pass123'], nama-basis-data: ['xobase'], sambungkan.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objek baru.
+o saat: ['teks'] lakukan: { { db tutup. } tangkap: { :e Keluaran tulis: e, baris-baru. }, mulai. <- ['abc']. }.
+>> q := db kueri: ['SELECT ? AS v'], parameter: (Daftar baru ; o).
+{ q ambil: { :row Keluaran tulis: (row di: ['v']), baris-baru. }. Keluaran tulis: ['executed'], baris-baru. } tangkap: { :e Keluaran tulis: e, baris-baru. }, mulai.
+Keluaran tulis: db tersambung?, baris-baru.
+# the same query again within fetch:
+>> q2 := db kueri: rows.
+{ q2 ambil: { :row Keluaran tulis: (row di: ['n']), baris-baru. q2 jalankan. }. } tangkap: { :e Keluaran tulis: e, baris-baru. }, mulai.
+# another query on the same connection within fetch:
+{ q2 ambil: { :row (db kueri: ['SELECT 5']) jalankan. }. } tangkap: { :e Keluaran tulis: e, baris-baru. }, mulai.
+# close and connect within fetch:
+{ q2 ambil: { :row db tutup. }. } tangkap: { :e Keluaran tulis: e, baris-baru. }, mulai.
+{ q2 ambil: { :row db sambungkan. }. } tangkap: { :e Keluaran tulis: e, baris-baru. }, mulai.
+Keluaran tulis: db tersambung?, baris-baru.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ambil: { :row (db2 kueri: ['SELECT 7 AS s']) ambil: { :r total := total + (r di: ['s']). }. }.
+Keluaran tulis: total, baris-baru.
+# after all this the connection works again
+>> n := 0.
+q2 ambil: { :row n := n + 1. }.
+Keluaran tulis: n, baris-baru.
+db tutup.
+db2 tutup.
+Keluaran tulis: db tersambung?, baris-baru.

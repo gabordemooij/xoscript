@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :ዝጋ
+	>> s := [''] ቅዳ.
+	{ s መጨረሻ-ላይ-ጨምር: open. } × n.
+	{ s መጨረሻ-ላይ-ጨምር: ዝጋ. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON ነገር: ['{"a":'] + (nest ተግብር: 99 እና: ['\['] እና: [']']) + ['}'].
+ውጤት ፃፍ: ['99 levels: '] + (ok በቦታ: ['a']) ብዛት, አዲስ-መስመር.
+{ JSON ነገር: ['{"a":'] + (nest ተግብር: 100 እና: ['\['] እና: [']']) + ['}']. } ያዝ: { :e ውጤት ፃፍ: ['100 levels: '] + e, አዲስ-መስመር. }, ጀምር.
+# very deep input (it overflowed the C stack)
+>> open := [''] ቅዳ.
+>> ዝጋ := [''] ቅዳ.
+{ open መጨረሻ-ላይ-ጨምር: ['[[[[[[[[[\[']. ዝጋ መጨረሻ-ላይ-ጨምር: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] ቅዳ.
+{ deep መጨረሻ-ላይ-ጨምር: open. } × 200.
+{ deep መጨረሻ-ላይ-ጨምር: ዝጋ. } × 200.
+deep መጨረሻ-ላይ-ጨምር: ['}'].
+{ JSON ነገር: deep. } ያዝ: { :e ውጤት ፃፍ: ['200000 levels: '] + e, አዲስ-መስመር. }, ጀምር.
+# jsonify: a list or dict that contains itself
+>> l := ሰልፍ አዲስ.
+l መጨረሻ-ላይ-ጨምር: l.
+{ JSON jsonify: l. } ያዝ: { :e ውጤት ፃፍ: ['list in itself: '] + e, አዲስ-መስመር. }, ጀምር.
+>> d := መዝገበ-ቃላት አዲስ.
+d አኑር: d ቁልፍ: ['me'].
+{ JSON jsonify: d. } ያዝ: { :e ውጤት ፃፍ: ['dict in itself: '] + e, አዲስ-መስመር. }, ጀምር.
+>> n := መዝገበ-ቃላት አዲስ.
+>> inner := n.
+{ >> x := መዝገበ-ቃላት አዲስ. inner አኑር: x ቁልፍ: ['k']. inner := x. } × 50.
+ውጤት ፃፍ: ['50 levels jsonify: '] + (JSON jsonify: n) ርዝመት, አዲስ-መስመር.
+# keys are always quoted and escaped
+>> k := መዝገበ-ቃላት አዲስ.
+k አኑር: 1 ቁልፍ: ['a"b\\c'].
+k አኑር: 2 ቁልፍ: 5.
+ውጤት ፃፍ: (JSON jsonify: k), አዲስ-መስመር.
+# large flat input
+>> flat := ['{"a":[1'] ቅዳ.
+>> part := [''] ቅዳ.
+{ part መጨረሻ-ላይ-ጨምር: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat መጨረሻ-ላይ-ጨምር: part. } × 10.
+flat መጨረሻ-ላይ-ጨምር: [']}'].
+ውጤት ፃፍ: ['flat: '] + ((JSON ነገር: flat) በቦታ: ['a']) ብዛት, አዲስ-መስመር.

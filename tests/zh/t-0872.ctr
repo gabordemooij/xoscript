@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := 数据库 新建 主机: ['localhost'],
+	用户名: ['xo'], 密码: ['pass123'], 数据库名: ['xobase'], 连接.
+>> db2 := 数据库 新建 主机: ['localhost'],
+	用户名: ['xo'], 密码: ['pass123'], 数据库名: ['xobase'], 连接.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := 对象 新建.
+o 在: ['转文本'] 执行: { { db 关闭. } 捕获: { :e 输出 写入: e, 停止. }, 运行. <- ['abc']. }.
+>> q := db 查询: ['SELECT ? AS v'], 参数: (数组对象 新建 ; o).
+{ q 获取: { :row 输出 写入: (row 在: ['v']), 停止. }. 输出 写入: ['executed'], 停止. } 捕获: { :e 输出 写入: e, 停止. }, 运行.
+输出 写入: db 已连接?, 停止.
+# the same query again within fetch:
+>> q2 := db 查询: rows.
+{ q2 获取: { :row 输出 写入: (row 在: ['n']), 停止. q2 突变. }. } 捕获: { :e 输出 写入: e, 停止. }, 运行.
+# another query on the same connection within fetch:
+{ q2 获取: { :row (db 查询: ['SELECT 5']) 突变. }. } 捕获: { :e 输出 写入: e, 停止. }, 运行.
+# close and connect within fetch:
+{ q2 获取: { :row db 关闭. }. } 捕获: { :e 输出 写入: e, 停止. }, 运行.
+{ q2 获取: { :row db 连接. }. } 捕获: { :e 输出 写入: e, 停止. }, 运行.
+输出 写入: db 已连接?, 停止.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 获取: { :row (db2 查询: ['SELECT 7 AS s']) 获取: { :r total := total + (r 在: ['s']). }. }.
+输出 写入: total, 停止.
+# after all this the connection works again
+>> n := 0.
+q2 获取: { :row n := n + 1. }.
+输出 写入: n, 停止.
+db 关闭.
+db2 关闭.
+输出 写入: db 已连接?, 停止.

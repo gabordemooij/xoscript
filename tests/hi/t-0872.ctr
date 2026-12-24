@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB नया होस्ट: ['localhost'],
+	उपयोगकर्ता-नाम: ['xo'], पासवर्ड: ['pass123'], डेटाबेस-नाम: ['xobase'], जुड़ो.
+>> db2 := Maria-DB नया होस्ट: ['localhost'],
+	उपयोगकर्ता-नाम: ['xo'], पासवर्ड: ['pass123'], डेटाबेस-नाम: ['xobase'], जुड़ो.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := वस्तु नया.
+o जब: ['पाठ-में'] करो: { { db बंद. } पकड़ो: { :e निर्गम लिखो: e, नई-पंक्ति. }, चलाओ. <- ['abc']. }.
+>> q := db क्वेरी: ['SELECT ? AS v'], पैरामीटर: (सूची नया ; o).
+{ q लाओ: { :row निर्गम लिखो: (row पर: ['v']), नई-पंक्ति. }. निर्गम लिखो: ['executed'], नई-पंक्ति. } पकड़ो: { :e निर्गम लिखो: e, नई-पंक्ति. }, चलाओ.
+निर्गम लिखो: db जुड़ा-है?, नई-पंक्ति.
+# the same query again within fetch:
+>> q2 := db क्वेरी: rows.
+{ q2 लाओ: { :row निर्गम लिखो: (row पर: ['n']), नई-पंक्ति. q2 निष्पादन. }. } पकड़ो: { :e निर्गम लिखो: e, नई-पंक्ति. }, चलाओ.
+# another query on the same connection within fetch:
+{ q2 लाओ: { :row (db क्वेरी: ['SELECT 5']) निष्पादन. }. } पकड़ो: { :e निर्गम लिखो: e, नई-पंक्ति. }, चलाओ.
+# close and connect within fetch:
+{ q2 लाओ: { :row db बंद. }. } पकड़ो: { :e निर्गम लिखो: e, नई-पंक्ति. }, चलाओ.
+{ q2 लाओ: { :row db जुड़ो. }. } पकड़ो: { :e निर्गम लिखो: e, नई-पंक्ति. }, चलाओ.
+निर्गम लिखो: db जुड़ा-है?, नई-पंक्ति.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 लाओ: { :row (db2 क्वेरी: ['SELECT 7 AS s']) लाओ: { :r total := total + (r पर: ['s']). }. }.
+निर्गम लिखो: total, नई-पंक्ति.
+# after all this the connection works again
+>> n := 0.
+q2 लाओ: { :row n := n + 1. }.
+निर्गम लिखो: n, नई-पंक्ति.
+db बंद.
+db2 बंद.
+निर्गम लिखो: db जुड़ा-है?, नई-पंक्ति.

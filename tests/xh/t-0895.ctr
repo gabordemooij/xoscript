@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB entsha umamkeli: ['localhost'],
+	igama-lomsebenzisi: ['xo'],
+	iphasiwedi: ['pass123'],
+	igama-ledatabheyisi: ['xobase'],
+	qhagamshelana.
+>> q := db umbuzo: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db umbuzo: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q landa: { :row
+	rows yongeza: 1.
+	{ q vala. } bamba: { :e refused yongeza: 1. }, qala.
+	{ other vala. } bamba: { :e refused yongeza: 1. }, qala.
+}.
+Imveliso bhala: ['rows: '] + rows, umgca-omtsha.
+Imveliso bhala: ['refused closes: '] + refused, umgca-omtsha.
+Imveliso bhala: ['close after fetch: '] + q vala, umgca-omtsha.
+Imveliso bhala: ['close other after fetch: '] + other vala, umgca-omtsha.
+Imveliso bhala: ['still running'], umgca-omtsha.
+db vala.

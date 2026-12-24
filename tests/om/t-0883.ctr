@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :cufi-walqunnamtii
+	>> s := [''] kopii.
+	{ s dabaliboodatti: open. } × n.
+	{ s dabaliboodatti: cufi-walqunnamtii. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON wanta: ['{"a":'] + (nest raawwadhu: 99 fi: ['\['] fi: [']']) + ['}'].
+Baʼii barreessi: ['99 levels: '] + (ok bakka: ['a']) lakkaaʼi, dhaabi.
+{ JSON wanta: ['{"a":'] + (nest raawwadhu: 100 fi: ['\['] fi: [']']) + ['}']. } qabi: { :e Baʼii barreessi: ['100 levels: '] + e, dhaabi. }, fiigi.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopii.
+>> cufi-walqunnamtii := [''] kopii.
+{ open dabaliboodatti: ['[[[[[[[[[\[']. cufi-walqunnamtii dabaliboodatti: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopii.
+{ deep dabaliboodatti: open. } × 200.
+{ deep dabaliboodatti: cufi-walqunnamtii. } × 200.
+deep dabaliboodatti: ['}'].
+{ JSON wanta: deep. } qabi: { :e Baʼii barreessi: ['200000 levels: '] + e, dhaabi. }, fiigi.
+# jsonify: a list or dict that contains itself
+>> l := Tarree-wantootaa haaraa.
+l dabaliboodatti: l.
+{ JSON jsonify: l. } qabi: { :e Baʼii barreessi: ['list in itself: '] + e, dhaabi. }, fiigi.
+>> d := Galmee-jechootaa haaraa.
+d kaaʼi: d itti: ['me'].
+{ JSON jsonify: d. } qabi: { :e Baʼii barreessi: ['dict in itself: '] + e, dhaabi. }, fiigi.
+>> n := Galmee-jechootaa haaraa.
+>> inner := n.
+{ >> x := Galmee-jechootaa haaraa. inner kaaʼi: x itti: ['k']. inner := x. } × 50.
+Baʼii barreessi: ['50 levels jsonify: '] + (JSON jsonify: n) dheerina, dhaabi.
+# keys are always quoted and escaped
+>> k := Galmee-jechootaa haaraa.
+k kaaʼi: 1 itti: ['a"b\\c'].
+k kaaʼi: 2 itti: 5.
+Baʼii barreessi: (JSON jsonify: k), dhaabi.
+# large flat input
+>> flat := ['{"a":[1'] kopii.
+>> part := [''] kopii.
+{ part dabaliboodatti: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat dabaliboodatti: part. } × 10.
+flat dabaliboodatti: [']}'].
+Baʼii barreessi: ['flat: '] + ((JSON wanta: flat) bakka: ['a']) lakkaaʼi, dhaabi.

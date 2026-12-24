@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :tutup
+	>> s := [''] salin.
+	{ s tambah-di-tungtung: open. } × n.
+	{ s tambah-di-tungtung: tutup. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON obyek: ['{"a":'] + (nest larapkeun: 99 jeung: ['\['] jeung: [']']) + ['}'].
+Kaluaran tulis: ['99 levels: '] + (ok di: ['a']) jumlah, baris-anyar.
+{ JSON obyek: ['{"a":'] + (nest larapkeun: 100 jeung: ['\['] jeung: [']']) + ['}']. } tangkep: { :e Kaluaran tulis: ['100 levels: '] + e, baris-anyar. }, jalankeun.
+# very deep input (it overflowed the C stack)
+>> open := [''] salin.
+>> tutup := [''] salin.
+{ open tambah-di-tungtung: ['[[[[[[[[[\[']. tutup tambah-di-tungtung: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] salin.
+{ deep tambah-di-tungtung: open. } × 200.
+{ deep tambah-di-tungtung: tutup. } × 200.
+deep tambah-di-tungtung: ['}'].
+{ JSON obyek: deep. } tangkep: { :e Kaluaran tulis: ['200000 levels: '] + e, baris-anyar. }, jalankeun.
+# jsonify: a list or dict that contains itself
+>> l := Daptar anyar.
+l tambah-di-tungtung: l.
+{ JSON jsonify: l. } tangkep: { :e Kaluaran tulis: ['list in itself: '] + e, baris-anyar. }, jalankeun.
+>> d := Kamus anyar.
+d teundeun: d di: ['me'].
+{ JSON jsonify: d. } tangkep: { :e Kaluaran tulis: ['dict in itself: '] + e, baris-anyar. }, jalankeun.
+>> n := Kamus anyar.
+>> inner := n.
+{ >> x := Kamus anyar. inner teundeun: x di: ['k']. inner := x. } × 50.
+Kaluaran tulis: ['50 levels jsonify: '] + (JSON jsonify: n) panjang, baris-anyar.
+# keys are always quoted and escaped
+>> k := Kamus anyar.
+k teundeun: 1 di: ['a"b\\c'].
+k teundeun: 2 di: 5.
+Kaluaran tulis: (JSON jsonify: k), baris-anyar.
+# large flat input
+>> flat := ['{"a":[1'] salin.
+>> part := [''] salin.
+{ part tambah-di-tungtung: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat tambah-di-tungtung: part. } × 10.
+flat tambah-di-tungtung: [']}'].
+Kaluaran tulis: ['flat: '] + ((JSON obyek: flat) di: ['a']) jumlah, baris-anyar.

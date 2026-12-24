@@ -1,0 +1,34 @@
+# CSV error messages count rows from 1
+>> slóð := ['/tmp/test0901.csv'].
+>> file := Skrá nýtt: slóð.
+>> show := { :text
+	file skrifa: text.
+	{
+		file afmarkari: [','] gæsalöpp: ['"'] línur: { :line
+			Úttak skrifa: line, ný-lína.
+		}.
+	} grípa: { :e Úttak skrifa: e, ný-lína. }, ræsa.
+}.
+
+# wrong number of columns on row 3
+show beita: ['a,b\n1,2\nonlyone\n'].
+
+# a quoted value over several lines is still one row
+show beita: ['a,b\n"x\ny",2\nonlyone\n'].
+
+# rows that end with only \r are counted too
+show beita: ['a,b\r1,2\ronlyone\r'].
+
+# unexpected character after a quote on the first row
+show beita: ['"he"llo,world'].
+
+# unexpected character on row 2, a byte above 0x7F is shown as one byte
+show beita: ['a,b\n"x"é,2\n'].
+
+# by choice: an empty line (also at the end) is a row with one empty column
+show beita: ['a,b\n1,2\n\n'].
+
+# by choice: CSV is text, a NUL byte ends the value
+show beita: ['a,b\n"x\0y",2\n'].
+
+file eyða.

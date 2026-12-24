@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB ახალი ჰოსტი: ['localhost'],
+	მომხმარებელი: ['xo'], პაროლი: ['pass123'], ბაზის-სახელი: ['xobase'], მიერთება.
+>> db2 := Maria-DB ახალი ჰოსტი: ['localhost'],
+	მომხმარებელი: ['xo'], პაროლი: ['pass123'], ბაზის-სახელი: ['xobase'], მიერთება.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := ობიექტი ახალი.
+o როცა: ['ტექსტად'] გააკეთე: { { db დახურვა. } დაჭერა: { :e გამოტანა დაწერე: e, ახალი-ხაზი. }, გაშვება. <- ['abc']. }.
+>> q := db მოთხოვნა: ['SELECT ? AS v'], პარამეტრები: (სია ახალი ; o).
+{ q მიღება: { :row გამოტანა დაწერე: (row ადგილზე: ['v']), ახალი-ხაზი. }. გამოტანა დაწერე: ['executed'], ახალი-ხაზი. } დაჭერა: { :e გამოტანა დაწერე: e, ახალი-ხაზი. }, გაშვება.
+გამოტანა დაწერე: db მიერთებულია?, ახალი-ხაზი.
+# the same query again within fetch:
+>> q2 := db მოთხოვნა: rows.
+{ q2 მიღება: { :row გამოტანა დაწერე: (row ადგილზე: ['n']), ახალი-ხაზი. q2 შესრულება. }. } დაჭერა: { :e გამოტანა დაწერე: e, ახალი-ხაზი. }, გაშვება.
+# another query on the same connection within fetch:
+{ q2 მიღება: { :row (db მოთხოვნა: ['SELECT 5']) შესრულება. }. } დაჭერა: { :e გამოტანა დაწერე: e, ახალი-ხაზი. }, გაშვება.
+# close and connect within fetch:
+{ q2 მიღება: { :row db დახურვა. }. } დაჭერა: { :e გამოტანა დაწერე: e, ახალი-ხაზი. }, გაშვება.
+{ q2 მიღება: { :row db მიერთება. }. } დაჭერა: { :e გამოტანა დაწერე: e, ახალი-ხაზი. }, გაშვება.
+გამოტანა დაწერე: db მიერთებულია?, ახალი-ხაზი.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 მიღება: { :row (db2 მოთხოვნა: ['SELECT 7 AS s']) მიღება: { :r total := total + (r ადგილზე: ['s']). }. }.
+გამოტანა დაწერე: total, ახალი-ხაზი.
+# after all this the connection works again
+>> n := 0.
+q2 მიღება: { :row n := n + 1. }.
+გამოტანა დაწერე: n, ახალი-ხაზი.
+db დახურვა.
+db2 დახურვა.
+გამოტანა დაწერე: db მიერთებულია?, ახალი-ხაზი.

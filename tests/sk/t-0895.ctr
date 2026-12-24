@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB nový hostiteľ: ['localhost'],
+	používateľ: ['xo'],
+	heslo: ['pass123'],
+	názov-databázy: ['xobase'],
+	pripojiť-sa.
+>> q := db dopyt: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db dopyt: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q načítať: { :row
+	rows pridať: 1.
+	{ q zavrieť. } zachytiť: { :e refused pridať: 1. }, spustiť.
+	{ other zavrieť. } zachytiť: { :e refused pridať: 1. }, spustiť.
+}.
+Výstup písať: ['rows: '] + rows, nový-riadok.
+Výstup písať: ['refused closes: '] + refused, nový-riadok.
+Výstup písať: ['close after fetch: '] + q zavrieť, nový-riadok.
+Výstup písať: ['close other after fetch: '] + other zavrieť, nový-riadok.
+Výstup písať: ['still running'], nový-riadok.
+db zavrieť.

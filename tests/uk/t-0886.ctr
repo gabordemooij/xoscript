@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Файл новий: ['/tmp/t0886.ctr']) написати: ['Server init.\n>> u := HTTP-Запит upload: [\'file\'].\nВивід написати: [\'uploads: \'] + u кількість, новий-рядок.\n(u кількість > 0) істина: { Вивід написати: [\'content: \'] + (Файл новий: (u на: 1)) читати, новий-рядок. }.\nВивід написати: [\'field: \'] + (HTTP-Запит post: [\'f\']), новий-рядок.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Файл новий: ['/tmp/t0886.in']) написати: body. <- Програма система: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body довжина + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Вивід написати: ['complete:'], новий-рядок.
+Вивід написати: (run застосувати: full), новий-рядок.
+Вивід написати: ['upload cut off:'], новий-рядок.
+Вивід написати: (run застосувати: cutfile), новий-рядок.
+Вивід написати: ['field cut off:'], новий-рядок.
+Вивід написати: (run застосувати: cutfield), новий-рядок.
+(Файл новий: ['/tmp/t0886.ctr']) видалити.
+(Файл новий: ['/tmp/t0886.in']) видалити.

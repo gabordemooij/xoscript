@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB ಹೊಸ ಹೋಸ್ಟ್: ['localhost'],
+	ಬಳಕೆದಾರ-ಹೆಸರು: ['xo'], ಗುಪ್ತಪದ: ['pass123'], ದತ್ತಸಂಚಯ-ಹೆಸರು: ['xobase'], ಸಂಪರ್ಕಿಸು.
+>> show := { :label
+	>> n := 0.
+	(db ಪ್ರಶ್ನೆ: ['SELECT COUNT(*) AS c FROM xtmp']) ತರು: { :r n := r ಅಲ್ಲಿ: ['c']. }.
+	ಔಟ್-ಪುಟ್ ಬರೆ: label + [': '] + n, ಹೊಸ-ಸಾಲು.
+}.
+(db ಪ್ರಶ್ನೆ: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ಕಾರ್ಯಗತಗೊಳಿಸು.
+show ಅನ್ವಯಿಸು: ['create'].
+>> ins := db ಪ್ರಶ್ನೆ: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins ನಿಯತಾಂಕಗಳು: (ಸರಣಿ ಹೊಸ ; ['a']), ಕಾರ್ಯಗತಗೊಳಿಸು.
+ಔಟ್-ಪುಟ್ ಬರೆ: ['insert-id: '] + ins insert-id, ಹೊಸ-ಸಾಲು.
+ins ನಿಯತಾಂಕಗಳು: (ಸರಣಿ ಹೊಸ ; ['b']), ಕಾರ್ಯಗತಗೊಳಿಸು.
+ins ನಿಯತಾಂಕಗಳು: (ಸರಣಿ ಹೊಸ ; ['c']), ಕಾರ್ಯಗತಗೊಳಿಸು.
+show ಅನ್ವಯಿಸು: ['3 inserts'].
+{ ins ನಿಯತಾಂಕಗಳು: (ಸರಣಿ ಹೊಸ ; ['a']), ಕಾರ್ಯಗತಗೊಳಿಸು. } ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: ['dup error: '] + (e ಉದ್ದ > 0), ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+show ಅನ್ವಯಿಸು: ['after failed insert'].
+(db ಪ್ರಶ್ನೆ: ['UPDATE xtmp SET name = ? WHERE name = ?'], ನಿಯತಾಂಕಗಳು: (ಸರಣಿ ಹೊಸ ; ['z'] ; ['b'])) ಕಾರ್ಯಗತಗೊಳಿಸು.
+>> nm := ['?'].
+(db ಪ್ರಶ್ನೆ: ['SELECT name FROM xtmp WHERE id = 2']) ತರು: { :r nm := r ಅಲ್ಲಿ: ['name']. }.
+ಔಟ್-ಪುಟ್ ಬರೆ: ['updated: '] + nm, ಹೊಸ-ಸಾಲು.
+(db ಪ್ರಶ್ನೆ: ['DELETE FROM xtmp WHERE name = ?'], ನಿಯತಾಂಕಗಳು: (ಸರಣಿ ಹೊಸ ; ['a'])) ಕಾರ್ಯಗತಗೊಳಿಸು.
+show ಅನ್ವಯಿಸು: ['after delete'].
+{ (db ಪ್ರಶ್ನೆ: ['DELETE FROM nonexisting']) ಕಾರ್ಯಗತಗೊಳಿಸು. } ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: ['missing table error: '] + (e ಉದ್ದ > 0), ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+show ಅನ್ವಯಿಸು: ['after error'].
+>> u := db ಪ್ರಶ್ನೆ: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u ನಿಯತಾಂಕಗಳು: (ಸರಣಿ ಹೊಸ ; ['x']), ಕಾರ್ಯಗತಗೊಳಿಸು. } × 3.
+(db ಪ್ರಶ್ನೆ: ['SELECT name FROM xtmp ORDER BY id']) ತರು: { :r ಔಟ್-ಪುಟ್ ಬರೆ: (r ಅಲ್ಲಿ: ['name']), ಹೊಸ-ಸಾಲು. }.
+db ಮುಚ್ಚು.

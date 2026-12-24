@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nýtt hýsill: ['localhost'],
+	notandanafn: ['xo'], lykilorð: ['pass123'], nafn-gagnagrunns: ['xobase'], tengjast.
+>> db2 := Maria-DB nýtt hýsill: ['localhost'],
+	notandanafn: ['xo'], lykilorð: ['pass123'], nafn-gagnagrunns: ['xobase'], tengjast.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Hlutur nýtt.
+o við: ['texti'] gera: { { db loka. } grípa: { :e Úttak skrifa: e, ný-lína. }, ræsa. <- ['abc']. }.
+>> q := db fyrirspurn: ['SELECT ? AS v'], færibreytur: (Listi nýtt ; o).
+{ q sækja: { :row Úttak skrifa: (row við: ['v']), ný-lína. }. Úttak skrifa: ['executed'], ný-lína. } grípa: { :e Úttak skrifa: e, ný-lína. }, ræsa.
+Úttak skrifa: db tengt?, ný-lína.
+# the same query again within fetch:
+>> q2 := db fyrirspurn: rows.
+{ q2 sækja: { :row Úttak skrifa: (row við: ['n']), ný-lína. q2 keyra. }. } grípa: { :e Úttak skrifa: e, ný-lína. }, ræsa.
+# another query on the same connection within fetch:
+{ q2 sækja: { :row (db fyrirspurn: ['SELECT 5']) keyra. }. } grípa: { :e Úttak skrifa: e, ný-lína. }, ræsa.
+# close and connect within fetch:
+{ q2 sækja: { :row db loka. }. } grípa: { :e Úttak skrifa: e, ný-lína. }, ræsa.
+{ q2 sækja: { :row db tengjast. }. } grípa: { :e Úttak skrifa: e, ný-lína. }, ræsa.
+Úttak skrifa: db tengt?, ný-lína.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 sækja: { :row (db2 fyrirspurn: ['SELECT 7 AS s']) sækja: { :r total := total + (r við: ['s']). }. }.
+Úttak skrifa: total, ný-lína.
+# after all this the connection works again
+>> n := 0.
+q2 sækja: { :row n := n + 1. }.
+Úttak skrifa: n, ný-lína.
+db loka.
+db2 loka.
+Úttak skrifa: db tengt?, ný-lína.

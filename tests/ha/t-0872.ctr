@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB sabo mai-masauki: ['localhost'],
+	sunan-mai-amfani: ['xo'], kalmar-sirri: ['pass123'], sunan-rumbun-bayanai: ['xobase'], haɗu.
+>> db2 := Maria-DB sabo mai-masauki: ['localhost'],
+	sunan-mai-amfani: ['xo'], kalmar-sirri: ['pass123'], sunan-rumbun-bayanai: ['xobase'], haɗu.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Abu sabo.
+o idan: ['rubutu'] yi: { { db rufe. } kama: { :e Fitarwa rubuta: e, sabon-layi. }, fara. <- ['abc']. }.
+>> q := db tambaya: ['SELECT ? AS v'], sigogi: (Jeri sabo ; o).
+{ q ɗauko: { :row Fitarwa rubuta: (row a: ['v']), sabon-layi. }. Fitarwa rubuta: ['executed'], sabon-layi. } kama: { :e Fitarwa rubuta: e, sabon-layi. }, fara.
+Fitarwa rubuta: db an-haɗu?, sabon-layi.
+# the same query again within fetch:
+>> q2 := db tambaya: rows.
+{ q2 ɗauko: { :row Fitarwa rubuta: (row a: ['n']), sabon-layi. q2 zartar. }. } kama: { :e Fitarwa rubuta: e, sabon-layi. }, fara.
+# another query on the same connection within fetch:
+{ q2 ɗauko: { :row (db tambaya: ['SELECT 5']) zartar. }. } kama: { :e Fitarwa rubuta: e, sabon-layi. }, fara.
+# close and connect within fetch:
+{ q2 ɗauko: { :row db rufe. }. } kama: { :e Fitarwa rubuta: e, sabon-layi. }, fara.
+{ q2 ɗauko: { :row db haɗu. }. } kama: { :e Fitarwa rubuta: e, sabon-layi. }, fara.
+Fitarwa rubuta: db an-haɗu?, sabon-layi.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ɗauko: { :row (db2 tambaya: ['SELECT 7 AS s']) ɗauko: { :r total := total + (r a: ['s']). }. }.
+Fitarwa rubuta: total, sabon-layi.
+# after all this the connection works again
+>> n := 0.
+q2 ɗauko: { :row n := n + 1. }.
+Fitarwa rubuta: n, sabon-layi.
+db rufe.
+db2 rufe.
+Fitarwa rubuta: db an-haɗu?, sabon-layi.

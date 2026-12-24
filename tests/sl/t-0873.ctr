@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB nov gostitelj: ['localhost'],
+	uporabnik: ['xo'], geslo: ['pass123'], ime-baze: ['xobase'], poveži-se.
+>> show := { :label
+	>> n := 0.
+	(db poizvedba: ['SELECT COUNT(*) AS c FROM xtmp']) pridobi: { :r n := r na: ['c']. }.
+	Izhod piši: label + [': '] + n, nova-vrstica.
+}.
+(db poizvedba: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) izvedi.
+show uporabi: ['create'].
+>> ins := db poizvedba: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametri: (Seznam nov ; ['a']), izvedi.
+Izhod piši: ['insert-id: '] + ins insert-id, nova-vrstica.
+ins parametri: (Seznam nov ; ['b']), izvedi.
+ins parametri: (Seznam nov ; ['c']), izvedi.
+show uporabi: ['3 inserts'].
+{ ins parametri: (Seznam nov ; ['a']), izvedi. } ujemi: { :e Izhod piši: ['dup error: '] + (e dolžina > 0), nova-vrstica. }, zaženi.
+show uporabi: ['after failed insert'].
+(db poizvedba: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametri: (Seznam nov ; ['z'] ; ['b'])) izvedi.
+>> nm := ['?'].
+(db poizvedba: ['SELECT name FROM xtmp WHERE id = 2']) pridobi: { :r nm := r na: ['name']. }.
+Izhod piši: ['updated: '] + nm, nova-vrstica.
+(db poizvedba: ['DELETE FROM xtmp WHERE name = ?'], parametri: (Seznam nov ; ['a'])) izvedi.
+show uporabi: ['after delete'].
+{ (db poizvedba: ['DELETE FROM nonexisting']) izvedi. } ujemi: { :e Izhod piši: ['missing table error: '] + (e dolžina > 0), nova-vrstica. }, zaženi.
+show uporabi: ['after error'].
+>> u := db poizvedba: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametri: (Seznam nov ; ['x']), izvedi. } × 3.
+(db poizvedba: ['SELECT name FROM xtmp ORDER BY id']) pridobi: { :r Izhod piši: (r na: ['name']), nova-vrstica. }.
+db zapri.

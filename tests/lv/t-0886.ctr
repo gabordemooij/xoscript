@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Fails jauns: ['/tmp/t0886.ctr']) rakstīt: ['Server init.\n>> u := HTTP-Pieprasījums upload: [\'file\'].\nIzvade rakstīt: [\'uploads: \'] + u skaits, jauna-rinda.\n(u skaits > 0) patiess: { Izvade rakstīt: [\'content: \'] + (Fails jauns: (u pie: 1)) lasīt, jauna-rinda. }.\nIzvade rakstīt: [\'field: \'] + (HTTP-Pieprasījums post: [\'f\']), jauna-rinda.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Fails jauns: ['/tmp/t0886.in']) rakstīt: body. <- Programma sistēma: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body garums + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Izvade rakstīt: ['complete:'], jauna-rinda.
+Izvade rakstīt: (run lietot: full), jauna-rinda.
+Izvade rakstīt: ['upload cut off:'], jauna-rinda.
+Izvade rakstīt: (run lietot: cutfile), jauna-rinda.
+Izvade rakstīt: ['field cut off:'], jauna-rinda.
+Izvade rakstīt: (run lietot: cutfield), jauna-rinda.
+(Fails jauns: ['/tmp/t0886.ctr']) dzēst.
+(Fails jauns: ['/tmp/t0886.in']) dzēst.

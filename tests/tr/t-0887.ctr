@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Program bellek: -1. } yakala: { :e Çıktı yaz: e, yeni-satır. }, başlat.
+{ Program bellek: 0. } yakala: { :e Çıktı yaz: e, yeni-satır. }, başlat.
+{ Program bellek: 99999999999999999999 MB. } yakala: { :e Çıktı yaz: e, yeni-satır. }, başlat.
+Program bellek: 100 MB.
+Çıktı yaz: ['memory ok'], yeni-satır.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Dosya yeni: ['/tmp/t0887.ctr']) yaz: ['Program kullan: [\'/tmp/t0887.ctr\'].\n'].
+{ Program kullan: ['/tmp/t0887.ctr']. } yakala: { :e Çıktı yaz: e, yeni-satır. }, başlat.
+(Dosya yeni: ['/tmp/t0887.ctr']) sil.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> dene := { :j { Çıktı yaz: j + [' => '] + (JSON jsonify: (JSON nesne: j)), yeni-satır. } yakala: { :e Çıktı yaz: j + [' => '] + e, yeni-satır. }, başlat. }.
+dene uygula: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+dene uygula: ['{"a": tomato}'].
+dene uygula: ['{"a": nulx}'].
+dene uygula: ['{"a": 12abc}'].
+dene uygula: ['{"a": 1} tomato'].
+dene uygula: ['{a: 1}'].
+# ipv6?
+(Liste ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) her: { :i :a
+	Çıktı yaz: a + [': '] + a ipv6?, yeni-satır.
+}.

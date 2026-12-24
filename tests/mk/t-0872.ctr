@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB нов домаќин: ['localhost'],
+	корисник: ['xo'], лозинка: ['pass123'], име-на-база: ['xobase'], поврзи-се.
+>> db2 := Maria-DB нов домаќин: ['localhost'],
+	корисник: ['xo'], лозинка: ['pass123'], име-на-база: ['xobase'], поврзи-се.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Објект нов.
+o при: ['текст'] направи: { { db затвори. } фати: { :e Излез напиши: e, нов-ред. }, стартувај. <- ['abc']. }.
+>> q := db барање: ['SELECT ? AS v'], параметри: (Листа нов ; o).
+{ q преземи: { :row Излез напиши: (row на: ['v']), нов-ред. }. Излез напиши: ['executed'], нов-ред. } фати: { :e Излез напиши: e, нов-ред. }, стартувај.
+Излез напиши: db поврзано?, нов-ред.
+# the same query again within fetch:
+>> q2 := db барање: rows.
+{ q2 преземи: { :row Излез напиши: (row на: ['n']), нов-ред. q2 изврши. }. } фати: { :e Излез напиши: e, нов-ред. }, стартувај.
+# another query on the same connection within fetch:
+{ q2 преземи: { :row (db барање: ['SELECT 5']) изврши. }. } фати: { :e Излез напиши: e, нов-ред. }, стартувај.
+# close and connect within fetch:
+{ q2 преземи: { :row db затвори. }. } фати: { :e Излез напиши: e, нов-ред. }, стартувај.
+{ q2 преземи: { :row db поврзи-се. }. } фати: { :e Излез напиши: e, нов-ред. }, стартувај.
+Излез напиши: db поврзано?, нов-ред.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 преземи: { :row (db2 барање: ['SELECT 7 AS s']) преземи: { :r total := total + (r на: ['s']). }. }.
+Излез напиши: total, нов-ред.
+# after all this the connection works again
+>> n := 0.
+q2 преземи: { :row n := n + 1. }.
+Излез напиши: n, нов-ред.
+db затвори.
+db2 затвори.
+Излез напиши: db поврзано?, нов-ред.

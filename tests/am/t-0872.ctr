@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB አዲስ አስተናጋጅ: ['localhost'],
+	የተጠቃሚ-ስም: ['xo'], የይለፍ-ቃል: ['pass123'], የውሂብ-ጎታ-ስም: ['xobase'], ተገናኝ.
+>> db2 := Maria-DB አዲስ አስተናጋጅ: ['localhost'],
+	የተጠቃሚ-ስም: ['xo'], የይለፍ-ቃል: ['pass123'], የውሂብ-ጎታ-ስም: ['xobase'], ተገናኝ.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := ነገር አዲስ.
+o ሲደርስ: ['በጽሑፍ'] አድርግ: { { db ዝጋ. } ያዝ: { :e ውጤት ፃፍ: e, አዲስ-መስመር. }, ጀምር. <- ['abc']. }.
+>> q := db መጠይቅ: ['SELECT ? AS v'], መለኪያዎች: (ሰልፍ አዲስ ; o).
+{ q አምጣ: { :row ውጤት ፃፍ: (row በቦታ: ['v']), አዲስ-መስመር. }. ውጤት ፃፍ: ['executed'], አዲስ-መስመር. } ያዝ: { :e ውጤት ፃፍ: e, አዲስ-መስመር. }, ጀምር.
+ውጤት ፃፍ: db ተገናኝቷል?, አዲስ-መስመር.
+# the same query again within fetch:
+>> q2 := db መጠይቅ: rows.
+{ q2 አምጣ: { :row ውጤት ፃፍ: (row በቦታ: ['n']), አዲስ-መስመር. q2 አስፈጽም. }. } ያዝ: { :e ውጤት ፃፍ: e, አዲስ-መስመር. }, ጀምር.
+# another query on the same connection within fetch:
+{ q2 አምጣ: { :row (db መጠይቅ: ['SELECT 5']) አስፈጽም. }. } ያዝ: { :e ውጤት ፃፍ: e, አዲስ-መስመር. }, ጀምር.
+# close and connect within fetch:
+{ q2 አምጣ: { :row db ዝጋ. }. } ያዝ: { :e ውጤት ፃፍ: e, አዲስ-መስመር. }, ጀምር.
+{ q2 አምጣ: { :row db ተገናኝ. }. } ያዝ: { :e ውጤት ፃፍ: e, አዲስ-መስመር. }, ጀምር.
+ውጤት ፃፍ: db ተገናኝቷል?, አዲስ-መስመር.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 አምጣ: { :row (db2 መጠይቅ: ['SELECT 7 AS s']) አምጣ: { :r total := total + (r በቦታ: ['s']). }. }.
+ውጤት ፃፍ: total, አዲስ-መስመር.
+# after all this the connection works again
+>> n := 0.
+q2 አምጣ: { :row n := n + 1. }.
+ውጤት ፃፍ: n, አዲስ-መስመር.
+db ዝጋ.
+db2 ዝጋ.
+ውጤት ፃፍ: db ተገናኝቷል?, አዲስ-መስመር.

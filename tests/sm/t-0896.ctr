@@ -1,0 +1,35 @@
+# URL from: the host comes after the user info (user:pw@host) and a // in the path or query does not start a host
+Server init.
+>> show := { :s
+	{ >> u := URL punavai: s. Tuuina-atu tusi: s + [' -> scheme='] + u fuafuaga-tuatusi + [' host='] + u talimalo + [' port='] + u uafu + [' path='] + u ala-faila + [' query='] + u mea-suesue, laina-fou. } puʻe: { :e Tuuina-atu tusi: s + [' -> '] + e, laina-fou. }, amata.
+}.
+show faʻaaoga: ['http://user:pw@host/x'].
+show faʻaaoga: ['http://good.com@evil.com/'].
+show faʻaaoga: ['http://a@b@c/'].
+show faʻaaoga: ['https://user@[::1]:8080/p?q=1'].
+show faʻaaoga: ['http://host/a@b'].
+show faʻaaoga: ['http://host/?u=a@b'].
+show faʻaaoga: ['/login?next=//evil.com'].
+show faʻaaoga: ['/a/b//c'].
+show faʻaaoga: ['?x=//y'].
+show faʻaaoga: ['//evil.com/x'].
+show faʻaaoga: ['http://[::1]:8080/'].
+show faʻaaoga: ['https://example.com:443/path?x=1#top'].
+# a backslash counts as a slash (like in browsers): it ends the host and can start a host
+show faʻaaoga: ['http://evil.com\\@good.com/'].
+show faʻaaoga: ['//evil.com\\@good.com/'].
+show faʻaaoga: ['/\\evil.com/x'].
+show faʻaaoga: ['\\\\evil.com'].
+show faʻaaoga: ['http://host:8080\\path'].
+show faʻaaoga: ['\\'].
+show faʻaaoga: ['/'].
+show faʻaaoga: [''].
+# buffer limits (host 511, path 1023 characters) also after user info and a backslash
+>> h := ['h']. { h faaopoopo-i-le-iuga: ['h']. } × 510.
+>> p := ['p']. { p faaopoopo-i-le-iuga: ['p']. } × 1021.
+>> limit := { :s { >> u := URL punavai: s. Tuuina-atu tusi: ['host '] + u talimalo umi + [' path '] + u ala-faila umi, laina-fou. } puʻe: { :e Tuuina-atu tusi: e, laina-fou. }, amata. }.
+limit faʻaaoga: ['http://u:pw@'] + h + ['/'].
+limit faʻaaoga: ['http://u:pw@'] + h + ['h/'].
+limit faʻaaoga: ['//'] + h + ['\\'] + p.
+limit faʻaaoga: ['//x\\'] + p + ['p'].
+limit faʻaaoga: ['//x\\'] + p + ['pp'].

@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB hou manaaki: ['localhost'],
+	ingoa-kaiwhakamahi: ['xo'], kupuhipa: ['pass123'], ingoa-pātengi-raraunga: ['xobase'], tūhono.
+>> show := { :label
+	>> n := 0.
+	(db uiui: ['SELECT COUNT(*) AS c FROM xtmp']) tikina: { :r n := r kei: ['c']. }.
+	Huaputa tuhi: label + [': '] + n, rārangi-hou.
+}.
+(db uiui: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) whakatutuki.
+show whakahaere: ['create'].
+>> ins := db uiui: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins tawhā: (Rārangi hou ; ['a']), whakatutuki.
+Huaputa tuhi: ['insert-id: '] + ins insert-id, rārangi-hou.
+ins tawhā: (Rārangi hou ; ['b']), whakatutuki.
+ins tawhā: (Rārangi hou ; ['c']), whakatutuki.
+show whakahaere: ['3 inserts'].
+{ ins tawhā: (Rārangi hou ; ['a']), whakatutuki. } hopu: { :e Huaputa tuhi: ['dup error: '] + (e roa > 0), rārangi-hou. }, tīmata.
+show whakahaere: ['after failed insert'].
+(db uiui: ['UPDATE xtmp SET name = ? WHERE name = ?'], tawhā: (Rārangi hou ; ['z'] ; ['b'])) whakatutuki.
+>> nm := ['?'].
+(db uiui: ['SELECT name FROM xtmp WHERE id = 2']) tikina: { :r nm := r kei: ['name']. }.
+Huaputa tuhi: ['updated: '] + nm, rārangi-hou.
+(db uiui: ['DELETE FROM xtmp WHERE name = ?'], tawhā: (Rārangi hou ; ['a'])) whakatutuki.
+show whakahaere: ['after delete'].
+{ (db uiui: ['DELETE FROM nonexisting']) whakatutuki. } hopu: { :e Huaputa tuhi: ['missing table error: '] + (e roa > 0), rārangi-hou. }, tīmata.
+show whakahaere: ['after error'].
+>> u := db uiui: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u tawhā: (Rārangi hou ; ['x']), whakatutuki. } × 3.
+(db uiui: ['SELECT name FROM xtmp ORDER BY id']) tikina: { :r Huaputa tuhi: (r kei: ['name']), rārangi-hou. }.
+db kati-hononga.

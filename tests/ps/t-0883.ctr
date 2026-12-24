@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := ⎬ :n :open :بند-کړه
+	>> s := ⌝''⌜ کاپي.
+	⎬ s پای-ته-زیات-کړه: open. ⎨ × n.
+	⎬ s پای-ته-زیات-کړه: بند-کړه. ⎨ × n. <- s.
+⎨.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON څیز: ⌝'{"a":'⌜ + ﴿nest پلي-کړه: 99 او: ⌝'\['⌜ او: ⌝']'⌜﴾ + ⌝'}'⌜.
+وتنه ولیکه: ⌝'99 levels: '⌜ + ﴿ok په: ⌝'a'⌜﴾ شمېر, نوې-کرښه.
+⎬ JSON څیز: ⌝'{"a":'⌜ + ﴿nest پلي-کړه: 100 او: ⌝'\['⌜ او: ⌝']'⌜﴾ + ⌝'}'⌜. ⎨ ونیسه: ⎬ :e وتنه ولیکه: ⌝'100 levels: '⌜ + e, نوې-کرښه. ⎨, چلول.
+# very deep input (it overflowed the C stack)
+>> open := ⌝''⌜ کاپي.
+>> بند-کړه := ⌝''⌜ کاپي.
+⎬ open پای-ته-زیات-کړه: ⌝'[[[[[[[[[\['⌜. بند-کړه پای-ته-زیات-کړه: ⌝']]]]]]]]]]'⌜. ⎨ × 100.
+>> deep := ⌝'{"a":'⌜ کاپي.
+⎬ deep پای-ته-زیات-کړه: open. ⎨ × 200.
+⎬ deep پای-ته-زیات-کړه: بند-کړه. ⎨ × 200.
+deep پای-ته-زیات-کړه: ⌝'}'⌜.
+⎬ JSON څیز: deep. ⎨ ونیسه: ⎬ :e وتنه ولیکه: ⌝'200000 levels: '⌜ + e, نوې-کرښه. ⎨, چلول.
+# jsonify: a list or dict that contains itself
+>> l := لیست نوی.
+l پای-ته-زیات-کړه: l.
+⎬ JSON jsonify: l. ⎨ ونیسه: ⎬ :e وتنه ولیکه: ⌝'list in itself: '⌜ + e, نوې-کرښه. ⎨, چلول.
+>> d := قاموس نوی.
+d کېږده: d کیلي: ⌝'me'⌜.
+⎬ JSON jsonify: d. ⎨ ونیسه: ⎬ :e وتنه ولیکه: ⌝'dict in itself: '⌜ + e, نوې-کرښه. ⎨, چلول.
+>> n := قاموس نوی.
+>> inner := n.
+⎬ >> x := قاموس نوی. inner کېږده: x کیلي: ⌝'k'⌜. inner := x. ⎨ × 50.
+وتنه ولیکه: ⌝'50 levels jsonify: '⌜ + ﴿JSON jsonify: n﴾ اوږدوالی, نوې-کرښه.
+# keys are always quoted and escaped
+>> k := قاموس نوی.
+k کېږده: 1 کیلي: ⌝'a"b\\c'⌜.
+k کېږده: 2 کیلي: 5.
+وتنه ولیکه: ﴿JSON jsonify: k﴾, نوې-کرښه.
+# large flat input
+>> flat := ⌝'{"a":[1'⌜ کاپي.
+>> part := ⌝''⌜ کاپي.
+⎬ part پای-ته-زیات-کړه: ⌝',1,1,1,1,1,1,1,1,1,1'⌜. ⎨ × 100.
+⎬ flat پای-ته-زیات-کړه: part. ⎨ × 10.
+flat پای-ته-زیات-کړه: ⌝']}'⌜.
+وتنه ولیکه: ⌝'flat: '⌜ + ﴿﴿JSON څیز: flat﴾ په: ⌝'a'⌜﴾ شمېر, نوې-کرښه.

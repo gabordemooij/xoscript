@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Archivo crear: ['/tmp/t0886.ctr']) escribir: ['Server init.\n>> u := Petición-HTTP subir: [\'file\'].\nSalida escribir: [\'uploads: \'] + u contar, detener.\n(u contar > 0) verdadero: { Salida escribir: [\'content: \'] + (Archivo crear: (u en: 1)) leer, detener. }.\nSalida escribir: [\'field: \'] + (Petición-HTTP enviar: [\'f\']), detener.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Archivo crear: ['/tmp/t0886.in']) escribir: body. <- Programa sistema: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body longitud + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Salida escribir: ['complete:'], detener.
+Salida escribir: (run aplicar: full), detener.
+Salida escribir: ['upload cut off:'], detener.
+Salida escribir: (run aplicar: cutfile), detener.
+Salida escribir: ['field cut off:'], detener.
+Salida escribir: (run aplicar: cutfield), detener.
+(Archivo crear: ['/tmp/t0886.ctr']) eliminar.
+(Archivo crear: ['/tmp/t0886.in']) eliminar.

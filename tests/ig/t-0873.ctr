@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB ohuru onye-nnabata: ['localhost'],
+	aha-onye-ọrụ: ['xo'], okwuntughe: ['pass123'], aha-nchekwa-data: ['xobase'], jikọta.
+>> show := { :label
+	>> n := 0.
+	(db ajụjụ: ['SELECT COUNT(*) AS c FROM xtmp']) weta: { :r n := r ebe: ['c']. }.
+	Mpụta dee: label + [': '] + n, ahịrị-ọhụrụ.
+}.
+(db ajụjụ: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) mezuo.
+show tinye-nọrụ: ['create'].
+>> ins := db ajụjụ: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins ntinye-ajụjụ: (Ndepụta ohuru ; ['a']), mezuo.
+Mpụta dee: ['insert-id: '] + ins insert-id, ahịrị-ọhụrụ.
+ins ntinye-ajụjụ: (Ndepụta ohuru ; ['b']), mezuo.
+ins ntinye-ajụjụ: (Ndepụta ohuru ; ['c']), mezuo.
+show tinye-nọrụ: ['3 inserts'].
+{ ins ntinye-ajụjụ: (Ndepụta ohuru ; ['a']), mezuo. } jide: { :e Mpụta dee: ['dup error: '] + (e ogologo > 0), ahịrị-ọhụrụ. }, bido.
+show tinye-nọrụ: ['after failed insert'].
+(db ajụjụ: ['UPDATE xtmp SET name = ? WHERE name = ?'], ntinye-ajụjụ: (Ndepụta ohuru ; ['z'] ; ['b'])) mezuo.
+>> nm := ['?'].
+(db ajụjụ: ['SELECT name FROM xtmp WHERE id = 2']) weta: { :r nm := r ebe: ['name']. }.
+Mpụta dee: ['updated: '] + nm, ahịrị-ọhụrụ.
+(db ajụjụ: ['DELETE FROM xtmp WHERE name = ?'], ntinye-ajụjụ: (Ndepụta ohuru ; ['a'])) mezuo.
+show tinye-nọrụ: ['after delete'].
+{ (db ajụjụ: ['DELETE FROM nonexisting']) mezuo. } jide: { :e Mpụta dee: ['missing table error: '] + (e ogologo > 0), ahịrị-ọhụrụ. }, bido.
+show tinye-nọrụ: ['after error'].
+>> u := db ajụjụ: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u ntinye-ajụjụ: (Ndepụta ohuru ; ['x']), mezuo. } × 3.
+(db ajụjụ: ['SELECT name FROM xtmp ORDER BY id']) weta: { :r Mpụta dee: (r ebe: ['name']), ahịrị-ọhụrụ. }.
+db mechie.

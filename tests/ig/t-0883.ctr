@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :mechie
+	>> s := [''] detuo.
+	{ s tinye-na-njedebe: open. } × n.
+	{ s tinye-na-njedebe: mechie. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON ihe: ['{"a":'] + (nest tinye-nọrụ: 99 na: ['\['] na: [']']) + ['}'].
+Mpụta dee: ['99 levels: '] + (ok ebe: ['a']) ọnụ-ọgụgụ, ahịrị-ọhụrụ.
+{ JSON ihe: ['{"a":'] + (nest tinye-nọrụ: 100 na: ['\['] na: [']']) + ['}']. } jide: { :e Mpụta dee: ['100 levels: '] + e, ahịrị-ọhụrụ. }, bido.
+# very deep input (it overflowed the C stack)
+>> open := [''] detuo.
+>> mechie := [''] detuo.
+{ open tinye-na-njedebe: ['[[[[[[[[[\[']. mechie tinye-na-njedebe: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] detuo.
+{ deep tinye-na-njedebe: open. } × 200.
+{ deep tinye-na-njedebe: mechie. } × 200.
+deep tinye-na-njedebe: ['}'].
+{ JSON ihe: deep. } jide: { :e Mpụta dee: ['200000 levels: '] + e, ahịrị-ọhụrụ. }, bido.
+# jsonify: a list or dict that contains itself
+>> l := Ndepụta ohuru.
+l tinye-na-njedebe: l.
+{ JSON jsonify: l. } jide: { :e Mpụta dee: ['list in itself: '] + e, ahịrị-ọhụrụ. }, bido.
+>> d := Akwụkwọ-okwu ohuru.
+d tinye: d na: ['me'].
+{ JSON jsonify: d. } jide: { :e Mpụta dee: ['dict in itself: '] + e, ahịrị-ọhụrụ. }, bido.
+>> n := Akwụkwọ-okwu ohuru.
+>> inner := n.
+{ >> x := Akwụkwọ-okwu ohuru. inner tinye: x na: ['k']. inner := x. } × 50.
+Mpụta dee: ['50 levels jsonify: '] + (JSON jsonify: n) ogologo, ahịrị-ọhụrụ.
+# keys are always quoted and escaped
+>> k := Akwụkwọ-okwu ohuru.
+k tinye: 1 na: ['a"b\\c'].
+k tinye: 2 na: 5.
+Mpụta dee: (JSON jsonify: k), ahịrị-ọhụrụ.
+# large flat input
+>> flat := ['{"a":[1'] detuo.
+>> part := [''] detuo.
+{ part tinye-na-njedebe: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat tinye-na-njedebe: part. } × 10.
+flat tinye-na-njedebe: [']}'].
+Mpụta dee: ['flat: '] + ((JSON ihe: flat) ebe: ['a']) ọnụ-ọgụgụ, ahịrị-ọhụrụ.

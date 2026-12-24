@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Skedar ri: ['/tmp/t0886.ctr']) shkruaj: ['Server init.\n>> u := HTTP-Kërkesë upload: [\'file\'].\nDalje shkruaj: [\'uploads: \'] + u numëro, rresht-ri.\n(u numëro > 0) vërtetë: { Dalje shkruaj: [\'content: \'] + (Skedar ri: (u në: 1)) lexo, rresht-ri. }.\nDalje shkruaj: [\'field: \'] + (HTTP-Kërkesë post: [\'f\']), rresht-ri.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Skedar ri: ['/tmp/t0886.in']) shkruaj: body. <- Program sistem: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body gjatësi + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Dalje shkruaj: ['complete:'], rresht-ri.
+Dalje shkruaj: (run zbato: full), rresht-ri.
+Dalje shkruaj: ['upload cut off:'], rresht-ri.
+Dalje shkruaj: (run zbato: cutfile), rresht-ri.
+Dalje shkruaj: ['field cut off:'], rresht-ri.
+Dalje shkruaj: (run zbato: cutfield), rresht-ri.
+(Skedar ri: ['/tmp/t0886.ctr']) fshi.
+(Skedar ri: ['/tmp/t0886.in']) fshi.

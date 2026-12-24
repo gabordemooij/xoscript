@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB xees dalalkat: ['localhost'],
+	turu-jëfandikukat: ['xo'], baatu-jall: ['pass123'], turu-dencukaayu-njoxe: ['xobase'], lëkkaloo.
+>> show := { :label
+	>> n := 0.
+	(db laaj-njoxe: ['SELECT COUNT(*) AS c FROM xtmp']) indi: { :r n := r ci: ['c']. }.
+	Génn bind: label + [': '] + n, taxaw.
+}.
+(db laaj-njoxe: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) jëfe.
+show jëfandikoo: ['create'].
+>> ins := db laaj-njoxe: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins tànneef-yi: (Jokkalante xees ; ['a']), jëfe.
+Génn bind: ['insert-id: '] + ins insert-id, taxaw.
+ins tànneef-yi: (Jokkalante xees ; ['b']), jëfe.
+ins tànneef-yi: (Jokkalante xees ; ['c']), jëfe.
+show jëfandikoo: ['3 inserts'].
+{ ins tànneef-yi: (Jokkalante xees ; ['a']), jëfe. } jàpp: { :e Génn bind: ['dup error: '] + (e guddaay > 0), taxaw. }, dox.
+show jëfandikoo: ['after failed insert'].
+(db laaj-njoxe: ['UPDATE xtmp SET name = ? WHERE name = ?'], tànneef-yi: (Jokkalante xees ; ['z'] ; ['b'])) jëfe.
+>> nm := ['?'].
+(db laaj-njoxe: ['SELECT name FROM xtmp WHERE id = 2']) indi: { :r nm := r ci: ['name']. }.
+Génn bind: ['updated: '] + nm, taxaw.
+(db laaj-njoxe: ['DELETE FROM xtmp WHERE name = ?'], tànneef-yi: (Jokkalante xees ; ['a'])) jëfe.
+show jëfandikoo: ['after delete'].
+{ (db laaj-njoxe: ['DELETE FROM nonexisting']) jëfe. } jàpp: { :e Génn bind: ['missing table error: '] + (e guddaay > 0), taxaw. }, dox.
+show jëfandikoo: ['after error'].
+>> u := db laaj-njoxe: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u tànneef-yi: (Jokkalante xees ; ['x']), jëfe. } × 3.
+(db laaj-njoxe: ['SELECT name FROM xtmp ORDER BY id']) indi: { :r Génn bind: (r ci: ['name']), taxaw. }.
+db tëj-lëkkaloo.

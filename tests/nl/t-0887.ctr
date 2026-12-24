@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Programma geheugen: -1. } afhandelen: { :e Uit schrijf: e, stop. }, start.
+{ Programma geheugen: 0. } afhandelen: { :e Uit schrijf: e, stop. }, start.
+{ Programma geheugen: 99999999999999999999 MB. } afhandelen: { :e Uit schrijf: e, stop. }, start.
+Programma geheugen: 100 MB.
+Uit schrijf: ['memory ok'], stop.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Bestand nieuw: ['/tmp/t0887.ctr']) schrijf: ['Programma gebruik: [\'/tmp/t0887.ctr\'].\n'].
+{ Programma gebruik: ['/tmp/t0887.ctr']. } afhandelen: { :e Uit schrijf: e, stop. }, start.
+(Bestand nieuw: ['/tmp/t0887.ctr']) verwijderen.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> probeer := { :j { Uit schrijf: j + [' => '] + (JSON jsonify: (JSON object: j)), stop. } afhandelen: { :e Uit schrijf: j + [' => '] + e, stop. }, start. }.
+probeer toepassen: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+probeer toepassen: ['{"a": tomato}'].
+probeer toepassen: ['{"a": nulx}'].
+probeer toepassen: ['{"a": 12abc}'].
+probeer toepassen: ['{"a": 1} tomato'].
+probeer toepassen: ['{a: 1}'].
+# ipv6?
+(Reeks ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) elk: { :i :a
+	Uit schrijf: a + [': '] + a ipv6?, stop.
+}.

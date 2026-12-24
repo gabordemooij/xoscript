@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(Dosya yeni: ['/tmp/t0886.ctr']) yaz: ['Server init.\n>> u := HTTP-İstek upload: [\'file\'].\nÇıktı yaz: [\'uploads: \'] + u adet, yeni-satır.\n(u adet > 0) doğru: { Çıktı yaz: [\'content: \'] + (Dosya yeni: (u konum: 1)) oku, yeni-satır. }.\nÇıktı yaz: [\'field: \'] + (HTTP-İstek post: [\'f\']), yeni-satır.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(Dosya yeni: ['/tmp/t0886.in']) yaz: body. <- Program sistem: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body uzunluk + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+Çıktı yaz: ['complete:'], yeni-satır.
+Çıktı yaz: (run uygula: full), yeni-satır.
+Çıktı yaz: ['upload cut off:'], yeni-satır.
+Çıktı yaz: (run uygula: cutfile), yeni-satır.
+Çıktı yaz: ['field cut off:'], yeni-satır.
+Çıktı yaz: (run uygula: cutfield), yeni-satır.
+(Dosya yeni: ['/tmp/t0886.ctr']) sil.
+(Dosya yeni: ['/tmp/t0886.in']) sil.

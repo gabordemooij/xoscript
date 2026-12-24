@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := MariaDB novo host: ['localhost'],
+	usuário: ['xo'], senha: ['pass123'], nome-database: ['xobase'], conectar.
+>> db2 := MariaDB novo host: ['localhost'],
+	usuário: ['xo'], senha: ['pass123'], nome-database: ['xobase'], conectar.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objeto novo.
+o em: ['string'] fazer: { { db fechar. } pegar: { :e Saída escrever: e, stop. }, iniciar. <- ['abc']. }.
+>> q := db consulta: ['SELECT ? AS v'], parametros: (Listar novo ; o).
+{ q buscar: { :row Saída escrever: (row em: ['v']), stop. }. Saída escrever: ['executed'], stop. } pegar: { :e Saída escrever: e, stop. }, iniciar.
+Saída escrever: db conectado?, stop.
+# the same query again within fetch:
+>> q2 := db consulta: rows.
+{ q2 buscar: { :row Saída escrever: (row em: ['n']), stop. q2 executar. }. } pegar: { :e Saída escrever: e, stop. }, iniciar.
+# another query on the same connection within fetch:
+{ q2 buscar: { :row (db consulta: ['SELECT 5']) executar. }. } pegar: { :e Saída escrever: e, stop. }, iniciar.
+# close and connect within fetch:
+{ q2 buscar: { :row db fechar. }. } pegar: { :e Saída escrever: e, stop. }, iniciar.
+{ q2 buscar: { :row db conectar. }. } pegar: { :e Saída escrever: e, stop. }, iniciar.
+Saída escrever: db conectado?, stop.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 buscar: { :row (db2 consulta: ['SELECT 7 AS s']) buscar: { :r total := total + (r em: ['s']). }. }.
+Saída escrever: total, stop.
+# after all this the connection works again
+>> n := 0.
+q2 buscar: { :row n := n + 1. }.
+Saída escrever: n, stop.
+db fechar.
+db2 fechar.
+Saída escrever: db conectado?, stop.

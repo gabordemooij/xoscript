@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :chjode
+	>> s := [''] cupià.
+	{ s aghjunghje-à-a-fine: open. } × n.
+	{ s aghjunghje-à-a-fine: chjode. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON ughjettu: ['{"a":'] + (nest applicà: 99 è: ['\['] è: [']']) + ['}'].
+Esciuta scrive: ['99 levels: '] + (ok à: ['a']) cuntà, linea-nova.
+{ JSON ughjettu: ['{"a":'] + (nest applicà: 100 è: ['\['] è: [']']) + ['}']. } catturà: { :e Esciuta scrive: ['100 levels: '] + e, linea-nova. }, lancià.
+# very deep input (it overflowed the C stack)
+>> open := [''] cupià.
+>> chjode := [''] cupià.
+{ open aghjunghje-à-a-fine: ['[[[[[[[[[\[']. chjode aghjunghje-à-a-fine: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] cupià.
+{ deep aghjunghje-à-a-fine: open. } × 200.
+{ deep aghjunghje-à-a-fine: chjode. } × 200.
+deep aghjunghje-à-a-fine: ['}'].
+{ JSON ughjettu: deep. } catturà: { :e Esciuta scrive: ['200000 levels: '] + e, linea-nova. }, lancià.
+# jsonify: a list or dict that contains itself
+>> l := Lista novu.
+l aghjunghje-à-a-fine: l.
+{ JSON jsonify: l. } catturà: { :e Esciuta scrive: ['list in itself: '] + e, linea-nova. }, lancià.
+>> d := Dizziunariu novu.
+d mette: d à: ['me'].
+{ JSON jsonify: d. } catturà: { :e Esciuta scrive: ['dict in itself: '] + e, linea-nova. }, lancià.
+>> n := Dizziunariu novu.
+>> inner := n.
+{ >> x := Dizziunariu novu. inner mette: x à: ['k']. inner := x. } × 50.
+Esciuta scrive: ['50 levels jsonify: '] + (JSON jsonify: n) lunghezza, linea-nova.
+# keys are always quoted and escaped
+>> k := Dizziunariu novu.
+k mette: 1 à: ['a"b\\c'].
+k mette: 2 à: 5.
+Esciuta scrive: (JSON jsonify: k), linea-nova.
+# large flat input
+>> flat := ['{"a":[1'] cupià.
+>> part := [''] cupià.
+{ part aghjunghje-à-a-fine: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat aghjunghje-à-a-fine: part. } × 10.
+flat aghjunghje-à-a-fine: [']}'].
+Esciuta scrive: ['flat: '] + ((JSON ughjettu: flat) à: ['a']) cuntà, linea-nova.

@@ -1,0 +1,17 @@
+# A cut-off multipart body (client abort, timeout) is not accepted as a complete upload or field
+(ファイル 新規: ['/tmp/t0886.ctr']) 書く: ['Server init.\n>> u := HTTP-リクエスト upload: [\'file\'].\n出力 書く: [\'uploads: \'] + u 個数, 改行.\n(u 個数 > 0) 真なら: { 出力 書く: [\'content: \'] + (ファイル 新規: (u 位置で: 1)) 読む, 改行. }.\n出力 書く: [\'field: \'] + (HTTP-リクエスト post: [\'f\']), 改行.\n'].
+>> nl := ['\r\n'].
+>> full := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file data'] + nl + ['--XyZ--'] + nl.
+>> cutfile := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hello'] + nl + ['--XyZ'] + nl + ['Content-Disposition: form-data; name="file"; filename="a.txt"'] + nl + nl + ['file da'].
+>> cutfield := ['--XyZ'] + nl + ['Content-Disposition: form-data; name="f"'] + nl + nl + ['hel'].
+>> run := { :body
+	(ファイル 新規: ['/tmp/t0886.in']) 書く: body. <- プログラム システム: ['REQUEST_METHOD=POST CONTENT_TYPE="multipart/form-data; boundary=XyZ" CONTENT_LENGTH='] + body 長さ + [' ./xo /tmp/t0886.ctr < /tmp/t0886.in'].
+}.
+出力 書く: ['complete:'], 改行.
+出力 書く: (run 適用: full), 改行.
+出力 書く: ['upload cut off:'], 改行.
+出力 書く: (run 適用: cutfile), 改行.
+出力 書く: ['field cut off:'], 改行.
+出力 書く: (run 適用: cutfield), 改行.
+(ファイル 新規: ['/tmp/t0886.ctr']) 削除.
+(ファイル 新規: ['/tmp/t0886.in']) 削除.

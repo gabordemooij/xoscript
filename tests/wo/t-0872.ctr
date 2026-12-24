@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB xees dalalkat: ['localhost'],
+	turu-jëfandikukat: ['xo'], baatu-jall: ['pass123'], turu-dencukaayu-njoxe: ['xobase'], lëkkaloo.
+>> db2 := Maria-DB xees dalalkat: ['localhost'],
+	turu-jëfandikukat: ['xo'], baatu-jall: ['pass123'], turu-dencukaayu-njoxe: ['xobase'], lëkkaloo.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Denc xees.
+o bu: ['mbind'] def: { { db tëj-lëkkaloo. } jàpp: { :e Génn bind: e, taxaw. }, dox. <- ['abc']. }.
+>> q := db laaj-njoxe: ['SELECT ? AS v'], tànneef-yi: (Jokkalante xees ; o).
+{ q indi: { :row Génn bind: (row ci: ['v']), taxaw. }. Génn bind: ['executed'], taxaw. } jàpp: { :e Génn bind: e, taxaw. }, dox.
+Génn bind: db lëkkaloo-na?, taxaw.
+# the same query again within fetch:
+>> q2 := db laaj-njoxe: rows.
+{ q2 indi: { :row Génn bind: (row ci: ['n']), taxaw. q2 jëfe. }. } jàpp: { :e Génn bind: e, taxaw. }, dox.
+# another query on the same connection within fetch:
+{ q2 indi: { :row (db laaj-njoxe: ['SELECT 5']) jëfe. }. } jàpp: { :e Génn bind: e, taxaw. }, dox.
+# close and connect within fetch:
+{ q2 indi: { :row db tëj-lëkkaloo. }. } jàpp: { :e Génn bind: e, taxaw. }, dox.
+{ q2 indi: { :row db lëkkaloo. }. } jàpp: { :e Génn bind: e, taxaw. }, dox.
+Génn bind: db lëkkaloo-na?, taxaw.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 indi: { :row (db2 laaj-njoxe: ['SELECT 7 AS s']) indi: { :r total := total + (r ci: ['s']). }. }.
+Génn bind: total, taxaw.
+# after all this the connection works again
+>> n := 0.
+q2 indi: { :row n := n + 1. }.
+Génn bind: n, taxaw.
+db tëj-lëkkaloo.
+db2 tëj-lëkkaloo.
+Génn bind: db lëkkaloo-na?, taxaw.

@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :tutup
+	>> s := [''] salin.
+	{ s tambah-di-akhir: open. } × n.
+	{ s tambah-di-akhir: tutup. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objek: ['{"a":'] + (nest terapkan: 99 dan: ['\['] dan: [']']) + ['}'].
+Keluaran tulis: ['99 levels: '] + (ok di: ['a']) jumlah, baris-baru.
+{ JSON objek: ['{"a":'] + (nest terapkan: 100 dan: ['\['] dan: [']']) + ['}']. } tangkap: { :e Keluaran tulis: ['100 levels: '] + e, baris-baru. }, mulai.
+# very deep input (it overflowed the C stack)
+>> open := [''] salin.
+>> tutup := [''] salin.
+{ open tambah-di-akhir: ['[[[[[[[[[\[']. tutup tambah-di-akhir: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] salin.
+{ deep tambah-di-akhir: open. } × 200.
+{ deep tambah-di-akhir: tutup. } × 200.
+deep tambah-di-akhir: ['}'].
+{ JSON objek: deep. } tangkap: { :e Keluaran tulis: ['200000 levels: '] + e, baris-baru. }, mulai.
+# jsonify: a list or dict that contains itself
+>> l := Daftar baru.
+l tambah-di-akhir: l.
+{ JSON jsonify: l. } tangkap: { :e Keluaran tulis: ['list in itself: '] + e, baris-baru. }, mulai.
+>> d := Kamus baru.
+d taruh: d di: ['me'].
+{ JSON jsonify: d. } tangkap: { :e Keluaran tulis: ['dict in itself: '] + e, baris-baru. }, mulai.
+>> n := Kamus baru.
+>> inner := n.
+{ >> x := Kamus baru. inner taruh: x di: ['k']. inner := x. } × 50.
+Keluaran tulis: ['50 levels jsonify: '] + (JSON jsonify: n) panjang, baris-baru.
+# keys are always quoted and escaped
+>> k := Kamus baru.
+k taruh: 1 di: ['a"b\\c'].
+k taruh: 2 di: 5.
+Keluaran tulis: (JSON jsonify: k), baris-baru.
+# large flat input
+>> flat := ['{"a":[1'] salin.
+>> part := [''] salin.
+{ part tambah-di-akhir: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat tambah-di-akhir: part. } × 10.
+flat tambah-di-akhir: [']}'].
+Keluaran tulis: ['flat: '] + ((JSON objek: flat) di: ['a']) jumlah, baris-baru.

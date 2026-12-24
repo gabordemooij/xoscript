@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := ⎬ :n :open :ببند
+	>> s := ⌝''⌜ رونوشت.
+	⎬ s بیفزا-به-پایان: open. ⎨ × n.
+	⎬ s بیفزا-به-پایان: ببند. ⎨ × n. <- s.
+⎨.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON شیء: ⌝'{"a":'⌜ + ﴿nest اعمال: 99 و: ⌝'\['⌜ و: ⌝']'⌜﴾ + ⌝'}'⌜.
+خروجی بنویس: ⌝'99 levels: '⌜ + ﴿ok در: ⌝'a'⌜﴾ تعداد, سطر-نو.
+⎬ JSON شیء: ⌝'{"a":'⌜ + ﴿nest اعمال: 100 و: ⌝'\['⌜ و: ⌝']'⌜﴾ + ⌝'}'⌜. ⎨ بگیر: ⎬ :e خروجی بنویس: ⌝'100 levels: '⌜ + e, سطر-نو. ⎨, اجرا.
+# very deep input (it overflowed the C stack)
+>> open := ⌝''⌜ رونوشت.
+>> ببند := ⌝''⌜ رونوشت.
+⎬ open بیفزا-به-پایان: ⌝'[[[[[[[[[\['⌜. ببند بیفزا-به-پایان: ⌝']]]]]]]]]]'⌜. ⎨ × 100.
+>> deep := ⌝'{"a":'⌜ رونوشت.
+⎬ deep بیفزا-به-پایان: open. ⎨ × 200.
+⎬ deep بیفزا-به-پایان: ببند. ⎨ × 200.
+deep بیفزا-به-پایان: ⌝'}'⌜.
+⎬ JSON شیء: deep. ⎨ بگیر: ⎬ :e خروجی بنویس: ⌝'200000 levels: '⌜ + e, سطر-نو. ⎨, اجرا.
+# jsonify: a list or dict that contains itself
+>> l := لیست جدید.
+l بیفزا-به-پایان: l.
+⎬ JSON jsonify: l. ⎨ بگیر: ⎬ :e خروجی بنویس: ⌝'list in itself: '⌜ + e, سطر-نو. ⎨, اجرا.
+>> d := واژه-نامه جدید.
+d بگذار: d کلید: ⌝'me'⌜.
+⎬ JSON jsonify: d. ⎨ بگیر: ⎬ :e خروجی بنویس: ⌝'dict in itself: '⌜ + e, سطر-نو. ⎨, اجرا.
+>> n := واژه-نامه جدید.
+>> inner := n.
+⎬ >> x := واژه-نامه جدید. inner بگذار: x کلید: ⌝'k'⌜. inner := x. ⎨ × 50.
+خروجی بنویس: ⌝'50 levels jsonify: '⌜ + ﴿JSON jsonify: n﴾ طول, سطر-نو.
+# keys are always quoted and escaped
+>> k := واژه-نامه جدید.
+k بگذار: 1 کلید: ⌝'a"b\\c'⌜.
+k بگذار: 2 کلید: 5.
+خروجی بنویس: ﴿JSON jsonify: k﴾, سطر-نو.
+# large flat input
+>> flat := ⌝'{"a":[1'⌜ رونوشت.
+>> part := ⌝''⌜ رونوشت.
+⎬ part بیفزا-به-پایان: ⌝',1,1,1,1,1,1,1,1,1,1'⌜. ⎨ × 100.
+⎬ flat بیفزا-به-پایان: part. ⎨ × 10.
+flat بیفزا-به-پایان: ⌝']}'⌜.
+خروجی بنویس: ⌝'flat: '⌜ + ﴿﴿JSON شیء: flat﴾ در: ⌝'a'⌜﴾ تعداد, سطر-نو.

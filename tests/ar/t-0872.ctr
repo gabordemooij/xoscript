@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB جديد مضيف: ⌝'localhost'⌜,
+	اسم-المستخدم: ⌝'xo'⌜, كلمة-السر: ⌝'pass123'⌜, اسم-القاعدة: ⌝'xobase'⌜, اتصل.
+>> db2 := Maria-DB جديد مضيف: ⌝'localhost'⌜,
+	اسم-المستخدم: ⌝'xo'⌜, كلمة-السر: ⌝'pass123'⌜, اسم-القاعدة: ⌝'xobase'⌜, اتصل.
+>> rows := ⌝'SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'⌜.
+# a parameter that closes the connection while it is cast
+>> o := كائن جديد.
+o عند: ⌝'كنص'⌜ نفذ: ⎬ ⎬ db أغلق. ⎨ التقط: ⎬ :e مخرج اكتب: e, سطر-جديد. ⎨, شغل. <- ⌝'abc'⌜. ⎨.
+>> q := db استعلام: ⌝'SELECT ? AS v'⌜, معاملات: ﴿قائمة جديد ; o﴾.
+⎬ q اجلب: ⎬ :row مخرج اكتب: ﴿row في: ⌝'v'⌜﴾, سطر-جديد. ⎨. مخرج اكتب: ⌝'executed'⌜, سطر-جديد. ⎨ التقط: ⎬ :e مخرج اكتب: e, سطر-جديد. ⎨, شغل.
+مخرج اكتب: db متصل?, سطر-جديد.
+# the same query again within fetch:
+>> q2 := db استعلام: rows.
+⎬ q2 اجلب: ⎬ :row مخرج اكتب: ﴿row في: ⌝'n'⌜﴾, سطر-جديد. q2 نفذ. ⎨. ⎨ التقط: ⎬ :e مخرج اكتب: e, سطر-جديد. ⎨, شغل.
+# another query on the same connection within fetch:
+⎬ q2 اجلب: ⎬ :row ﴿db استعلام: ⌝'SELECT 5'⌜﴾ نفذ. ⎨. ⎨ التقط: ⎬ :e مخرج اكتب: e, سطر-جديد. ⎨, شغل.
+# close and connect within fetch:
+⎬ q2 اجلب: ⎬ :row db أغلق. ⎨. ⎨ التقط: ⎬ :e مخرج اكتب: e, سطر-جديد. ⎨, شغل.
+⎬ q2 اجلب: ⎬ :row db اتصل. ⎨. ⎨ التقط: ⎬ :e مخرج اكتب: e, سطر-جديد. ⎨, شغل.
+مخرج اكتب: db متصل?, سطر-جديد.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 اجلب: ⎬ :row ﴿db2 استعلام: ⌝'SELECT 7 AS s'⌜﴾ اجلب: ⎬ :r total := total + ﴿r في: ⌝'s'⌜﴾. ⎨. ⎨.
+مخرج اكتب: total, سطر-جديد.
+# after all this the connection works again
+>> n := 0.
+q2 اجلب: ⎬ :row n := n + 1. ⎨.
+مخرج اكتب: n, سطر-جديد.
+db أغلق.
+db2 أغلق.
+مخرج اكتب: db متصل?, سطر-جديد.

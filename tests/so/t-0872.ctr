@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB cusub martigeliye: ['localhost'],
+	magaca-isticmaalaha: ['xo'], furaha-sirta: ['pass123'], magaca-xogta: ['xobase'], ku-xirmo.
+>> db2 := Maria-DB cusub martigeliye: ['localhost'],
+	magaca-isticmaalaha: ['xo'], furaha-sirta: ['pass123'], magaca-xogta: ['xobase'], ku-xirmo.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Walax cusub.
+o marka: ['qoraal'] samee: { { db xir. } qabo: { :e Soo-saar qor: e, sadar-cusub. }, bilow. <- ['abc']. }.
+>> q := db weydiin: ['SELECT ? AS v'], xuduudo: (Liis cusub ; o).
+{ q soo-qaad: { :row Soo-saar qor: (row meesha: ['v']), sadar-cusub. }. Soo-saar qor: ['executed'], sadar-cusub. } qabo: { :e Soo-saar qor: e, sadar-cusub. }, bilow.
+Soo-saar qor: db ku-xiran?, sadar-cusub.
+# the same query again within fetch:
+>> q2 := db weydiin: rows.
+{ q2 soo-qaad: { :row Soo-saar qor: (row meesha: ['n']), sadar-cusub. q2 fuli. }. } qabo: { :e Soo-saar qor: e, sadar-cusub. }, bilow.
+# another query on the same connection within fetch:
+{ q2 soo-qaad: { :row (db weydiin: ['SELECT 5']) fuli. }. } qabo: { :e Soo-saar qor: e, sadar-cusub. }, bilow.
+# close and connect within fetch:
+{ q2 soo-qaad: { :row db xir. }. } qabo: { :e Soo-saar qor: e, sadar-cusub. }, bilow.
+{ q2 soo-qaad: { :row db ku-xirmo. }. } qabo: { :e Soo-saar qor: e, sadar-cusub. }, bilow.
+Soo-saar qor: db ku-xiran?, sadar-cusub.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 soo-qaad: { :row (db2 weydiin: ['SELECT 7 AS s']) soo-qaad: { :r total := total + (r meesha: ['s']). }. }.
+Soo-saar qor: total, sadar-cusub.
+# after all this the connection works again
+>> n := 0.
+q2 soo-qaad: { :row n := n + 1. }.
+Soo-saar qor: n, sadar-cusub.
+db xir.
+db2 xir.
+Soo-saar qor: db ku-xiran?, sadar-cusub.

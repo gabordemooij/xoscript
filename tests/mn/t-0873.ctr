@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB шинэ хост: ['localhost'],
+	хэрэглэгчийн-нэр: ['xo'], нууц-үг: ['pass123'], өгөгдлийн-сангийн-нэр: ['xobase'], холбогдох.
+>> show := { :label
+	>> n := 0.
+	(db асуулга: ['SELECT COUNT(*) AS c FROM xtmp']) татах: { :r n := r байрлалд: ['c']. }.
+	Гаралт бичих: label + [': '] + n, шинэ-мөр.
+}.
+(db асуулга: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) гүйцэтгэх.
+show хэрэглэх: ['create'].
+>> ins := db асуулга: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins параметрүүд: (Жагсаалт шинэ ; ['a']), гүйцэтгэх.
+Гаралт бичих: ['insert-id: '] + ins insert-id, шинэ-мөр.
+ins параметрүүд: (Жагсаалт шинэ ; ['b']), гүйцэтгэх.
+ins параметрүүд: (Жагсаалт шинэ ; ['c']), гүйцэтгэх.
+show хэрэглэх: ['3 inserts'].
+{ ins параметрүүд: (Жагсаалт шинэ ; ['a']), гүйцэтгэх. } барих: { :e Гаралт бичих: ['dup error: '] + (e урт > 0), шинэ-мөр. }, ажиллуулах.
+show хэрэглэх: ['after failed insert'].
+(db асуулга: ['UPDATE xtmp SET name = ? WHERE name = ?'], параметрүүд: (Жагсаалт шинэ ; ['z'] ; ['b'])) гүйцэтгэх.
+>> nm := ['?'].
+(db асуулга: ['SELECT name FROM xtmp WHERE id = 2']) татах: { :r nm := r байрлалд: ['name']. }.
+Гаралт бичих: ['updated: '] + nm, шинэ-мөр.
+(db асуулга: ['DELETE FROM xtmp WHERE name = ?'], параметрүүд: (Жагсаалт шинэ ; ['a'])) гүйцэтгэх.
+show хэрэглэх: ['after delete'].
+{ (db асуулга: ['DELETE FROM nonexisting']) гүйцэтгэх. } барих: { :e Гаралт бичих: ['missing table error: '] + (e урт > 0), шинэ-мөр. }, ажиллуулах.
+show хэрэглэх: ['after error'].
+>> u := db асуулга: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u параметрүүд: (Жагсаалт шинэ ; ['x']), гүйцэтгэх. } × 3.
+(db асуулга: ['SELECT name FROM xtmp ORDER BY id']) татах: { :r Гаралт бичих: (r байрлалд: ['name']), шинэ-мөр. }.
+db хаах.

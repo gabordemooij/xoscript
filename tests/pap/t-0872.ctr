@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nobo anfitrion: ['localhost'],
+	nòmber-di-usuario: ['xo'], kontraseña: ['pass123'], nòmber-di-base: ['xobase'], konektá.
+>> db2 := Maria-DB nobo anfitrion: ['localhost'],
+	nòmber-di-usuario: ['xo'], kontraseña: ['pass123'], nòmber-di-base: ['xobase'], konektá.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Opheto nobo.
+o ora: ['teksto'] hasi: { { db sera. } kapta: { :e Salida skirbi: e, liña-nobo. }, kuminsá. <- ['abc']. }.
+>> q := db konsulta: ['SELECT ? AS v'], parameternan: (Lista nobo ; o).
+{ q trese: { :row Salida skirbi: (row na: ['v']), liña-nobo. }. Salida skirbi: ['executed'], liña-nobo. } kapta: { :e Salida skirbi: e, liña-nobo. }, kuminsá.
+Salida skirbi: db konektá-kaba?, liña-nobo.
+# the same query again within fetch:
+>> q2 := db konsulta: rows.
+{ q2 trese: { :row Salida skirbi: (row na: ['n']), liña-nobo. q2 ehekutá. }. } kapta: { :e Salida skirbi: e, liña-nobo. }, kuminsá.
+# another query on the same connection within fetch:
+{ q2 trese: { :row (db konsulta: ['SELECT 5']) ehekutá. }. } kapta: { :e Salida skirbi: e, liña-nobo. }, kuminsá.
+# close and connect within fetch:
+{ q2 trese: { :row db sera. }. } kapta: { :e Salida skirbi: e, liña-nobo. }, kuminsá.
+{ q2 trese: { :row db konektá. }. } kapta: { :e Salida skirbi: e, liña-nobo. }, kuminsá.
+Salida skirbi: db konektá-kaba?, liña-nobo.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 trese: { :row (db2 konsulta: ['SELECT 7 AS s']) trese: { :r total := total + (r na: ['s']). }. }.
+Salida skirbi: total, liña-nobo.
+# after all this the connection works again
+>> n := 0.
+q2 trese: { :row n := n + 1. }.
+Salida skirbi: n, liña-nobo.
+db sera.
+db2 sera.
+Salida skirbi: db konektá-kaba?, liña-nobo.

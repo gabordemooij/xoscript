@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :затвори
+	>> s := [''] копирай.
+	{ s добави-в-края: open. } × n.
+	{ s добави-в-края: затвори. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON обект: ['{"a":'] + (nest приложи: 99 и: ['\['] и: [']']) + ['}'].
+Изход пиши: ['99 levels: '] + (ok на: ['a']) брой, нов-ред.
+{ JSON обект: ['{"a":'] + (nest приложи: 100 и: ['\['] и: [']']) + ['}']. } прихвани: { :e Изход пиши: ['100 levels: '] + e, нов-ред. }, стартирай.
+# very deep input (it overflowed the C stack)
+>> open := [''] копирай.
+>> затвори := [''] копирай.
+{ open добави-в-края: ['[[[[[[[[[\[']. затвори добави-в-края: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] копирай.
+{ deep добави-в-края: open. } × 200.
+{ deep добави-в-края: затвори. } × 200.
+deep добави-в-края: ['}'].
+{ JSON обект: deep. } прихвани: { :e Изход пиши: ['200000 levels: '] + e, нов-ред. }, стартирай.
+# jsonify: a list or dict that contains itself
+>> l := Списък нов.
+l добави-в-края: l.
+{ JSON jsonify: l. } прихвани: { :e Изход пиши: ['list in itself: '] + e, нов-ред. }, стартирай.
+>> d := Речник нов.
+d постави: d на: ['me'].
+{ JSON jsonify: d. } прихвани: { :e Изход пиши: ['dict in itself: '] + e, нов-ред. }, стартирай.
+>> n := Речник нов.
+>> inner := n.
+{ >> x := Речник нов. inner постави: x на: ['k']. inner := x. } × 50.
+Изход пиши: ['50 levels jsonify: '] + (JSON jsonify: n) дължина, нов-ред.
+# keys are always quoted and escaped
+>> k := Речник нов.
+k постави: 1 на: ['a"b\\c'].
+k постави: 2 на: 5.
+Изход пиши: (JSON jsonify: k), нов-ред.
+# large flat input
+>> flat := ['{"a":[1'] копирай.
+>> part := [''] копирай.
+{ part добави-в-края: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat добави-в-края: part. } × 10.
+flat добави-в-края: [']}'].
+Изход пиши: ['flat: '] + ((JSON обект: flat) на: ['a']) брой, нов-ред.

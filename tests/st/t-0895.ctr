@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB ncha moamoheli: ['localhost'],
+	lebitso-la-mosebelisi: ['xo'],
+	phasewete: ['pass123'],
+	lebitso-la-database: ['xobase'],
+	hokela.
+>> q := db potso: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db potso: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q lata: { :row
+	rows eketsa: 1.
+	{ q koala. } tšoasa: { :e refused eketsa: 1. }, qala.
+	{ other koala. } tšoasa: { :e refused eketsa: 1. }, qala.
+}.
+Sephetho ngola: ['rows: '] + rows, mola-o-mocha.
+Sephetho ngola: ['refused closes: '] + refused, mola-o-mocha.
+Sephetho ngola: ['close after fetch: '] + q koala, mola-o-mocha.
+Sephetho ngola: ['close other after fetch: '] + other koala, mola-o-mocha.
+Sephetho ngola: ['still running'], mola-o-mocha.
+db koala.

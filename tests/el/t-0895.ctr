@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB νέο κόμβος: ['localhost'],
+	χρήστης: ['xo'],
+	κωδικός: ['pass123'],
+	όνομα-βάσης: ['xobase'],
+	συνδέσου.
+>> q := db ερώτημα: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db ερώτημα: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q ανάκτηση: { :row
+	rows πρόσθεση: 1.
+	{ q κλείσιμο. } σύλληψη: { :e refused πρόσθεση: 1. }, εκκίνηση.
+	{ other κλείσιμο. } σύλληψη: { :e refused πρόσθεση: 1. }, εκκίνηση.
+}.
+Έξοδος γράψε: ['rows: '] + rows, νέα-γραμμή.
+Έξοδος γράψε: ['refused closes: '] + refused, νέα-γραμμή.
+Έξοδος γράψε: ['close after fetch: '] + q κλείσιμο, νέα-γραμμή.
+Έξοδος γράψε: ['close other after fetch: '] + other κλείσιμο, νέα-γραμμή.
+Έξοδος γράψε: ['still running'], νέα-γραμμή.
+db κλείσιμο.

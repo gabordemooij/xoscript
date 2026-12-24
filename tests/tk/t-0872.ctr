@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB täze host: ['localhost'],
+	ulanyjy-ady: ['xo'], parol: ['pass123'], binýat-ady: ['xobase'], birikdir.
+>> db2 := Maria-DB täze host: ['localhost'],
+	ulanyjy-ady: ['xo'], parol: ['pass123'], binýat-ady: ['xobase'], birikdir.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Obýekt täze.
+o gelende: ['tekst'] et: { { db ýap. } tut: { :e Çykyş ýaz: e, täze-setir. }, işlet. <- ['abc']. }.
+>> q := db sorag: ['SELECT ? AS v'], parametrler: (Sanaw täze ; o).
+{ q getir: { :row Çykyş ýaz: (row ýerinde: ['v']), täze-setir. }. Çykyş ýaz: ['executed'], täze-setir. } tut: { :e Çykyş ýaz: e, täze-setir. }, işlet.
+Çykyş ýaz: db birikdimi?, täze-setir.
+# the same query again within fetch:
+>> q2 := db sorag: rows.
+{ q2 getir: { :row Çykyş ýaz: (row ýerinde: ['n']), täze-setir. q2 ýerine-ýetir. }. } tut: { :e Çykyş ýaz: e, täze-setir. }, işlet.
+# another query on the same connection within fetch:
+{ q2 getir: { :row (db sorag: ['SELECT 5']) ýerine-ýetir. }. } tut: { :e Çykyş ýaz: e, täze-setir. }, işlet.
+# close and connect within fetch:
+{ q2 getir: { :row db ýap. }. } tut: { :e Çykyş ýaz: e, täze-setir. }, işlet.
+{ q2 getir: { :row db birikdir. }. } tut: { :e Çykyş ýaz: e, täze-setir. }, işlet.
+Çykyş ýaz: db birikdimi?, täze-setir.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 getir: { :row (db2 sorag: ['SELECT 7 AS s']) getir: { :r total := total + (r ýerinde: ['s']). }. }.
+Çykyş ýaz: total, täze-setir.
+# after all this the connection works again
+>> n := 0.
+q2 getir: { :row n := n + 1. }.
+Çykyş ýaz: n, täze-setir.
+db ýap.
+db2 ýap.
+Çykyş ýaz: db birikdimi?, täze-setir.

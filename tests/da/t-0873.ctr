@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB ny vært: ['localhost'],
+	brugernavn: ['xo'], adgangskode: ['pass123'], databasenavn: ['xobase'], tilslut.
+>> show := { :label
+	>> n := 0.
+	(db forespørgsel: ['SELECT COUNT(*) AS c FROM xtmp']) hent: { :r n := r ved: ['c']. }.
+	Uddata skriv: label + [': '] + n, stop.
+}.
+(db forespørgsel: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) udfør.
+show anvend: ['create'].
+>> ins := db forespørgsel: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametre: (Liste ny ; ['a']), udfør.
+Uddata skriv: ['insert-id: '] + ins insert-id, stop.
+ins parametre: (Liste ny ; ['b']), udfør.
+ins parametre: (Liste ny ; ['c']), udfør.
+show anvend: ['3 inserts'].
+{ ins parametre: (Liste ny ; ['a']), udfør. } fang: { :e Uddata skriv: ['dup error: '] + (e længde > 0), stop. }, start.
+show anvend: ['after failed insert'].
+(db forespørgsel: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametre: (Liste ny ; ['z'] ; ['b'])) udfør.
+>> nm := ['?'].
+(db forespørgsel: ['SELECT name FROM xtmp WHERE id = 2']) hent: { :r nm := r ved: ['name']. }.
+Uddata skriv: ['updated: '] + nm, stop.
+(db forespørgsel: ['DELETE FROM xtmp WHERE name = ?'], parametre: (Liste ny ; ['a'])) udfør.
+show anvend: ['after delete'].
+{ (db forespørgsel: ['DELETE FROM nonexisting']) udfør. } fang: { :e Uddata skriv: ['missing table error: '] + (e længde > 0), stop. }, start.
+show anvend: ['after error'].
+>> u := db forespørgsel: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametre: (Liste ny ; ['x']), udfør. } × 3.
+(db forespørgsel: ['SELECT name FROM xtmp ORDER BY id']) hent: { :r Uddata skriv: (r ved: ['name']), stop. }.
+db luk.

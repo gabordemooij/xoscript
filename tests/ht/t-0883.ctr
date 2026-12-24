@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :fèmen
+	>> s := [''] kopye.
+	{ s ajoute-nan-fen: open. } × n.
+	{ s ajoute-nan-fen: fèmen. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objè: ['{"a":'] + (nest aplike: 99 ak: ['\['] ak: [']']) + ['}'].
+Sòti ekri: ['99 levels: '] + (ok nan: ['a']) konte, nouvo-liy.
+{ JSON objè: ['{"a":'] + (nest aplike: 100 ak: ['\['] ak: [']']) + ['}']. } trape: { :e Sòti ekri: ['100 levels: '] + e, nouvo-liy. }, lanse.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopye.
+>> fèmen := [''] kopye.
+{ open ajoute-nan-fen: ['[[[[[[[[[\[']. fèmen ajoute-nan-fen: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopye.
+{ deep ajoute-nan-fen: open. } × 200.
+{ deep ajoute-nan-fen: fèmen. } × 200.
+deep ajoute-nan-fen: ['}'].
+{ JSON objè: deep. } trape: { :e Sòti ekri: ['200000 levels: '] + e, nouvo-liy. }, lanse.
+# jsonify: a list or dict that contains itself
+>> l := Lis nouvo.
+l ajoute-nan-fen: l.
+{ JSON jsonify: l. } trape: { :e Sòti ekri: ['list in itself: '] + e, nouvo-liy. }, lanse.
+>> d := Diksyonè nouvo.
+d mete: d nan: ['me'].
+{ JSON jsonify: d. } trape: { :e Sòti ekri: ['dict in itself: '] + e, nouvo-liy. }, lanse.
+>> n := Diksyonè nouvo.
+>> inner := n.
+{ >> x := Diksyonè nouvo. inner mete: x nan: ['k']. inner := x. } × 50.
+Sòti ekri: ['50 levels jsonify: '] + (JSON jsonify: n) longè, nouvo-liy.
+# keys are always quoted and escaped
+>> k := Diksyonè nouvo.
+k mete: 1 nan: ['a"b\\c'].
+k mete: 2 nan: 5.
+Sòti ekri: (JSON jsonify: k), nouvo-liy.
+# large flat input
+>> flat := ['{"a":[1'] kopye.
+>> part := [''] kopye.
+{ part ajoute-nan-fen: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat ajoute-nan-fen: part. } × 10.
+flat ajoute-nan-fen: [']}'].
+Sòti ekri: ['flat: '] + ((JSON objè: flat) nan: ['a']) konte, nouvo-liy.

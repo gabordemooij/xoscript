@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB yangi xost: ['localhost'],
+	foydalanuvchi-nomi: ['xo'], parol: ['pass123'], baza-nomi: ['xobase'], ulanish.
+>> db2 := Maria-DB yangi xost: ['localhost'],
+	foydalanuvchi-nomi: ['xo'], parol: ['pass123'], baza-nomi: ['xobase'], ulanish.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Obyekt yangi.
+o kelganda: ['matn'] bajar: { { db yopish. } ushlash: { :e Chiqish yozish: e, yangi-qator. }, ishga-tushirish. <- ['abc']. }.
+>> q := db soʻrov: ['SELECT ? AS v'], parametrlar: (Roʻyxat yangi ; o).
+{ q olish: { :row Chiqish yozish: (row oʻrnida: ['v']), yangi-qator. }. Chiqish yozish: ['executed'], yangi-qator. } ushlash: { :e Chiqish yozish: e, yangi-qator. }, ishga-tushirish.
+Chiqish yozish: db ulanganmi?, yangi-qator.
+# the same query again within fetch:
+>> q2 := db soʻrov: rows.
+{ q2 olish: { :row Chiqish yozish: (row oʻrnida: ['n']), yangi-qator. q2 bajarish. }. } ushlash: { :e Chiqish yozish: e, yangi-qator. }, ishga-tushirish.
+# another query on the same connection within fetch:
+{ q2 olish: { :row (db soʻrov: ['SELECT 5']) bajarish. }. } ushlash: { :e Chiqish yozish: e, yangi-qator. }, ishga-tushirish.
+# close and connect within fetch:
+{ q2 olish: { :row db yopish. }. } ushlash: { :e Chiqish yozish: e, yangi-qator. }, ishga-tushirish.
+{ q2 olish: { :row db ulanish. }. } ushlash: { :e Chiqish yozish: e, yangi-qator. }, ishga-tushirish.
+Chiqish yozish: db ulanganmi?, yangi-qator.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 olish: { :row (db2 soʻrov: ['SELECT 7 AS s']) olish: { :r total := total + (r oʻrnida: ['s']). }. }.
+Chiqish yozish: total, yangi-qator.
+# after all this the connection works again
+>> n := 0.
+q2 olish: { :row n := n + 1. }.
+Chiqish yozish: n, yangi-qator.
+db yopish.
+db2 yopish.
+Chiqish yozish: db ulanganmi?, yangi-qator.

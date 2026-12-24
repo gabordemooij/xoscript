@@ -1,0 +1,35 @@
+# URL from: the host comes after the user info (user:pw@host) and a // in the path or query does not start a host
+Server init.
+>> show := { :s
+	{ >> u := URL qhov-pib: s. Tawm sau-ntawv: s + [' -> scheme='] + u txheej-txheem-chaw-nyob + [' host='] + u tus-tswv-tsev + [' port='] + u qhov-rooj + [' path='] + u txoj-kev-ntaub-ntawv + [' query='] + u cov-nqe-nrhiav, kab-tshiab. } txhom: { :e Tawm sau-ntawv: s + [' -> '] + e, kab-tshiab. }, pib.
+}.
+show siv-rau: ['http://user:pw@host/x'].
+show siv-rau: ['http://good.com@evil.com/'].
+show siv-rau: ['http://a@b@c/'].
+show siv-rau: ['https://user@[::1]:8080/p?q=1'].
+show siv-rau: ['http://host/a@b'].
+show siv-rau: ['http://host/?u=a@b'].
+show siv-rau: ['/login?next=//evil.com'].
+show siv-rau: ['/a/b//c'].
+show siv-rau: ['?x=//y'].
+show siv-rau: ['//evil.com/x'].
+show siv-rau: ['http://[::1]:8080/'].
+show siv-rau: ['https://example.com:443/path?x=1#top'].
+# a backslash counts as a slash (like in browsers): it ends the host and can start a host
+show siv-rau: ['http://evil.com\\@good.com/'].
+show siv-rau: ['//evil.com\\@good.com/'].
+show siv-rau: ['/\\evil.com/x'].
+show siv-rau: ['\\\\evil.com'].
+show siv-rau: ['http://host:8080\\path'].
+show siv-rau: ['\\'].
+show siv-rau: ['/'].
+show siv-rau: [''].
+# buffer limits (host 511, path 1023 characters) also after user info and a backslash
+>> h := ['h']. { h ntxiv-tom-kawg: ['h']. } × 510.
+>> p := ['p']. { p ntxiv-tom-kawg: ['p']. } × 1021.
+>> limit := { :s { >> u := URL qhov-pib: s. Tawm sau-ntawv: ['host '] + u tus-tswv-tsev qhov-ntev + [' path '] + u txoj-kev-ntaub-ntawv qhov-ntev, kab-tshiab. } txhom: { :e Tawm sau-ntawv: e, kab-tshiab. }, pib. }.
+limit siv-rau: ['http://u:pw@'] + h + ['/'].
+limit siv-rau: ['http://u:pw@'] + h + ['h/'].
+limit siv-rau: ['//'] + h + ['\\'] + p.
+limit siv-rau: ['//x\\'] + p + ['p'].
+limit siv-rau: ['//x\\'] + p + ['pp'].

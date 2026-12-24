@@ -1,0 +1,24 @@
+# break and continue in File lines: and in the CSV reader end only that loop, break or continue in sort: stops sorting
+>> f := Fail uus: ['/tmp/test0903.txt'].
+f kirjuta: ['a,1↵b,2↵c,3↵'].
+>> n := 0.
+f read: { :l n liida: 1. Tõsi katkesta. }.
+Väljund kirjuta: ['lines with break: '] + n, reavahetus.
+n := 0.
+f read: { :l (l = ['b,2']) tõsi: { Tõsi jätka. }. n liida: 1. }.
+Väljund kirjuta: ['lines with continue: '] + n, reavahetus.
+n := 0.
+f eraldaja: [','] jutumärk: ['"'] read: { :row n liida: 1. Tõsi katkesta. }.
+Väljund kirjuta: ['csv with break: '] + n, reavahetus.
+n := 0.
+f eraldaja: [','] jutumärk: ['"'] read: { :row ((row kohal: 0) = ['b']) tõsi: { Tõsi jätka. }. n liida: 1. }.
+Väljund kirjuta: ['csv with continue: '] + n, reavahetus.
+# inside a block, the code after the loop still runs
+>> g := { f read: { :l Tõsi katkesta. }. <- ['block done']. }.
+Väljund kirjuta: g käivita, reavahetus.
+(Loend ← 1 ; 2) iga: { :i :x Väljund kirjuta: ['each '] + x, reavahetus. }.
+>> s := (Loend ← 3 ; 1 ; 2) sorteeri: { :a :b Tõsi katkesta. <- (a > b). }.
+Väljund kirjuta: ['sort with break: '] + s, reavahetus.
+>> s2 := (Loend ← 3 ; 1 ; 2) sorteeri: { :a :b Tõsi jätka. <- (a > b). }.
+Väljund kirjuta: ['sort with continue: '] + s2, reavahetus.
+f kustuta.

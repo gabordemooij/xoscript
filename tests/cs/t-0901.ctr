@@ -1,0 +1,34 @@
+# CSV error messages count rows from 1
+>> cesta := ['/tmp/test0901.csv'].
+>> file := Soubor nový: cesta.
+>> show := { :text
+	file psát: text.
+	{
+		file oddělovač: [','] uvozovka: ['"'] řádky: { :line
+			Výstup psát: line, nový-řádek.
+		}.
+	} chytit: { :e Výstup psát: e, nový-řádek. }, spustit.
+}.
+
+# wrong number of columns on row 3
+show aplikovat: ['a,b\n1,2\nonlyone\n'].
+
+# a quoted value over several lines is still one row
+show aplikovat: ['a,b\n"x\ny",2\nonlyone\n'].
+
+# rows that end with only \r are counted too
+show aplikovat: ['a,b\r1,2\ronlyone\r'].
+
+# unexpected character after a quote on the first row
+show aplikovat: ['"he"llo,world'].
+
+# unexpected character on row 2, a byte above 0x7F is shown as one byte
+show aplikovat: ['a,b\n"x"é,2\n'].
+
+# by choice: an empty line (also at the end) is a row with one empty column
+show aplikovat: ['a,b\n1,2\n\n'].
+
+# by choice: CSV is text, a NUL byte ends the value
+show aplikovat: ['a,b\n"x\0y",2\n'].
+
+file smazat.

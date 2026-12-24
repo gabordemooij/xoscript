@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB uus host: ['localhost'],
+	kasutajanimi: ['xo'], parool: ['pass123'], andmebaasi-nimi: ['xobase'], ühendu.
+>> show := { :label
+	>> n := 0.
+	(db päring: ['SELECT COUNT(*) AS c FROM xtmp']) too: { :r n := r kohal: ['c']. }.
+	Väljund kirjuta: label + [': '] + n, reavahetus.
+}.
+(db päring: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) täida.
+show rakenda: ['create'].
+>> ins := db päring: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parameetrid: (Loend uus ; ['a']), täida.
+Väljund kirjuta: ['insert-id: '] + ins insert-id, reavahetus.
+ins parameetrid: (Loend uus ; ['b']), täida.
+ins parameetrid: (Loend uus ; ['c']), täida.
+show rakenda: ['3 inserts'].
+{ ins parameetrid: (Loend uus ; ['a']), täida. } püüa: { :e Väljund kirjuta: ['dup error: '] + (e pikkus > 0), reavahetus. }, käivita.
+show rakenda: ['after failed insert'].
+(db päring: ['UPDATE xtmp SET name = ? WHERE name = ?'], parameetrid: (Loend uus ; ['z'] ; ['b'])) täida.
+>> nm := ['?'].
+(db päring: ['SELECT name FROM xtmp WHERE id = 2']) too: { :r nm := r kohal: ['name']. }.
+Väljund kirjuta: ['updated: '] + nm, reavahetus.
+(db päring: ['DELETE FROM xtmp WHERE name = ?'], parameetrid: (Loend uus ; ['a'])) täida.
+show rakenda: ['after delete'].
+{ (db päring: ['DELETE FROM nonexisting']) täida. } püüa: { :e Väljund kirjuta: ['missing table error: '] + (e pikkus > 0), reavahetus. }, käivita.
+show rakenda: ['after error'].
+>> u := db päring: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parameetrid: (Loend uus ; ['x']), täida. } × 3.
+(db päring: ['SELECT name FROM xtmp ORDER BY id']) too: { :r Väljund kirjuta: (r kohal: ['name']), reavahetus. }.
+db sulge.

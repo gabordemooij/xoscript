@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB ახალი ჰოსტი: ['localhost'],
+	მომხმარებელი: ['xo'],
+	პაროლი: ['pass123'],
+	ბაზის-სახელი: ['xobase'],
+	მიერთება.
+>> q := db მოთხოვნა: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db მოთხოვნა: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q მიღება: { :row
+	rows დამატება: 1.
+	{ q დახურვა. } დაჭერა: { :e refused დამატება: 1. }, გაშვება.
+	{ other დახურვა. } დაჭერა: { :e refused დამატება: 1. }, გაშვება.
+}.
+გამოტანა დაწერე: ['rows: '] + rows, ახალი-ხაზი.
+გამოტანა დაწერე: ['refused closes: '] + refused, ახალი-ხაზი.
+გამოტანა დაწერე: ['close after fetch: '] + q დახურვა, ახალი-ხაზი.
+გამოტანა დაწერე: ['close other after fetch: '] + other დახურვა, ახალი-ხაზი.
+გამოტანა დაწერე: ['still running'], ახალი-ხაზი.
+db დახურვა.

@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB uus host: ['localhost'],
+	kasutajanimi: ['xo'], parool: ['pass123'], andmebaasi-nimi: ['xobase'], ühendu.
+>> db2 := Maria-DB uus host: ['localhost'],
+	kasutajanimi: ['xo'], parool: ['pass123'], andmebaasi-nimi: ['xobase'], ühendu.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Objekt uus.
+o kui: ['tekst'] tee: { { db sulge. } püüa: { :e Väljund kirjuta: e, reavahetus. }, käivita. <- ['abc']. }.
+>> q := db päring: ['SELECT ? AS v'], parameetrid: (Loend uus ; o).
+{ q too: { :row Väljund kirjuta: (row kohal: ['v']), reavahetus. }. Väljund kirjuta: ['executed'], reavahetus. } püüa: { :e Väljund kirjuta: e, reavahetus. }, käivita.
+Väljund kirjuta: db ühendatud?, reavahetus.
+# the same query again within fetch:
+>> q2 := db päring: rows.
+{ q2 too: { :row Väljund kirjuta: (row kohal: ['n']), reavahetus. q2 täida. }. } püüa: { :e Väljund kirjuta: e, reavahetus. }, käivita.
+# another query on the same connection within fetch:
+{ q2 too: { :row (db päring: ['SELECT 5']) täida. }. } püüa: { :e Väljund kirjuta: e, reavahetus. }, käivita.
+# close and connect within fetch:
+{ q2 too: { :row db sulge. }. } püüa: { :e Väljund kirjuta: e, reavahetus. }, käivita.
+{ q2 too: { :row db ühendu. }. } püüa: { :e Väljund kirjuta: e, reavahetus. }, käivita.
+Väljund kirjuta: db ühendatud?, reavahetus.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 too: { :row (db2 päring: ['SELECT 7 AS s']) too: { :r total := total + (r kohal: ['s']). }. }.
+Väljund kirjuta: total, reavahetus.
+# after all this the connection works again
+>> n := 0.
+q2 too: { :row n := n + 1. }.
+Väljund kirjuta: n, reavahetus.
+db sulge.
+db2 sulge.
+Väljund kirjuta: db ühendatud?, reavahetus.

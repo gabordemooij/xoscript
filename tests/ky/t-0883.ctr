@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :жабуу
+	>> s := [''] көчүрүү.
+	{ s аягына-кошуу: open. } × n.
+	{ s аягына-кошуу: жабуу. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON объект: ['{"a":'] + (nest колдонуу: 99 жана: ['\['] жана: [']']) + ['}'].
+Чыгаруу жазуу: ['99 levels: '] + (ok ордунда: ['a']) саны, жаңы-сап.
+{ JSON объект: ['{"a":'] + (nest колдонуу: 100 жана: ['\['] жана: [']']) + ['}']. } кармоо: { :e Чыгаруу жазуу: ['100 levels: '] + e, жаңы-сап. }, иштетүү.
+# very deep input (it overflowed the C stack)
+>> open := [''] көчүрүү.
+>> жабуу := [''] көчүрүү.
+{ open аягына-кошуу: ['[[[[[[[[[\[']. жабуу аягына-кошуу: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] көчүрүү.
+{ deep аягына-кошуу: open. } × 200.
+{ deep аягына-кошуу: жабуу. } × 200.
+deep аягына-кошуу: ['}'].
+{ JSON объект: deep. } кармоо: { :e Чыгаруу жазуу: ['200000 levels: '] + e, жаңы-сап. }, иштетүү.
+# jsonify: a list or dict that contains itself
+>> l := Тизме жаңы.
+l аягына-кошуу: l.
+{ JSON jsonify: l. } кармоо: { :e Чыгаруу жазуу: ['list in itself: '] + e, жаңы-сап. }, иштетүү.
+>> d := Сөздүк жаңы.
+d салуу: d ачкыч: ['me'].
+{ JSON jsonify: d. } кармоо: { :e Чыгаруу жазуу: ['dict in itself: '] + e, жаңы-сап. }, иштетүү.
+>> n := Сөздүк жаңы.
+>> inner := n.
+{ >> x := Сөздүк жаңы. inner салуу: x ачкыч: ['k']. inner := x. } × 50.
+Чыгаруу жазуу: ['50 levels jsonify: '] + (JSON jsonify: n) узундук, жаңы-сап.
+# keys are always quoted and escaped
+>> k := Сөздүк жаңы.
+k салуу: 1 ачкыч: ['a"b\\c'].
+k салуу: 2 ачкыч: 5.
+Чыгаруу жазуу: (JSON jsonify: k), жаңы-сап.
+# large flat input
+>> flat := ['{"a":[1'] көчүрүү.
+>> part := [''] көчүрүү.
+{ part аягына-кошуу: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat аягына-кошуу: part. } × 10.
+flat аягына-кошуу: [']}'].
+Чыгаруу жазуу: ['flat: '] + ((JSON объект: flat) ордунда: ['a']) саны, жаңы-сап.

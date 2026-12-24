@@ -1,0 +1,34 @@
+# CSV error messages count rows from 1
+>> polku := ['/tmp/test0901.csv'].
+>> file := Tiedosto uusi: polku.
+>> show := { :text
+	file kirjoita: text.
+	{
+		file erotin: [','] lainausmerkki: ['"'] rivit: { :line
+			Tuloste kirjoita: line, rivinvaihto.
+		}.
+	} sieppaa: { :e Tuloste kirjoita: e, rivinvaihto. }, käynnistä.
+}.
+
+# wrong number of columns on row 3
+show sovella: ['a,b\n1,2\nonlyone\n'].
+
+# a quoted value over several lines is still one row
+show sovella: ['a,b\n"x\ny",2\nonlyone\n'].
+
+# rows that end with only \r are counted too
+show sovella: ['a,b\r1,2\ronlyone\r'].
+
+# unexpected character after a quote on the first row
+show sovella: ['"he"llo,world'].
+
+# unexpected character on row 2, a byte above 0x7F is shown as one byte
+show sovella: ['a,b\n"x"é,2\n'].
+
+# by choice: an empty line (also at the end) is a row with one empty column
+show sovella: ['a,b\n1,2\n\n'].
+
+# by choice: CSV is text, a NUL byte ends the value
+show sovella: ['a,b\n"x\0y",2\n'].
+
+file poista.

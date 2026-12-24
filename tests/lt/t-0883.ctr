@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :uždaryti
+	>> s := [''] kopijuoti.
+	{ s pridėti: open. } × n.
+	{ s pridėti: uždaryti. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objektas: ['{"a":'] + (nest taikyti: 99 ir: ['\['] ir: [']']) + ['}'].
+Išvestis rašyti: ['99 levels: '] + (ok vietoje: ['a']) kiekis, nauja-eilutė.
+{ JSON objektas: ['{"a":'] + (nest taikyti: 100 ir: ['\['] ir: [']']) + ['}']. } pagauti: { :e Išvestis rašyti: ['100 levels: '] + e, nauja-eilutė. }, paleisti.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopijuoti.
+>> uždaryti := [''] kopijuoti.
+{ open pridėti: ['[[[[[[[[[\[']. uždaryti pridėti: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopijuoti.
+{ deep pridėti: open. } × 200.
+{ deep pridėti: uždaryti. } × 200.
+deep pridėti: ['}'].
+{ JSON objektas: deep. } pagauti: { :e Išvestis rašyti: ['200000 levels: '] + e, nauja-eilutė. }, paleisti.
+# jsonify: a list or dict that contains itself
+>> l := Sąrašas naujas.
+l pridėti: l.
+{ JSON jsonify: l. } pagauti: { :e Išvestis rašyti: ['list in itself: '] + e, nauja-eilutė. }, paleisti.
+>> d := Žodynas naujas.
+d įdėti: d į: ['me'].
+{ JSON jsonify: d. } pagauti: { :e Išvestis rašyti: ['dict in itself: '] + e, nauja-eilutė. }, paleisti.
+>> n := Žodynas naujas.
+>> inner := n.
+{ >> x := Žodynas naujas. inner įdėti: x į: ['k']. inner := x. } × 50.
+Išvestis rašyti: ['50 levels jsonify: '] + (JSON jsonify: n) ilgis, nauja-eilutė.
+# keys are always quoted and escaped
+>> k := Žodynas naujas.
+k įdėti: 1 į: ['a"b\\c'].
+k įdėti: 2 į: 5.
+Išvestis rašyti: (JSON jsonify: k), nauja-eilutė.
+# large flat input
+>> flat := ['{"a":[1'] kopijuoti.
+>> part := [''] kopijuoti.
+{ part pridėti: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat pridėti: part. } × 10.
+flat pridėti: [']}'].
+Išvestis rašyti: ['flat: '] + ((JSON objektas: flat) vietoje: ['a']) kiekis, nauja-eilutė.

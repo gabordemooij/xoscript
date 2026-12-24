@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB አዲስ አስተናጋጅ: ['localhost'],
+	የተጠቃሚ-ስም: ['xo'], የይለፍ-ቃል: ['pass123'], የውሂብ-ጎታ-ስም: ['xobase'], ተገናኝ.
+>> show := { :label
+	>> n := 0.
+	(db መጠይቅ: ['SELECT COUNT(*) AS c FROM xtmp']) አምጣ: { :r n := r በቦታ: ['c']. }.
+	ውጤት ፃፍ: label + [': '] + n, አዲስ-መስመር.
+}.
+(db መጠይቅ: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) አስፈጽም.
+show ተግብር: ['create'].
+>> ins := db መጠይቅ: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins መለኪያዎች: (ሰልፍ አዲስ ; ['a']), አስፈጽም.
+ውጤት ፃፍ: ['insert-id: '] + ins insert-id, አዲስ-መስመር.
+ins መለኪያዎች: (ሰልፍ አዲስ ; ['b']), አስፈጽም.
+ins መለኪያዎች: (ሰልፍ አዲስ ; ['c']), አስፈጽም.
+show ተግብር: ['3 inserts'].
+{ ins መለኪያዎች: (ሰልፍ አዲስ ; ['a']), አስፈጽም. } ያዝ: { :e ውጤት ፃፍ: ['dup error: '] + (e ርዝመት > 0), አዲስ-መስመር. }, ጀምር.
+show ተግብር: ['after failed insert'].
+(db መጠይቅ: ['UPDATE xtmp SET name = ? WHERE name = ?'], መለኪያዎች: (ሰልፍ አዲስ ; ['z'] ; ['b'])) አስፈጽም.
+>> nm := ['?'].
+(db መጠይቅ: ['SELECT name FROM xtmp WHERE id = 2']) አምጣ: { :r nm := r በቦታ: ['name']. }.
+ውጤት ፃፍ: ['updated: '] + nm, አዲስ-መስመር.
+(db መጠይቅ: ['DELETE FROM xtmp WHERE name = ?'], መለኪያዎች: (ሰልፍ አዲስ ; ['a'])) አስፈጽም.
+show ተግብር: ['after delete'].
+{ (db መጠይቅ: ['DELETE FROM nonexisting']) አስፈጽም. } ያዝ: { :e ውጤት ፃፍ: ['missing table error: '] + (e ርዝመት > 0), አዲስ-መስመር. }, ጀምር.
+show ተግብር: ['after error'].
+>> u := db መጠይቅ: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u መለኪያዎች: (ሰልፍ አዲስ ; ['x']), አስፈጽም. } × 3.
+(db መጠይቅ: ['SELECT name FROM xtmp ORDER BY id']) አምጣ: { :r ውጤት ፃፍ: (r በቦታ: ['name']), አዲስ-መስመር. }.
+db ዝጋ.

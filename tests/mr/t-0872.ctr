@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB नवीन होस्ट: ['localhost'],
+	वापरकर्ता-नाव: ['xo'], पासवर्ड: ['pass123'], डेटाबेस-नाव: ['xobase'], जोडणी.
+>> db2 := Maria-DB नवीन होस्ट: ['localhost'],
+	वापरकर्ता-नाव: ['xo'], पासवर्ड: ['pass123'], डेटाबेस-नाव: ['xobase'], जोडणी.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := वस्तू नवीन.
+o जेव्हा: ['मजकुरात'] करा: { { db बंद. } पकडा: { :e आउटपुट लिहा: e, नवी-ओळ. }, चालवा. <- ['abc']. }.
+>> q := db क्वेरी: ['SELECT ? AS v'], पॅरामीटर: (सूची नवीन ; o).
+{ q आणा: { :row आउटपुट लिहा: (row येथे: ['v']), नवी-ओळ. }. आउटपुट लिहा: ['executed'], नवी-ओळ. } पकडा: { :e आउटपुट लिहा: e, नवी-ओळ. }, चालवा.
+आउटपुट लिहा: db जोडलेले?, नवी-ओळ.
+# the same query again within fetch:
+>> q2 := db क्वेरी: rows.
+{ q2 आणा: { :row आउटपुट लिहा: (row येथे: ['n']), नवी-ओळ. q2 कार्यान्वित. }. } पकडा: { :e आउटपुट लिहा: e, नवी-ओळ. }, चालवा.
+# another query on the same connection within fetch:
+{ q2 आणा: { :row (db क्वेरी: ['SELECT 5']) कार्यान्वित. }. } पकडा: { :e आउटपुट लिहा: e, नवी-ओळ. }, चालवा.
+# close and connect within fetch:
+{ q2 आणा: { :row db बंद. }. } पकडा: { :e आउटपुट लिहा: e, नवी-ओळ. }, चालवा.
+{ q2 आणा: { :row db जोडणी. }. } पकडा: { :e आउटपुट लिहा: e, नवी-ओळ. }, चालवा.
+आउटपुट लिहा: db जोडलेले?, नवी-ओळ.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 आणा: { :row (db2 क्वेरी: ['SELECT 7 AS s']) आणा: { :r total := total + (r येथे: ['s']). }. }.
+आउटपुट लिहा: total, नवी-ओळ.
+# after all this the connection works again
+>> n := 0.
+q2 आणा: { :row n := n + 1. }.
+आउटपुट लिहा: n, नवी-ओळ.
+db बंद.
+db2 बंद.
+आउटपुट लिहा: db जोडलेले?, नवी-ओळ.

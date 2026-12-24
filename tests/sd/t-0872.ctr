@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB نئون ميزبان: ⌝'localhost'⌜,
+	يوزر-نالو: ⌝'xo'⌜, پاسورڊ: ⌝'pass123'⌜, ڊيٽابيس-نالو: ⌝'xobase'⌜, ڳنڍجو.
+>> db2 := Maria-DB نئون ميزبان: ⌝'localhost'⌜,
+	يوزر-نالو: ⌝'xo'⌜, پاسورڊ: ⌝'pass123'⌜, ڊيٽابيس-نالو: ⌝'xobase'⌜, ڳنڍجو.
+>> rows := ⌝'SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'⌜.
+# a parameter that closes the connection while it is cast
+>> o := شيء نئون.
+o جڏهن: ⌝'متن-طور'⌜ ڪريو: ⎬ ⎬ db بند-ڪريو. ⎨ پڪڙيو: ⎬ :e آئوٽ-پٽ لکو: e, نئين-سٽ. ⎨, هلايو. <- ⌝'abc'⌜. ⎨.
+>> q := db سوال: ⌝'SELECT ? AS v'⌜, پيراميٽر: ﴿لسٽ نئون ; o﴾.
+⎬ q آڻيو: ⎬ :row آئوٽ-پٽ لکو: ﴿row تي: ⌝'v'⌜﴾, نئين-سٽ. ⎨. آئوٽ-پٽ لکو: ⌝'executed'⌜, نئين-سٽ. ⎨ پڪڙيو: ⎬ :e آئوٽ-پٽ لکو: e, نئين-سٽ. ⎨, هلايو.
+آئوٽ-پٽ لکو: db ڳنڍيل?, نئين-سٽ.
+# the same query again within fetch:
+>> q2 := db سوال: rows.
+⎬ q2 آڻيو: ⎬ :row آئوٽ-پٽ لکو: ﴿row تي: ⌝'n'⌜﴾, نئين-سٽ. q2 عمل-ڪريو. ⎨. ⎨ پڪڙيو: ⎬ :e آئوٽ-پٽ لکو: e, نئين-سٽ. ⎨, هلايو.
+# another query on the same connection within fetch:
+⎬ q2 آڻيو: ⎬ :row ﴿db سوال: ⌝'SELECT 5'⌜﴾ عمل-ڪريو. ⎨. ⎨ پڪڙيو: ⎬ :e آئوٽ-پٽ لکو: e, نئين-سٽ. ⎨, هلايو.
+# close and connect within fetch:
+⎬ q2 آڻيو: ⎬ :row db بند-ڪريو. ⎨. ⎨ پڪڙيو: ⎬ :e آئوٽ-پٽ لکو: e, نئين-سٽ. ⎨, هلايو.
+⎬ q2 آڻيو: ⎬ :row db ڳنڍجو. ⎨. ⎨ پڪڙيو: ⎬ :e آئوٽ-پٽ لکو: e, نئين-سٽ. ⎨, هلايو.
+آئوٽ-پٽ لکو: db ڳنڍيل?, نئين-سٽ.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 آڻيو: ⎬ :row ﴿db2 سوال: ⌝'SELECT 7 AS s'⌜﴾ آڻيو: ⎬ :r total := total + ﴿r تي: ⌝'s'⌜﴾. ⎨. ⎨.
+آئوٽ-پٽ لکو: total, نئين-سٽ.
+# after all this the connection works again
+>> n := 0.
+q2 آڻيو: ⎬ :row n := n + 1. ⎨.
+آئوٽ-پٽ لکو: n, نئين-سٽ.
+db بند-ڪريو.
+db2 بند-ڪريو.
+آئوٽ-پٽ لکو: db ڳنڍيل?, نئين-سٽ.

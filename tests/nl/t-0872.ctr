@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nieuw host: ['localhost'],
+	gebruikersnaam: ['xo'], wachtwoord: ['pass123'], databanknaam: ['xobase'], verbinden.
+>> db2 := Maria-DB nieuw host: ['localhost'],
+	gebruikersnaam: ['xo'], wachtwoord: ['pass123'], databanknaam: ['xobase'], verbinden.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Object nieuw.
+o bij: ['tekst'] doen: { { db sluit. } afhandelen: { :e Uit schrijf: e, stop. }, start. <- ['abc']. }.
+>> q := db query: ['SELECT ? AS v'], parameters: (Reeks nieuw ; o).
+{ q ophalen: { :row Uit schrijf: (row bij: ['v']), stop. }. Uit schrijf: ['executed'], stop. } afhandelen: { :e Uit schrijf: e, stop. }, start.
+Uit schrijf: db verbinding?, stop.
+# the same query again within fetch:
+>> q2 := db query: rows.
+{ q2 ophalen: { :row Uit schrijf: (row bij: ['n']), stop. q2 uitvoeren. }. } afhandelen: { :e Uit schrijf: e, stop. }, start.
+# another query on the same connection within fetch:
+{ q2 ophalen: { :row (db query: ['SELECT 5']) uitvoeren. }. } afhandelen: { :e Uit schrijf: e, stop. }, start.
+# close and connect within fetch:
+{ q2 ophalen: { :row db sluit. }. } afhandelen: { :e Uit schrijf: e, stop. }, start.
+{ q2 ophalen: { :row db verbinden. }. } afhandelen: { :e Uit schrijf: e, stop. }, start.
+Uit schrijf: db verbinding?, stop.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ophalen: { :row (db2 query: ['SELECT 7 AS s']) ophalen: { :r total := total + (r bij: ['s']). }. }.
+Uit schrijf: total, stop.
+# after all this the connection works again
+>> n := 0.
+q2 ophalen: { :row n := n + 1. }.
+Uit schrijf: n, stop.
+db sluit.
+db2 sluit.
+Uit schrijf: db verbinding?, stop.

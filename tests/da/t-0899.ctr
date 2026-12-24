@@ -1,0 +1,17 @@
+Server init.
+# patterns match characters, not bytes (UTF-8)
+Uddata skriv: ((Mønster ny: ['[äö]']) match: ['xöy'] gør: { :m <- ['O']. }), stop.
+Uddata skriv: ((Mønster ny: ['^.{3}$']) match: ['日本語'] gør: { :m <- ['three']. }), stop.
+Uddata skriv: ((Mønster ny: ['語+']) match: ['語語'] gør: { :m <- ['Z']. }), stop.
+Uddata skriv: ((Mønster ny: ['(.)']) match: ['日本'] gør: { :m :g <- m. }), stop.
+Uddata skriv: ((Mønster ny: ['.']) match: ['äb'] gør: { :m <- ['C']. }), stop.
+# an inline UTF flag in the pattern is allowed too
+Uddata skriv: ((Mønster ny: ['(*UTF)[äö]']) match: ['xöy'] gør: { :m <- ['O']. }), stop.
+# break: stop replacing, the rest of the text stays as it is
+>> n := 0.
+Uddata skriv: ((Mønster ny: ['a']) match: ['1a2a3a4'] gør: { :m n læg-til: 1. (n > 1) sand: { Sand afbryd. }. <- ['X']. }), stop.
+Uddata skriv: ((Mønster ny: ['a']) match: ['1a2a3a4'] gør: { :m Sand afbryd. }), stop.
+# continue still replaces with an empty string
+Uddata skriv: ((Mønster ny: ['a']) match: ['1a2'] gør: { :m Sand fortsæt. }), stop.
+# an error still ends the match
+{ (Mønster ny: ['a']) match: ['1a2'] gør: { :m Error ny: ['stop']. }. } fang: { :e Uddata skriv: ['error caught'], stop. }, start.

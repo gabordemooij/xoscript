@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB nowy host: ['localhost'],
+	użytkownik: ['xo'], hasło: ['pass123'], nazwa-bazy: ['xobase'], połącz.
+>> db2 := Maria-DB nowy host: ['localhost'],
+	użytkownik: ['xo'], hasło: ['pass123'], nazwa-bazy: ['xobase'], połącz.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Obiekt nowy.
+o na: ['tekst'] wykonaj: { { db zamknij. } przechwyć: { :e Wyjście pisz: e, nowa-linia. }, uruchom. <- ['abc']. }.
+>> q := db zapytanie: ['SELECT ? AS v'], parametry: (Lista nowy ; o).
+{ q pobierz: { :row Wyjście pisz: (row w: ['v']), nowa-linia. }. Wyjście pisz: ['executed'], nowa-linia. } przechwyć: { :e Wyjście pisz: e, nowa-linia. }, uruchom.
+Wyjście pisz: db połączono?, nowa-linia.
+# the same query again within fetch:
+>> q2 := db zapytanie: rows.
+{ q2 pobierz: { :row Wyjście pisz: (row w: ['n']), nowa-linia. q2 wykonaj. }. } przechwyć: { :e Wyjście pisz: e, nowa-linia. }, uruchom.
+# another query on the same connection within fetch:
+{ q2 pobierz: { :row (db zapytanie: ['SELECT 5']) wykonaj. }. } przechwyć: { :e Wyjście pisz: e, nowa-linia. }, uruchom.
+# close and connect within fetch:
+{ q2 pobierz: { :row db zamknij. }. } przechwyć: { :e Wyjście pisz: e, nowa-linia. }, uruchom.
+{ q2 pobierz: { :row db połącz. }. } przechwyć: { :e Wyjście pisz: e, nowa-linia. }, uruchom.
+Wyjście pisz: db połączono?, nowa-linia.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 pobierz: { :row (db2 zapytanie: ['SELECT 7 AS s']) pobierz: { :r total := total + (r w: ['s']). }. }.
+Wyjście pisz: total, nowa-linia.
+# after all this the connection works again
+>> n := 0.
+q2 pobierz: { :row n := n + 1. }.
+Wyjście pisz: n, nowa-linia.
+db zamknij.
+db2 zamknij.
+Wyjście pisz: db połączono?, nowa-linia.

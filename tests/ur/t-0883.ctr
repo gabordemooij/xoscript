@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := ⎬ :n :open :بند-کرو
+	>> s := ⌝''⌜ نقل.
+	⎬ s آخر-میں-جوڑو: open. ⎨ × n.
+	⎬ s آخر-میں-جوڑو: بند-کرو. ⎨ × n. <- s.
+⎨.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON آبجیکٹ: ⌝'{"a":'⌜ + ﴿nest لاگو: 99 اور: ⌝'\['⌜ اور: ⌝']'⌜﴾ + ⌝'}'⌜.
+آؤٹ-پٹ لکھو: ⌝'99 levels: '⌜ + ﴿ok پر: ⌝'a'⌜﴾ تعداد, نئی-سطر.
+⎬ JSON آبجیکٹ: ⌝'{"a":'⌜ + ﴿nest لاگو: 100 اور: ⌝'\['⌜ اور: ⌝']'⌜﴾ + ⌝'}'⌜. ⎨ پکڑو: ⎬ :e آؤٹ-پٹ لکھو: ⌝'100 levels: '⌜ + e, نئی-سطر. ⎨, چلاؤ.
+# very deep input (it overflowed the C stack)
+>> open := ⌝''⌜ نقل.
+>> بند-کرو := ⌝''⌜ نقل.
+⎬ open آخر-میں-جوڑو: ⌝'[[[[[[[[[\['⌜. بند-کرو آخر-میں-جوڑو: ⌝']]]]]]]]]]'⌜. ⎨ × 100.
+>> deep := ⌝'{"a":'⌜ نقل.
+⎬ deep آخر-میں-جوڑو: open. ⎨ × 200.
+⎬ deep آخر-میں-جوڑو: بند-کرو. ⎨ × 200.
+deep آخر-میں-جوڑو: ⌝'}'⌜.
+⎬ JSON آبجیکٹ: deep. ⎨ پکڑو: ⎬ :e آؤٹ-پٹ لکھو: ⌝'200000 levels: '⌜ + e, نئی-سطر. ⎨, چلاؤ.
+# jsonify: a list or dict that contains itself
+>> l := لسٹ نیا.
+l آخر-میں-جوڑو: l.
+⎬ JSON jsonify: l. ⎨ پکڑو: ⎬ :e آؤٹ-پٹ لکھو: ⌝'list in itself: '⌜ + e, نئی-سطر. ⎨, چلاؤ.
+>> d := لغت نیا.
+d رکھو: d کلید: ⌝'me'⌜.
+⎬ JSON jsonify: d. ⎨ پکڑو: ⎬ :e آؤٹ-پٹ لکھو: ⌝'dict in itself: '⌜ + e, نئی-سطر. ⎨, چلاؤ.
+>> n := لغت نیا.
+>> inner := n.
+⎬ >> x := لغت نیا. inner رکھو: x کلید: ⌝'k'⌜. inner := x. ⎨ × 50.
+آؤٹ-پٹ لکھو: ⌝'50 levels jsonify: '⌜ + ﴿JSON jsonify: n﴾ لمبائی, نئی-سطر.
+# keys are always quoted and escaped
+>> k := لغت نیا.
+k رکھو: 1 کلید: ⌝'a"b\\c'⌜.
+k رکھو: 2 کلید: 5.
+آؤٹ-پٹ لکھو: ﴿JSON jsonify: k﴾, نئی-سطر.
+# large flat input
+>> flat := ⌝'{"a":[1'⌜ نقل.
+>> part := ⌝''⌜ نقل.
+⎬ part آخر-میں-جوڑو: ⌝',1,1,1,1,1,1,1,1,1,1'⌜. ⎨ × 100.
+⎬ flat آخر-میں-جوڑو: part. ⎨ × 10.
+flat آخر-میں-جوڑو: ⌝']}'⌜.
+آؤٹ-پٹ لکھو: ⌝'flat: '⌜ + ﴿﴿JSON آبجیکٹ: flat﴾ پر: ⌝'a'⌜﴾ تعداد, نئی-سطر.

@@ -1,0 +1,22 @@
+# a query cannot be closed during a fetch of its database (the fetch still used the statement: use after free); after the fetch it can
+Server init.
+>> db := Maria-DB jauns resursdators: ['localhost'],
+	lietotājs: ['xo'],
+	parole: ['pass123'],
+	datubāzes-nosaukums: ['xobase'],
+	savienot.
+>> q := db vaicājums: ['SELECT 1 AS a UNION SELECT 2 UNION SELECT 3'].
+>> other := db vaicājums: ['SELECT 4'].
+>> rows := 0.
+>> refused := 0.
+q iegūt: { :row
+	rows pieskaitīt: 1.
+	{ q aizvērt. } tvert: { :e refused pieskaitīt: 1. }, palaist.
+	{ other aizvērt. } tvert: { :e refused pieskaitīt: 1. }, palaist.
+}.
+Izvade rakstīt: ['rows: '] + rows, jauna-rinda.
+Izvade rakstīt: ['refused closes: '] + refused, jauna-rinda.
+Izvade rakstīt: ['close after fetch: '] + q aizvērt, jauna-rinda.
+Izvade rakstīt: ['close other after fetch: '] + other aizvērt, jauna-rinda.
+Izvade rakstīt: ['still running'], jauna-rinda.
+db aizvērt.

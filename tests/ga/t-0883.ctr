@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :dún
+	>> s := [''] cóipeáil.
+	{ s iarcheangail: open. } × n.
+	{ s iarcheangail: dún. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON réad: ['{"a":'] + (nest feidhmigh: 99 agus: ['\['] agus: [']']) + ['}'].
+Aschur scríobh: ['99 levels: '] + (ok ag: ['a']) comhair, líne-nua.
+{ JSON réad: ['{"a":'] + (nest feidhmigh: 100 agus: ['\['] agus: [']']) + ['}']. } gabh: { :e Aschur scríobh: ['100 levels: '] + e, líne-nua. }, tosaigh.
+# very deep input (it overflowed the C stack)
+>> open := [''] cóipeáil.
+>> dún := [''] cóipeáil.
+{ open iarcheangail: ['[[[[[[[[[\[']. dún iarcheangail: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] cóipeáil.
+{ deep iarcheangail: open. } × 200.
+{ deep iarcheangail: dún. } × 200.
+deep iarcheangail: ['}'].
+{ JSON réad: deep. } gabh: { :e Aschur scríobh: ['200000 levels: '] + e, líne-nua. }, tosaigh.
+# jsonify: a list or dict that contains itself
+>> l := Liosta nua.
+l iarcheangail: l.
+{ JSON jsonify: l. } gabh: { :e Aschur scríobh: ['list in itself: '] + e, líne-nua. }, tosaigh.
+>> d := Foclóir nua.
+d cuir: d ag: ['me'].
+{ JSON jsonify: d. } gabh: { :e Aschur scríobh: ['dict in itself: '] + e, líne-nua. }, tosaigh.
+>> n := Foclóir nua.
+>> inner := n.
+{ >> x := Foclóir nua. inner cuir: x ag: ['k']. inner := x. } × 50.
+Aschur scríobh: ['50 levels jsonify: '] + (JSON jsonify: n) fad, líne-nua.
+# keys are always quoted and escaped
+>> k := Foclóir nua.
+k cuir: 1 ag: ['a"b\\c'].
+k cuir: 2 ag: 5.
+Aschur scríobh: (JSON jsonify: k), líne-nua.
+# large flat input
+>> flat := ['{"a":[1'] cóipeáil.
+>> part := [''] cóipeáil.
+{ part iarcheangail: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat iarcheangail: part. } × 10.
+flat iarcheangail: [']}'].
+Aschur scríobh: ['flat: '] + ((JSON réad: flat) ag: ['a']) comhair, líne-nua.

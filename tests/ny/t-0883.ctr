@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :tseka
+	>> s := [''] koperani.
+	{ s onjeza-kumapeto: open. } × n.
+	{ s onjeza-kumapeto: tseka. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON chinthu: ['{"a":'] + (nest gwiritsa-pa: 99 ndi: ['\['] ndi: [']']) + ['}'].
+Zotuluka lembani: ['99 levels: '] + (ok pamalo: ['a']) chiwerengero-cha-zinthu, mzere-watsopano.
+{ JSON chinthu: ['{"a":'] + (nest gwiritsa-pa: 100 ndi: ['\['] ndi: [']']) + ['}']. } gwira: { :e Zotuluka lembani: ['100 levels: '] + e, mzere-watsopano. }, yamba.
+# very deep input (it overflowed the C stack)
+>> open := [''] koperani.
+>> tseka := [''] koperani.
+{ open onjeza-kumapeto: ['[[[[[[[[[\[']. tseka onjeza-kumapeto: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] koperani.
+{ deep onjeza-kumapeto: open. } × 200.
+{ deep onjeza-kumapeto: tseka. } × 200.
+deep onjeza-kumapeto: ['}'].
+{ JSON chinthu: deep. } gwira: { :e Zotuluka lembani: ['200000 levels: '] + e, mzere-watsopano. }, yamba.
+# jsonify: a list or dict that contains itself
+>> l := Mndandanda chatsopano.
+l onjeza-kumapeto: l.
+{ JSON jsonify: l. } gwira: { :e Zotuluka lembani: ['list in itself: '] + e, mzere-watsopano. }, yamba.
+>> d := Mtanthauziramawu chatsopano.
+d ikani: d pa: ['me'].
+{ JSON jsonify: d. } gwira: { :e Zotuluka lembani: ['dict in itself: '] + e, mzere-watsopano. }, yamba.
+>> n := Mtanthauziramawu chatsopano.
+>> inner := n.
+{ >> x := Mtanthauziramawu chatsopano. inner ikani: x pa: ['k']. inner := x. } × 50.
+Zotuluka lembani: ['50 levels jsonify: '] + (JSON jsonify: n) kutalika, mzere-watsopano.
+# keys are always quoted and escaped
+>> k := Mtanthauziramawu chatsopano.
+k ikani: 1 pa: ['a"b\\c'].
+k ikani: 2 pa: 5.
+Zotuluka lembani: (JSON jsonify: k), mzere-watsopano.
+# large flat input
+>> flat := ['{"a":[1'] koperani.
+>> part := [''] koperani.
+{ part onjeza-kumapeto: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat onjeza-kumapeto: part. } × 10.
+flat onjeza-kumapeto: [']}'].
+Zotuluka lembani: ['flat: '] + ((JSON chinthu: flat) pamalo: ['a']) chiwerengero-cha-zinthu, mzere-watsopano.

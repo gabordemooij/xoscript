@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB yeni host: ['localhost'],
+	istifadəçi: ['xo'], parol: ['pass123'], baza-adı: ['xobase'], qoşul.
+>> show := { :label
+	>> n := 0.
+	(db sorğu: ['SELECT COUNT(*) AS c FROM xtmp']) gətir: { :r n := r yerdə: ['c']. }.
+	Çıxış yaz: label + [': '] + n, yeni-sətir.
+}.
+(db sorğu: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) icra-et.
+show tətbiq-et: ['create'].
+>> ins := db sorğu: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins parametrlər: (Siyahı yeni ; ['a']), icra-et.
+Çıxış yaz: ['insert-id: '] + ins insert-id, yeni-sətir.
+ins parametrlər: (Siyahı yeni ; ['b']), icra-et.
+ins parametrlər: (Siyahı yeni ; ['c']), icra-et.
+show tətbiq-et: ['3 inserts'].
+{ ins parametrlər: (Siyahı yeni ; ['a']), icra-et. } tut: { :e Çıxış yaz: ['dup error: '] + (e uzunluq > 0), yeni-sətir. }, başlat.
+show tətbiq-et: ['after failed insert'].
+(db sorğu: ['UPDATE xtmp SET name = ? WHERE name = ?'], parametrlər: (Siyahı yeni ; ['z'] ; ['b'])) icra-et.
+>> nm := ['?'].
+(db sorğu: ['SELECT name FROM xtmp WHERE id = 2']) gətir: { :r nm := r yerdə: ['name']. }.
+Çıxış yaz: ['updated: '] + nm, yeni-sətir.
+(db sorğu: ['DELETE FROM xtmp WHERE name = ?'], parametrlər: (Siyahı yeni ; ['a'])) icra-et.
+show tətbiq-et: ['after delete'].
+{ (db sorğu: ['DELETE FROM nonexisting']) icra-et. } tut: { :e Çıxış yaz: ['missing table error: '] + (e uzunluq > 0), yeni-sətir. }, başlat.
+show tətbiq-et: ['after error'].
+>> u := db sorğu: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u parametrlər: (Siyahı yeni ; ['x']), icra-et. } × 3.
+(db sorğu: ['SELECT name FROM xtmp ORDER BY id']) gətir: { :r Çıxış yaz: (r yerdə: ['name']), yeni-sətir. }.
+db bağla-əlaqəni.

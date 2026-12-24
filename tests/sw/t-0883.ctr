@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :funga
+	>> s := [''] nakala.
+	{ s ongeza-mwishoni: open. } × n.
+	{ s ongeza-mwishoni: funga. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON kipengee: ['{"a":'] + (nest tekeleza: 99 na: ['\['] na: [']']) + ['}'].
+Towe andika: ['99 levels: '] + (ok katika: ['a']) hesabu, mstari-mpya.
+{ JSON kipengee: ['{"a":'] + (nest tekeleza: 100 na: ['\['] na: [']']) + ['}']. } nasa: { :e Towe andika: ['100 levels: '] + e, mstari-mpya. }, anza.
+# very deep input (it overflowed the C stack)
+>> open := [''] nakala.
+>> funga := [''] nakala.
+{ open ongeza-mwishoni: ['[[[[[[[[[\[']. funga ongeza-mwishoni: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] nakala.
+{ deep ongeza-mwishoni: open. } × 200.
+{ deep ongeza-mwishoni: funga. } × 200.
+deep ongeza-mwishoni: ['}'].
+{ JSON kipengee: deep. } nasa: { :e Towe andika: ['200000 levels: '] + e, mstari-mpya. }, anza.
+# jsonify: a list or dict that contains itself
+>> l := Orodha mpya.
+l ongeza-mwishoni: l.
+{ JSON jsonify: l. } nasa: { :e Towe andika: ['list in itself: '] + e, mstari-mpya. }, anza.
+>> d := Kamusi mpya.
+d weka: d kwenye: ['me'].
+{ JSON jsonify: d. } nasa: { :e Towe andika: ['dict in itself: '] + e, mstari-mpya. }, anza.
+>> n := Kamusi mpya.
+>> inner := n.
+{ >> x := Kamusi mpya. inner weka: x kwenye: ['k']. inner := x. } × 50.
+Towe andika: ['50 levels jsonify: '] + (JSON jsonify: n) urefu, mstari-mpya.
+# keys are always quoted and escaped
+>> k := Kamusi mpya.
+k weka: 1 kwenye: ['a"b\\c'].
+k weka: 2 kwenye: 5.
+Towe andika: (JSON jsonify: k), mstari-mpya.
+# large flat input
+>> flat := ['{"a":[1'] nakala.
+>> part := [''] nakala.
+{ part ongeza-mwishoni: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat ongeza-mwishoni: part. } × 10.
+flat ongeza-mwishoni: [']}'].
+Towe andika: ['flat: '] + ((JSON kipengee: flat) katika: ['a']) hesabu, mstari-mpya.

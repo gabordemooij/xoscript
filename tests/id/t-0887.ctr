@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Program memori: -1. } tangkap: { :e Keluaran tulis: e, baris-baru. }, mulai.
+{ Program memori: 0. } tangkap: { :e Keluaran tulis: e, baris-baru. }, mulai.
+{ Program memori: 99999999999999999999 MB. } tangkap: { :e Keluaran tulis: e, baris-baru. }, mulai.
+Program memori: 100 MB.
+Keluaran tulis: ['memory ok'], baris-baru.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Berkas baru: ['/tmp/t0887.ctr']) tulis: ['Program gunakan: [\'/tmp/t0887.ctr\'].\n'].
+{ Program gunakan: ['/tmp/t0887.ctr']. } tangkap: { :e Keluaran tulis: e, baris-baru. }, mulai.
+(Berkas baru: ['/tmp/t0887.ctr']) hapus.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> coba := { :j { Keluaran tulis: j + [' => '] + (JSON jsonify: (JSON objek: j)), baris-baru. } tangkap: { :e Keluaran tulis: j + [' => '] + e, baris-baru. }, mulai. }.
+coba terapkan: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+coba terapkan: ['{"a": tomato}'].
+coba terapkan: ['{"a": nulx}'].
+coba terapkan: ['{"a": 12abc}'].
+coba terapkan: ['{"a": 1} tomato'].
+coba terapkan: ['{a: 1}'].
+# ipv6?
+(Daftar ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) setiap: { :i :a
+	Keluaran tulis: a + [': '] + a ipv6?, baris-baru.
+}.

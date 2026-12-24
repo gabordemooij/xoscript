@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :ବନ୍ଦ
+	>> s := [''] ନକଲ.
+	{ s ଶେଷରେ-ଯୋଡ଼: open. } × n.
+	{ s ଶେଷରେ-ଯୋଡ଼: ବନ୍ଦ. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON ବସ୍ତୁ: ['{"a":'] + (nest ପ୍ରୟୋଗ: 99 ଏବଂ: ['\['] ଏବଂ: [']']) + ['}'].
+ଆଉଟପୁଟ୍ ଲେଖ: ['99 levels: '] + (ok ଠାରେ: ['a']) ଗଣନା, ନୂଆ-ଧାଡ଼ି.
+{ JSON ବସ୍ତୁ: ['{"a":'] + (nest ପ୍ରୟୋଗ: 100 ଏବଂ: ['\['] ଏବଂ: [']']) + ['}']. } ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: ['100 levels: '] + e, ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+# very deep input (it overflowed the C stack)
+>> open := [''] ନକଲ.
+>> ବନ୍ଦ := [''] ନକଲ.
+{ open ଶେଷରେ-ଯୋଡ଼: ['[[[[[[[[[\[']. ବନ୍ଦ ଶେଷରେ-ଯୋଡ଼: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] ନକଲ.
+{ deep ଶେଷରେ-ଯୋଡ଼: open. } × 200.
+{ deep ଶେଷରେ-ଯୋଡ଼: ବନ୍ଦ. } × 200.
+deep ଶେଷରେ-ଯୋଡ଼: ['}'].
+{ JSON ବସ୍ତୁ: deep. } ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: ['200000 levels: '] + e, ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+# jsonify: a list or dict that contains itself
+>> l := ସାରଣୀ ନୂତନ.
+l ଶେଷରେ-ଯୋଡ଼: l.
+{ JSON jsonify: l. } ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: ['list in itself: '] + e, ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+>> d := ଅଭିଧାନ ନୂତନ.
+d ରଖ: d ଚାବି: ['me'].
+{ JSON jsonify: d. } ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: ['dict in itself: '] + e, ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+>> n := ଅଭିଧାନ ନୂତନ.
+>> inner := n.
+{ >> x := ଅଭିଧାନ ନୂତନ. inner ରଖ: x ଚାବି: ['k']. inner := x. } × 50.
+ଆଉଟପୁଟ୍ ଲେଖ: ['50 levels jsonify: '] + (JSON jsonify: n) ଲମ୍ବ, ନୂଆ-ଧାଡ଼ି.
+# keys are always quoted and escaped
+>> k := ଅଭିଧାନ ନୂତନ.
+k ରଖ: 1 ଚାବି: ['a"b\\c'].
+k ରଖ: 2 ଚାବି: 5.
+ଆଉଟପୁଟ୍ ଲେଖ: (JSON jsonify: k), ନୂଆ-ଧାଡ଼ି.
+# large flat input
+>> flat := ['{"a":[1'] ନକଲ.
+>> part := [''] ନକଲ.
+{ part ଶେଷରେ-ଯୋଡ଼: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat ଶେଷରେ-ଯୋଡ଼: part. } × 10.
+flat ଶେଷରେ-ଯୋଡ଼: [']}'].
+ଆଉଟପୁଟ୍ ଲେଖ: ['flat: '] + ((JSON ବସ୍ତୁ: flat) ଠାରେ: ['a']) ଗଣନା, ନୂଆ-ଧାଡ଼ି.

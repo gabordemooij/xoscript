@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB புதிய புரவலன்: ['localhost'],
+	பயனர்-பெயர்: ['xo'], கடவுச்சொல்: ['pass123'], தரவுத்தள-பெயர்: ['xobase'], இணைந்திடு.
+>> show := { :label
+	>> n := 0.
+	(db வினவல்: ['SELECT COUNT(*) AS c FROM xtmp']) கொணர்: { :r n := r இடத்தில்: ['c']. }.
+	வெளியீடு எழுது: label + [': '] + n, புதிய-வரி.
+}.
+(db வினவல்: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) செயல்படுத்து.
+show பயன்படுத்து: ['create'].
+>> ins := db வினவல்: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins அளவுருக்கள்: (வரிசை புதிய ; ['a']), செயல்படுத்து.
+வெளியீடு எழுது: ['insert-id: '] + ins insert-id, புதிய-வரி.
+ins அளவுருக்கள்: (வரிசை புதிய ; ['b']), செயல்படுத்து.
+ins அளவுருக்கள்: (வரிசை புதிய ; ['c']), செயல்படுத்து.
+show பயன்படுத்து: ['3 inserts'].
+{ ins அளவுருக்கள்: (வரிசை புதிய ; ['a']), செயல்படுத்து. } பிடி: { :e வெளியீடு எழுது: ['dup error: '] + (e நீளம் > 0), புதிய-வரி. }, இயக்கு.
+show பயன்படுத்து: ['after failed insert'].
+(db வினவல்: ['UPDATE xtmp SET name = ? WHERE name = ?'], அளவுருக்கள்: (வரிசை புதிய ; ['z'] ; ['b'])) செயல்படுத்து.
+>> nm := ['?'].
+(db வினவல்: ['SELECT name FROM xtmp WHERE id = 2']) கொணர்: { :r nm := r இடத்தில்: ['name']. }.
+வெளியீடு எழுது: ['updated: '] + nm, புதிய-வரி.
+(db வினவல்: ['DELETE FROM xtmp WHERE name = ?'], அளவுருக்கள்: (வரிசை புதிய ; ['a'])) செயல்படுத்து.
+show பயன்படுத்து: ['after delete'].
+{ (db வினவல்: ['DELETE FROM nonexisting']) செயல்படுத்து. } பிடி: { :e வெளியீடு எழுது: ['missing table error: '] + (e நீளம் > 0), புதிய-வரி. }, இயக்கு.
+show பயன்படுத்து: ['after error'].
+>> u := db வினவல்: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u அளவுருக்கள்: (வரிசை புதிய ; ['x']), செயல்படுத்து. } × 3.
+(db வினவல்: ['SELECT name FROM xtmp ORDER BY id']) கொணர்: { :r வெளியீடு எழுது: (r இடத்தில்: ['name']), புதிய-வரி. }.
+db மூடு.

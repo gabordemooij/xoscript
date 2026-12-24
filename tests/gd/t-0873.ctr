@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB ùr òstair: ['localhost'],
+	ainm-cleachdaiche: ['xo'], facal-faire: ['pass123'], ainm-stòir-dàta: ['xobase'], ceangail-ris.
+>> show := { :label
+	>> n := 0.
+	(db ceist: ['SELECT COUNT(*) AS c FROM xtmp']) faigh: { :r n := r aig: ['c']. }.
+	Às-chur sgrìobh: label + [': '] + n, loidhne-ùr.
+}.
+(db ceist: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ruith-àithne.
+show cuir-an-gnìomh: ['create'].
+>> ins := db ceist: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins paramadairean: (Liosta ùr ; ['a']), ruith-àithne.
+Às-chur sgrìobh: ['insert-id: '] + ins insert-id, loidhne-ùr.
+ins paramadairean: (Liosta ùr ; ['b']), ruith-àithne.
+ins paramadairean: (Liosta ùr ; ['c']), ruith-àithne.
+show cuir-an-gnìomh: ['3 inserts'].
+{ ins paramadairean: (Liosta ùr ; ['a']), ruith-àithne. } glac: { :e Às-chur sgrìobh: ['dup error: '] + (e faid > 0), loidhne-ùr. }, tòisich.
+show cuir-an-gnìomh: ['after failed insert'].
+(db ceist: ['UPDATE xtmp SET name = ? WHERE name = ?'], paramadairean: (Liosta ùr ; ['z'] ; ['b'])) ruith-àithne.
+>> nm := ['?'].
+(db ceist: ['SELECT name FROM xtmp WHERE id = 2']) faigh: { :r nm := r aig: ['name']. }.
+Às-chur sgrìobh: ['updated: '] + nm, loidhne-ùr.
+(db ceist: ['DELETE FROM xtmp WHERE name = ?'], paramadairean: (Liosta ùr ; ['a'])) ruith-àithne.
+show cuir-an-gnìomh: ['after delete'].
+{ (db ceist: ['DELETE FROM nonexisting']) ruith-àithne. } glac: { :e Às-chur sgrìobh: ['missing table error: '] + (e faid > 0), loidhne-ùr. }, tòisich.
+show cuir-an-gnìomh: ['after error'].
+>> u := db ceist: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u paramadairean: (Liosta ùr ; ['x']), ruith-àithne. } × 3.
+(db ceist: ['SELECT name FROM xtmp ORDER BY id']) faigh: { :r Às-chur sgrìobh: (r aig: ['name']), loidhne-ùr. }.
+db dùin.

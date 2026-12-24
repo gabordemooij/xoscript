@@ -1,0 +1,16 @@
+# Constructors whose setter or conversion runs script code (a method with more than a return) keep their new object
+Server init.
+>> ev := Objet nouveau.
+ev quand: ['texte'] faire: { >> g := ['abc'] + ['def']. <- g. }.
+ev quand: ['nombre'] faire: { >> g := 3 + 4. <- g. }.
+>> ev2 := Objet nouveau.
+ev2 quand: ['texte'] faire: { >> g := ['k'] + ['2']. <- g. }.
+>> show := { :label :block
+	{ Sortie écrire: label + [': '] + block démarrer, stop. } intercepter: { :e Sortie écrire: label + [': error'], stop. }, démarrer.
+}.
+show appliquer: ['Maria-Requête nouveau:'] et: { <- (Maria-Requête nouveau: ev) type. }.
+show appliquer: ['Format nouveau:'] et: { <- (Format nouveau: ev) appliquer: ['x']. }.
+show appliquer: ['Fichier nouveau:'] et: { <- (Fichier nouveau: ev) chemin. }.
+show appliquer: ['by:'] et: { <- ((Liste ← 1 ; 2) par: (Liste ← ev ; ev2)) à: ['k2']. }.
+show appliquer: ['by: count'] et: { <- ((Liste ← 1 ; 2 ; 3) par: (Liste ← ev ; ev2 ; ev)) compter. }.
+show appliquer: ['Blob new:type:'] et: { >> b := Blob nouveau: ev type: ['int']. >> t := b type. b libérer. <- t. }.

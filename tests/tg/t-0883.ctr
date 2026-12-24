@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :пӯш
+	>> s := [''] нусха.
+	{ s ба-охир-илова: open. } × n.
+	{ s ба-охир-илова: пӯш. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON объект: ['{"a":'] + (nest татбиқ: 99 ва: ['\['] ва: [']']) + ['}'].
+Баромад навис: ['99 levels: '] + (ok дар: ['a']) шумора, сатри-нав.
+{ JSON объект: ['{"a":'] + (nest татбиқ: 100 ва: ['\['] ва: [']']) + ['}']. } дошта-гир: { :e Баромад навис: ['100 levels: '] + e, сатри-нав. }, оғоз.
+# very deep input (it overflowed the C stack)
+>> open := [''] нусха.
+>> пӯш := [''] нусха.
+{ open ба-охир-илова: ['[[[[[[[[[\[']. пӯш ба-охир-илова: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] нусха.
+{ deep ба-охир-илова: open. } × 200.
+{ deep ба-охир-илова: пӯш. } × 200.
+deep ба-охир-илова: ['}'].
+{ JSON объект: deep. } дошта-гир: { :e Баромад навис: ['200000 levels: '] + e, сатри-нав. }, оғоз.
+# jsonify: a list or dict that contains itself
+>> l := Феҳрист нав.
+l ба-охир-илова: l.
+{ JSON jsonify: l. } дошта-гир: { :e Баромад навис: ['list in itself: '] + e, сатри-нав. }, оғоз.
+>> d := Луғат нав.
+d гузор: d калид: ['me'].
+{ JSON jsonify: d. } дошта-гир: { :e Баромад навис: ['dict in itself: '] + e, сатри-нав. }, оғоз.
+>> n := Луғат нав.
+>> inner := n.
+{ >> x := Луғат нав. inner гузор: x калид: ['k']. inner := x. } × 50.
+Баромад навис: ['50 levels jsonify: '] + (JSON jsonify: n) дарозӣ, сатри-нав.
+# keys are always quoted and escaped
+>> k := Луғат нав.
+k гузор: 1 калид: ['a"b\\c'].
+k гузор: 2 калид: 5.
+Баромад навис: (JSON jsonify: k), сатри-нав.
+# large flat input
+>> flat := ['{"a":[1'] нусха.
+>> part := [''] нусха.
+{ part ба-охир-илова: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat ба-охир-илова: part. } × 10.
+flat ба-охир-илова: [']}'].
+Баромад навис: ['flat: '] + ((JSON объект: flat) дар: ['a']) шумора, сатри-нав.

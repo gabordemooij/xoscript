@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB yeni sunucu-adı: ['localhost'],
+	kullanıcı: ['xo'], parola: ['pass123'], veritabanı-adı: ['xobase'], bağlan.
+>> db2 := Maria-DB yeni sunucu-adı: ['localhost'],
+	kullanıcı: ['xo'], parola: ['pass123'], veritabanı-adı: ['xobase'], bağlan.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Nesne yeni.
+o olunca: ['metin'] yap: { { db kapat. } yakala: { :e Çıktı yaz: e, yeni-satır. }, başlat. <- ['abc']. }.
+>> q := db sorgu: ['SELECT ? AS v'], parametreler: (Liste yeni ; o).
+{ q getir: { :row Çıktı yaz: (row konum: ['v']), yeni-satır. }. Çıktı yaz: ['executed'], yeni-satır. } yakala: { :e Çıktı yaz: e, yeni-satır. }, başlat.
+Çıktı yaz: db bağlı?, yeni-satır.
+# the same query again within fetch:
+>> q2 := db sorgu: rows.
+{ q2 getir: { :row Çıktı yaz: (row konum: ['n']), yeni-satır. q2 yürüt. }. } yakala: { :e Çıktı yaz: e, yeni-satır. }, başlat.
+# another query on the same connection within fetch:
+{ q2 getir: { :row (db sorgu: ['SELECT 5']) yürüt. }. } yakala: { :e Çıktı yaz: e, yeni-satır. }, başlat.
+# close and connect within fetch:
+{ q2 getir: { :row db kapat. }. } yakala: { :e Çıktı yaz: e, yeni-satır. }, başlat.
+{ q2 getir: { :row db bağlan. }. } yakala: { :e Çıktı yaz: e, yeni-satır. }, başlat.
+Çıktı yaz: db bağlı?, yeni-satır.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 getir: { :row (db2 sorgu: ['SELECT 7 AS s']) getir: { :r total := total + (r konum: ['s']). }. }.
+Çıktı yaz: total, yeni-satır.
+# after all this the connection works again
+>> n := 0.
+q2 getir: { :row n := n + 1. }.
+Çıktı yaz: n, yeni-satır.
+db kapat.
+db2 kapat.
+Çıktı yaz: db bağlı?, yeni-satır.

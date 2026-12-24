@@ -1,0 +1,21 @@
+# Casts that run script code (a method with more than a return) can collect garbage: earlier native casts and new objects stay valid
+Server init.
+>> ev := Објекат нови.
+ev на: ['текст'] уради: { >> g := ['abc'] + ['def']. <- g. }.
+ev на: ['број'] уради: { >> g := 3 + 4. <- g. }.
+>> show := { :label :block
+	{ Излаз пиши: label + [': '] + block покрени, нови-ред. } ухвати: { :e Излаз пиши: label + [': error'], нови-ред. }, покрени.
+}.
+show примени: ['replace:with:'] и: { <- ['hello world'] замени: 5 са: ev. }.
+show примени: ['replace:with: 2'] и: { <- ['ab5cd'] замени: 5 са: ev. }.
+show примени: ['from:length:'] и: { <- ['hello world'] од: ['1'] дужина: ev. }.
+show примени: ['Образац нови:'] и: { <- (Образац нови: ev) тип. }.
+show примени: ['Сеф нови:'] и: { <- (Сеф нови: ev) тип. }.
+show примени: ['decrypt:key:'] и: { <- Сеф дешифруј: 5 кључ: ev. }.
+show примени: ['password-hash:verify:'] и: { <- Сеф хеш-лозинке: 5 провери: ev. }.
+show примени: ['sign:with:'] и: { <- Сеф потпиши: ev кључем: 5. }.
+show примени: ['check:signature:with:'] и: { <- Сеф провери: 5 потпис: 6 кључем: ev. }.
+show примени: ['Blob нови:'] и: { >> b := Blob нови: ev. >> n := b дужина. b ослободи. <- n. }.
+show примени: ['get-list:'] и: { <- (HTTP-Захтев get-листа: ev) број-елемената. }.
+show примени: ['post-list:'] и: { <- (HTTP-Захтев post-листа: ev) број-елемената. }.
+show примени: ['cookie-list:'] и: { <- (HTTP-Захтев cookie-листа: ev) број-елемената. }.

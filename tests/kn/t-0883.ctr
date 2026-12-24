@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :ಮುಚ್ಚು
+	>> s := [''] ನಕಲು.
+	{ s ಕೊನೆಗೆ-ಸೇರಿಸು: open. } × n.
+	{ s ಕೊನೆಗೆ-ಸೇರಿಸು: ಮುಚ್ಚು. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON ವಸ್ತು: ['{"a":'] + (nest ಅನ್ವಯಿಸು: 99 ಮತ್ತು: ['\['] ಮತ್ತು: [']']) + ['}'].
+ಔಟ್-ಪುಟ್ ಬರೆ: ['99 levels: '] + (ok ಅಲ್ಲಿ: ['a']) ಎಣಿಕೆ, ಹೊಸ-ಸಾಲು.
+{ JSON ವಸ್ತು: ['{"a":'] + (nest ಅನ್ವಯಿಸು: 100 ಮತ್ತು: ['\['] ಮತ್ತು: [']']) + ['}']. } ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: ['100 levels: '] + e, ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+# very deep input (it overflowed the C stack)
+>> open := [''] ನಕಲು.
+>> ಮುಚ್ಚು := [''] ನಕಲು.
+{ open ಕೊನೆಗೆ-ಸೇರಿಸು: ['[[[[[[[[[\[']. ಮುಚ್ಚು ಕೊನೆಗೆ-ಸೇರಿಸು: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] ನಕಲು.
+{ deep ಕೊನೆಗೆ-ಸೇರಿಸು: open. } × 200.
+{ deep ಕೊನೆಗೆ-ಸೇರಿಸು: ಮುಚ್ಚು. } × 200.
+deep ಕೊನೆಗೆ-ಸೇರಿಸು: ['}'].
+{ JSON ವಸ್ತು: deep. } ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: ['200000 levels: '] + e, ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+# jsonify: a list or dict that contains itself
+>> l := ಸರಣಿ ಹೊಸ.
+l ಕೊನೆಗೆ-ಸೇರಿಸು: l.
+{ JSON jsonify: l. } ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: ['list in itself: '] + e, ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+>> d := ನಿಘಂಟು ಹೊಸ.
+d ಇಡು: d ಕೀಲಿ: ['me'].
+{ JSON jsonify: d. } ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: ['dict in itself: '] + e, ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+>> n := ನಿಘಂಟು ಹೊಸ.
+>> inner := n.
+{ >> x := ನಿಘಂಟು ಹೊಸ. inner ಇಡು: x ಕೀಲಿ: ['k']. inner := x. } × 50.
+ಔಟ್-ಪುಟ್ ಬರೆ: ['50 levels jsonify: '] + (JSON jsonify: n) ಉದ್ದ, ಹೊಸ-ಸಾಲು.
+# keys are always quoted and escaped
+>> k := ನಿಘಂಟು ಹೊಸ.
+k ಇಡು: 1 ಕೀಲಿ: ['a"b\\c'].
+k ಇಡು: 2 ಕೀಲಿ: 5.
+ಔಟ್-ಪುಟ್ ಬರೆ: (JSON jsonify: k), ಹೊಸ-ಸಾಲು.
+# large flat input
+>> flat := ['{"a":[1'] ನಕಲು.
+>> part := [''] ನಕಲು.
+{ part ಕೊನೆಗೆ-ಸೇರಿಸು: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat ಕೊನೆಗೆ-ಸೇರಿಸು: part. } × 10.
+flat ಕೊನೆಗೆ-ಸೇರಿಸು: [']}'].
+ಔಟ್-ಪುಟ್ ಬರೆ: ['flat: '] + ((JSON ವಸ್ತು: flat) ಅಲ್ಲಿ: ['a']) ಎಣಿಕೆ, ಹೊಸ-ಸಾಲು.

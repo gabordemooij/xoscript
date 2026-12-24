@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB नया होस्ट: ['localhost'],
+	उपयोगकर्ता-नाम: ['xo'], पासवर्ड: ['pass123'], डेटाबेस-नाम: ['xobase'], जुड़ो.
+>> show := { :label
+	>> n := 0.
+	(db क्वेरी: ['SELECT COUNT(*) AS c FROM xtmp']) लाओ: { :r n := r पर: ['c']. }.
+	निर्गम लिखो: label + [': '] + n, नई-पंक्ति.
+}.
+(db क्वेरी: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) निष्पादन.
+show लागू: ['create'].
+>> ins := db क्वेरी: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins पैरामीटर: (सूची नया ; ['a']), निष्पादन.
+निर्गम लिखो: ['insert-id: '] + ins insert-id, नई-पंक्ति.
+ins पैरामीटर: (सूची नया ; ['b']), निष्पादन.
+ins पैरामीटर: (सूची नया ; ['c']), निष्पादन.
+show लागू: ['3 inserts'].
+{ ins पैरामीटर: (सूची नया ; ['a']), निष्पादन. } पकड़ो: { :e निर्गम लिखो: ['dup error: '] + (e लंबाई > 0), नई-पंक्ति. }, चलाओ.
+show लागू: ['after failed insert'].
+(db क्वेरी: ['UPDATE xtmp SET name = ? WHERE name = ?'], पैरामीटर: (सूची नया ; ['z'] ; ['b'])) निष्पादन.
+>> nm := ['?'].
+(db क्वेरी: ['SELECT name FROM xtmp WHERE id = 2']) लाओ: { :r nm := r पर: ['name']. }.
+निर्गम लिखो: ['updated: '] + nm, नई-पंक्ति.
+(db क्वेरी: ['DELETE FROM xtmp WHERE name = ?'], पैरामीटर: (सूची नया ; ['a'])) निष्पादन.
+show लागू: ['after delete'].
+{ (db क्वेरी: ['DELETE FROM nonexisting']) निष्पादन. } पकड़ो: { :e निर्गम लिखो: ['missing table error: '] + (e लंबाई > 0), नई-पंक्ति. }, चलाओ.
+show लागू: ['after error'].
+>> u := db क्वेरी: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u पैरामीटर: (सूची नया ; ['x']), निष्पादन. } × 3.
+(db क्वेरी: ['SELECT name FROM xtmp ORDER BY id']) लाओ: { :r निर्गम लिखो: (r पर: ['name']), नई-पंक्ति. }.
+db बंद.

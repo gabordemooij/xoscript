@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB חדש מארח: ⌝'localhost'⌜,
+	שם-משתמש: ⌝'xo'⌜, סיסמה: ⌝'pass123'⌜, שם-מסד: ⌝'xobase'⌜, התחבר.
+>> show := ⎬ :label
+	>> n := 0.
+	﴿db שאילתה: ⌝'SELECT COUNT(*) AS c FROM xtmp'⌜﴾ שלוף: ⎬ :r n := r במקום: ⌝'c'⌜. ⎨.
+	פלט כתוב: label + ⌝': '⌜ + n, שורה-חדשה.
+⎨.
+﴿db שאילתה: ⌝'CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)'⌜﴾ בצע.
+show החל: ⌝'create'⌜.
+>> ins := db שאילתה: ⌝'INSERT INTO xtmp (name) VALUES (?)'⌜.
+ins פרמטרים: ﴿רשימה חדש ; ⌝'a'⌜﴾, בצע.
+פלט כתוב: ⌝'insert-id: '⌜ + ins insert-id, שורה-חדשה.
+ins פרמטרים: ﴿רשימה חדש ; ⌝'b'⌜﴾, בצע.
+ins פרמטרים: ﴿רשימה חדש ; ⌝'c'⌜﴾, בצע.
+show החל: ⌝'3 inserts'⌜.
+⎬ ins פרמטרים: ﴿רשימה חדש ; ⌝'a'⌜﴾, בצע. ⎨ תפוס: ⎬ :e פלט כתוב: ⌝'dup error: '⌜ + ﴿e אורך > 0﴾, שורה-חדשה. ⎨, הפעל.
+show החל: ⌝'after failed insert'⌜.
+﴿db שאילתה: ⌝'UPDATE xtmp SET name = ? WHERE name = ?'⌜, פרמטרים: ﴿רשימה חדש ; ⌝'z'⌜ ; ⌝'b'⌜﴾﴾ בצע.
+>> nm := ⌝'?'⌜.
+﴿db שאילתה: ⌝'SELECT name FROM xtmp WHERE id = 2'⌜﴾ שלוף: ⎬ :r nm := r במקום: ⌝'name'⌜. ⎨.
+פלט כתוב: ⌝'updated: '⌜ + nm, שורה-חדשה.
+﴿db שאילתה: ⌝'DELETE FROM xtmp WHERE name = ?'⌜, פרמטרים: ﴿רשימה חדש ; ⌝'a'⌜﴾﴾ בצע.
+show החל: ⌝'after delete'⌜.
+⎬ ﴿db שאילתה: ⌝'DELETE FROM nonexisting'⌜﴾ בצע. ⎨ תפוס: ⎬ :e פלט כתוב: ⌝'missing table error: '⌜ + ﴿e אורך > 0﴾, שורה-חדשה. ⎨, הפעל.
+show החל: ⌝'after error'⌜.
+>> u := db שאילתה: ⌝'UPDATE xtmp SET name = CONCAT(name, ?)'⌜.
+⎬ u פרמטרים: ﴿רשימה חדש ; ⌝'x'⌜﴾, בצע. ⎨ × 3.
+﴿db שאילתה: ⌝'SELECT name FROM xtmp ORDER BY id'⌜﴾ שלוף: ⎬ :r פלט כתוב: ﴿r במקום: ⌝'name'⌜﴾, שורה-חדשה. ⎨.
+db סגור.

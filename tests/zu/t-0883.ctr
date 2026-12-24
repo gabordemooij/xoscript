@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :vala
+	>> s := [''] kopisha.
+	{ s engeza-ekugcineni: open. } × n.
+	{ s engeza-ekugcineni: vala. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON into: ['{"a":'] + (nest sebenzisa-ku: 99 futhi: ['\['] futhi: [']']) + ['}'].
+Okuphumayo bhala: ['99 levels: '] + (ok endaweni: ['a']) inani, umugqa-omusha.
+{ JSON into: ['{"a":'] + (nest sebenzisa-ku: 100 futhi: ['\['] futhi: [']']) + ['}']. } bamba: { :e Okuphumayo bhala: ['100 levels: '] + e, umugqa-omusha. }, qala.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopisha.
+>> vala := [''] kopisha.
+{ open engeza-ekugcineni: ['[[[[[[[[[\[']. vala engeza-ekugcineni: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopisha.
+{ deep engeza-ekugcineni: open. } × 200.
+{ deep engeza-ekugcineni: vala. } × 200.
+deep engeza-ekugcineni: ['}'].
+{ JSON into: deep. } bamba: { :e Okuphumayo bhala: ['200000 levels: '] + e, umugqa-omusha. }, qala.
+# jsonify: a list or dict that contains itself
+>> l := Uhlu okusha.
+l engeza-ekugcineni: l.
+{ JSON jsonify: l. } bamba: { :e Okuphumayo bhala: ['list in itself: '] + e, umugqa-omusha. }, qala.
+>> d := Isichazamazwi okusha.
+d beka: d endaweni: ['me'].
+{ JSON jsonify: d. } bamba: { :e Okuphumayo bhala: ['dict in itself: '] + e, umugqa-omusha. }, qala.
+>> n := Isichazamazwi okusha.
+>> inner := n.
+{ >> x := Isichazamazwi okusha. inner beka: x endaweni: ['k']. inner := x. } × 50.
+Okuphumayo bhala: ['50 levels jsonify: '] + (JSON jsonify: n) ubude, umugqa-omusha.
+# keys are always quoted and escaped
+>> k := Isichazamazwi okusha.
+k beka: 1 endaweni: ['a"b\\c'].
+k beka: 2 endaweni: 5.
+Okuphumayo bhala: (JSON jsonify: k), umugqa-omusha.
+# large flat input
+>> flat := ['{"a":[1'] kopisha.
+>> part := [''] kopisha.
+{ part engeza-ekugcineni: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat engeza-ekugcineni: part. } × 10.
+flat engeza-ekugcineni: [']}'].
+Okuphumayo bhala: ['flat: '] + ((JSON into: flat) endaweni: ['a']) inani, umugqa-omusha.

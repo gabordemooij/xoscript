@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Atur-cara ingatan: -1. } tangkap: { :e Keluaran tulis: e, baris-baharu. }, mula.
+{ Atur-cara ingatan: 0. } tangkap: { :e Keluaran tulis: e, baris-baharu. }, mula.
+{ Atur-cara ingatan: 99999999999999999999 MB. } tangkap: { :e Keluaran tulis: e, baris-baharu. }, mula.
+Atur-cara ingatan: 100 MB.
+Keluaran tulis: ['memory ok'], baris-baharu.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(Fail baharu: ['/tmp/t0887.ctr']) tulis: ['Atur-cara guna: [\'/tmp/t0887.ctr\'].\n'].
+{ Atur-cara guna: ['/tmp/t0887.ctr']. } tangkap: { :e Keluaran tulis: e, baris-baharu. }, mula.
+(Fail baharu: ['/tmp/t0887.ctr']) padam.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> cuba := { :j { Keluaran tulis: j + [' => '] + (JSON jsonify: (JSON objek: j)), baris-baharu. } tangkap: { :e Keluaran tulis: j + [' => '] + e, baris-baharu. }, mula. }.
+cuba gunakan-pada: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+cuba gunakan-pada: ['{"a": tomato}'].
+cuba gunakan-pada: ['{"a": nulx}'].
+cuba gunakan-pada: ['{"a": 12abc}'].
+cuba gunakan-pada: ['{"a": 1} tomato'].
+cuba gunakan-pada: ['{a: 1}'].
+# ipv6?
+(Senarai ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) setiap: { :i :a
+	Keluaran tulis: a + [': '] + a ipv6?, baris-baharu.
+}.

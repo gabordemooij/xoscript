@@ -1,0 +1,24 @@
+# Review round 4: memory limit checks, use: nesting limit, strict JSON values, ipv6? via inet_pton
+Server init.
+# memory: a negative, NaN or huge limit gives an error and keeps the old limit
+{ Programma memoria: -1. } catturare: { :e Uscita scrivi: e, stop. }, correre.
+{ Programma memoria: 0. } catturare: { :e Uscita scrivi: e, stop. }, correre.
+{ Programma memoria: 99999999999999999999 MB. } catturare: { :e Uscita scrivi: e, stop. }, correre.
+Programma memoria: 100 MB.
+Uscita scrivi: ['memory ok'], stop.
+# use: a file that includes itself stops with an error instead of a stack overflow
+(File nuovo: ['/tmp/t0887.ctr']) scrivi: ['Programma uso: [\'/tmp/t0887.ctr\'].\n'].
+{ Programma uso: ['/tmp/t0887.ctr']. } catturare: { :e Uscita scrivi: e, stop. }, correre.
+(File nuovo: ['/tmp/t0887.ctr']) elimina.
+# JSON: only exact true, false, null and complete numbers, nothing after the object
+>> prova := { :j { Uscita scrivi: j + [' => '] + (JSON jsonifica: (JSON oggetto: j)), stop. } catturare: { :e Uscita scrivi: j + [' => '] + e, stop. }, correre. }.
+prova applica: ['{"a": true, "b": false, "c": null, "d": -1.5e3}'].
+prova applica: ['{"a": tomato}'].
+prova applica: ['{"a": nulx}'].
+prova applica: ['{"a": 12abc}'].
+prova applica: ['{"a": 1} tomato'].
+prova applica: ['{a: 1}'].
+# ipv6?
+(Serie ← ['::1'] ; ['fe80::1'] ; ['1:2:3:4:5:6:7:8'] ; ['::ffff:1.2.3.4'] ; ['1::2:3:4:5:6:7:8'] ; ['1:2:3:4:5:6:7:8:9'] ; [':'] ; ['1:'] ; ['12345::1'] ; ['']) ogni: { :i :a
+	Uscita scrivi: a + [': '] + a ipv6?, stop.
+}.

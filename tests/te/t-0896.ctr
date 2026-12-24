@@ -1,0 +1,35 @@
+# URL from: the host comes after the user info (user:pw@host) and a // in the path or query does not start a host
+Server init.
+>> show := { :s
+	{ >> u := URL మూలం: s. అవుట్-పుట్ రాయి: s + [' -> scheme='] + u స్కీమ్ + [' host='] + u హోస్ట్ + [' port='] + u పోర్ట్ + [' path='] + u ఫైల్-మార్గం + [' query='] + u శోధన-పరామితులు, కొత్త-పంక్తి. } పట్టుకో: { :e అవుట్-పుట్ రాయి: s + [' -> '] + e, కొత్త-పంక్తి. }, నడుపు.
+}.
+show వర్తింపజేయి: ['http://user:pw@host/x'].
+show వర్తింపజేయి: ['http://good.com@evil.com/'].
+show వర్తింపజేయి: ['http://a@b@c/'].
+show వర్తింపజేయి: ['https://user@[::1]:8080/p?q=1'].
+show వర్తింపజేయి: ['http://host/a@b'].
+show వర్తింపజేయి: ['http://host/?u=a@b'].
+show వర్తింపజేయి: ['/login?next=//evil.com'].
+show వర్తింపజేయి: ['/a/b//c'].
+show వర్తింపజేయి: ['?x=//y'].
+show వర్తింపజేయి: ['//evil.com/x'].
+show వర్తింపజేయి: ['http://[::1]:8080/'].
+show వర్తింపజేయి: ['https://example.com:443/path?x=1#top'].
+# a backslash counts as a slash (like in browsers): it ends the host and can start a host
+show వర్తింపజేయి: ['http://evil.com\\@good.com/'].
+show వర్తింపజేయి: ['//evil.com\\@good.com/'].
+show వర్తింపజేయి: ['/\\evil.com/x'].
+show వర్తింపజేయి: ['\\\\evil.com'].
+show వర్తింపజేయి: ['http://host:8080\\path'].
+show వర్తింపజేయి: ['\\'].
+show వర్తింపజేయి: ['/'].
+show వర్తింపజేయి: [''].
+# buffer limits (host 511, path 1023 characters) also after user info and a backslash
+>> h := ['h']. { h చివర-చేర్చు: ['h']. } × 510.
+>> p := ['p']. { p చివర-చేర్చు: ['p']. } × 1021.
+>> limit := { :s { >> u := URL మూలం: s. అవుట్-పుట్ రాయి: ['host '] + u హోస్ట్ పొడవు + [' path '] + u ఫైల్-మార్గం పొడవు, కొత్త-పంక్తి. } పట్టుకో: { :e అవుట్-పుట్ రాయి: e, కొత్త-పంక్తి. }, నడుపు. }.
+limit వర్తింపజేయి: ['http://u:pw@'] + h + ['/'].
+limit వర్తింపజేయి: ['http://u:pw@'] + h + ['h/'].
+limit వర్తింపజేయి: ['//'] + h + ['\\'] + p.
+limit వర్తింపజేయి: ['//x\\'] + p + ['p'].
+limit వర్తింపజేయి: ['//x\\'] + p + ['pp'].

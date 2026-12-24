@@ -1,0 +1,34 @@
+# CSV error messages count rows from 1
+>> pad := ['/tmp/test0901.csv'].
+>> file := Bestand nieuw: pad.
+>> show := { :text
+	file schrijf: text.
+	{
+		file scheidingsteken: [','] aanhalingsteken: ['"'] regels: { :line
+			Uit schrijf: line, stop.
+		}.
+	} afhandelen: { :e Uit schrijf: e, stop. }, start.
+}.
+
+# wrong number of columns on row 3
+show toepassen: ['a,b\n1,2\nonlyone\n'].
+
+# a quoted value over several lines is still one row
+show toepassen: ['a,b\n"x\ny",2\nonlyone\n'].
+
+# rows that end with only \r are counted too
+show toepassen: ['a,b\r1,2\ronlyone\r'].
+
+# unexpected character after a quote on the first row
+show toepassen: ['"he"llo,world'].
+
+# unexpected character on row 2, a byte above 0x7F is shown as one byte
+show toepassen: ['a,b\n"x"é,2\n'].
+
+# by choice: an empty line (also at the end) is a row with one empty column
+show toepassen: ['a,b\n1,2\n\n'].
+
+# by choice: CSV is text, a NUL byte ends the value
+show toepassen: ['a,b\n"x\0y",2\n'].
+
+file verwijderen.

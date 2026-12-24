@@ -1,0 +1,35 @@
+# URL from: the host comes after the user info (user:pw@host) and a // in the path or query does not start a host
+Server init.
+>> show := { :s
+	{ >> u := URL 从: s. 输出 写入: s + [' -> scheme='] + u 协议 + [' host='] + u 主机 + [' port='] + u 端口 + [' path='] + u 路径 + [' query='] + u 参数, 停止. } 捕获: { :e 输出 写入: s + [' -> '] + e, 停止. }, 运行.
+}.
+show 应用: ['http://user:pw@host/x'].
+show 应用: ['http://good.com@evil.com/'].
+show 应用: ['http://a@b@c/'].
+show 应用: ['https://user@[::1]:8080/p?q=1'].
+show 应用: ['http://host/a@b'].
+show 应用: ['http://host/?u=a@b'].
+show 应用: ['/login?next=//evil.com'].
+show 应用: ['/a/b//c'].
+show 应用: ['?x=//y'].
+show 应用: ['//evil.com/x'].
+show 应用: ['http://[::1]:8080/'].
+show 应用: ['https://example.com:443/path?x=1#top'].
+# a backslash counts as a slash (like in browsers): it ends the host and can start a host
+show 应用: ['http://evil.com\\@good.com/'].
+show 应用: ['//evil.com\\@good.com/'].
+show 应用: ['/\\evil.com/x'].
+show 应用: ['\\\\evil.com'].
+show 应用: ['http://host:8080\\path'].
+show 应用: ['\\'].
+show 应用: ['/'].
+show 应用: [''].
+# buffer limits (host 511, path 1023 characters) also after user info and a backslash
+>> h := ['h']. { h 追加: ['h']. } × 510.
+>> p := ['p']. { p 追加: ['p']. } × 1021.
+>> limit := { :s { >> u := URL 从: s. 输出 写入: ['host '] + u 主机 长度 + [' path '] + u 路径 长度, 停止. } 捕获: { :e 输出 写入: e, 停止. }, 运行. }.
+limit 应用: ['http://u:pw@'] + h + ['/'].
+limit 应用: ['http://u:pw@'] + h + ['h/'].
+limit 应用: ['//'] + h + ['\\'] + p.
+limit 应用: ['//x\\'] + p + ['p'].
+limit 应用: ['//x\\'] + p + ['pp'].

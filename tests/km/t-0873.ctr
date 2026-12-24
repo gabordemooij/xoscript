@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB ថ្មី ម៉ាស៊ីនបង្ហោះ: ['localhost'],
+	ឈ្មោះអ្នកប្រើ: ['xo'], ពាក្យសម្ងាត់: ['pass123'], ឈ្មោះមូលដ្ឋានទិន្នន័យ: ['xobase'], ភ្ជាប់ទៅ.
+>> show := { :label
+	>> n := 0.
+	(db សំណួរ: ['SELECT COUNT(*) AS c FROM xtmp']) ទាញយក: { :r n := r នៅ: ['c']. }.
+	លទ្ធផល សរសេរ: label + [': '] + n, បន្ទាត់ថ្មី.
+}.
+(db សំណួរ: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) ប្រតិបត្តិ.
+show អនុវត្ត: ['create'].
+>> ins := db សំណួរ: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins ប៉ារ៉ាម៉ែត្រ: (ស៊េរី ថ្មី ; ['a']), ប្រតិបត្តិ.
+លទ្ធផល សរសេរ: ['insert-id: '] + ins insert-id, បន្ទាត់ថ្មី.
+ins ប៉ារ៉ាម៉ែត្រ: (ស៊េរី ថ្មី ; ['b']), ប្រតិបត្តិ.
+ins ប៉ារ៉ាម៉ែត្រ: (ស៊េរី ថ្មី ; ['c']), ប្រតិបត្តិ.
+show អនុវត្ត: ['3 inserts'].
+{ ins ប៉ារ៉ាម៉ែត្រ: (ស៊េរី ថ្មី ; ['a']), ប្រតិបត្តិ. } ចាប់: { :e លទ្ធផល សរសេរ: ['dup error: '] + (e ប្រវែង > 0), បន្ទាត់ថ្មី. }, ដំណើរការ.
+show អនុវត្ត: ['after failed insert'].
+(db សំណួរ: ['UPDATE xtmp SET name = ? WHERE name = ?'], ប៉ារ៉ាម៉ែត្រ: (ស៊េរី ថ្មី ; ['z'] ; ['b'])) ប្រតិបត្តិ.
+>> nm := ['?'].
+(db សំណួរ: ['SELECT name FROM xtmp WHERE id = 2']) ទាញយក: { :r nm := r នៅ: ['name']. }.
+លទ្ធផល សរសេរ: ['updated: '] + nm, បន្ទាត់ថ្មី.
+(db សំណួរ: ['DELETE FROM xtmp WHERE name = ?'], ប៉ារ៉ាម៉ែត្រ: (ស៊េរី ថ្មី ; ['a'])) ប្រតិបត្តិ.
+show អនុវត្ត: ['after delete'].
+{ (db សំណួរ: ['DELETE FROM nonexisting']) ប្រតិបត្តិ. } ចាប់: { :e លទ្ធផល សរសេរ: ['missing table error: '] + (e ប្រវែង > 0), បន្ទាត់ថ្មី. }, ដំណើរការ.
+show អនុវត្ត: ['after error'].
+>> u := db សំណួរ: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u ប៉ារ៉ាម៉ែត្រ: (ស៊េរី ថ្មី ; ['x']), ប្រតិបត្តិ. } × 3.
+(db សំណួរ: ['SELECT name FROM xtmp ORDER BY id']) ទាញយក: { :r លទ្ធផល សរសេរ: (r នៅ: ['name']), បន្ទាត់ថ្មី. }.
+db បិទ.

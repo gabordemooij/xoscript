@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := ⎬ :n :open :تاقا
+	>> s := ⌝''⌜ كۆچۈر.
+	⎬ s ئاخىرىغا-قوش: open. ⎨ × n.
+	⎬ s ئاخىرىغا-قوش: تاقا. ⎨ × n. <- s.
+⎨.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON ئوبيېكت: ⌝'{"a":'⌜ + ﴿nest قوللان: 99 ۋە: ⌝'\['⌜ ۋە: ⌝']'⌜﴾ + ⌝'}'⌜.
+چىقىرىش ياز: ⌝'99 levels: '⌜ + ﴿ok ئورۇندا: ⌝'a'⌜﴾ سانى, يېڭى-قۇر.
+⎬ JSON ئوبيېكت: ⌝'{"a":'⌜ + ﴿nest قوللان: 100 ۋە: ⌝'\['⌜ ۋە: ⌝']'⌜﴾ + ⌝'}'⌜. ⎨ تۇت: ⎬ :e چىقىرىش ياز: ⌝'100 levels: '⌜ + e, يېڭى-قۇر. ⎨, ئىجرا.
+# very deep input (it overflowed the C stack)
+>> open := ⌝''⌜ كۆچۈر.
+>> تاقا := ⌝''⌜ كۆچۈر.
+⎬ open ئاخىرىغا-قوش: ⌝'[[[[[[[[[\['⌜. تاقا ئاخىرىغا-قوش: ⌝']]]]]]]]]]'⌜. ⎨ × 100.
+>> deep := ⌝'{"a":'⌜ كۆچۈر.
+⎬ deep ئاخىرىغا-قوش: open. ⎨ × 200.
+⎬ deep ئاخىرىغا-قوش: تاقا. ⎨ × 200.
+deep ئاخىرىغا-قوش: ⌝'}'⌜.
+⎬ JSON ئوبيېكت: deep. ⎨ تۇت: ⎬ :e چىقىرىش ياز: ⌝'200000 levels: '⌜ + e, يېڭى-قۇر. ⎨, ئىجرا.
+# jsonify: a list or dict that contains itself
+>> l := تىزىم يېڭى.
+l ئاخىرىغا-قوش: l.
+⎬ JSON jsonify: l. ⎨ تۇت: ⎬ :e چىقىرىش ياز: ⌝'list in itself: '⌜ + e, يېڭى-قۇر. ⎨, ئىجرا.
+>> d := لۇغەت يېڭى.
+d قوي: d ئاچقۇچ: ⌝'me'⌜.
+⎬ JSON jsonify: d. ⎨ تۇت: ⎬ :e چىقىرىش ياز: ⌝'dict in itself: '⌜ + e, يېڭى-قۇر. ⎨, ئىجرا.
+>> n := لۇغەت يېڭى.
+>> inner := n.
+⎬ >> x := لۇغەت يېڭى. inner قوي: x ئاچقۇچ: ⌝'k'⌜. inner := x. ⎨ × 50.
+چىقىرىش ياز: ⌝'50 levels jsonify: '⌜ + ﴿JSON jsonify: n﴾ ئۇزۇنلۇق, يېڭى-قۇر.
+# keys are always quoted and escaped
+>> k := لۇغەت يېڭى.
+k قوي: 1 ئاچقۇچ: ⌝'a"b\\c'⌜.
+k قوي: 2 ئاچقۇچ: 5.
+چىقىرىش ياز: ﴿JSON jsonify: k﴾, يېڭى-قۇر.
+# large flat input
+>> flat := ⌝'{"a":[1'⌜ كۆچۈر.
+>> part := ⌝''⌜ كۆچۈر.
+⎬ part ئاخىرىغا-قوش: ⌝',1,1,1,1,1,1,1,1,1,1'⌜. ⎨ × 100.
+⎬ flat ئاخىرىغا-قوش: part. ⎨ × 10.
+flat ئاخىرىغا-قوش: ⌝']}'⌜.
+چىقىرىش ياز: ⌝'flat: '⌜ + ﴿﴿JSON ئوبيېكت: flat﴾ ئورۇندا: ⌝'a'⌜﴾ سانى, يېڭى-قۇر.

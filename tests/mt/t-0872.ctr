@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB ġdid host: ['localhost'],
+	isem-utent: ['xo'], password: ['pass123'], isem-database: ['xobase'], qabbad.
+>> db2 := Maria-DB ġdid host: ['localhost'],
+	isem-utent: ['xo'], password: ['pass123'], isem-database: ['xobase'], qabbad.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := Oġġett ġdid.
+o meta: ['test'] agħmel: { { db agħlaq. } aqbad: { :e Ħruġ ikteb: e, linja-ġdida. }, ibda. <- ['abc']. }.
+>> q := db mistoqsija: ['SELECT ? AS v'], parametri: (Lista ġdid ; o).
+{ q ġib: { :row Ħruġ ikteb: (row fi: ['v']), linja-ġdida. }. Ħruġ ikteb: ['executed'], linja-ġdida. } aqbad: { :e Ħruġ ikteb: e, linja-ġdida. }, ibda.
+Ħruġ ikteb: db imqabbad?, linja-ġdida.
+# the same query again within fetch:
+>> q2 := db mistoqsija: rows.
+{ q2 ġib: { :row Ħruġ ikteb: (row fi: ['n']), linja-ġdida. q2 esegwixxi. }. } aqbad: { :e Ħruġ ikteb: e, linja-ġdida. }, ibda.
+# another query on the same connection within fetch:
+{ q2 ġib: { :row (db mistoqsija: ['SELECT 5']) esegwixxi. }. } aqbad: { :e Ħruġ ikteb: e, linja-ġdida. }, ibda.
+# close and connect within fetch:
+{ q2 ġib: { :row db agħlaq. }. } aqbad: { :e Ħruġ ikteb: e, linja-ġdida. }, ibda.
+{ q2 ġib: { :row db qabbad. }. } aqbad: { :e Ħruġ ikteb: e, linja-ġdida. }, ibda.
+Ħruġ ikteb: db imqabbad?, linja-ġdida.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ġib: { :row (db2 mistoqsija: ['SELECT 7 AS s']) ġib: { :r total := total + (r fi: ['s']). }. }.
+Ħruġ ikteb: total, linja-ġdida.
+# after all this the connection works again
+>> n := 0.
+q2 ġib: { :row n := n + 1. }.
+Ħruġ ikteb: n, linja-ġdida.
+db agħlaq.
+db2 agħlaq.
+Ħruġ ikteb: db imqabbad?, linja-ġdida.

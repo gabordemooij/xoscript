@@ -1,0 +1,31 @@
+# Maria-Query execute on INSERT/UPDATE/DELETE/DDL: repeated, with errors, followed by fetch: on the same connection
+Server init.
+>> db := Maria-DB newydd gwesteiwr: ['localhost'],
+	enw-defnyddiwr: ['xo'], cyfrinair: ['pass123'], enw-cronfa: ['xobase'], cysylltu.
+>> show := { :label
+	>> n := 0.
+	(db ymholiad: ['SELECT COUNT(*) AS c FROM xtmp']) nôl: { :r n := r yn: ['c']. }.
+	Allbwn ysgrifennu: label + [': '] + n, llinell-newydd.
+}.
+(db ymholiad: ['CREATE TEMPORARY TABLE xtmp (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(20) UNIQUE)']) gweithredu.
+show cymhwyso: ['create'].
+>> ins := db ymholiad: ['INSERT INTO xtmp (name) VALUES (?)'].
+ins paramedrau: (Rhestr newydd ; ['a']), gweithredu.
+Allbwn ysgrifennu: ['insert-id: '] + ins insert-id, llinell-newydd.
+ins paramedrau: (Rhestr newydd ; ['b']), gweithredu.
+ins paramedrau: (Rhestr newydd ; ['c']), gweithredu.
+show cymhwyso: ['3 inserts'].
+{ ins paramedrau: (Rhestr newydd ; ['a']), gweithredu. } dal: { :e Allbwn ysgrifennu: ['dup error: '] + (e hyd > 0), llinell-newydd. }, cychwyn.
+show cymhwyso: ['after failed insert'].
+(db ymholiad: ['UPDATE xtmp SET name = ? WHERE name = ?'], paramedrau: (Rhestr newydd ; ['z'] ; ['b'])) gweithredu.
+>> nm := ['?'].
+(db ymholiad: ['SELECT name FROM xtmp WHERE id = 2']) nôl: { :r nm := r yn: ['name']. }.
+Allbwn ysgrifennu: ['updated: '] + nm, llinell-newydd.
+(db ymholiad: ['DELETE FROM xtmp WHERE name = ?'], paramedrau: (Rhestr newydd ; ['a'])) gweithredu.
+show cymhwyso: ['after delete'].
+{ (db ymholiad: ['DELETE FROM nonexisting']) gweithredu. } dal: { :e Allbwn ysgrifennu: ['missing table error: '] + (e hyd > 0), llinell-newydd. }, cychwyn.
+show cymhwyso: ['after error'].
+>> u := db ymholiad: ['UPDATE xtmp SET name = CONCAT(name, ?)'].
+{ u paramedrau: (Rhestr newydd ; ['x']), gweithredu. } × 3.
+(db ymholiad: ['SELECT name FROM xtmp ORDER BY id']) nôl: { :r Allbwn ysgrifennu: (r yn: ['name']), llinell-newydd. }.
+db cau.

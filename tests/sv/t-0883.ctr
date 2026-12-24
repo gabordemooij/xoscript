@@ -1,0 +1,43 @@
+# JSON: nesting limit for object: and jsonify:, keys always quoted, linear parsing of large input
+Server init.
+>> nest := { :n :open :stäng
+	>> s := [''] kopiera.
+	{ s lägg-till-sist: open. } × n.
+	{ s lägg-till-sist: stäng. } × n. <- s.
+}.
+# 99 nested lists inside the object are allowed, 100 are too deep
+>> ok := JSON objekt: ['{"a":'] + (nest tillämpa: 99 och: ['\['] och: [']']) + ['}'].
+Utdata skriv: ['99 levels: '] + (ok vid: ['a']) antal, stop.
+{ JSON objekt: ['{"a":'] + (nest tillämpa: 100 och: ['\['] och: [']']) + ['}']. } fånga: { :e Utdata skriv: ['100 levels: '] + e, stop. }, starta.
+# very deep input (it overflowed the C stack)
+>> open := [''] kopiera.
+>> stäng := [''] kopiera.
+{ open lägg-till-sist: ['[[[[[[[[[\[']. stäng lägg-till-sist: [']]]]]]]]]]']. } × 100.
+>> deep := ['{"a":'] kopiera.
+{ deep lägg-till-sist: open. } × 200.
+{ deep lägg-till-sist: stäng. } × 200.
+deep lägg-till-sist: ['}'].
+{ JSON objekt: deep. } fånga: { :e Utdata skriv: ['200000 levels: '] + e, stop. }, starta.
+# jsonify: a list or dict that contains itself
+>> l := Lista ny.
+l lägg-till-sist: l.
+{ JSON jsonify: l. } fånga: { :e Utdata skriv: ['list in itself: '] + e, stop. }, starta.
+>> d := Ordbok ny.
+d sätt: d vid: ['me'].
+{ JSON jsonify: d. } fånga: { :e Utdata skriv: ['dict in itself: '] + e, stop. }, starta.
+>> n := Ordbok ny.
+>> inner := n.
+{ >> x := Ordbok ny. inner sätt: x vid: ['k']. inner := x. } × 50.
+Utdata skriv: ['50 levels jsonify: '] + (JSON jsonify: n) längd, stop.
+# keys are always quoted and escaped
+>> k := Ordbok ny.
+k sätt: 1 vid: ['a"b\\c'].
+k sätt: 2 vid: 5.
+Utdata skriv: (JSON jsonify: k), stop.
+# large flat input
+>> flat := ['{"a":[1'] kopiera.
+>> part := [''] kopiera.
+{ part lägg-till-sist: [',1,1,1,1,1,1,1,1,1,1']. } × 100.
+{ flat lägg-till-sist: part. } × 10.
+flat lägg-till-sist: [']}'].
+Utdata skriv: ['flat: '] + ((JSON objekt: flat) vid: ['a']) antal, stop.

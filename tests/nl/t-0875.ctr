@@ -1,0 +1,21 @@
+# Casts that run script code (a method with more than a return) can collect garbage: earlier native casts and new objects stay valid
+Server init.
+>> ev := Object nieuw.
+ev bij: ['tekst'] doen: { >> g := ['abc'] + ['def']. <- g. }.
+ev bij: ['getal'] doen: { >> g := 3 + 4. <- g. }.
+>> show := { :label :block
+	{ Uit schrijf: label + [': '] + block start, stop. } afhandelen: { :e Uit schrijf: label + [': error'], stop. }, start.
+}.
+show toepassen: ['replace:with:'] en: { <- ['hello world'] vervang: 5 door: ev. }.
+show toepassen: ['replace:with: 2'] en: { <- ['ab5cd'] vervang: 5 door: ev. }.
+show toepassen: ['from:length:'] en: { <- ['hello world'] van: ['1'] lengte: ev. }.
+show toepassen: ['Patroon nieuw:'] en: { <- (Patroon nieuw: ev) type. }.
+show toepassen: ['Kluis nieuw:'] en: { <- (Kluis nieuw: ev) type. }.
+show toepassen: ['decrypt:key:'] en: { <- Kluis ontsleutel: 5 sleutel: ev. }.
+show toepassen: ['password-hash:verify:'] en: { <- Kluis wachtwoord-hash: 5 controleer: ev. }.
+show toepassen: ['sign:with:'] en: { <- Kluis onderteken: ev met: 5. }.
+show toepassen: ['check:signature:with:'] en: { <- Kluis controleer: 5 ondertekening: 6 met: ev. }.
+show toepassen: ['Blob nieuw:'] en: { >> b := Blob nieuw: ev. >> n := b lengte. b vrij. <- n. }.
+show toepassen: ['get-list:'] en: { <- (HTTP-Request get-list: ev) aantal. }.
+show toepassen: ['post-list:'] en: { <- (HTTP-Request post-list: ev) aantal. }.
+show toepassen: ['cookie-list:'] en: { <- (HTTP-Request cookie-list: ev) aantal. }.

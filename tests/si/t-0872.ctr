@@ -1,0 +1,33 @@
+# Maria-DB: no queries, close or connect on a connection during a query (execute / fetch:)
+Server init.
+>> db := Maria-DB නව සත්කාරකය: ['localhost'],
+	පරිශීලක-නම: ['xo'], මුරපදය: ['pass123'], දත්ත-සමුදා-නම: ['xobase'], සම්බන්ධ-වන්න.
+>> db2 := Maria-DB නව සත්කාරකය: ['localhost'],
+	පරිශීලක-නම: ['xo'], මුරපදය: ['pass123'], දත්ත-සමුදා-නම: ['xobase'], සම්බන්ධ-වන්න.
+>> rows := ['SELECT 1 AS n UNION SELECT 2 UNION SELECT 3'].
+# a parameter that closes the connection while it is cast
+>> o := වස්තුව නව.
+o ලැබුණු-විට: ['පෙළට'] කරන්න: { { db වසන්න. } අල්ලන්න: { :e නිමැවුම ලියන්න: e, නව-පේළිය. }, ධාවනය. <- ['abc']. }.
+>> q := db විමසුම: ['SELECT ? AS v'], පරාමිති: (ලේඛනය නව ; o).
+{ q ගෙනෙන්න: { :row නිමැවුම ලියන්න: (row හිදී: ['v']), නව-පේළිය. }. නිමැවුම ලියන්න: ['executed'], නව-පේළිය. } අල්ලන්න: { :e නිමැවුම ලියන්න: e, නව-පේළිය. }, ධාවනය.
+නිමැවුම ලියන්න: db සම්බන්ධද?, නව-පේළිය.
+# the same query again within fetch:
+>> q2 := db විමසුම: rows.
+{ q2 ගෙනෙන්න: { :row නිමැවුම ලියන්න: (row හිදී: ['n']), නව-පේළිය. q2 ඉටුකරන්න. }. } අල්ලන්න: { :e නිමැවුම ලියන්න: e, නව-පේළිය. }, ධාවනය.
+# another query on the same connection within fetch:
+{ q2 ගෙනෙන්න: { :row (db විමසුම: ['SELECT 5']) ඉටුකරන්න. }. } අල්ලන්න: { :e නිමැවුම ලියන්න: e, නව-පේළිය. }, ධාවනය.
+# close and connect within fetch:
+{ q2 ගෙනෙන්න: { :row db වසන්න. }. } අල්ලන්න: { :e නිමැවුම ලියන්න: e, නව-පේළිය. }, ධාවනය.
+{ q2 ගෙනෙන්න: { :row db සම්බන්ධ-වන්න. }. } අල්ලන්න: { :e නිමැවුම ලියන්න: e, නව-පේළිය. }, ධාවනය.
+නිමැවුම ලියන්න: db සම්බන්ධද?, නව-පේළිය.
+# a query on another connection within fetch: is allowed
+>> total := 0.
+q2 ගෙනෙන්න: { :row (db2 විමසුම: ['SELECT 7 AS s']) ගෙනෙන්න: { :r total := total + (r හිදී: ['s']). }. }.
+නිමැවුම ලියන්න: total, නව-පේළිය.
+# after all this the connection works again
+>> n := 0.
+q2 ගෙනෙන්න: { :row n := n + 1. }.
+නිමැවුම ලියන්න: n, නව-පේළිය.
+db වසන්න.
+db2 වසන්න.
+නිමැවුම ලියන්න: db සම්බන්ධද?, නව-පේළිය.
