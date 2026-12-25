@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> try := { :name :code
+	{ code start. Out write: name + [': no error'], stop. }
+	except: { :e Out write: name + [': '] + e, stop. }, start.
+}.
+>> server-error := { :name :code
+	{ code start. Out write: name + [': no error'], stop. }
+	except: { :e Out write: name + [': error of the server'], stop. }, start.
+}.
+try apply: ['no username'] and: { Maria-DB new host: ['localhost'], connect. }.
+try apply: ['no password'] and: { Maria-DB new host: ['localhost'], username: ['xo'], connect. }.
+try apply: ['no dbname'] and: { Maria-DB new host: ['localhost'], username: ['xo'], password: ['pass123'], connect. }.
+server-error apply: ['wrong password'] and: { Maria-DB new host: ['localhost'], username: ['xo'], password: ['wrong'], dbname: ['xobase'], connect. }.
+try apply: ['no query'] and: { Maria-Query new execute. }.
+>> db := Maria-DB new host: ['localhost'], username: ['xo'], password: ['pass123'], dbname: ['xobase'], connect.
+server-error apply: ['invalid SQL'] and: { (db query: ['SELEKT nothing']) execute. }.
+server-error apply: ['fetch: of an insert'] and: { (db query: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) fetch: { :row Out write: row, stop. }. }.
+server-error apply: ['the same key twice'] and: { (db query: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) execute. }.
+db rollback.
+>> count := db query: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+count fetch: { :row Out write: ['after rollback: '] + row num, stop. }.
+(db query: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) execute.
+db commit.
+>> other := Maria-DB new host: ['localhost'], username: ['xo'], password: ['pass123'], dbname: ['xobase'], connect.
+(other query: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) fetch: { :row Out write: ['after commit, other connection: '] + row num, stop. }.
+(db query: ['DELETE FROM movies WHERE id = 9502']) execute.
+db commit.
+>> q := db query: ['SELECT 1 AS one'].
+q execute.
+Out write: q close, stop.
+Out write: q close, stop.
+>> late := db query: ['SELECT 1'].
+db close.
+try apply: ['query after close'] and: { late execute. }.
+other close.

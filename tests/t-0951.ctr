@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> try := { :name :code
+	{ code start. Out write: name + [': no error'], stop. }
+	except: { :e Out write: name + [': '] + e, stop. }, start.
+}.
+Out write: (Server html-encode: ['Tom & Jerry say "hi" and \'bye\' <b>']), stop.
+Program mkdir: ['/tmp/t0951'] mode: 448.
+Program mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Dict new
+	put: ['/9j/4AAAAAAAAAAA'] at: ['a.jpg'],
+	put: ['iVBORw0KGgoAAAAA'] at: ['b.png'],
+	put: ['//uQAAAAAAAAAAAA'] at: ['c.mp3'],
+	put: ['GkXfowAAAAAAAAAA'] at: ['d.webm'],
+	put: ['UEsDBAAAAAAAAAAA'] at: ['e.zip'],
+	put: ['H4sIAAAAAAAAAAAA'] at: ['f.gz'].
+binary each: { :name :data
+	>> blob := Blob base64-decode: data.
+	(File new: ['/tmp/t0951/'] + name) blob: blob.
+	blob free.
+}.
+(File new: ['/tmp/t0951/g.gif']) write: ['GIF89a text of a gif'].
+(File new: ['/tmp/t0951/h.svg']) write: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(File new: ['/tmp/t0951/i.pdf']) write: ['%PDF-1.4 text of a pdf'].
+(File new: ['/tmp/t0951/j.webp']) write: ['RIFFabcdWEBP text of a webp'].
+(File new: ['/tmp/t0951/k.mp4']) write: ['abcdftypisom text of an mp4'].
+(File new: ['/tmp/t0951/l.txt']) write: ['plain text, no known type'].
+(File new: ['/tmp/t0951/m.txt']) write: ['tiny'].
+(List new ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) each: { :i :name
+	Out write: name + [': '] + (Server mimetype: ['/tmp/t0951/'] + name), stop.
+}.
+try apply: ['mimetype: of a missing file'] and: { Server mimetype: ['/tmp/t0951/missing']. }.
+try apply: ['passthru: of a directory'] and: { Server passthru: ['sub'] prefix: ['/tmp/t0951']. }.
+try apply: ['passthru: of a tiny file'] and: { Server passthru: ['m.txt'] prefix: ['/tmp/t0951']. }.
+try apply: ['passthru: of an unknown type'] and: { Server passthru: ['l.txt'] prefix: ['/tmp/t0951']. }.
+(List new ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) each: { :i :name
+	Server passthru: name prefix: ['/tmp/t0951'].
+	Out stop.
+}.
+(File new: ['/tmp/t0951p.ctr']) write: ['Server init.\nServer passthru: (Program argument: 2) prefix: [\'/tmp/t0951\'].\n'].
+(List new ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) each: { :i :name
+	Out write: (Program os: ['./xo /tmp/t0951p.ctr '] + name + [' | grep -a Content-']).
+}.
+(File new: ['/tmp/t0951p.ctr']) delete.
+>> deep := [''].
+{ deep append: ['{"a":']. } × 101.
+deep append: ['1'].
+{ deep append: ['}']. } × 101.
+try apply: ['JSON object: nested 101 deep'] and: { JSON object: deep. }.
+(List new ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) each: { :i :name
+	(File new: ['/tmp/t0951/'] + name) delete.
+}.
+Program os: ['rmdir /tmp/t0951/sub /tmp/t0951'].

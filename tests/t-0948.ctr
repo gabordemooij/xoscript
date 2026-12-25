@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> try := { :name :code
+	{ code start. Out write: name + [': no error'], stop. }
+	except: { :e Out write: name + [': '] + e, stop. }, start.
+}.
+>> missing := File new: ['/tmp/t0948-missing-dir/file.txt'].
+try apply: ['read'] and: { missing read. }.
+try apply: ['write:'] and: { missing write: ['x']. }.
+try apply: ['append:'] and: { missing append: ['x']. }.
+try apply: ['delete'] and: { missing delete. }.
+try apply: ['lines:'] and: { missing lines: { :line Out write: line, stop. }. }.
+try apply: ['delimiter:quote:lines:'] and: { missing delimiter: [','] quote: ['"'] lines: { :row Out write: row, stop. }. }.
+try apply: ['chmod:'] and: { missing chmod: 420. }.
+try apply: ['stat'] and: { missing stat. }.
+try apply: ['checksum'] and: { missing checksum. }.
+>> f := File new: ['/tmp/t0948.csv'].
+f write: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+try apply: ['delimiter of two characters'] and: { f delimiter: [',,'] quote: ['"'] lines: { :row Out write: row, stop. }. }.
+f delimiter: [','] quote: ['"'] lines: { :row Out write: (row at: 1), stop. }.
+>> me := Program os: ['whoami'], trim.
+>> group := Program os: ['id -gn'], trim.
+try apply: ['owner: unknown user'] and: { f owner: ['t0948-nobody-like-this'] group: group. }.
+try apply: ['group: unknown group'] and: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+try apply: ['owner: root'] and: { f owner: ['root'] group: group. }.
+f delete.

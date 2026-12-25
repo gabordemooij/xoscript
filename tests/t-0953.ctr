@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server init.
+Program use: ['../../../src/xo/en/webtools.xo'].
+Program use: ['../../../src/xo/en/template.xo'].
+Program use: ['../../../src/xo/en/mailtools.xo'].
+>> try := { :name :code
+	{ code start. Out write: name + [': no error'], stop. }
+	except: { :e Out write: name + [': '] + e, stop. }, start.
+}.
+>> web := Web-Document new.
+web header: (HTTP-Header new key: ['X-First'] value: ['1']).
+web clear-headers.
+web header: (HTTP-Header new key: ['X-Second'] value: ['2']).
+web secure-session-cookie: False.
+web same-site-session-cookie: ['Lax'].
+try apply: ['same-site Wrong'] and: { web same-site-session-cookie: ['Wrong']. }.
+web out: ['first body'].
+Out stop.
+web out: ['more output after the headers'].
+Out stop.
+try apply: ['header: after the headers'] and: { web header: (HTTP-Header new key: ['X-Late'] value: ['3']). }.
+try apply: ['secure-session-cookie: after the headers'] and: { web secure-session-cookie: True. }.
+>> web2 := Web-Document new.
+web2 finish: ['héllo'].
+Out stop.
+>> web3 := Web-Document new.
+web3 header: (HTTP-Header new key: ['X-Dropped'] value: ['4']).
+web3 not-found: ['not here'].
+Out stop.
+Out write: (HTTP-Request new HTTP-header: ['HTTP_COOKIE']), stop.
+try apply: ['Session save:'] and: { Session new save: (Dict new). }.
+try apply: ['Session load'] and: { Session new load. }.
+try apply: ['Session destroy'] and: { Session new destroy. }.
+>> manager := Tempfile-Session new.
+manager path-prefix: ['/tmp/test0953-'].
+>> data := manager for: ['abc'], load.
+data put: ['blue'] at: ['color'].
+manager save: data.
+Out write: ((manager for: ['abc'], load) at: ['color']), stop.
+manager destroy.
+>> tpl := Template new: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl set: ['a'] html: ['<b>bold</b>'].
+tpl set: ['b'] value: ['<b>escaped</b>'].
+Out write: tpl, stop.
+Out write: (Email new header: ['Subject: hi\r\nBcc: someone@example.com']), stop.

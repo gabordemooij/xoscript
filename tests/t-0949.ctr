@@ -1,0 +1,24 @@
+# error paths of Vault that no test reached: empty input, base64 that is invalid, a wrong length or a wrong password for decrypt:key:, an empty password for password-hash:, a hash of an unknown type or that is not base64, an unsupported hash type, a token that is too short; and Vault name
+Server init.
+>> try := { :name :code
+	{ code start. Out write: name + [': no error'], stop. }
+	except: { :e Out write: name + [': '] + e, stop. }, start.
+}.
+Out write: (Vault new: ['shop']) name, stop.
+Out write: Vault new name, stop.
+>> secret := Vault encrypt: ['the message'] key: ['key one'].
+Out write: (Vault decrypt: secret key: ['key one']), stop.
+try apply: ['decrypt with another key'] and: { Vault decrypt: secret key: ['key two']. }.
+try apply: ['decrypt an empty message'] and: { Vault decrypt: [''] key: ['key one']. }.
+try apply: ['decrypt with an empty key'] and: { Vault decrypt: secret key: ['']. }.
+>> stars := [''].
+{ stars append: ['*']. } × 88.
+try apply: ['decrypt invalid base64'] and: { Vault decrypt: stars key: ['key one']. }.
+# 64 zero bytes: long enough, but the length field (0) does not fit the rest
+try apply: ['decrypt a wrong length'] and: { Vault decrypt: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='] key: ['key one']. }.
+try apply: ['password-hash: empty'] and: { Vault password-hash: ['']. }.
+try apply: ['verify an unknown type'] and: { Vault password-hash: ['X99999$abcdefgh'] verify: ['pass']. }.
+try apply: ['verify a hash that is not base64'] and: { Vault password-hash: ['C20262$********'] verify: ['pass']. }.
+try apply: ['hash:type: unknown'] and: { Vault hash: ['text'] type: ['md5']. }.
+try apply: ['token: 10'] and: { Vault token: 10. }.
+try apply: ['token: 500'] and: { Vault token: 500. }.
