@@ -225,9 +225,14 @@ ctr_object* ctr_mariadb_connect(ctr_object* myself, ctr_argument* argumentList) 
 		mysql_close(conn);
 		myself->value.rvalue->ptr = NULL;
 	} else {
-		myself->value.rvalue->ptr = conn;
+		/* without the transaction mode every query is final at once, also when
+		 * the script does a rollback later: close the connection instead */
 		if (mysql_autocommit(conn, 0) != 0) {
+			mysql_close(conn);
+			myself->value.rvalue->ptr = NULL;
 			ctr_error("Failed to start transactional database mode (autocommit is ON)", 0);
+		} else {
+			myself->value.rvalue->ptr = conn;
 		}
 	}
 	ctr_heap_free(host);
