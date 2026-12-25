@@ -669,7 +669,12 @@ ctr_object* ctr_file_lock_generic(ctr_object* myself, ctr_argument* argumentList
  * @test678
  */
 ctr_object* ctr_file_unlock(ctr_object* myself, ctr_argument* argumentList) {
+#ifdef OpenIndiana
+	/* illumos refuses LOCK_UN | LOCK_NB (EINVAL), an unlock does not wait anyway */
+	return ctr_file_lock_generic( myself, argumentList, LOCK_UN );
+#else
 	return ctr_file_lock_generic( myself, argumentList, LOCK_UN | LOCK_NB );
+#endif
 }
 
 /**

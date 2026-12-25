@@ -117,7 +117,12 @@ ctr_object* ctr_object_type(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_object_address(ctr_object* myself, ctr_argument* argumentList) {
 	char buf[40];
+#ifdef OpenIndiana
+	/* the %p of illumos writes no 0x */
+	snprintf(buf, 40, "0x%" PRIxPTR, (uintptr_t)myself);
+#else
 	snprintf(buf, 40, "%p", (void*)myself);
+#endif
 	return ctr_build_string_from_cstring(buf);
 }
 
@@ -1296,6 +1301,10 @@ ctr_object* ctr_number_bit_xor(ctr_object* myself, ctr_argument* argumentList) {
 
 ctr_object* ctr_internal_number_to_string(ctr_object* myself, ctr_argument* argumentList, char flat) {
 	const char* fmt = "%.10f"; //10 digits hides most common float inexactness for display
+#ifdef OpenIndiana
+	/* infinity as inf like on the other platforms (illumos printf writes infinity) */
+	if (isinf(myself->value.nvalue)) fmt = (myself->value.nvalue < 0) ? "-inf" : "inf";
+#endif
 	char* buf;
 	size_t s;
 	size_t i;
@@ -2968,6 +2977,8 @@ ctr_object* ctr_format_new_set(ctr_object* myself, ctr_argument* argumentList) {
  * The type of a value can come from a client (JSON), and with a wrong conversion
  * printf reads unrelated memory. %n and * need other arguments and are never
  * accepted. A length modifier changes what printf reads, so it has to fit as well.
+ * On OpenIndiana a width or precision of more than 9 digits gives -1: it may not
+ * fit an int, glibc refuses it, illumos takes it modulo 2^32 (a huge string).
  */
 static int ctr_format_fits(const char* format, char kind) {
 	const char* allowed = (kind == 's') ? "s" : (kind == 'f') ? "aAeEfFgG" : "cdiouxX";
@@ -2977,7 +2988,16 @@ static int ctr_format_fits(const char* format, char kind) {
 		if (*p != '%') continue;
 		p++;
 		if (*p == '%') continue;
+#ifdef OpenIndiana
+		int digits = 0;
+		while (*p && strchr("-+ #0123456789.'", *p)) {
+			digits = isdigit((unsigned char) *p) ? digits + 1 : 0;
+			if (digits > 9) return -1;
+			p++;
+		}
+#else
 		while (*p && strchr("-+ #0123456789.'", *p)) p++;
+#endif
 		while (*p && strchr(modifiers, *p)) p++;
 		if (!*p || !strchr(allowed, *p) || ++conversions > 1) return 0;
 	}
@@ -3004,7 +3024,13 @@ ctr_object* ctr_format_apply_to_general(ctr_object* myself, ctr_argument* argume
 	} else if (value->info.type == CTR_OBJECT_TYPE_OTNUMBER) {
 		kind = cast ? 'i' : 'f';
 	}
-	if (kind && !ctr_format_fits(format_str, kind)) {
+	int fits = kind ? ctr_format_fits(format_str, kind) : 1;
+	if (fits < 0) {
+		ctr_heap_free(format_str);
+		ctr_error("Unable to apply format.", 0);
+		return CtrStdNil;
+	}
+	if (!fits) {
 		ctr_heap_free(format_str);
 		ctr_error("Format does not fit the value.", 0);
 		return CtrStdNil;

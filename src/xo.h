@@ -25,6 +25,8 @@
 #include <sys/wait.h>
 #include <dlfcn.h>
 #include <signal.h>
+#include <fcntl.h>
+#include <limits.h>
 
 #ifdef LIBBSD 
 #include <bsd/string.h>

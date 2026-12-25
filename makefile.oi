@@ -1,0 +1,31 @@
+# OpenIndiana (illumos): build with GNU make, gmake -f makefile.oi
+# (the illumos linker exports the symbols of xo for the plugins by itself: no -rdynamic)
+BUILD_DIR         = ./build
+BUILD_OBJ_DIR     = $(BUILD_DIR)/OpenIndiana/obj
+BUILD_BIN_DIR     = $(BUILD_DIR)/OpenIndiana/bin
+BIN               = xo
+CC                = gcc
+CFLAGS            = -O2 -std=gnu99 -g -mtune=native -Wpedantic -Wall -Wno-unknown-pragmas -I src/i18n/${ISO} -D OpenIndiana -D ALLOCALIGN=16 -D CTRLANG=${ISO} -D INCLUDETESTS
+LDFLAGS           = -g -lm -lpthread
+CSRCS             = $(shell find ./src -maxdepth 1 -type f -name '*.c')
+COBJS             = $(patsubst ./src/%.c, $(BUILD_OBJ_DIR)/%.o, $(CSRCS))
+TARGET            = $(COBJS)
+
+all: xo
+
+xo: $(TARGET)
+	@mkdir -p $(BUILD_BIN_DIR)
+	$(CC) $(TARGET) $(LDFLAGS) -o $(BUILD_BIN_DIR)/$(BIN)
+
+$(BUILD_OBJ_DIR)/%.o: ./src/%.c
+	@mkdir -p $(BUILD_OBJ_DIR)
+	$(CC) $(CFLAGS) $(EXTRACFLAGS) -c $< -o $@
+
+clean:
+	rm -rf $(BUILD_OBJ_DIR)/* $(BUILD_BIN_DIR)/$(BIN)
+
+plugin:
+	cd src/plugins/${PACKAGE} ; $(MAKE) -f makefile.oi all
+
+plugin-clean:
+	cd src/plugins/${PACKAGE} ; $(MAKE) -f makefile.oi clean

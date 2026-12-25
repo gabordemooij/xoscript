@@ -1,0 +1,33 @@
+# OpenIndiana (illumos): GNU make, called from the main makefile.oi
+CC = gcc
+PLUGIN_DIR ?= .
+MARIADB ?= /usr/mariadb/10.6
+WARNINGS ?= -Wall -Wshadow -Wundef -Wextra -Wno-unused-function -Wno-error=strict-prototypes -Wpointer-arith \
+					-fno-strict-aliasing -Wno-error=cpp -Wuninitialized -Wno-unused-parameter -Wno-missing-field-initializers -Wtype-limits \
+					-Wsizeof-pointer-memaccess -Wno-format-nonliteral -Wno-cast-qual -Wunreachable-code -Wno-switch-default -Wreturn-type -Wmultichar -Wformat-security \
+					-Wno-error=pedantic -Wno-sign-compare -Wno-error=missing-prototypes -Wdouble-promotion -Wdeprecated -Wempty-body \
+					-Wshift-negative-value -Wno-unused-value -std=gnu99
+CFLAGS2 = ${EXTRACFLAGS} -D OpenIndiana -D PCRE2 -D FFI -D LIBCURL -O3 -g0 -I$(MARIADB)/include \
+	`pkg-config --cflags libpcre2-8 libcurl libffi` -I ./i18n/${ISO}/ -I ../../i18n/${ISO} -I$(PLUGIN_DIR)/ $(WARNINGS) -fPIC
+LDFLAGS2 = -L$(MARIADB)/lib/amd64 -Wl,-R$(MARIADB)/lib/amd64 -lpcre2-8 -lmariadb -lcurl -lffi -lm -shared
+BIN = libctr$(NAME).so
+BUILD_DIR2 = ../../../build/OpenIndiana
+BUILD_OBJ_DIR2 = $(BUILD_DIR2)/obj/mods/$(NAME)
+BUILD_BIN_DIR2 = $(BUILD_DIR2)/bin/mods/$(NAME)
+
+CSRCS = pattern.c net.c mariadb.c json.c vault.c http.c fficonnect.c ccgi/ccgi.c jsmn/jsmn.c monocypher/src/monocypher.c server.c
+TARGET = $(addprefix $(BUILD_OBJ_DIR2)/, $(CSRCS:.c=.o))
+
+all: default
+
+$(BUILD_OBJ_DIR2)/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS2) -c $< -o $@
+
+default: $(TARGET)
+	@mkdir -p $(BUILD_BIN_DIR2)
+	$(CC) -o $(BUILD_BIN_DIR2)/$(BIN) $(TARGET) $(LDFLAGS2)
+
+clean:
+	rm -rf $(BUILD_OBJ_DIR2)/*
+	rm -rf $(BUILD_BIN_DIR2)/*

@@ -641,7 +641,7 @@ ctr_object* ctr_program_num_of_args(ctr_object* myself, ctr_argument* argumentLi
 }
 
 ctr_object* ctr_program_platform(ctr_object* myself, ctr_argument* argumentList) {
-	/* only the supported platforms (Linux, OpenBSD, NetBSD) have a name:
+	/* only the supported platforms (Linux, OpenBSD, NetBSD, OpenIndiana) have a name:
 	 * on other systems this does not compile (by choice) */
 
 	#ifdef Linux
@@ -654,6 +654,10 @@ ctr_object* ctr_program_platform(ctr_object* myself, ctr_argument* argumentList)
 
 	#ifdef NetBSD
 	#define PLATFORM_NAME "nbsd"
+	#endif
+
+	#ifdef OpenIndiana
+	#define PLATFORM_NAME "oi"
 	#endif
 
 	return ctr_build_string_from_cstring(PLATFORM_NAME);
