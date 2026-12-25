@@ -1,7 +1,7 @@
 ulimit -S -c unlimited
 
 if [ "$#" -eq 0 ]; then
-    echo "Usage: example.sh <example> [Linux|OBSD|NBSD] [clean] [en]"
+    echo "Usage: example.sh <example> [Linux|OBSD|NBSD|OI] [clean] [en]"
     exit 0
 fi
 
@@ -22,6 +22,8 @@ if [[ $OS = "Uname" ]]; then
 		OS="OBSD"
 	elif [[ $UNAME = "NetBSD" ]]; then
 		OS="NBSD"
+	elif [[ $UNAME = "SunOS" ]]; then
+		OS="OI"
 	else
 		echo "OS not supported yet."
 		exit 1
@@ -121,4 +123,26 @@ if [[ $OS = "NBSD" ]]; then
 	../../build/NetBSD/bin/xo ${EXAMPLE}.xo < /tmp/xo_fxt_stdin
 fi
 
+if [[ $OS = "OI" ]]; then
+	mkdir -p build/OpenIndiana/obj build/OpenIndiana/bin
+	if [[ $CLEAN = "clean" ]]; then
+		gmake -f makefile.oi clean
+		PACKAGE="server" NAME="${server_plugin_name[$ISOKEY]}" gmake -f makefile.oi plugin-clean
+	fi
+	gmake -f makefile.oi
+	PACKAGE="server" NAME="${server_plugin_name[$ISOKEY]}" gmake -f makefile.oi plugin
+	cd examples/${ISO}
+	rm mods
+	ln -s ../../build/OpenIndiana/bin/mods mods
+	ln -s ../../src/xo/${ISO} .
+	ln -s ../../misc/shared/* .
+	printf 'c=3' > /tmp/xo_fxt_stdin
+	CITRINE_MEMORY_MODE=4 \
+	REQUEST_METHOD="POST" \
+	CONTENT_TYPE="application/x-www-form-urlencoded" \
+	CONTENT_LENGTH=3 \
+	QUERY_STRING="a=2&b=4" \
+	HTTP_COOKIE="xsid=abc123" \
+	../../build/OpenIndiana/bin/xo ${EXAMPLE}.xo < /tmp/xo_fxt_stdin
+fi
 
