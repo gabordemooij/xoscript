@@ -43,11 +43,16 @@ void ctr_gc_mark(ctr_object* object) {
 		object->link->info.mark = 1;
 		ctr_gc_mark(object->link);
 	}
+	/* a key can be any object (x set: String value: 1): only setting its mark
+	 * skipped its own methods when it was reached later, these were freed */
 	item = object->properties->head;
 	while(item) {
 		k = item->key;
 		o = item->value;
-		k->info.mark = 1;
+		if (!k->info.mark) {
+			k->info.mark = 1;
+			ctr_gc_mark(k);
+		}
 		if (!o->info.mark) {
 			o->info.mark = 1;
 			ctr_gc_mark(o);
@@ -58,7 +63,10 @@ void ctr_gc_mark(ctr_object* object) {
 	while(item) {
 		o = item->value;
 		k = item->key;
-		k->info.mark = 1;
+		if (!k->info.mark) {
+			k->info.mark = 1;
+			ctr_gc_mark(k);
+		}
 		if (!o->info.mark) {
 			o->info.mark = 1;
 			ctr_gc_mark(o);
