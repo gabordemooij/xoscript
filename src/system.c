@@ -1075,9 +1075,12 @@ double ctr_internal_versiontime(void) {
  */
 ctr_object* ctr_clock_wait(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* arg = ctr_internal_cast2number(argumentList->object);
-	/* limitation: a negative number becomes a huge unsigned value for sleep */
-	int n = (int) arg->value.nvalue;
-	sleep(n);
+	/* sleep takes an unsigned int: a negative number (or NaN) became a huge
+	 * value (hang), a too large one was an undefined cast, so clamp it */
+	ctr_number n = arg->value.nvalue;
+	if (!(n > 0)) n = 0;
+	if (n > UINT_MAX) n = UINT_MAX;
+	sleep((unsigned int) n);
 	return myself;
 }
 
