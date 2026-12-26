@@ -1426,6 +1426,11 @@ ctr_object* ctr_string_eval(ctr_object* myself, ctr_argument* argumentList) {
 	/* errstack too: frames inside the eval count on their way out of an error,
 	 * left behind the catch subtracted too much and the callstack index wrapped */
 	int errstack_old = errstack;
+	/* the callstack index is 8 bits: nesting deeper than 255 inside the eval
+	 * wraps it and overwrites the entries of the caller with nodes of the
+	 * eval, these are freed below and an error trace read freed memory */
+	ctr_tnode* callstack_old[256];
+	memcpy(callstack_old, ctr_callstack, sizeof(ctr_tnode*) * ctr_callstack_index_old);
 	prg = ctr_heap_allocate_cstring(myself);
 	ctr_program_length = strlen(prg);
 	size_t memblock = ctr_heap_tracker_memoryblocknumber();
@@ -1445,6 +1450,7 @@ ctr_object* ctr_string_eval(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_deserialize_mode = 0;
 	ctr_source_mapping = 1;
 	ctr_callstack_index = ctr_callstack_index_old;
+	memcpy(ctr_callstack, callstack_old, sizeof(ctr_tnode*) * ctr_callstack_index_old);
 	errstack = errstack_old;
 	ctr_cwlk_subprogram--;
 	ctr_heap_tracker_rewind(memblock);

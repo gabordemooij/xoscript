@@ -2,7 +2,7 @@
 ulimit -S -c unlimited # allow core dumps (unlike on obsd!)
 
 FFITESTLIB=/lib/64/libc.so.1
-MAXTIL=955
+MAXTIL=956
 FROM=${FROM:-1}
 TIL=${TIL:-$MAXTIL}
 export FFITESTLIB
