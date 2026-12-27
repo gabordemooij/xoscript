@@ -2324,6 +2324,9 @@ ctr_object* ctr_build_block(ctr_tnode* node) {
  * object that was sticky already; catching it must not take that away) */
 static ctr_object* ctr_error_object = NULL;
 static int ctr_error_object_sticky = 0;
+/* the context of a block is closed before its catch block runs: a block that
+ * is its own catch block (b except: b) recursed without a limit (segfault) */
+static int ctr_catch_depth = 0;
 
 /**
  * @def
@@ -2383,7 +2386,9 @@ ctr_object* ctr_block_run(ctr_object* myself, ctr_argument* argList, ctr_object*
 	if (CtrStdFlow != NULL && CtrStdFlow != CtrStdBreak && CtrStdFlow != CtrStdContinue && CtrStdFlow != CtrStdExit) {
 		ctr_object* catchBlock = ctr_internal_create_object( CTR_OBJECT_TYPE_OTBLOCK );
 		catchBlock = ctr_internal_object_find_property(myself, ctr_build_string_from_cstring( "catch" ), 0);
-		if (catchBlock != NULL) {
+		if (catchBlock != NULL && ctr_catch_depth >= 299) {
+			CtrStdFlow = ctr_error( CTR_ERR_NESTING, 0 );
+		} else if (catchBlock != NULL) {
 			ctr_object* error = CtrStdFlow;
 			/* decide now: the catch block can throw and catch errors itself */
 			int keep_sticky = (error == ctr_error_object && ctr_error_object_sticky);
@@ -2397,7 +2402,9 @@ ctr_object* ctr_block_run(ctr_object* myself, ctr_argument* argList, ctr_object*
 			/* unpin after the catch block: the pin stayed in the context of the
 			 * caller (one per failing run of a block in a native loop) */
 			ctr_object* pin = ctr_gc_internal_pin( a->object );
+			ctr_catch_depth++;
 			ctr_block_run(catchBlock, a, NULL);
+			ctr_catch_depth--;
 			ctr_gc_internal_unpin( pin );
 			a->object->info.sticky = sticky;
 			/* the error is caught: an error that was made sticky only to survive
