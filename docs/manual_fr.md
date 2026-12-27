@@ -1538,7 +1538,7 @@ Pour illustrer ce principe :
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Objet racine
 

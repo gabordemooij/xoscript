@@ -1536,7 +1536,7 @@ XOScript ამოცანებისთვის მნიშვნელო�
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # ძირეული ობიექტი
 

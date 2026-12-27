@@ -1538,7 +1538,7 @@ Til að sýna þessa reglu:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Rótarhlutur
 

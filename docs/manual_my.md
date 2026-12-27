@@ -1533,7 +1533,7 @@ variable ကို ရှာမတွေ့သေးပါက အမှားသ
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # မူရင်းအရာဝတ္ထု
 

@@ -1535,7 +1535,7 @@ XOScript дає змогу впроваджувати значення в зав
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Кореневий обʼєкт
 

@@ -1543,7 +1543,7 @@ Untuk menggambarkan prinsip ini:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Objek Akar
 

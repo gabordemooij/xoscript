@@ -1537,7 +1537,7 @@ XOScript කාර්යයන් සඳහා අගයන් ඇතුළු �
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # මූල වස්තුව
 

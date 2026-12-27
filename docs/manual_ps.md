@@ -1539,7 +1539,7 @@ XOScript دندو ته د ارزښتونو د ننه‌ایستلو (inject) ا�
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # ریښه څیز
 

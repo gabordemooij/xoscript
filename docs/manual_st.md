@@ -1541,7 +1541,7 @@ Ho bontša molao-motheo ona:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Ntho ea Motso
 

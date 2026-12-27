@@ -284,7 +284,7 @@ ctr_object* ctr_string_copy( ctr_object* myself, ctr_argument* argumentList ) {
 
 /**
  * @def
- * [ Object ] case: [ Object ] do: [ Code ]
+ * [ Object ] case: [ Object ] do: [ Function ]
  *
  * @test395
  */
@@ -383,7 +383,7 @@ ctr_object* ctr_object_message( ctr_object* myself, ctr_argument* argumentList )
 
 /**
  * @def
- * [ Object ] on: [ String ] do: [ Code ]
+ * [ Object ] on: [ String ] do: [ Function ]
  *
  * @test397
  */
@@ -552,7 +552,7 @@ ctr_object* ctr_bool_continue(ctr_object* myself, ctr_argument* argumentList) {
 
 /**
  * @def
- * [ Boolean ] true: [ Code ]
+ * [ Boolean ] true: [ Function ]
  *
  * @test409
  */
@@ -578,7 +578,7 @@ ctr_object* ctr_bool_if_true(ctr_object* myself, ctr_argument* argumentList) {
 
 /**
  * @def
- * [ Boolean ] false: [ Code ]
+ * [ Boolean ] false: [ Function ]
  *
  * @test410
  */
@@ -964,7 +964,7 @@ ctr_object* ctr_number_multiply(ctr_object* myself, ctr_argument* argumentList) 
 
 /**
  * @def
- * [ Code ] × [ Number ]
+ * [ Function ] × [ Number ]
  *
  * @test432
  */
@@ -994,7 +994,7 @@ ctr_object* ctr_block_times(ctr_object* myself, ctr_argument* argumentList) {
 
 /**
  * @def
- * [ Code ] procedure
+ * [ Function ] procedure
  *
  * @test433
  */
@@ -2330,7 +2330,7 @@ static int ctr_catch_depth = 0;
 
 /**
  * @def
- * [ Code ] start
+ * [ Function ] start
  *
  * @test491
  */
@@ -2420,14 +2420,14 @@ ctr_object* ctr_block_run(ctr_object* myself, ctr_argument* argList, ctr_object*
 
 /**
  * @def
- * [ Code ] apply: [ Object ]
+ * [ Function ] apply: [ Object ]
  *
  * @test85 
  */
 
 /**
  * @def
- * [ Code ] while: [ Code ]
+ * [ Function ] while: [ Function ]
  *
  * @test492
  */
@@ -2469,7 +2469,7 @@ ctr_object* ctr_block_try(ctr_object* myself, ctr_argument* argumentList) {
 
 /**
  * @def
- * [ Code ] set: [ String ] value: [ Object ]
+ * [ Function ] set: [ String ] value: [ Object ]
  *
  * @test493
  */
@@ -2482,7 +2482,7 @@ ctr_object* ctr_block_set(ctr_object* myself, ctr_argument* argumentList) {
 
 /**
  * @def
- * [ Code ] error: [ Object ]
+ * [ Function ] error: [ Object ]
  *
  * @test494
  */
@@ -2496,7 +2496,7 @@ ctr_object* ctr_block_error(ctr_object* myself, ctr_argument* argumentList) {
 
 /**
  * @def
- * [ Code ] except: [ Code ]
+ * [ Function ] except: [ Function ]
  *
  * @test495
  */
@@ -2509,7 +2509,7 @@ ctr_object* ctr_block_catch(ctr_object* myself, ctr_argument* argumentList) {
 
 /**
  * @def
- * [ Code ] string
+ * [ Function ] string
  *
  * @test496
  */

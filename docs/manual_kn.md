@@ -1532,7 +1532,7 @@ XOScript ಕಾರ್ಯಗಳಿಗೆ ಮೌಲ್ಯಗಳನ್ನು ಒಳ
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # ಮೂಲ ವಸ್ತು
 

@@ -1531,7 +1531,7 @@ XOScript 允许向任务注入值。现在，请看
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # 根对象
 

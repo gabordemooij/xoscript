@@ -1534,7 +1534,7 @@ Az elv szemléltetése:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # A gyökérobjektum
 

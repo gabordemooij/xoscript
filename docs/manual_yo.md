@@ -1541,7 +1541,7 @@ Láti ṣàfihàn ìlànà yìí:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Nǹkan Gbòǹgbò
 

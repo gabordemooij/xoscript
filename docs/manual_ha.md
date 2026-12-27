@@ -1540,7 +1540,7 @@ Don nuna wannan ƙa'ida:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Tushen Abu
 

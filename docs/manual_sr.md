@@ -1536,7 +1536,7 @@ XOScript задацима пружа могућност убацивања вр�
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Корени објекат
 

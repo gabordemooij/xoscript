@@ -1348,7 +1348,7 @@ Function が変数を必要としているにもかかわらず、その変数�
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 
 # Root Object

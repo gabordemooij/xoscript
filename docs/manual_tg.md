@@ -1540,7 +1540,7 @@ XOScript ба вазифаҳо имкони ворид кардани қимат
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Объекти решагӣ
 

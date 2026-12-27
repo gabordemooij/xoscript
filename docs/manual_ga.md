@@ -1541,7 +1541,7 @@ Chun an prionsabal seo a léiriú:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Fréamhréad
 

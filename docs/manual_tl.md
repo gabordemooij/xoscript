@@ -1536,7 +1536,7 @@ Upang ilarawan ang prinsipyong ito:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Ugat na Object
 

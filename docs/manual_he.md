@@ -1538,7 +1538,7 @@ XOScript מאפשרת להזריק ערכים למשימות. הביטו
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # אובייקט השורש
 

@@ -1536,7 +1536,7 @@ XOScript ਕੰਮਾਂ ਵਿੱਚ ਮੁੱਲ ਅੰਦਰ ਪਾਉਣ ਦ
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # ਮੂਲ ਵਸਤੂ
 

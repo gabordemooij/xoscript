@@ -1537,7 +1537,7 @@ Task օբյեկտներ օգտագործելիս։
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Արմատային օբյեկտ
 

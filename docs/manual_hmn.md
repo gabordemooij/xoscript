@@ -1541,7 +1541,7 @@ Txhawm rau qhia lub ntsiab cai no:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Yam khoom hauv paus
 

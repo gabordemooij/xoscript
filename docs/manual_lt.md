@@ -1536,7 +1536,7 @@ paieškos būdas vadinamas **dinamine matomumo sritimi**.
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Šakninis objektas
 

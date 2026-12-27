@@ -1539,7 +1539,7 @@ XOScript କାର୍ଯ୍ୟଗୁଡ଼ିକ ପାଇଁ ମୂଲ୍ୟ �
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # ମୂଳ ବସ୍ତୁ
 

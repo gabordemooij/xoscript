@@ -1541,7 +1541,7 @@ Pa ilustrá e prinsipio aki:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Opheto rais
 

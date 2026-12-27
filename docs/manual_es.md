@@ -1536,7 +1536,7 @@ Para ilustrar este principio:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Objeto raíz
 

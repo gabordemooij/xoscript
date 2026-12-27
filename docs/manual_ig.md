@@ -1541,7 +1541,7 @@ Iji gosi ụkpụrụ a:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Ihe mgbọrọgwụ
 

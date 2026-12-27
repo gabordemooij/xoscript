@@ -1536,7 +1536,7 @@ XOScript कार्यांमध्ये मूल्ये आत घा�
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # मूळ वस्तू
 

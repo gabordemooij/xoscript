@@ -1528,7 +1528,7 @@ XOScript では、タスクに値を注入することができます。では�
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # ルートオブジェクト
 

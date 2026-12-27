@@ -1538,7 +1538,7 @@ xoscript-ൽ ചിലപ്പോൾ ടാസ്ക് എന്ന പദവ�
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # മൂല വസ്തു
 

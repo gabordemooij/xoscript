@@ -1523,7 +1523,7 @@ XOScript даалгавруудад утга шахах боломж олгод�
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Үндсэн объект
 

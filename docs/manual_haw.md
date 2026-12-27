@@ -1534,7 +1534,7 @@ No ka hōʻike ʻana i kēia loina:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Ka mea kumu
 

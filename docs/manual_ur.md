@@ -1538,7 +1538,7 @@ XOScript کاموں میں قدریں داخل کرنے کی سہولت دیتی
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # بنیادی آبجیکٹ
 

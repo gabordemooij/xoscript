@@ -1537,7 +1537,7 @@ Na ilustráciu tohto princípu:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Koreňový objekt
 

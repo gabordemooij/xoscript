@@ -1535,7 +1535,7 @@ XOScript பணிகளுக்கு மதிப்புகளை உட்
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # மூலப் பொருள்
 

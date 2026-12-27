@@ -1540,7 +1540,7 @@ XOScript ផ្តល់ជម្រើសសម្រាប់កិច្ច�
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # វត្ថុឫស
 

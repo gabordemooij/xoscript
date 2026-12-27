@@ -1529,7 +1529,7 @@ XOScript ले कार्यहरूमा मानहरू घुसा�
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # मूल वस्तु
 

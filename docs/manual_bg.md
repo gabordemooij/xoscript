@@ -1536,7 +1536,7 @@ XOScript предоставя за задачите възможност за в
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Кореновият обект
 

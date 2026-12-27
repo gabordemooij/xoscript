@@ -1538,7 +1538,7 @@ XOScript ڪمن لاءِ قدر داخل ڪرڻ جو اختيار ڏئي ٿي. �
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # بنيادي شيء (Root Object)
 

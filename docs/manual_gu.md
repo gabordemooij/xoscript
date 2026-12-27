@@ -1537,7 +1537,7 @@ XOScript કાર્યોમાં મૂલ્યો દાખલ (inject) �
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # મૂળ વસ્તુ
 

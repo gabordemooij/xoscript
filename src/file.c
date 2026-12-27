@@ -351,7 +351,7 @@ ctr_object* ctr_file_list(ctr_object* myself, ctr_argument* argumentList) {
 
 /**
  * @def
- * [ File ] lines: [ Code ]
+ * [ File ] lines: [ Function ]
  *
  * @test547
  */

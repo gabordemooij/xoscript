@@ -1537,7 +1537,7 @@ Selle põhimõtte illustreerimiseks:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Juurobjekt
 

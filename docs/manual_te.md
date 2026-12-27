@@ -1535,7 +1535,7 @@ XOScript పనులకు విలువలను చొప్పించే
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # మూల వస్తువు
 

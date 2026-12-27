@@ -1483,7 +1483,7 @@ XOScript는 작업에 값을 주입하는 기능을 제공합니다. 아래 작�
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # 루트 객체
 

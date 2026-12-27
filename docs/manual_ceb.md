@@ -1539,7 +1539,7 @@ Aron ihulagway kini nga prinsipyo:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Gamut nga Butang
 

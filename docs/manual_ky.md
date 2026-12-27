@@ -1534,7 +1534,7 @@ XOScript тапшырмаларга маанилерди киргизүү мүм
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Түп объект
 

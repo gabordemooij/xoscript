@@ -1536,7 +1536,7 @@ XOScript дае задачам магчымасць укараняць знач�
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Каранёвы абʼект
 

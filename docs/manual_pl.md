@@ -1538,7 +1538,7 @@ Aby zilustrować tę zasadę:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Obiekt bazowy
 

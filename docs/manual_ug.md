@@ -1537,7 +1537,7 @@ XOScript ۋەزىپىلەرگە قىممەت كىرگۈزۈش تاللانمىس
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # يىلتىز ئوبيېكت
 

@@ -255,7 +255,7 @@ ctr_object* ctr_server_pcre2_new(ctr_object* myself, ctr_argument* argumentList)
 
 /**
  * @def
- * [ Pattern ] match: [ String ] do: [ Code ]
+ * [ Pattern ] match: [ String ] do: [ Function ]
  *
  * @test630
  */

@@ -1539,7 +1539,7 @@ Biex jiġi muri dan il-prinċipju:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Oġġett għerq
 

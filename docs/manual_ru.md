@@ -1537,7 +1537,7 @@ XOScript позволяет внедрять значения в задачи. �
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Корневой объект
 

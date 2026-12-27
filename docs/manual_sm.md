@@ -1535,7 +1535,7 @@ Ina ia faaalia lenei mataupu faavae:
 
 @test618
 
-@api_Code_base
+@api_Function_base
 
 # Mea Autu
 
