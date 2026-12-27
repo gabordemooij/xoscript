@@ -301,7 +301,7 @@ ctr_object* ctr_internal_string_property(ctr_object* owner, char* keystr) {
 	ctr_object* property = ctr_internal_object_find_property( owner, ctr_build_string_from_cstring( keystr ), CTR_CATEGORY_PRIVATE_PROPERTY );
 	if ( property == NULL ) return NULL;
 	if ( property->info.type != CTR_OBJECT_TYPE_OTSTRING ) {
-		CtrStdFlow = ctr_error( "Internal property is not a string.", 0 );
+		CtrStdFlow = ctr_error( CTR_ERR_INTERNAL_PROPERTY_NOT_STRING, 0 );
 		return NULL;
 	}
 	return property;

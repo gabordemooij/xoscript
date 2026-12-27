@@ -131,7 +131,7 @@ ctr_object* ctr_file_write(ctr_object* myself, ctr_argument* argumentList) {
 		error_code = errno;
 	}
 	if (failed) {
-		CtrStdFlow = ctr_error( "Unable to write: %s.", error_code );
+		CtrStdFlow = ctr_error( CTR_ERR_UNABLE_WRITE, error_code );
 		return CtrStdNil;
 	}
 	return myself;
@@ -147,7 +147,7 @@ ctr_object* ctr_file_tempwrite(ctr_object* myself, ctr_argument* argumentList) {
 	char path[] = "/tmp/xotempXXXXXX";
 	int f = mkstemp(path);
 	if (f == -1) {
-		ctr_error("Unable to create temporary file", 0);
+		ctr_error(CTR_ERR_UNABLE_CREATE_TEMPORARY_FILE, 0);
 		return CtrStdNil;
 	}
 	ctr_object* str = ctr_internal_cast2string(argumentList->object);
@@ -156,7 +156,7 @@ ctr_object* ctr_file_tempwrite(ctr_object* myself, ctr_argument* argumentList) {
 	close(f);
 	if (n < 0 || (size_t) n != str->value.svalue->vlen) {
 		unlink(path);
-		ctr_error("Unable to write temporary file", 0);
+		ctr_error(CTR_ERR_UNABLE_WRITE_TEMPORARY_FILE, 0);
 		return CtrStdNil;
 	}
 	ctr_argument a;
@@ -196,7 +196,7 @@ ctr_object* ctr_file_append(ctr_object* myself, ctr_argument* argumentList) {
 		error_code = errno;
 	}
 	if (failed) {
-		CtrStdFlow = ctr_error( "Unable to write: %s.", error_code );
+		CtrStdFlow = ctr_error( CTR_ERR_UNABLE_WRITE, error_code );
 		return CtrStdNil;
 	}
 	return myself;
@@ -444,7 +444,7 @@ ctr_object* ctr_file_csvlines( ctr_object* myself, ctr_argument* argumentList ) 
 	quote = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->next->object));
 	buf = NULL;
 	if (strlen(quote)!=1 || strlen(delim)!=1) {
-		ctr_error("Invalid delimiter or quote.", 0);
+		ctr_error(CTR_ERR_INVALID_DELIMITER_QUOTE, 0);
 		goto cleanup;
 	}
 	bufsize = 10;
@@ -566,7 +566,7 @@ ctr_object* ctr_file_chmod(ctr_object* myself, ctr_argument* argumentList) {
 	int errcode = errno;
 	ctr_heap_free( pathstr );
 	if (err) {
-		CtrStdFlow = ctr_error( "chmod failed", errcode );
+		CtrStdFlow = ctr_error( CTR_ERR_CHMOD_FAILED, errcode );
 		return CtrStdNil;
 	}
 	return myself;
@@ -591,18 +591,18 @@ ctr_object* ctr_file_chown(ctr_object* myself, ctr_argument* argumentList) {
 	gid_t gid;
 	pw = getpwnam(owner);
 	if (!pw) {
-		ctr_error("Unknown user id", 0);
+		ctr_error(CTR_ERR_UNKNOWN_USER_ID, 0);
 		goto cleanup;
 	}
 	uid = pw->pw_uid;
 	gr = getgrnam(group);
 	if (!gr) {
-		ctr_error("Unknown group id", 0);
+		ctr_error(CTR_ERR_UNKNOWN_GROUP_ID, 0);
 		goto cleanup;
 	}
 	gid = gr->gr_gid;
 	if (chown(pathstr, uid, gid) != 0) {
-		ctr_error("Chown failed", 0);
+		ctr_error(CTR_ERR_CHOWN_FAILED, 0);
 		goto cleanup;
 	}
 	cleanup:
@@ -647,7 +647,7 @@ ctr_object* ctr_file_lock_generic(ctr_object* myself, ctr_argument* argumentList
 		/* a script can replace it (own fileDescriptor := ...) */
 		if (fdObj->info.type != CTR_OBJECT_TYPE_OTNUMBER) {
 			ctr_heap_free( path );
-			CtrStdFlow = ctr_error( "Internal property is not a number.", 0 );
+			CtrStdFlow = ctr_error( CTR_ERR_INTERNAL_PROPERTY_NOT_NUMBER, 0 );
 			return CtrStdBoolFalse;
 		}
 		fd = (int) fdObj->value.nvalue;
@@ -703,7 +703,7 @@ ctr_object* ctr_file_stat(ctr_object* myself, ctr_argument* argumentList) {
 	int errcode = errno;
 	ctr_heap_free( pathstr );
 	if (err) {
-		CtrStdFlow = ctr_error( "stat failed", errcode );
+		CtrStdFlow = ctr_error( CTR_ERR_STAT_FAILED, errcode );
 		return CtrStdNil;
 	}
 	ctr_argument a;

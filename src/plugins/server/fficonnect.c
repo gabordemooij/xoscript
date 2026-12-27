@@ -3,6 +3,7 @@
 #include <string.h>
 #include <server.h>
 #include "../../xo.h"
+#include <srv_msg.h>
 #include <ffi.h>
 #include <vault.h>
 #include "fficonnect.h"
@@ -36,7 +37,7 @@ ffi_type* ctr_internal_ffi_map_type(char* description);
  */
 static void* ctr_blob_memory(ctr_object* myself) {
 	if (myself->info.type != CTR_OBJECT_TYPE_OTEX || !myself->value.rvalue || !myself->value.rvalue->ptr) {
-		ctr_error_text("Blob has no memory.");
+		ctr_error_text(CTR_SRV_ERR_BLOB_HAS_NO_MEMORY);
 		return NULL;
 	}
 	return myself->value.rvalue->ptr;
@@ -118,7 +119,7 @@ ctr_object* ctr_blob_new_set(ctr_object* myself, ctr_argument* argumentList) {
 	 * number to size_t is undefined); limitation: a huge size ends the process
 	 * (out of memory) */
 	if (isnan(dsize) || dsize < 1) { /* < 1: 0.5 would become 0 */
-		ctr_error("Invalid blob size.", 0);
+		ctr_error(CTR_SRV_ERR_INVALID_BLOB_SIZE, 0);
 		return CtrStdNil;
 	}
 	size_t size = (size_t) dsize;
@@ -263,7 +264,7 @@ ctr_object* ctr_blob_decode(ctr_object* myself, ctr_argument* argumentList) {
 	else if (strcmp(encoding,"utf32be") == 0) { is_utf16 = 0; little_endian = 0; valid_encoding = 1; }
 	ctr_heap_free(encoding);
 	if (!valid_encoding) {
-		ctr_error("Invalid source encoding, use: utf16le, utf16be, utf32le or utf32be.", 0);
+		ctr_error(CTR_SRV_ERR_INVALID_SOURCE_ENCODING_UTF16LE, 0);
 		return CtrStdNil;
 	}
 	inlen = ctr_heap_size(in);
@@ -281,7 +282,7 @@ ctr_object* ctr_blob_decode(ctr_object* myself, ctr_argument* argumentList) {
 	}
 	if (err < 0) {
 		ctr_heap_free(out);
-		ctr_error("Unable to decode", 0);
+		ctr_error(CTR_SRV_ERR_UNABLE_DECODE, 0);
 		return CtrStdNil;
 	}
 	ctr_object* result = ctr_build_string_from_cstring(out);
@@ -318,7 +319,7 @@ ctr_object* ctr_blob_randombuf(ctr_object* myself, ctr_argument* argumentList) {
 	/* a length of 0 or a negative length does not exist; limitation: a huge
 	 * length ends the process (out of memory) */
 	if (isnan(dlen) || dlen < 1) { /* < 1: 0.5 would become 0 */
-		ctr_error("Invalid blob size.", 0);
+		ctr_error(CTR_SRV_ERR_INVALID_BLOB_SIZE, 0);
 		return CtrStdNil;
 	}
 	len = (size_t) dlen;
@@ -369,7 +370,7 @@ ctr_object* ctr_blob_new_set_type(ctr_object* myself, ctr_argument* argumentList
 			return CtrStdNil;
 		}
 	} else {
-		ctr_error_text("Unable to map FFI type.");
+		ctr_error_text(CTR_SRV_ERR_UNABLE_MAP_FFI_TYPE);
 		return CtrStdNil;
 	}
 	/* created after the conversions above: they cast (can run code, GC) and
@@ -533,7 +534,7 @@ ctr_object* ctr_blob_new_struct(ctr_object* myself, ctr_argument* argumentList) 
 				ctr_heap_free(cstruct);
 				ctr_heap_free(buffer);
 				instance->value.rvalue = NULL;
-				ctr_error_text("Unable to map struct field type.");
+				ctr_error_text(CTR_SRV_ERR_UNABLE_MAP_STRUCT_FIELD);
 				return CtrStdNil;
 			}
 		}
@@ -549,7 +550,7 @@ ctr_object* ctr_blob_free_struct(ctr_object* myself, ctr_argument* argumentList)
 	/* only a struct type made by Blob struct: (any other blob was read as a struct) */
 	if (myself->info.type != CTR_OBJECT_TYPE_OTEX || !myself->value.rvalue
 		|| myself->value.rvalue->type != CTR_OBJECT_RESOURCE_FFI_STRUCT || !myself->value.rvalue->ptr) {
-		ctr_error_text("Not a struct.");
+		ctr_error_text(CTR_SRV_ERR_NOT_STRUCT);
 		return CtrStdNil;
 	}
 	ffi_type* cstruct = (ffi_type*) myself->value.rvalue->ptr;
@@ -614,13 +615,13 @@ void* ctr_internal_ffi_convert_value(ffi_type* type, ctr_object* obj) {
 				*((void**)ptr) = (void*) obj->value.rvalue->ptr;
 			}
 			else {
-				ctr_error("FFI Pointer requires Blob.\n", 0);
+				ctr_error(CTR_SRV_ERR_FFI_POINTER_REQUIRES_BLOB, 0);
 			}
 		} else {
 			/* a struct: only from a Blob with memory, any other object has no
 			 * resource to copy from */
 			if (obj->info.type != CTR_OBJECT_TYPE_OTEX || obj->value.rvalue == NULL || obj->value.rvalue->ptr == NULL) {
-				ctr_error_text("FFI struct requires Blob.");
+				ctr_error_text(CTR_SRV_ERR_FFI_STRUCT_REQUIRES_BLOB);
 			} else {
 				memcpy(ptr, obj->value.rvalue->ptr, type->size);
 			}
@@ -704,10 +705,10 @@ ctr_object* ctr_ffi_respond_to_and_and_and(ctr_object* myself, ctr_argument* arg
 	void* return_value;
 	CtrFFI* ff = ctr_internal_ffi_get(myself, argumentList->object);
 	if (!ff) {
-		return ctr_error("Unable to find FFI property.", 0);
+		return ctr_error(CTR_SRV_ERR_UNABLE_FIND_FFI_PROPERTY, 0);
 	}
 	if (ff->nargs != 3) {
-		return ctr_error("Wrong number of parameters for FFI.", 0);
+		return ctr_error(CTR_SRV_ERR_WRONG_NUMBER_PARAMETERS_FFI, 0);
 	}
 	void* values[3];
 	values[0] = ctr_internal_ffi_convert_value(ff->args[0], argumentList->next->object);
@@ -735,10 +736,10 @@ ctr_object* ctr_ffi_respond_to_and_and(ctr_object* myself, ctr_argument* argumen
 	void* return_value;
 	CtrFFI* ff = ctr_internal_ffi_get(myself, argumentList->object);
 	if (!ff) {
-		return ctr_error("Unable to find FFI property.", 0);
+		return ctr_error(CTR_SRV_ERR_UNABLE_FIND_FFI_PROPERTY, 0);
 	}
 	if (ff->nargs != 2) {
-		return ctr_error("Wrong number of parameters for FFI.", 0);
+		return ctr_error(CTR_SRV_ERR_WRONG_NUMBER_PARAMETERS_FFI, 0);
 	}
 	void* values[2];
 	values[0] = ctr_internal_ffi_convert_value(ff->args[0], argumentList->next->object);
@@ -764,7 +765,7 @@ ctr_object* ctr_ffi_respond_to_and(ctr_object* myself, ctr_argument* argumentLis
 	void* return_value;
 	CtrFFI* ff = ctr_internal_ffi_get(myself, argumentList->object);
 	if (!ff) {
-		return ctr_error("Unable to find FFI property.", 0);
+		return ctr_error(CTR_SRV_ERR_UNABLE_FIND_FFI_PROPERTY, 0);
 	}
 	void* values[20];
 	ctr_size n = 0;
@@ -772,14 +773,14 @@ ctr_object* ctr_ffi_respond_to_and(ctr_object* myself, ctr_argument* argumentLis
 		arr = argumentList->next->object;
 		n = arr->value.avalue->head - arr->value.avalue->tail;
 		if (n != (ctr_size) ff->nargs) {
-			return ctr_error("Wrong number of parameters for FFI.", 0);
+			return ctr_error(CTR_SRV_ERR_WRONG_NUMBER_PARAMETERS_FFI, 0);
 		}
 		for(ctr_size i = 0; i<n; i++) {
 			values[i] = ctr_internal_ffi_convert_value(ff->args[i], *(arr->value.avalue->elements + arr->value.avalue->tail + i));
 		}
 	} else {
 		if (ff->nargs != 1) {
-			return ctr_error("Wrong number of parameters for FFI.", 0);
+			return ctr_error(CTR_SRV_ERR_WRONG_NUMBER_PARAMETERS_FFI, 0);
 		}
 		values[0] = ctr_internal_ffi_convert_value(ff->args[0], argumentList->next->object);
 		n = 1;
@@ -810,10 +811,10 @@ ctr_object* ctr_ffi_respond_to(ctr_object* myself, ctr_argument* argumentList) {
 	void* return_value;
 	CtrFFI* ff = ctr_internal_ffi_get(myself, argumentList->object);
 	if (!ff) {
-		return ctr_error("Unable to find FFI property.", 0);
+		return ctr_error(CTR_SRV_ERR_UNABLE_FIND_FFI_PROPERTY, 0);
 	}
 	if (ff->nargs != 0) {
-		return ctr_error("Wrong number of parameters for FFI.", 0);
+		return ctr_error(CTR_SRV_ERR_WRONG_NUMBER_PARAMETERS_FFI, 0);
 	}
 	return_value = ctr_internal_ffi_convert_value(ff->rtype, NULL);
 	ffi_call(ff->cif, ff->symbol, return_value, NULL);
@@ -848,7 +849,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 	ctr_object** spec = ffispec->value.avalue->elements + ffispec->value.avalue->tail;
 	ctr_size nspec = ffispec->value.avalue->head - ffispec->value.avalue->tail;
 	if (nspec < 6) {
-		ctr_error("Too few arguments to create FFI binding",0);
+		ctr_error(CTR_SRV_ERR_TOO_FEW_ARGUMENTS_CREATE,0);
 		return;
 	}
 	// Load arguments	
@@ -864,7 +865,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 	// Create FFI entry
 	ff = ctr_heap_allocate(sizeof(CtrFFI));
 	if (!ff) {
-		ctr_error("Unable to allocate FFI handle.", 0);
+		ctr_error(CTR_SRV_ERR_UNABLE_ALLOCATE_FFI_HANDLE, 0);
 		return;
 	}
 	ff->cif = ctr_heap_allocate(sizeof(ffi_cif));
@@ -874,7 +875,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 		if (CtrPreviousFFIEntry) {
 			ff->handle = CtrPreviousFFIEntry->handle;
 		} else {
-			ctr_error("No FFI handle", 0);
+			ctr_error(CTR_SRV_ERR_NO_FFI_HANDLE, 0);
 			goto fail;
 		}
 	} else {
@@ -895,7 +896,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 		if (CtrPreviousFFIEntry) {
 			ff->symbol = CtrPreviousFFIEntry->symbol;
 		} else {
-			ctr_error("No FFI symbol", 0);
+			ctr_error(CTR_SRV_ERR_NO_FFI_SYMBOL, 0);
 			goto fail;
 		}
 	} else {
@@ -914,20 +915,20 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 	}
 	// Build the argument list
 	if (arg3->link != CtrStdArray) {
-		ctr_error("No FFI arguments", 0);
+		ctr_error(CTR_SRV_ERR_NO_FFI_ARGUMENTS, 0);
 		goto fail;
 	}
 	// Load the number of arguments
 	ff->nargs = arg3->value.avalue->head - arg3->value.avalue->tail;
 	//No more than 20 arguments are supported for an FFI binding
 	if (ff->nargs > 20) {
-		ctr_error("FFI: up to 20 arguments supported per call.", 0);
+		ctr_error(CTR_SRV_ERR_FFI_UP_20_ARGUMENTS, 0);
 		goto fail;
 	}
 	for(int i = 0; i<ff->nargs; i++) {
 		ff->args[i] = ctr_internal_ffi_map_type_obj(*(arg3->value.avalue->elements + arg3->value.avalue->tail + i));
 		if (!ff->args[i]) {
-			ctr_error("Unable to map argument type.", 0);
+			ctr_error(CTR_SRV_ERR_UNABLE_MAP_ARGUMENT_TYPE, 0);
 			goto fail;
 		}
 		
@@ -939,7 +940,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 	ctr_heap_free(rtype_desc);
 	
 	if (!ff->rtype) {
-		ctr_error("Invalid FFI return type.",0);
+		ctr_error(CTR_SRV_ERR_INVALID_FFI_RETURN_TYPE,0);
 		goto fail;
 	}
 	ffi_status ok;
@@ -949,7 +950,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 		ok = ffi_prep_cif(ff->cif, FFI_DEFAULT_ABI, ff->nargs, ff->rtype, ff->args);
 	}
 	if (ok != FFI_OK) {
-		ctr_error("Invalid FFI function signature",0);
+		ctr_error(CTR_SRV_ERR_INVALID_FFI_FUNCTION_SIGNATURE,0);
 		goto fail;
 	}
 	// Create the owner object in the world
@@ -957,7 +958,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 		if (CtrPreviousFFIEntry) {
 			ff->owner = CtrPreviousFFIEntry->owner;
 		} else {
-			ctr_error("No FFI bridge object",0);
+			ctr_error(CTR_SRV_ERR_NO_FFI_BRIDGE_OBJECT,0);
 			goto fail;
 		}
 	} else {
@@ -972,7 +973,7 @@ void ctr_internal_ffi(ctr_object* ffispec) {
 	}
 	// Create the message bridge
 	if (arg6 == CtrStdNil) {
-		ctr_error("FFI: no message mapping",0);
+		ctr_error(CTR_SRV_ERR_FFI_NO_MESSAGE_MAPPING,0);
 		goto fail;
 	}
 	resource = ctr_heap_allocate(sizeof(ctr_resource));
@@ -1028,7 +1029,7 @@ ctr_object* ctr_blob_frombase64_set(ctr_object* myself, ctr_argument* argumentLi
 		ctr_heap_free(in);
 		if (outlen == 0) {
 			ctr_heap_free(out);
-			ctr_error_text("Invalid base64 input.");
+			ctr_error_text(CTR_SRV_ERR_INVALID_BASE64_INPUT);
 			return CtrStdNil;
 		}
 		// the blob length is the size of its memory block: allocate the
@@ -1135,7 +1136,7 @@ ctr_object* ctr_file_blob_write(ctr_object* myself, ctr_argument* argumentList) 
 		error_code = errno;
 	}
 	if (failed) {
-		CtrStdFlow = ctr_error( "Unable to write: %s.", error_code );
+		CtrStdFlow = ctr_error( CTR_ERR_UNABLE_WRITE, error_code );
 		return CtrStdNil;
 	}
 	return myself;
@@ -1184,7 +1185,7 @@ ctr_object* ctr_blob_xor(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* bufferObject1 = myself;
 	ctr_object* bufferObject2 = argumentList->object;
 	if (!ctr_accept(bufferObject2, CtrDataBlob)) {
-		ctr_error("Only Blobs allowed", 0); //@todo localize error message
+		ctr_error(CTR_SRV_ERR_ONLY_BLOBS_ALLOWED, 0); //@todo localize error message
 		return CtrStdNil;
 	}
 	if (bufferObject1->value.rvalue->ptr && bufferObject2->value.rvalue->ptr) {

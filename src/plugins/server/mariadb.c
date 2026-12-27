@@ -4,6 +4,7 @@
 #include "mariadb.h"
 #include <server.h>
 #include "../../xo.h"
+#include <srv_msg.h>
 
 //for blob
 #include <fficonnect.h>
@@ -163,7 +164,7 @@ ctr_object* ctr_mariadb_connected(ctr_object* myself, ctr_argument* argumentList
 ctr_object* ctr_mariadb_connect(ctr_object* myself, ctr_argument* argumentList) {
 	MYSQL* conn;
 	if (!ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB)) {
-		ctr_error_text("Not a Maria-DB object, use new.");
+		ctr_error_text(CTR_SRV_ERR_NOT_MARIA_DB_OBJECT);
 		return CtrStdNil;
 	}
 	if (ctr_mariadb_busy(myself)) {
@@ -177,20 +178,20 @@ ctr_object* ctr_mariadb_connect(ctr_object* myself, ctr_argument* argumentList) 
 	ctr_object* prop;
 	prop = ctr_internal_object_property(myself, "host", NULL);
 	if (prop->info.type != CTR_OBJECT_TYPE_OTSTRING) { /* none, or replaced by a script (own host := ...) */
-		ctr_error("Cannot connect to MariaDB: no host, use host: to specify the host.", 0);
+		ctr_error(CTR_SRV_ERR_MARIADB_NO_HOST, 0);
 		return CtrStdNil;
 	}
 	host = ctr_heap_allocate_cstring(prop);
 	prop = ctr_internal_object_property(myself, "username", NULL);
 	if (prop->info.type != CTR_OBJECT_TYPE_OTSTRING) { /* none, or replaced by a script (own username := ...) */
-		ctr_error("Cannot connect to MariaDB: no username, use username: to specify username.", 0);
+		ctr_error(CTR_SRV_ERR_MARIADB_NO_USERNAME, 0);
 		ctr_heap_free(host);
 		return CtrStdNil;
 	}
 	user = ctr_heap_allocate_cstring(prop);
 	prop = ctr_internal_object_property(myself, "password", NULL);
 	if (prop->info.type != CTR_OBJECT_TYPE_OTSTRING) { /* none, or replaced by a script (own password := ...) */
-		ctr_error("Cannot connect to MariaDB: no password, use password: to specify password.", 0);
+		ctr_error(CTR_SRV_ERR_MARIADB_NO_PASSWORD, 0);
 		ctr_heap_free(host);
 		ctr_heap_free(user);
 		return CtrStdNil;
@@ -198,7 +199,7 @@ ctr_object* ctr_mariadb_connect(ctr_object* myself, ctr_argument* argumentList) 
 	pass = ctr_heap_allocate_cstring(prop);
 	prop = ctr_internal_object_property(myself, "dbname", NULL);
 	if (prop->info.type != CTR_OBJECT_TYPE_OTSTRING) { /* none, or replaced by a script (own dbname := ...) */
-		ctr_error("Cannot connect to MariaDB: no database name, use dbname: to specify name.", 0);
+		ctr_error(CTR_SRV_ERR_MARIADB_NO_DBNAME, 0);
 		ctr_heap_free(host);
 		ctr_heap_free(user);
 		ctr_heap_free(pass);
@@ -230,7 +231,7 @@ ctr_object* ctr_mariadb_connect(ctr_object* myself, ctr_argument* argumentList) 
 		if (mysql_autocommit(conn, 0) != 0) {
 			mysql_close(conn);
 			myself->value.rvalue->ptr = NULL;
-			ctr_error("Failed to start transactional database mode (autocommit is ON)", 0);
+			ctr_error(CTR_SRV_ERR_FAILED_START_TRANSACTIONAL_DATABASE, 0);
 		} else {
 			myself->value.rvalue->ptr = conn;
 		}
@@ -348,18 +349,18 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 	my_bool *rnull;
 	queryobj = ctr_internal_object_property(myself, "query", NULL);
 	if (queryobj == CtrStdNil || !ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB_STM)) {
-		ctr_error("No Query", 0);
+		ctr_error(CTR_SRV_ERR_NO_QUERY, 0);
 		return CtrStdNil;
 	}
 	ctr_object* database = ctr_internal_object_property(myself, "database", NULL);
 	if (database == CtrStdNil || !ctr_mariadb_resource(database, CTR_OBJECT_RESOURCE_MARIADB)) {
-		ctr_error("No Database", 0);
+		ctr_error(CTR_SRV_ERR_NO_DATABASE, 0);
 		return CtrStdNil;
 	}
 	MYSQL *conn;
 	conn = (MYSQL*) database->value.rvalue->ptr;
 	if (conn == NULL) {
-		ctr_error("No active connection", 0);
+		ctr_error(CTR_SRV_ERR_NO_ACTIVE_CONNECTION, 0);
 		return CtrStdNil;
 	}
 	if (ctr_mariadb_busy(database)) {
@@ -405,7 +406,7 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 	}
 	MYSQL_STMT* prepared_statement = mysql_stmt_init(conn);
 	if (!prepared_statement) {
-		ctr_error("Failed to create prepared statement", 0);
+		ctr_error(CTR_SRV_ERR_FAILED_CREATE_PREPARED_STATEMENT, 0);
 		goto free_query;
 	}
 	myself->value.rvalue->ptr = (void*) prepared_statement;
@@ -416,7 +417,7 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 	// bind_param reads one binding for every ? in the query, with fewer
 	// parameters than that it would read past the end of parambinds
 	if (mysql_stmt_param_count(prepared_statement) > (unsigned long) count) {
-		ctr_error("Too few parameters for this query.", 0);
+		ctr_error(CTR_SRV_ERR_TOO_FEW_PARAMETERS_THIS, 0);
 		goto free_query;
 	}
 	if (count && mysql_stmt_bind_param(prepared_statement, parambinds)) {
@@ -724,7 +725,7 @@ ctr_object* ctr_mariadb_commit(ctr_object* myself, ctr_argument* argumentList) {
 	if (ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB) && myself->value.rvalue->ptr) {
 		conn = (MYSQL*) myself->value.rvalue->ptr;
 		if (mysql_commit(conn) != 0) {
-			ctr_error("Transaction Failed", 0);
+			ctr_error(CTR_SRV_ERR_TRANSACTION_FAILED, 0);
 			return CtrStdNil;
 		}
 	}
@@ -736,7 +737,7 @@ ctr_object* ctr_mariadb_rollback(ctr_object* myself, ctr_argument* argumentList)
 	if (ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB) && myself->value.rvalue->ptr) {
 		conn = (MYSQL*) myself->value.rvalue->ptr;
 		if (mysql_rollback(conn) != 0) {
-			ctr_error("Rollback Failed", 0);
+			ctr_error(CTR_SRV_ERR_ROLLBACK_FAILED, 0);
 			return CtrStdNil;
 		}
 	}

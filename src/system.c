@@ -311,7 +311,7 @@ ctr_object* ctr_gc_setmemlimit(ctr_object* myself, ctr_argument* argumentList) {
 		}
 	}
 	if (!(memlimit >= 1 && memlimit < 1e18)) {
-		ctr_error_text("Invalid memory limit.");
+		ctr_error_text(CTR_ERR_INVALID_MEMORY_LIMIT);
 		return CtrStdNil;
 	}
 	ctr_gc_memlimit = (uint64_t) memlimit;
@@ -442,7 +442,7 @@ ctr_object* ctr_program_chdir(ctr_object* myself, ctr_argument* argumentList) {
 	int errcode = errno;
 	ctr_heap_free(pathstr);
 	if (err) {
-		ctr_error("chdir failed", errcode);
+		ctr_error(CTR_ERR_CHDIR_FAILED, errcode);
 		return CtrStdNil;
 	}	
 	return myself;
@@ -461,7 +461,7 @@ ctr_object* ctr_program_mkdir(ctr_object* myself, ctr_argument* argumentList) {
 	int errcode = errno;
 	ctr_heap_free( pathstr );
 	if (err) {
-		CtrStdFlow = ctr_error( "mkdir failed", errcode );
+		CtrStdFlow = ctr_error( CTR_ERR_MKDIR_FAILED, errcode );
 		return CtrStdNil;
 	}
 	return myself;
@@ -532,7 +532,7 @@ ctr_object* ctr_program_include(ctr_object* myself, ctr_argument* argumentList) 
 	 * C stack overflowed */
 	static int depth = 0;
 	if (depth >= 100) {
-		ctr_error_text("Too many nested use:.");
+		ctr_error_text(CTR_ERR_TOO_MANY_NESTED_USE);
 		return CtrStdNil;
 	}
 	path = ctr_internal_cast2string(argumentList->object);
@@ -699,7 +699,7 @@ ctr_object* ctr_program_alarm(ctr_object* myself, ctr_argument* argumentList) {
 	fflush(NULL);
 	pid_t pid = fork();
 	if (pid < 0) {
-		ctr_error("Unable to set alarm", 0);
+		ctr_error(CTR_ERR_UNABLE_SET_ALARM, 0);
 		return CtrStdNil;
 	}
 	/* limitations (by choice):
@@ -745,11 +745,11 @@ ctr_object* ctr_program_pledge(ctr_object* myself, ctr_argument* argumentList) {
 	//child process is always limited to the permissions of the host
 	int err = pledge(str, NULL);
 	if (err) {
-		ctr_error("Pledge failed: %s.", errno);
+		ctr_error(CTR_ERR_PLEDGE_FAILED, errno);
 	}
 	ctr_heap_free(str);
 	#else
-	ctr_error("Pledge not available.", 0);
+	ctr_error(CTR_ERR_PLEDGE_NOT_AVAILABLE, 0);
 	#endif
 	return  myself;
 }
@@ -775,12 +775,12 @@ ctr_object* ctr_program_unveil(ctr_object* myself, ctr_argument* argumentList) {
 	//child process is always limited to the permissions of the host
 	int err = unveil(path, permissions);
 	if (err) {
-		ctr_error("Unveil failed: %s.", errno);
+		ctr_error(CTR_ERR_UNVEIL_FAILED, errno);
 	}
 	ctr_heap_free(path);
 	ctr_heap_free(permissions);
 	#else
-	ctr_error("Unveil not available.", 0);
+	ctr_error(CTR_ERR_UNVEIL_NOT_AVAILABLE, 0);
 	#endif
 	return  myself;
 }
@@ -978,13 +978,13 @@ ctr_object* ctr_program_version_set(ctr_object* myself, ctr_argument* argumentLi
 	/* only a Moment: anything else was read as a Moment and crashed */
 	ctr_object* other = argumentList->object;
 	if (other->info.type != CTR_OBJECT_TYPE_OTEX || !other->value.rvalue || other->value.rvalue->type != CTR_OBJECT_RESOURCE_TIME) {
-		ctr_error_text("Version must be a Moment.");
+		ctr_error_text(CTR_ERR_VERSION_MUST_MOMENT);
 		return CtrStdNil;
 	}
 	time_t stamp = ctr_tonum( ctr_clock_time( argumentList->object, NULL ) );
 	// Select features based upon timestamp
 	if (stamp < CTR_VERSION_19930101) {
-		ctr_error("That would require a time machine!", 0);
+		ctr_error(CTR_ERR_REQUIRE_TIME_MACHINE, 0);
 		return CtrStdNil;
 	}
 	/* only after the check: an invalid version stayed in effect */
@@ -1036,7 +1036,7 @@ ctr_object* ctr_program_feature_set(ctr_object* myself, ctr_argument* argumentLi
 		CtrFeatureFlagPatternSkipEmpty = (enabled == CtrStdBoolTrue);
 		return myself;
 	}
-	ctr_error("Unknown feature.", 0);
+	ctr_error(CTR_ERR_UNKNOWN_FEATURE, 0);
 	return CtrStdNil;
 }
 
@@ -1058,7 +1058,7 @@ ctr_object* ctr_program_feature(ctr_object* myself, ctr_argument* argumentList) 
 	if (vlen == strlen("PATTERN_SKIP_EMPTY") && memcmp("PATTERN_SKIP_EMPTY", value, vlen)==0) {
 		return ctr_build_bool(CtrFeatureFlagPatternSkipEmpty);
 	}
-	ctr_error("Unknown feature.", 0);
+	ctr_error(CTR_ERR_UNKNOWN_FEATURE, 0);
 	return CtrStdNil;
 }
 
@@ -1090,7 +1090,7 @@ ctr_object* ctr_clock_new_set( ctr_object* myself, ctr_argument* argumentList ) 
 	// localtime gives NULL for a time it cannot represent, and all clock
 	// functions use its result without checking, so refuse such a time here
 	if (localtime(&stamp) == NULL) {
-		ctr_error("Invalid time value.", 0);
+		ctr_error(CTR_ERR_INVALID_TIME_VALUE, 0);
 		return CtrStdNil;
 	}
 	clock = ctr_clock_new( myself, argumentList );
@@ -1162,7 +1162,7 @@ ctr_object* ctr_clock_set_time( ctr_object* myself, ctr_argument* argumentList, 
 	ctr_number hi = (part == 'Y') ? 9999 : 100000;
 	if (!(v >= lo && v <= hi)) {
 		ctr_heap_free( zone );
-		CtrStdFlow = ctr_error( "Value out of range for Moment.", 0 );
+		CtrStdFlow = ctr_error( CTR_ERR_VALUE_OUT_RANGE_MOMENT, 0 );
 		return myself;
 	}
 	setenv( "TZ", zone, 1 );
@@ -1521,7 +1521,7 @@ ctr_object* ctr_clock_format_set( ctr_object* myself, ctr_argument* argumentList
 	if (written > 0) {
 		answer = ctr_build_string_from_cstring( description );
 	} else {
-		ctr_error("Format exceeds buffer limit of 200 bytes.", 0);
+		ctr_error(CTR_ERR_FORMAT_EXCEEDS_BUFFER_LIMIT, 0);
 	}
 	ctr_heap_free( description );
 	ctr_heap_free( zone );
@@ -1711,11 +1711,11 @@ ctr_object* ctr_clock_from_iso( ctr_object* myself, ctr_argument* argumentList )
 		&tm.tm_sec
 	);
 	if (n != 6) {
-		ctr_error("Cannot parse date/time format", 0);
+		ctr_error(CTR_ERR_CANNOT_PARSE_DATE_TIME, 0);
 		goto cleanup;
 	}
 	if (tm.tm_year < 1 || tm.tm_year > 9999) {
-		ctr_error("Value out of range for Moment.", 0);
+		ctr_error(CTR_ERR_VALUE_OUT_RANGE_MOMENT, 0);
 		goto cleanup;
 	}
 	// correct tm values year since 1900 and january = 0

@@ -195,7 +195,7 @@ ctr_object* ctr_jsmn_dump(char* data, ctr_size len, int depth, jsmntok_t** tt, j
 	}
 	else if (t->type == JSMN_ARRAY) {
 		if (depth >= CTR_JSON_MAX_DEPTH) {
-			CtrStdFlow = ctr_error_text("JSON nested too deeply.");
+			CtrStdFlow = ctr_error_text(CTR_SRV_ERR_JSON_NESTED_TOO_DEEPLY);
 			return CtrStdNil;
 		}
 		a = ctr_heap_allocate( sizeof(ctr_argument) );
@@ -212,7 +212,7 @@ ctr_object* ctr_jsmn_dump(char* data, ctr_size len, int depth, jsmntok_t** tt, j
 	}
 	else if (t->type == JSMN_OBJECT ) {
 		if (depth >= CTR_JSON_MAX_DEPTH) {
-			CtrStdFlow = ctr_error_text("JSON nested too deeply.");
+			CtrStdFlow = ctr_error_text(CTR_SRV_ERR_JSON_NESTED_TOO_DEEPLY);
 			return CtrStdNil;
 		}
 		a = ctr_heap_allocate( sizeof(ctr_argument) );
@@ -323,7 +323,7 @@ void ctr_json_jsonify_array(ctr_object* myself, ctr_object* array, ctr_object*  
 	int i;
 	ctr_object* arrayElement;
 	if (ctr_json_depth >= CTR_JSON_MAX_DEPTH) {
-		if (!CtrStdFlow) CtrStdFlow = ctr_error_text("JSON nested too deeply.");
+		if (!CtrStdFlow) CtrStdFlow = ctr_error_text(CTR_SRV_ERR_JSON_NESTED_TOO_DEEPLY);
 		return;
 	}
 	ctr_json_depth++;
@@ -351,7 +351,7 @@ void ctr_json_jsonify_array(ctr_object* myself, ctr_object* array, ctr_object*  
 		else if ( arrayElement->info.type == CTR_OBJECT_TYPE_OTNUMBER ) {
 			/* JSON has no infinity or NaN: inf or nan was written, invalid JSON */
 			if (!isfinite(arrayElement->value.nvalue)) {
-				CtrStdFlow = ctr_error_text("Number cannot be represented in JSON.");
+				CtrStdFlow = ctr_error_text(CTR_SRV_ERR_NUMBER_CANNOT_REPRESENTED_JSON);
 				break;
 			}
 			/* plain: without the qualifier (3 km became the invalid JSON 3 km) */
@@ -412,7 +412,7 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 		return string;
 	}
 	if (ctr_json_depth >= CTR_JSON_MAX_DEPTH) {
-		if (!CtrStdFlow) CtrStdFlow = ctr_error_text("JSON nested too deeply.");
+		if (!CtrStdFlow) CtrStdFlow = ctr_error_text(CTR_SRV_ERR_JSON_NESTED_TOO_DEEPLY);
 		return CtrStdNil;
 	}
 	ctr_json_depth++;
@@ -456,7 +456,7 @@ ctr_object* ctr_json_jsonify(ctr_object* myself, ctr_argument* argumentList) {
 		else if ( v->info.type == CTR_OBJECT_TYPE_OTNUMBER ) {
 			/* JSON has no infinity or NaN: inf or nan was written, invalid JSON */
 			if (!isfinite(v->value.nvalue)) {
-				CtrStdFlow = ctr_error_text("Number cannot be represented in JSON.");
+				CtrStdFlow = ctr_error_text(CTR_SRV_ERR_NUMBER_CANNOT_REPRESENTED_JSON);
 				break;
 			}
 			/* plain: without the qualifier (3 km became the invalid JSON 3 km) */

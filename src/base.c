@@ -849,7 +849,7 @@ ctr_object* ctr_number_between(ctr_object* myself, ctr_argument* argumentList) {
 	 * beyond 2^31 and gave numbers far outside the range; above 2^53 a number
 	 * is no longer exact, so such a range (and NaN/infinity) is refused */
 	if (!isfinite(lower_bound) || !isfinite(upper_bound) || (upper_bound - lower_bound) > 9007199254740992.0) {
-		CtrStdFlow = ctr_error( "Range too large.", 0 );
+		CtrStdFlow = ctr_error( CTR_ERR_RANGE_TOO_LARGE, 0 );
 		return CtrStdNil;
 	}
 	upper_bound_from_zero = (uint64_t) (upper_bound - lower_bound);
@@ -1255,7 +1255,7 @@ static int ctr_internal_bit_operands(ctr_object* myself, ctr_argument* argumentL
 	ctr_number x = myself->value.nvalue;
 	ctr_number y = ctr_tonum(argumentList->object);
 	if (!(fabs(x) <= 9007199254740992.0) || !(fabs(y) <= 9007199254740992.0)) {
-		CtrStdFlow = ctr_error( "Number too large for bit operation.", 0 );
+		CtrStdFlow = ctr_error( CTR_ERR_NUMBER_TOO_LARGE_BIT, 0 );
 		return 0;
 	}
 	*a = (int64_t) x;
@@ -2551,21 +2551,21 @@ ctr_object* ctr_int64_from_string(ctr_object* myself, ctr_argument* argumentList
 	errno = 0;
 	ctr_object* i64 = ctr_int64_new(CtrStdINT64, NULL);
 	if (argumentList->object->info.type != CTR_OBJECT_TYPE_OTSTRING) {
-		ctr_error("Conversion from object other than string to int64 is not allowed due to possible inaccuracy.", 0);
+		ctr_error(CTR_ERR_CONVERSION_OBJECT_STRING_INT64, 0);
 		return CtrStdNil;
 	}
 	char* str = ctr_heap_allocate_cstring(argumentList->object);
 	int64_t value = strtoll(str,&endptr,10);
 	if (errno == ERANGE) {
-		ctr_error("Number out of range", 0);
+		ctr_error(CTR_ERR_NUMBER_OUT_RANGE, 0);
 		ctr_heap_free(str);
 		return CtrStdNil;
 	} else if (endptr == str) {
-		ctr_error("Unable to parse string to number", 0);
+		ctr_error(CTR_ERR_UNABLE_PARSE_STRING_NUMBER, 0);
 		ctr_heap_free(str);
 		return CtrStdNil;
 	} else if (*endptr != '\0') {
-		ctr_error("Additional chars found after number string", 0);
+		ctr_error(CTR_ERR_ADDITIONAL_CHARS_FOUND_NUMBER, 0);
 		ctr_heap_free(str);
 		return CtrStdNil;
 	}
@@ -2578,7 +2578,7 @@ ctr_object* ctr_int64_to_string(ctr_object* myself, ctr_argument* argumentList) 
 	char* buf = ctr_heap_allocate(21);
 	/* 21: the minimum value has 19 digits and a minus sign, with 20 it lost its last digit */
 	if (snprintf(buf, 21, "%lld", *((long long*)myself->value.rvalue->ptr)) > 20) {
-		ctr_error("snprintf failed", 1);
+		ctr_error(CTR_ERR_SNPRINTF_FAILED, 1);
 	}
 	ctr_object* answer = ctr_build_string_from_cstring(buf);
 	ctr_heap_free(buf);
@@ -2592,7 +2592,7 @@ ctr_object* ctr_int64_to_string(ctr_object* myself, ctr_argument* argumentList) 
 	ctr_object* other;\
 	other = argumentList->object;\
 	if (other->info.type != CTR_OBJECT_TYPE_OTEX || other->value.rvalue == NULL || other->value.rvalue->type != CTR_OBJECT_RESOURCE_INT64) {\
-		ctr_error("Operation restricted to INT64.", 0);\
+		ctr_error(CTR_ERR_OPERATION_RESTRICTED_INT64, 0);\
 		return CtrStdNil;\
 	}\
 	int64_t otherINT64 = *((int64_t*)other->value.rvalue->ptr);\
@@ -2607,12 +2607,12 @@ ctr_object* ctr_int64_to_string(ctr_object* myself, ctr_argument* argumentList) 
 ctr_object* ctr_int64_divide(ctr_object* myself, ctr_argument* argumentList) {
 	CTR_TYPECHECK_INT64();
 	if (otherINT64 == 0) {
-		ctr_error("Division by zero", 0);
+		ctr_error(CTR_ERR_DIVISION_ZERO, 0);
 		return CtrStdNil;
 	}
 	/* the minimum value divided by -1 does not fit (and traps on x86) */
 	if (myINT64 == INT64_MIN && otherINT64 == -1) {
-		ctr_error("Integer overflow.", 0);
+		ctr_error(CTR_ERR_INTEGER_OVERFLOW, 0);
 		return CtrStdNil;
 	}
 	int64_t resultINT64 = myINT64 / otherINT64;
@@ -2630,7 +2630,7 @@ ctr_object* ctr_int64_divide(ctr_object* myself, ctr_argument* argumentList) {
 ctr_object* ctr_int64_modulo(ctr_object* myself, ctr_argument* argumentList) {
 	CTR_TYPECHECK_INT64();
 	if (otherINT64 == 0) {
-		ctr_error("Division by zero", 0);
+		ctr_error(CTR_ERR_DIVISION_ZERO, 0);
 		return CtrStdNil;
 	}
 	/* x % -1 is always 0, but INT64_MIN % -1 traps on x86 */
@@ -2649,11 +2649,11 @@ ctr_object* ctr_int64_modulo(ctr_object* myself, ctr_argument* argumentList) {
 ctr_object* ctr_int64_div(ctr_object* myself, ctr_argument* argumentList) {
 	CTR_TYPECHECK_INT64();
 	if (otherINT64 == 0) {
-		ctr_error("Division by zero", 0);
+		ctr_error(CTR_ERR_DIVISION_ZERO, 0);
 		return CtrStdNil;
 	}
 	if (myINT64 == INT64_MIN && otherINT64 == -1) {
-		ctr_error("Integer overflow.", 0);
+		ctr_error(CTR_ERR_INTEGER_OVERFLOW, 0);
 		return CtrStdNil;
 	}
 	*((int64_t*)myself->value.rvalue->ptr) /= otherINT64;
@@ -2670,7 +2670,7 @@ ctr_object* ctr_int64_multiply(ctr_object* myself, ctr_argument* argumentList) {
 	CTR_TYPECHECK_INT64();
 	int64_t resultINT64;
 	if (__builtin_mul_overflow(myINT64, otherINT64, &resultINT64)) {
-		ctr_error("Integer overflow.", 0);
+		ctr_error(CTR_ERR_INTEGER_OVERFLOW, 0);
 		return CtrStdNil;
 	}
 	ctr_object* result = ctr_int64_new(CtrStdINT64, NULL);
@@ -2688,7 +2688,7 @@ ctr_object* ctr_int64_mul(ctr_object* myself, ctr_argument* argumentList) {
 	CTR_TYPECHECK_INT64();
 	int64_t resultINT64;
 	if (__builtin_mul_overflow(myINT64, otherINT64, &resultINT64)) {
-		ctr_error("Integer overflow.", 0);
+		ctr_error(CTR_ERR_INTEGER_OVERFLOW, 0);
 		return CtrStdNil;
 	}
 	*((int64_t*)myself->value.rvalue->ptr) = resultINT64;
@@ -2705,7 +2705,7 @@ ctr_object* ctr_int64_add(ctr_object* myself, ctr_argument* argumentList) {
 	CTR_TYPECHECK_INT64();
 	int64_t resultINT64;
 	if (__builtin_add_overflow(myINT64, otherINT64, &resultINT64)) {
-		ctr_error("Integer overflow.", 0);
+		ctr_error(CTR_ERR_INTEGER_OVERFLOW, 0);
 		return CtrStdNil;
 	}
 	ctr_object* result = ctr_int64_new(CtrStdINT64, NULL);
@@ -2723,7 +2723,7 @@ ctr_object* ctr_int64_inc(ctr_object* myself, ctr_argument* argumentList) {
 	CTR_TYPECHECK_INT64();
 	int64_t resultINT64;
 	if (__builtin_add_overflow(myINT64, otherINT64, &resultINT64)) {
-		ctr_error("Integer overflow.", 0);
+		ctr_error(CTR_ERR_INTEGER_OVERFLOW, 0);
 		return CtrStdNil;
 	}
 	*((int64_t*)myself->value.rvalue->ptr) = resultINT64;
@@ -2740,7 +2740,7 @@ ctr_object* ctr_int64_minus(ctr_object* myself, ctr_argument* argumentList) {
 	CTR_TYPECHECK_INT64();
 	int64_t resultINT64;
 	if (__builtin_sub_overflow(myINT64, otherINT64, &resultINT64)) {
-		ctr_error("Integer overflow.", 0);
+		ctr_error(CTR_ERR_INTEGER_OVERFLOW, 0);
 		return CtrStdNil;
 	}
 	ctr_object* result = ctr_int64_new(CtrStdINT64, NULL);
@@ -2758,7 +2758,7 @@ ctr_object* ctr_int64_dec(ctr_object* myself, ctr_argument* argumentList) {
 	CTR_TYPECHECK_INT64();
 	int64_t resultINT64;
 	if (__builtin_sub_overflow(myINT64, otherINT64, &resultINT64)) {
-		ctr_error("Integer overflow.", 0);
+		ctr_error(CTR_ERR_INTEGER_OVERFLOW, 0);
 		return CtrStdNil;
 	}
 	*((int64_t*)myself->value.rvalue->ptr) = resultINT64;
@@ -2907,7 +2907,7 @@ ctr_object* ctr_num_parse(ctr_object* myself, ctr_argument* argumentList, int ch
 	}
 	ctr_heap_free(str);
 	if (err) {
-		ctr_error("Conversion failed", 0);
+		ctr_error(CTR_ERR_CONVERSION_FAILED, 0);
 	} else {
 		answer = ctr_build_number_from_float(n);
 	}
@@ -3033,12 +3033,12 @@ ctr_object* ctr_format_apply_to_general(ctr_object* myself, ctr_argument* argume
 	int fits = kind ? ctr_format_fits(format_str, kind) : 1;
 	if (fits < 0) {
 		ctr_heap_free(format_str);
-		ctr_error("Unable to apply format.", 0);
+		ctr_error(CTR_ERR_UNABLE_APPLY_FORMAT, 0);
 		return CtrStdNil;
 	}
 	if (!fits) {
 		ctr_heap_free(format_str);
-		ctr_error("Format does not fit the value.", 0);
+		ctr_error(CTR_ERR_FORMAT_DOES_NOT_FIT, 0);
 		return CtrStdNil;
 	}
 	// asprintf gives -1 on failure (for instance a huge width), the result
@@ -3065,7 +3065,7 @@ ctr_object* ctr_format_apply_to_general(ctr_object* myself, ctr_argument* argume
 	}
 	ctr_heap_free(format_str);
 	if (n < 0) {
-		ctr_error("Unable to apply format.", 0);
+		ctr_error(CTR_ERR_UNABLE_APPLY_FORMAT, 0);
 		return CtrStdNil;
 	}
 	answer = ctr_build_string_from_cstring(result);

@@ -11,6 +11,7 @@
 #include <unistd.h>
 #include <syslog.h>
 #include "../../xo.h"
+#include <srv_msg.h>
 
 #include <server.h>
 
@@ -204,7 +205,7 @@ ctr_object* ctr_url_from_set(ctr_object* myself, ctr_argument* argumentList) {
 	int err = CGI_parse_url(urlstr, scheme, host, port, path, query, fragment);
 	ctr_heap_free(urlstr);
 	if (err) {
-		ctr_error("Unable to parse url", 0);
+		ctr_error(CTR_SRV_ERR_UNABLE_PARSE_URL, 0);
 		return CtrStdNil;
 	}
 	ctr_object* url = ctr_url_new(urlObject, argumentList);

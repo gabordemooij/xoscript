@@ -6,6 +6,7 @@
 #include <pcre2.h>
 
 #include "../../xo.h"
+#include <srv_msg.h>
 #include "pattern.h"
 #include <server.h>
 
@@ -112,7 +113,7 @@ char* ctr_internal_server_pcre2_replace_callback(const char *pattern, const char
 		size_t end   = ovector[1];
 		/* \K in a lookahead can put the start after the end (end - start wrapped) */
 		if (start > end || start < offset) {
-			ctr_error("PCRE2 match starts after its end (\\K in an assertion).", 0);
+			ctr_error(CTR_SRV_ERR_PCRE2_MATCH_STARTS_END, 0);
 			ctr_heap_free(output);
 			pcre2_match_data_free(match);
 			pcre2_code_free(re);

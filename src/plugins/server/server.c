@@ -12,6 +12,7 @@
 #include <termios.h>
 
 #include "../../xo.h"
+#include <srv_msg.h>
 #include <server.h>
 
 #ifdef LIBCURL
@@ -118,7 +119,7 @@ static ctr_object* ctr_server_urlformencode(ctr_object* myself, ctr_argument* ar
 	}
 	char* dest = ctr_heap_allocate(len + 1);
 	if (!dest) {
-		ctr_error("Out of memory while creating urlencoded output buffer.", 0);
+		ctr_error(CTR_SRV_ERR_OUT_MEMORY_URLENCODED_OUTPUT, 0);
 		ctr_heap_free(source);
 		return CtrStdNil;
 	}
@@ -209,7 +210,7 @@ ctr_object* ctr_server_base64decode_set(ctr_object* myself, ctr_argument* argume
 	ctr_heap_free(in);
 	if (outlen == 0) {
 		ctr_heap_free(out);
-		ctr_error_text("Invalid base64 input.");
+		ctr_error_text(CTR_SRV_ERR_INVALID_BASE64_INPUT);
 		return CtrStdNil;
 	}
 	answer = ctr_build_string(out, outlen);
@@ -228,7 +229,7 @@ ctr_object* ctr_server_link_set(ctr_object* myself, ctr_argument* argumentList) 
 		#ifdef FFI
 		ctr_internal_ffi(argumentList->object);
 		#else
-		ctr_error("FFI not available.", 0);
+		ctr_error(CTR_SRV_ERR_FFI_NOT_AVAILABLE, 0);
 		#endif
 	}
 	return myself;
@@ -314,40 +315,40 @@ ctr_object* ctr_server_passthru_set(ctr_object* myself, ctr_argument* argumentLi
 	if (strchr(pathstr, '/')!=NULL || strstr(pathstr,"..")!=NULL) {
 		ctr_heap_free(pathstr);
 		ctr_heap_free(prefixstr);
-		ctr_error("Illegal path", 0);
+		ctr_error(CTR_SRV_ERR_ILLEGAL_PATH, 0);
 		return CtrStdNil;
 	}
 	int dirfd = open(prefixstr, O_RDONLY | O_DIRECTORY);
 	ctr_heap_free(prefixstr);
 	if (dirfd < 0) {
 		ctr_heap_free(pathstr);
-		ctr_error("Unable to open prefix", 0);
+		ctr_error(CTR_SRV_ERR_UNABLE_OPEN_PREFIX, 0);
 		return CtrStdNil;
 	}
 	int fd = openat(dirfd, pathstr, O_RDONLY | O_NOFOLLOW);
 	close(dirfd);
 	ctr_heap_free(pathstr);
 	if (fd < 0) {
-		ctr_error("Unable to open path", 0);
+		ctr_error(CTR_SRV_ERR_UNABLE_OPEN_PATH, 0);
 		return CtrStdNil;
 	}
 	struct stat st;
 	if (fstat(fd, &st) < 0  || !S_ISREG(st.st_mode) || st.st_size > MAX_ASSET_SIZE) {
 		close(fd);
-		ctr_error("Unable to get filesize or too big", 0);
+		ctr_error(CTR_SRV_ERR_UNABLE_GET_FILESIZE_TOO, 0);
 		return CtrStdNil;
 	}
 	ssize_t r = pread(fd, peekbuf, 12, 0); /* signed: -1 (error) became a huge size_t */
 	if (r < 12) {
 		close(fd);
-		ctr_error("Unable to scan mimetype", 0);
+		ctr_error(CTR_SRV_ERR_UNABLE_SCAN_MIMETYPE, 0);
 		return CtrStdNil;
 	}
 	int mimetype = ctr_internal_server_detect_mimetype((unsigned char*)peekbuf, r);
 	if (mimetype == CTR_SERVER_MIMETYPE_UNKNOWN) {
 		// mimetype must be in whitelist
 		close(fd);
-		ctr_error("Unable to scan mimetype", 0);
+		ctr_error(CTR_SRV_ERR_UNABLE_SCAN_MIMETYPE, 0);
 		return CtrStdNil;
 	}
 	switch(mimetype) {
@@ -399,14 +400,14 @@ ctr_object* ctr_server_passthru_set(ctr_object* myself, ctr_argument* argumentLi
 		while (off < n) {
 			ssize_t w = write(STDOUT_FILENO, buf + off, n - off);
 			if (w < 0) {
-				ctr_error("Write error", 0);
+				ctr_error(CTR_SRV_ERR_WRITE_ERROR, 0);
 				goto out;
 			}
 			off += w;
 		}
 	}
 	if (n < 0) {
-		ctr_error("Read error", 0);
+		ctr_error(CTR_SRV_ERR_READ_ERROR, 0);
 		goto out;
 	}
 	out:
@@ -430,7 +431,7 @@ ctr_object* ctr_server_mimetype(ctr_object* myself, ctr_argument* argumentList) 
 	FILE* f = fopen(pathstr,"rb");
 	ctr_heap_free(pathstr);
 	if (f == NULL) {
-		ctr_error("Unable to open file", 0);
+		ctr_error(CTR_SRV_ERR_UNABLE_OPEN_FILE, 0);
 		return CtrStdNil;
 	}
 	int bytes_read = fread(peekbuf, 1, 12, f);

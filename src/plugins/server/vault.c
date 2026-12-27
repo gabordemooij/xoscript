@@ -14,6 +14,7 @@
 #include <string.h>
 
 #include "../../xo.h"
+#include <srv_msg.h>
 #include "vault.h"
 #include "fficonnect.h"
 #include <server.h>
@@ -201,13 +202,13 @@ ctr_object* ctr_vault_encrypt(ctr_object* myself, ctr_argument* argumentList) {
 	in = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->object));
 	int len = strlen(in);
 	if (len < 1) {
-		ctr_error("Empty message string.", 0);
+		ctr_error(CTR_SRV_ERR_EMPTY_MESSAGE_STRING, 0);
 		ctr_heap_free(in);
 		ctr_heap_free(password);
 		return myself;
 	}
 	if (strlen((char*)password) < 1) {
-		ctr_error("Empty password string.", 0);
+		ctr_error(CTR_SRV_ERR_EMPTY_PASSWORD_STRING, 0);
 		ctr_heap_free(in);
 		ctr_heap_free(password);
 		return myself;
@@ -215,14 +216,14 @@ ctr_object* ctr_vault_encrypt(ctr_object* myself, ctr_argument* argumentList) {
 	int outlen = len + 16 + 16 + 24 + sizeof(uint32_t);
 	int outlen64 = BASE64_ENCODE_OUT_SIZE(outlen);
 	if (random_buf(salt, 16) == -1 || random_buf(nonce, 24) == -1) {
-		ctr_error("Unable to generate secure random buffer.",0);
+		ctr_error(CTR_SRV_ERR_UNABLE_GENERATE_SECURE_RANDOM,0);
 		ctr_heap_free(in);
 		ctr_heap_free(password);
 		return myself;
 	}
 	encrypted = ctr_heap_allocate(len);
 	if (ctr_vault_internal_derive_key(password, key, salt)==-1) {
-		ctr_error("Unable to derive key.", 0);
+		ctr_error(CTR_SRV_ERR_UNABLE_DERIVE_KEY_DOT, 0);
 		result = CtrStdNil;
 		goto clean;
 	}
@@ -238,7 +239,7 @@ ctr_object* ctr_vault_encrypt(ctr_object* myself, ctr_argument* argumentList) {
 	unsigned int bytes_encoded = base64_encode((unsigned char*)out, outlen, out64);
 	if (bytes_encoded == 0) {
 		// should not be possible but then again, better safe then sorry
-		ctr_error("Invalid base64 encoding, internal error.", 0);
+		ctr_error(CTR_SRV_ERR_INVALID_BASE64_ENCODING_INTERNAL, 0);
 		result = CtrStdNil;
 	} else {
 		result = ctr_build_string_from_cstring(out64);
@@ -283,20 +284,20 @@ ctr_object* ctr_vault_decrypt(ctr_object* myself, ctr_argument* argumentList) {
 	in64 = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->object));
 	inlen64 = strlen(in64);
 	if (inlen64 < 1) {
-		ctr_error("Empty message string.", 0);
+		ctr_error(CTR_SRV_ERR_EMPTY_MESSAGE_STRING, 0);
 		ctr_heap_free(password);
 		ctr_heap_free(in64);
 		return myself;
 	}
 	if (strlen(password) < 1) {
-		ctr_error("Empty password string.", 0);
+		ctr_error(CTR_SRV_ERR_EMPTY_PASSWORD_STRING, 0);
 		ctr_heap_free(password);
 		ctr_heap_free(in64);
 		return myself;
 	}
 	inlen = BASE64_DECODE_OUT_SIZE(inlen64);
 	if (inlen < (16 + 24 + 16 + sizeof(uint32_t))) {
-		ctr_error("Encrypted message is too short.", 0);
+		ctr_error(CTR_SRV_ERR_ENCRYPTED_MESSAGE_TOO_SHORT, 0);
 		ctr_heap_free(in64);
 		crypto_wipe((unsigned char*)password, strlen(password));
 		ctr_heap_free(password);
@@ -305,7 +306,7 @@ ctr_object* ctr_vault_decrypt(ctr_object* myself, ctr_argument* argumentList) {
 	in = ctr_heap_allocate(inlen);
 	unsigned int bytes_decoded = base64_decode(in64, inlen64, (unsigned char*)in);
 	if (bytes_decoded == 0) {
-		ctr_error("Invalid base64 input.", 0);
+		ctr_error(CTR_SRV_ERR_INVALID_BASE64_INPUT, 0);
 		ctr_heap_free(in);
 		ctr_heap_free(in64);
 		crypto_wipe((unsigned char*)password, strlen(password));
@@ -319,7 +320,7 @@ ctr_object* ctr_vault_decrypt(ctr_object* myself, ctr_argument* argumentList) {
 	memcpy(mac, in+16+24, 16);
 	memcpy(&mlen, in+16+24+16, sizeof(uint32_t));
 	if (mlen < 0 || (size_t)mlen != outlen) {
-		ctr_error("Invalid encrypted message length.", 0);
+		ctr_error(CTR_SRV_ERR_INVALID_ENCRYPTED_MESSAGE_LENGTH, 0);
 		ctr_heap_free(in);
 		ctr_heap_free(in64);
 		crypto_wipe((unsigned char*)password, strlen(password));
@@ -329,7 +330,7 @@ ctr_object* ctr_vault_decrypt(ctr_object* myself, ctr_argument* argumentList) {
 	message = ctr_heap_allocate((int)mlen);
 	memcpy(message, in+16+24+16+sizeof(uint32_t), (size_t)mlen);
 	if (ctr_vault_internal_derive_key((unsigned char*)password, key, salt)==-1) {
-		ctr_error("Unable to derive key.", 0);
+		ctr_error(CTR_SRV_ERR_UNABLE_DERIVE_KEY_DOT, 0);
 		crypto_wipe(message, mlen);
 		result = CtrStdNil;
 		goto clean;
@@ -337,7 +338,7 @@ ctr_object* ctr_vault_decrypt(ctr_object* myself, ctr_argument* argumentList) {
 	out = ctr_heap_allocate((int)mlen + 1);
 	out[(int)mlen] = '\0';
 	if (crypto_aead_unlock((unsigned char*)out, mac, key, nonce, NULL, 0, (unsigned char*) message, (int)mlen)) {
-		ctr_error("Unable to decrypt string, invalid format, password or algorithm.", 0);
+		ctr_error(CTR_SRV_ERR_UNABLE_DECRYPT_STRING_INVALID, 0);
 		ctr_heap_free(out);
 		result = CtrStdNil;
 		goto clean;
@@ -371,15 +372,15 @@ ctr_object* ctr_server_vault_password_hash(ctr_object* myself, ctr_argument* arg
 	char* out64 = NULL;
 	password = (unsigned char*) ctr_heap_allocate_cstring( ctr_internal_cast2string(argumentList->object) );
 	if (strlen((char*)password) < 1) {
-		ctr_error("Empty password string.", 0);
+		ctr_error(CTR_SRV_ERR_EMPTY_PASSWORD_STRING, 0);
 		goto cleanup;
 	}
 	if (random_buf(salt, 16) == -1) {
-		ctr_error("Unable to generate secure random buffer.",0);
+		ctr_error(CTR_SRV_ERR_UNABLE_GENERATE_SECURE_RANDOM,0);
 		goto cleanup;
 	}
 	if (ctr_vault_internal_derive_key(password, hash, salt)==-1) {
-		ctr_error("Unable to hash password.", 0);
+		ctr_error(CTR_SRV_ERR_UNABLE_HASH_PASSWORD, 0);
 		goto cleanup;
 	}
 	uint8_t buf[48];
@@ -390,7 +391,7 @@ ctr_object* ctr_server_vault_password_hash(ctr_object* myself, ctr_argument* arg
 	unsigned int bytes_encoded;
 	bytes_encoded = base64_encode((unsigned char*)buf, 48, out64+7);
 	if (bytes_encoded == 0) {
-		ctr_error("base64 encoding failed", 0);
+		ctr_error(CTR_SRV_ERR_BASE64_ENCODING_FAILED, 0);
 		goto cleanup;
 	}
 	out64[outlen64+7] = 0;
@@ -424,18 +425,18 @@ ctr_object* ctr_server_vault_password_verify(ctr_object* myself, ctr_argument* a
 	 * that freed hashObject (an unprotected object of a native cast) */
 	if (strlen(pxphash64) < 7 || BASE64_DECODE_OUT_SIZE(strlen(pxphash64) - 7) > BASE64_DECODE_OUT_SIZE(BASE64_ENCODE_OUT_SIZE(48))) goto cleanup;
 	if (strncmp(pxphash64,SERVER_VAULT_CRYPTO_ID_20262,7)!=0){
-		ctr_error("Unknown password type", 0);
+		ctr_error(CTR_SRV_ERR_UNKNOWN_PASSWORD_TYPE, 0);
 		goto cleanup;
 	}
 	phash64 = (uint8_t*) pxphash64 + 7;
 	if (base64_decode((char*)phash64, strlen((char*)phash64), (unsigned char*)phash)!=48) {
-		ctr_error("Decoding error",0);
+		ctr_error(CTR_SRV_ERR_DECODING_ERROR,0);
 		goto cleanup;
 	}
 	hash = phash;
 	salt = phash + 32;
 	if (ctr_vault_internal_derive_key((unsigned char*)verify, hash2, salt)!=0) {
-		ctr_error("Unable to derive key",0);
+		ctr_error(CTR_SRV_ERR_UNABLE_DERIVE_KEY,0);
 		goto cleanup;
 	}
 	result = ctr_build_bool( !crypto_verify32(hash, hash2) );
@@ -468,7 +469,7 @@ ctr_object* ctr_server_vault_pki_create(ctr_object* myself, ctr_argument* argume
 	pk64 = ctr_heap_allocate(pk64len + 1);
 	if (base64_encode((unsigned char*)sk, 64, sk64)!=sk64len-1 ||
 	base64_encode((unsigned char*)pk, 32, pk64)!=pk64len-1) {
-		ctr_error("base64 encoding failed", 0);
+		ctr_error(CTR_SRV_ERR_BASE64_ENCODING_FAILED, 0);
 		goto cleanup;
 	}
 	ctr_argument a;
@@ -514,14 +515,14 @@ ctr_object* ctr_server_vault_pki_sign(ctr_object* myself, ctr_argument* argument
 		 goto cleanup;
 	}
 	if (base64_decode(sk64, strlen(sk64), sk)!=64) {
-		ctr_error("base64 decoding failed", 0);
+		ctr_error(CTR_SRV_ERR_BASE64_DECODING_FAILED, 0);
 		goto cleanup;
 	}
 	crypto_eddsa_sign(signature, sk, msg, strlen((char*)msg));
 	size_t sig64len = BASE64_ENCODE_OUT_SIZE(64);
 	sig64 = ctr_heap_allocate(sig64len + 1);
 	if (base64_encode(signature, 64, sig64)!=sig64len-1) {
-		ctr_error("base64 encoding failed", 0);
+		ctr_error(CTR_SRV_ERR_BASE64_ENCODING_FAILED, 0);
 		goto cleanup;
 	}
 	sig = ctr_build_string_from_cstring(sig64);
@@ -552,11 +553,11 @@ ctr_object* ctr_server_vault_pki_check(ctr_object* myself, ctr_argument* argumen
 	uint8_t signature[66];
 	if ( BASE64_DECODE_OUT_SIZE(strlen(pk64)) > BASE64_DECODE_OUT_SIZE(BASE64_ENCODE_OUT_SIZE(32)) ||  BASE64_DECODE_OUT_SIZE(strlen(sig64)) > BASE64_DECODE_OUT_SIZE(BASE64_ENCODE_OUT_SIZE(64))) goto cleanup;
 	if (base64_decode(pk64, strlen(pk64), pk)!=32) {
-		ctr_error("base64 decoding failed", 0);
+		ctr_error(CTR_SRV_ERR_BASE64_DECODING_FAILED, 0);
 		goto cleanup;
 	}
 	if (base64_decode(sig64, strlen(sig64), signature)!=64) {
-		ctr_error("base64 decoding failed", 0);
+		ctr_error(CTR_SRV_ERR_BASE64_DECODING_FAILED, 0);
 		goto cleanup;
 	}
 	check = ctr_build_bool(
@@ -584,14 +585,14 @@ ctr_object* ctr_server_vault_hash(ctr_object* myself, ctr_argument* argumentList
 	char* hashtype = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->next->object));
 	char* hash64   = NULL;
 	if (strcmp("blake2b", hashtype)!=0) {
-		ctr_error("Unsupported hash type, use: blake2b", 0);
+		ctr_error(CTR_SRV_ERR_UNSUPPORTED_HASH_TYPE_BLAKE2B, 0);
 		goto cleanup;
 	}
 	crypto_blake2b(hash, 64, (uint8_t*)message, strlen(message));
 	hash64len = BASE64_ENCODE_OUT_SIZE(64);
 	hash64 = ctr_heap_allocate(hash64len + 1);
 	if (base64_encode(hash, 64, hash64)!=hash64len-1) {
-		ctr_error("base64 encoding failed", 0);
+		ctr_error(CTR_SRV_ERR_BASE64_ENCODING_FAILED, 0);
 		goto cleanup;
 	}
 	result = ctr_build_string_from_cstring(hash64);
@@ -608,14 +609,14 @@ ctr_object* ctr_server_vault_hash(ctr_object* myself, ctr_argument* argumentList
 ctr_object* ctr_server_vault_token_set(ctr_object* myself, ctr_argument* argumentList) {
 	int length = ctr_tonum(argumentList->object);
 	if (length < 20 || length > 400) {
-		ctr_error("Token length must be between 20-400 to be secure.",0);
+		ctr_error(CTR_SRV_ERR_TOKEN_LENGTH_MUST_BETWEEN,0);
 		return CtrStdNil;
 	}
 	size_t rnd_len = length + (length / 4) + 1;
 	uint8_t* rnd = ctr_heap_allocate(rnd_len);
 	char* out = ctr_heap_allocate(length + 1);
 	if (random_buf(rnd, rnd_len) != 0) {
-		ctr_error("Unable to generate random token", 0);
+		ctr_error(CTR_SRV_ERR_UNABLE_GENERATE_RANDOM_TOKEN, 0);
 		ctr_heap_free(rnd);
 		ctr_heap_free(out);
 		return CtrStdNil;
@@ -625,7 +626,7 @@ ctr_object* ctr_server_vault_token_set(ctr_object* myself, ctr_argument* argumen
 	while (out_i < length) {
 		if (rnd_i >= rnd_len) {
 			if (random_buf(rnd, rnd_len) != 0) { // extremely unlikely, but refill if needed
-				ctr_error("Unable to generate random token", 0);
+				ctr_error(CTR_SRV_ERR_UNABLE_GENERATE_RANDOM_TOKEN, 0);
 				ctr_heap_free(rnd);
 				ctr_heap_free(out);
 				return CtrStdNil;
@@ -681,7 +682,7 @@ ctr_object* ctr_file_checksum(ctr_object* myself, ctr_argument* argumentList) {
 	char* hash64 = ctr_heap_allocate(hash64len + 1);
 	if (base64_encode(hash, 32, hash64)!=hash64len-1) {
 		ctr_heap_free(hash64);
-		ctr_error("base64 encoding failed", 0);
+		ctr_error(CTR_SRV_ERR_BASE64_ENCODING_FAILED, 0);
 		return CtrStdNil;
 	}
 	ctr_object* result = ctr_build_string_from_cstring(hash64);
