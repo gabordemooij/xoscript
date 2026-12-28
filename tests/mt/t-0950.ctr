@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> ipprova := { :isem :kodiċi
+	{ kodiċi ibda. Ħruġ ikteb: isem + [': no error'], linja-ġdida. }
+	aqbad: { :e Ħruġ ikteb: isem + [': '] + e, linja-ġdida. }, ibda.
+}.
+>> server-error := { :isem :kodiċi
+	{ kodiċi ibda. Ħruġ ikteb: isem + [': no error'], linja-ġdida. }
+	aqbad: { :e Ħruġ ikteb: isem + [': error of the server'], linja-ġdida. }, ibda.
+}.
+ipprova applika: ['no username'] u: { Maria-DB ġdid host: ['localhost'], qabbad. }.
+ipprova applika: ['no password'] u: { Maria-DB ġdid host: ['localhost'], isem-utent: ['xo'], qabbad. }.
+ipprova applika: ['no dbname'] u: { Maria-DB ġdid host: ['localhost'], isem-utent: ['xo'], password: ['pass123'], qabbad. }.
+server-error applika: ['wrong password'] u: { Maria-DB ġdid host: ['localhost'], isem-utent: ['xo'], password: ['wrong'], isem-database: ['xobase'], qabbad. }.
+ipprova applika: ['no query'] u: { Maria-Mistoqsija ġdid esegwixxi. }.
+>> db := Maria-DB ġdid host: ['localhost'], isem-utent: ['xo'], password: ['pass123'], isem-database: ['xobase'], qabbad.
+server-error applika: ['invalid SQL'] u: { (db mistoqsija: ['SELEKT nothing']) esegwixxi. }.
+server-error applika: ['fetch: of an insert'] u: { (db mistoqsija: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ġib: { :row Ħruġ ikteb: row, linja-ġdida. }. }.
+server-error applika: ['the same key twice'] u: { (db mistoqsija: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) esegwixxi. }.
+db reġġa-lura.
+>> għodd := db mistoqsija: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+għodd ġib: { :row Ħruġ ikteb: ['after rollback: '] + row num, linja-ġdida. }.
+(db mistoqsija: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) esegwixxi.
+db ikkonferma.
+>> other := Maria-DB ġdid host: ['localhost'], isem-utent: ['xo'], password: ['pass123'], isem-database: ['xobase'], qabbad.
+(other mistoqsija: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ġib: { :row Ħruġ ikteb: ['after commit, other connection: '] + row num, linja-ġdida. }.
+(db mistoqsija: ['DELETE FROM movies WHERE id = 9502']) esegwixxi.
+db ikkonferma.
+>> q := db mistoqsija: ['SELECT 1 AS one'].
+q esegwixxi.
+Ħruġ ikteb: q agħlaq, linja-ġdida.
+Ħruġ ikteb: q agħlaq, linja-ġdida.
+>> late := db mistoqsija: ['SELECT 1'].
+db agħlaq.
+ipprova applika: ['query after close'] u: { late esegwixxi. }.
+other agħlaq.

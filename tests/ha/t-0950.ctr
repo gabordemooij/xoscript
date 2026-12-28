@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> gwada := { :suna :lamba-tsari
+	{ lamba-tsari fara. Fitarwa rubuta: suna + [': no error'], sabon-layi. }
+	kama: { :e Fitarwa rubuta: suna + [': '] + e, sabon-layi. }, fara.
+}.
+>> server-error := { :suna :lamba-tsari
+	{ lamba-tsari fara. Fitarwa rubuta: suna + [': no error'], sabon-layi. }
+	kama: { :e Fitarwa rubuta: suna + [': error of the server'], sabon-layi. }, fara.
+}.
+gwada aiwatar: ['no username'] da: { Maria-DB sabo mai-masauki: ['localhost'], haɗu. }.
+gwada aiwatar: ['no password'] da: { Maria-DB sabo mai-masauki: ['localhost'], sunan-mai-amfani: ['xo'], haɗu. }.
+gwada aiwatar: ['no dbname'] da: { Maria-DB sabo mai-masauki: ['localhost'], sunan-mai-amfani: ['xo'], kalmar-sirri: ['pass123'], haɗu. }.
+server-error aiwatar: ['wrong password'] da: { Maria-DB sabo mai-masauki: ['localhost'], sunan-mai-amfani: ['xo'], kalmar-sirri: ['wrong'], sunan-rumbun-bayanai: ['xobase'], haɗu. }.
+gwada aiwatar: ['no query'] da: { Tambayar-Maria sabo zartar. }.
+>> db := Maria-DB sabo mai-masauki: ['localhost'], sunan-mai-amfani: ['xo'], kalmar-sirri: ['pass123'], sunan-rumbun-bayanai: ['xobase'], haɗu.
+server-error aiwatar: ['invalid SQL'] da: { (db tambaya: ['SELEKT nothing']) zartar. }.
+server-error aiwatar: ['fetch: of an insert'] da: { (db tambaya: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ɗauko: { :row Fitarwa rubuta: row, sabon-layi. }. }.
+server-error aiwatar: ['the same key twice'] da: { (db tambaya: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) zartar. }.
+db mayar-baya.
+>> ƙidaya := db tambaya: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+ƙidaya ɗauko: { :row Fitarwa rubuta: ['after rollback: '] + row num, sabon-layi. }.
+(db tambaya: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) zartar.
+db tabbatar.
+>> other := Maria-DB sabo mai-masauki: ['localhost'], sunan-mai-amfani: ['xo'], kalmar-sirri: ['pass123'], sunan-rumbun-bayanai: ['xobase'], haɗu.
+(other tambaya: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ɗauko: { :row Fitarwa rubuta: ['after commit, other connection: '] + row num, sabon-layi. }.
+(db tambaya: ['DELETE FROM movies WHERE id = 9502']) zartar.
+db tabbatar.
+>> q := db tambaya: ['SELECT 1 AS one'].
+q zartar.
+Fitarwa rubuta: q rufe, sabon-layi.
+Fitarwa rubuta: q rufe, sabon-layi.
+>> late := db tambaya: ['SELECT 1'].
+db rufe.
+gwada aiwatar: ['query after close'] da: { late zartar. }.
+other rufe.

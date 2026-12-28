@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> saiatu := { :izena :kodea
+	{ kodea hasi. Irteera idatzi: izena + [': no error'], lerro-jauzia. }
+	harrapatu: { :e Irteera idatzi: izena + [': '] + e, lerro-jauzia. }, hasi.
+}.
+Irteera idatzi: (Server html-kodetu: ['Tom & Jerry say "hi" and \'bye\' <b>']), lerro-jauzia.
+Programa mkdir: ['/tmp/t0951'] mode: 448.
+Programa mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Hiztegia berria
+	jarri: ['/9j/4AAAAAAAAAAA'] non: ['a.jpg'],
+	jarri: ['iVBORw0KGgoAAAAA'] non: ['b.png'],
+	jarri: ['//uQAAAAAAAAAAAA'] non: ['c.mp3'],
+	jarri: ['GkXfowAAAAAAAAAA'] non: ['d.webm'],
+	jarri: ['UEsDBAAAAAAAAAAA'] non: ['e.zip'],
+	jarri: ['H4sIAAAAAAAAAAAA'] non: ['f.gz'].
+binary bakoitza: { :izena :data
+	>> blob := Blob base64-deskodetu: data.
+	(Fitxategia berria: ['/tmp/t0951/'] + izena) blob: blob.
+	blob askatu.
+}.
+(Fitxategia berria: ['/tmp/t0951/g.gif']) idatzi: ['GIF89a text of a gif'].
+(Fitxategia berria: ['/tmp/t0951/h.svg']) idatzi: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Fitxategia berria: ['/tmp/t0951/i.pdf']) idatzi: ['%PDF-1.4 text of a pdf'].
+(Fitxategia berria: ['/tmp/t0951/j.webp']) idatzi: ['RIFFabcdWEBP text of a webp'].
+(Fitxategia berria: ['/tmp/t0951/k.mp4']) idatzi: ['abcdftypisom text of an mp4'].
+(Fitxategia berria: ['/tmp/t0951/l.txt']) idatzi: ['plain text, no known type'].
+(Fitxategia berria: ['/tmp/t0951/m.txt']) idatzi: ['tiny'].
+(Zerrenda berria ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) bakoitza: { :i :izena
+	Irteera idatzi: izena + [': '] + (Server mimetype: ['/tmp/t0951/'] + izena), lerro-jauzia.
+}.
+saiatu aplikatu: ['mimetype: of a missing file'] eta: { Server mimetype: ['/tmp/t0951/missing']. }.
+saiatu aplikatu: ['passthru: of a directory'] eta: { Server pasatu: ['sub'] aurrizkia: ['/tmp/t0951']. }.
+saiatu aplikatu: ['passthru: of a tiny file'] eta: { Server pasatu: ['m.txt'] aurrizkia: ['/tmp/t0951']. }.
+saiatu aplikatu: ['passthru: of an unknown type'] eta: { Server pasatu: ['l.txt'] aurrizkia: ['/tmp/t0951']. }.
+(Zerrenda berria ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) bakoitza: { :i :izena
+	Server pasatu: izena aurrizkia: ['/tmp/t0951'].
+	Irteera lerro-jauzia.
+}.
+(Fitxategia berria: ['/tmp/t0951p.ctr']) idatzi: ['Server init.\nServer pasatu: (Programa argumentua: 2) aurrizkia: [\'/tmp/t0951\'].\n'].
+(Zerrenda berria ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) bakoitza: { :i :izena
+	Irteera idatzi: (Programa sistema: (Programa argumentua: 0) + [' /tmp/t0951p.ctr '] + izena + [' | grep -a Content-']).
+}.
+(Fitxategia berria: ['/tmp/t0951p.ctr']) ezabatu.
+>> deep := [''].
+{ deep erantsi: ['{"a":']. } × 101.
+deep erantsi: ['1'].
+{ deep erantsi: ['}']. } × 101.
+saiatu aplikatu: ['JSON objektua: nested 101 deep'] eta: { JSON objektua: deep. }.
+(Zerrenda berria ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) bakoitza: { :i :izena
+	(Fitxategia berria: ['/tmp/t0951/'] + izena) ezabatu.
+}.
+Programa sistema: ['rmdir /tmp/t0951/sub /tmp/t0951'].

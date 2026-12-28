@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> tentar := { :nome :code
+	{ code iniciar. Saída escrever: nome + [': no error'], stop. }
+	pegar: { :e Saída escrever: nome + [': '] + e, stop. }, iniciar.
+}.
+>> server-error := { :nome :code
+	{ code iniciar. Saída escrever: nome + [': no error'], stop. }
+	pegar: { :e Saída escrever: nome + [': error of the server'], stop. }, iniciar.
+}.
+tentar aplicar: ['no username'] e: { MariaDB novo host: ['localhost'], conectar. }.
+tentar aplicar: ['no password'] e: { MariaDB novo host: ['localhost'], usuário: ['xo'], conectar. }.
+tentar aplicar: ['no dbname'] e: { MariaDB novo host: ['localhost'], usuário: ['xo'], senha: ['pass123'], conectar. }.
+server-error aplicar: ['wrong password'] e: { MariaDB novo host: ['localhost'], usuário: ['xo'], senha: ['wrong'], nome-database: ['xobase'], conectar. }.
+tentar aplicar: ['no query'] e: { Maria-Consulta novo executar. }.
+>> db := MariaDB novo host: ['localhost'], usuário: ['xo'], senha: ['pass123'], nome-database: ['xobase'], conectar.
+server-error aplicar: ['invalid SQL'] e: { (db consulta: ['SELEKT nothing']) executar. }.
+server-error aplicar: ['fetch: of an insert'] e: { (db consulta: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) buscar: { :row Saída escrever: row, stop. }. }.
+server-error aplicar: ['the same key twice'] e: { (db consulta: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) executar. }.
+db rollback.
+>> conta := db consulta: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+conta buscar: { :row Saída escrever: ['after rollback: '] + row num, stop. }.
+(db consulta: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) executar.
+db commit.
+>> other := MariaDB novo host: ['localhost'], usuário: ['xo'], senha: ['pass123'], nome-database: ['xobase'], conectar.
+(other consulta: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) buscar: { :row Saída escrever: ['after commit, other connection: '] + row num, stop. }.
+(db consulta: ['DELETE FROM movies WHERE id = 9502']) executar.
+db commit.
+>> q := db consulta: ['SELECT 1 AS one'].
+q executar.
+Saída escrever: q fechar, stop.
+Saída escrever: q fechar, stop.
+>> late := db consulta: ['SELECT 1'].
+db fechar.
+tentar aplicar: ['query after close'] e: { late executar. }.
+other fechar.

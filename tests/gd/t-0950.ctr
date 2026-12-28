@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> feuch := { :ainm :còd
+	{ còd tòisich. Às-chur sgrìobh: ainm + [': no error'], loidhne-ùr. }
+	glac: { :e Às-chur sgrìobh: ainm + [': '] + e, loidhne-ùr. }, tòisich.
+}.
+>> server-error := { :ainm :còd
+	{ còd tòisich. Às-chur sgrìobh: ainm + [': no error'], loidhne-ùr. }
+	glac: { :e Às-chur sgrìobh: ainm + [': error of the server'], loidhne-ùr. }, tòisich.
+}.
+feuch cuir-an-gnìomh: ['no username'] agus: { Maria-DB ùr òstair: ['localhost'], ceangail-ris. }.
+feuch cuir-an-gnìomh: ['no password'] agus: { Maria-DB ùr òstair: ['localhost'], ainm-cleachdaiche: ['xo'], ceangail-ris. }.
+feuch cuir-an-gnìomh: ['no dbname'] agus: { Maria-DB ùr òstair: ['localhost'], ainm-cleachdaiche: ['xo'], facal-faire: ['pass123'], ceangail-ris. }.
+server-error cuir-an-gnìomh: ['wrong password'] agus: { Maria-DB ùr òstair: ['localhost'], ainm-cleachdaiche: ['xo'], facal-faire: ['wrong'], ainm-stòir-dàta: ['xobase'], ceangail-ris. }.
+feuch cuir-an-gnìomh: ['no query'] agus: { Maria-Ceist ùr ruith-àithne. }.
+>> db := Maria-DB ùr òstair: ['localhost'], ainm-cleachdaiche: ['xo'], facal-faire: ['pass123'], ainm-stòir-dàta: ['xobase'], ceangail-ris.
+server-error cuir-an-gnìomh: ['invalid SQL'] agus: { (db ceist: ['SELEKT nothing']) ruith-àithne. }.
+server-error cuir-an-gnìomh: ['fetch: of an insert'] agus: { (db ceist: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) faigh: { :row Às-chur sgrìobh: row, loidhne-ùr. }. }.
+server-error cuir-an-gnìomh: ['the same key twice'] agus: { (db ceist: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ruith-àithne. }.
+db till-air-ais.
+>> cunnt := db ceist: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+cunnt faigh: { :row Às-chur sgrìobh: ['after rollback: '] + row num, loidhne-ùr. }.
+(db ceist: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ruith-àithne.
+db dearbhaich.
+>> other := Maria-DB ùr òstair: ['localhost'], ainm-cleachdaiche: ['xo'], facal-faire: ['pass123'], ainm-stòir-dàta: ['xobase'], ceangail-ris.
+(other ceist: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) faigh: { :row Às-chur sgrìobh: ['after commit, other connection: '] + row num, loidhne-ùr. }.
+(db ceist: ['DELETE FROM movies WHERE id = 9502']) ruith-àithne.
+db dearbhaich.
+>> q := db ceist: ['SELECT 1 AS one'].
+q ruith-àithne.
+Às-chur sgrìobh: q dùin, loidhne-ùr.
+Às-chur sgrìobh: q dùin, loidhne-ùr.
+>> late := db ceist: ['SELECT 1'].
+db dùin.
+feuch cuir-an-gnìomh: ['query after close'] agus: { late ruith-àithne. }.
+other dùin.

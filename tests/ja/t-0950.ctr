@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> 試行 := { :名前 :コード
+	{ コード 開始. 出力 書く: 名前 + [': no error'], 改行. }
+	例外時: { :e 出力 書く: 名前 + [': '] + e, 改行. }, 開始.
+}.
+>> server-error := { :名前 :コード
+	{ コード 開始. 出力 書く: 名前 + [': no error'], 改行. }
+	例外時: { :e 出力 書く: 名前 + [': error of the server'], 改行. }, 開始.
+}.
+試行 適用: ['no username'] かつ: { Maria-DB 新規 ホスト: ['localhost'], 接続. }.
+試行 適用: ['no password'] かつ: { Maria-DB 新規 ホスト: ['localhost'], ユーザー名: ['xo'], 接続. }.
+試行 適用: ['no dbname'] かつ: { Maria-DB 新規 ホスト: ['localhost'], ユーザー名: ['xo'], パスワード: ['pass123'], 接続. }.
+server-error 適用: ['wrong password'] かつ: { Maria-DB 新規 ホスト: ['localhost'], ユーザー名: ['xo'], パスワード: ['wrong'], データベース名: ['xobase'], 接続. }.
+試行 適用: ['no query'] かつ: { Maria-クエリ 新規 実行. }.
+>> db := Maria-DB 新規 ホスト: ['localhost'], ユーザー名: ['xo'], パスワード: ['pass123'], データベース名: ['xobase'], 接続.
+server-error 適用: ['invalid SQL'] かつ: { (db クエリ: ['SELEKT nothing']) 実行. }.
+server-error 適用: ['fetch: of an insert'] かつ: { (db クエリ: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) 取得: { :row 出力 書く: row, 改行. }. }.
+server-error 適用: ['the same key twice'] かつ: { (db クエリ: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) 実行. }.
+db ロールバック.
+>> 個数 := db クエリ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+個数 取得: { :row 出力 書く: ['after rollback: '] + row num, 改行. }.
+(db クエリ: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) 実行.
+db コミット.
+>> other := Maria-DB 新規 ホスト: ['localhost'], ユーザー名: ['xo'], パスワード: ['pass123'], データベース名: ['xobase'], 接続.
+(other クエリ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) 取得: { :row 出力 書く: ['after commit, other connection: '] + row num, 改行. }.
+(db クエリ: ['DELETE FROM movies WHERE id = 9502']) 実行.
+db コミット.
+>> q := db クエリ: ['SELECT 1 AS one'].
+q 実行.
+出力 書く: q 閉じる, 改行.
+出力 書く: q 閉じる, 改行.
+>> late := db クエリ: ['SELECT 1'].
+db 閉じる.
+試行 適用: ['query after close'] かつ: { late 実行. }.
+other 閉じる.

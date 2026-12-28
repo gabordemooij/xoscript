@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> intentar := { :nome :código
+	{ código iniciar. Saída escribir: nome + [': no error'], salto-de-liña. }
+	capturar: { :e Saída escribir: nome + [': '] + e, salto-de-liña. }, iniciar.
+}.
+>> server-error := { :nome :código
+	{ código iniciar. Saída escribir: nome + [': no error'], salto-de-liña. }
+	capturar: { :e Saída escribir: nome + [': error of the server'], salto-de-liña. }, iniciar.
+}.
+intentar aplicar: ['no username'] e: { Maria-DB novo anfitrión: ['localhost'], conectar. }.
+intentar aplicar: ['no password'] e: { Maria-DB novo anfitrión: ['localhost'], usuario: ['xo'], conectar. }.
+intentar aplicar: ['no dbname'] e: { Maria-DB novo anfitrión: ['localhost'], usuario: ['xo'], contrasinal: ['pass123'], conectar. }.
+server-error aplicar: ['wrong password'] e: { Maria-DB novo anfitrión: ['localhost'], usuario: ['xo'], contrasinal: ['wrong'], nome-base: ['xobase'], conectar. }.
+intentar aplicar: ['no query'] e: { Maria-Consulta novo executar. }.
+>> db := Maria-DB novo anfitrión: ['localhost'], usuario: ['xo'], contrasinal: ['pass123'], nome-base: ['xobase'], conectar.
+server-error aplicar: ['invalid SQL'] e: { (db consulta: ['SELEKT nothing']) executar. }.
+server-error aplicar: ['fetch: of an insert'] e: { (db consulta: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) obter: { :row Saída escribir: row, salto-de-liña. }. }.
+server-error aplicar: ['the same key twice'] e: { (db consulta: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) executar. }.
+db desfacer.
+>> contar := db consulta: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+contar obter: { :row Saída escribir: ['after rollback: '] + row num, salto-de-liña. }.
+(db consulta: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) executar.
+db confirmar.
+>> other := Maria-DB novo anfitrión: ['localhost'], usuario: ['xo'], contrasinal: ['pass123'], nome-base: ['xobase'], conectar.
+(other consulta: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) obter: { :row Saída escribir: ['after commit, other connection: '] + row num, salto-de-liña. }.
+(db consulta: ['DELETE FROM movies WHERE id = 9502']) executar.
+db confirmar.
+>> q := db consulta: ['SELECT 1 AS one'].
+q executar.
+Saída escribir: q pechar, salto-de-liña.
+Saída escribir: q pechar, salto-de-liña.
+>> late := db consulta: ['SELECT 1'].
+db pechar.
+intentar aplicar: ['query after close'] e: { late executar. }.
+other pechar.

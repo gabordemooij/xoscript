@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> cəhd-et := { :ad :kod
+	{ kod başlat. Çıxış yaz: ad + [': no error'], yeni-sətir. }
+	tut: { :e Çıxış yaz: ad + [': '] + e, yeni-sətir. }, başlat.
+}.
+>> missing := Fayl yeni: ['/tmp/t0948-missing-dir/file.txt'].
+cəhd-et tətbiq-et: ['read'] və: { missing oxu. }.
+cəhd-et tətbiq-et: ['write:'] və: { missing yaz: ['x']. }.
+cəhd-et tətbiq-et: ['append:'] və: { missing sona-əlavə-et: ['x']. }.
+cəhd-et tətbiq-et: ['delete'] və: { missing sil. }.
+cəhd-et tətbiq-et: ['lines:'] və: { missing sətirlər: { :line Çıxış yaz: line, yeni-sətir. }. }.
+cəhd-et tətbiq-et: ['delimiter:quote:lines:'] və: { missing ayırıcı: [','] dırnaq: ['"'] sətirlər: { :row Çıxış yaz: row, yeni-sətir. }. }.
+cəhd-et tətbiq-et: ['chmod:'] və: { missing chmod: 420. }.
+cəhd-et tətbiq-et: ['stat'] və: { missing stat. }.
+cəhd-et tətbiq-et: ['checksum'] və: { missing yoxlama-cəmi. }.
+>> f := Fayl yeni: ['/tmp/t0948.csv'].
+f yaz: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+cəhd-et tətbiq-et: ['delimiter of two characters'] və: { f ayırıcı: [',,'] dırnaq: ['"'] sətirlər: { :row Çıxış yaz: row, yeni-sətir. }. }.
+f ayırıcı: [','] dırnaq: ['"'] sətirlər: { :row Çıxış yaz: (row yerdə: 1), yeni-sətir. }.
+>> me := Proqram sistem: ['whoami'], kəsib-düzəlt.
+>> group := Proqram sistem: ['id -gn'], kəsib-düzəlt.
+cəhd-et tətbiq-et: ['owner: unknown user'] və: { f owner: ['t0948-nobody-like-this'] group: group. }.
+cəhd-et tətbiq-et: ['group: unknown group'] və: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+cəhd-et tətbiq-et: ['owner: root'] və: { f owner: ['root'] group: group. }.
+f sil.

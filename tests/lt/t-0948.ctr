@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> bandyti := { :pavadinimas :kodas
+	{ kodas paleisti. Išvestis rašyti: pavadinimas + [': no error'], nauja-eilutė. }
+	pagauti: { :e Išvestis rašyti: pavadinimas + [': '] + e, nauja-eilutė. }, paleisti.
+}.
+>> missing := Failas naujas: ['/tmp/t0948-missing-dir/file.txt'].
+bandyti taikyti: ['read'] ir: { missing skaityti. }.
+bandyti taikyti: ['write:'] ir: { missing rašyti: ['x']. }.
+bandyti taikyti: ['append:'] ir: { missing pridėti: ['x']. }.
+bandyti taikyti: ['delete'] ir: { missing ištrinti. }.
+bandyti taikyti: ['lines:'] ir: { missing eilutės: { :line Išvestis rašyti: line, nauja-eilutė. }. }.
+bandyti taikyti: ['delimiter:quote:lines:'] ir: { missing skyriklis: [','] kabutė: ['"'] eilutės: { :row Išvestis rašyti: row, nauja-eilutė. }. }.
+bandyti taikyti: ['chmod:'] ir: { missing chmod: 420. }.
+bandyti taikyti: ['stat'] ir: { missing stat. }.
+bandyti taikyti: ['checksum'] ir: { missing kontrolinė-suma. }.
+>> f := Failas naujas: ['/tmp/t0948.csv'].
+f rašyti: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+bandyti taikyti: ['delimiter of two characters'] ir: { f skyriklis: [',,'] kabutė: ['"'] eilutės: { :row Išvestis rašyti: row, nauja-eilutė. }. }.
+f skyriklis: [','] kabutė: ['"'] eilutės: { :row Išvestis rašyti: (row vietoje: 1), nauja-eilutė. }.
+>> me := Programa sistema: ['whoami'], apkarpyti.
+>> group := Programa sistema: ['id -gn'], apkarpyti.
+bandyti taikyti: ['owner: unknown user'] ir: { f owner: ['t0948-nobody-like-this'] group: group. }.
+bandyti taikyti: ['group: unknown group'] ir: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+bandyti taikyti: ['owner: root'] ir: { f owner: ['root'] group: group. }.
+f ištrinti.

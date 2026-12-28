@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inisialiseer.
+Program gebruik: ['../../../src/xo/af/webtools.xo'].
+Program gebruik: ['../../../src/xo/af/template.xo'].
+Program gebruik: ['../../../src/xo/af/mailtools.xo'].
+>> probeer := { :naam :kode
+	{ kode begin. Uitvoer skryf: naam + [': no error'], nuwe-reël. }
+	vang: { :e Uitvoer skryf: naam + [': '] + e, nuwe-reël. }, begin.
+}.
+>> web := Webdokument nuut.
+web kopstuk: (HTTP-Kop nuut sleutel: ['X-First'] waarde: ['1']).
+web kopstukke-skrap.
+web kopstuk: (HTTP-Kop nuut sleutel: ['X-Second'] waarde: ['2']).
+web veilige-sessiekoekie: Nee.
+web selfde-werf-sessiekoekie: ['Lax'].
+probeer pas-toe: ['same-site Wrong'] en: { web selfde-werf-sessiekoekie: ['Wrong']. }.
+web uitvoer: ['first body'].
+Uitvoer nuwe-reël.
+web uitvoer: ['more output after the headers'].
+Uitvoer nuwe-reël.
+probeer pas-toe: ['header: after the headers'] en: { web kopstuk: (HTTP-Kop nuut sleutel: ['X-Late'] waarde: ['3']). }.
+probeer pas-toe: ['secure-session-cookie: after the headers'] en: { web veilige-sessiekoekie: Ja. }.
+>> web2 := Webdokument nuut.
+web2 afrond: ['héllo'].
+Uitvoer nuwe-reël.
+>> web3 := Webdokument nuut.
+web3 kopstuk: (HTTP-Kop nuut sleutel: ['X-Dropped'] waarde: ['4']).
+web3 nie-gevind: ['not here'].
+Uitvoer nuwe-reël.
+Uitvoer skryf: (HTTP-Versoek nuut HTTP-kopstuk: ['HTTP_COOKIE']), nuwe-reël.
+probeer pas-toe: ['Session save:'] en: { Sessie nuut stoor: (Woordeboek nuut). }.
+probeer pas-toe: ['Session load'] en: { Sessie nuut laai. }.
+probeer pas-toe: ['Session destroy'] en: { Sessie nuut vernietig. }.
+>> manager := Tydelike-lêer-sessie nuut.
+manager padvoorvoegsel: ['/tmp/test0953-'].
+>> data := manager vir: ['abc'], laai.
+data sit: ['blue'] by: ['color'].
+manager stoor: data.
+Uitvoer skryf: ((manager vir: ['abc'], laai) by: ['color']), nuwe-reël.
+manager vernietig.
+>> tpl := Sjabloon nuut: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl stel: ['a'] html: ['<b>bold</b>'].
+tpl stel: ['b'] waarde: ['<b>escaped</b>'].
+Uitvoer skryf: tpl, nuwe-reël.
+Uitvoer skryf: (E-pos nuut kopstuk: ['Subject: hi\r\nBcc: someone@example.com']), nuwe-reël.

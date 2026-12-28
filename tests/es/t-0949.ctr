@@ -1,0 +1,24 @@
+# error paths of Vault that no test reached: empty input, base64 that is invalid, a wrong length or a wrong password for decrypt:key:, an empty password for password-hash:, a hash of an unknown type or that is not base64, an unsupported hash type, a token that is too short; and Vault name
+Server init.
+>> intentar := { :nombre :código
+	{ código empezar. Salida escribir: nombre + [': no error'], detener. }
+	capturar: { :e Salida escribir: nombre + [': '] + e, detener. }, empezar.
+}.
+Salida escribir: (Contenedor-seguro crear: ['shop']) nombre, detener.
+Salida escribir: Contenedor-seguro crear nombre, detener.
+>> secret := Contenedor-seguro cifrar: ['the message'] clave: ['key one'].
+Salida escribir: (Contenedor-seguro descifrar: secret clave: ['key one']), detener.
+intentar aplicar: ['decrypt with another key'] y: { Contenedor-seguro descifrar: secret clave: ['key two']. }.
+intentar aplicar: ['decrypt an empty message'] y: { Contenedor-seguro descifrar: [''] clave: ['key one']. }.
+intentar aplicar: ['decrypt with an empty key'] y: { Contenedor-seguro descifrar: secret clave: ['']. }.
+>> stars := [''].
+{ stars adjuntar: ['*']. } × 88.
+intentar aplicar: ['decrypt invalid base64'] y: { Contenedor-seguro descifrar: stars clave: ['key one']. }.
+# 64 zero bytes: long enough, but the length field (0) does not fit the rest
+intentar aplicar: ['decrypt a wrong length'] y: { Contenedor-seguro descifrar: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='] clave: ['key one']. }.
+intentar aplicar: ['password-hash: empty'] y: { Contenedor-seguro hash-contraseña: ['']. }.
+intentar aplicar: ['verify an unknown type'] y: { Contenedor-seguro verificar-hash: ['X99999$abcdefgh'] contraseña: ['pass']. }.
+intentar aplicar: ['verify a hash that is not base64'] y: { Contenedor-seguro verificar-hash: ['C20262$********'] contraseña: ['pass']. }.
+intentar aplicar: ['hash:type: unknown'] y: { Contenedor-seguro hash: ['text'] tipo: ['md5']. }.
+intentar aplicar: ['token: 10'] y: { Contenedor-seguro token: 10. }.
+intentar aplicar: ['token: 500'] y: { Contenedor-seguro token: 500. }.

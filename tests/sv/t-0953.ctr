@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server initiera.
+Program använd: ['../../../src/xo/sv/webtools.xo'].
+Program använd: ['../../../src/xo/sv/template.xo'].
+Program använd: ['../../../src/xo/sv/mailtools.xo'].
+>> försök := { :namn :code
+	{ code starta. Utdata skriv: namn + [': no error'], stop. }
+	fånga: { :e Utdata skriv: namn + [': '] + e, stop. }, starta.
+}.
+>> web := Webbdokument ny.
+web huvud: (HTTP-Huvud ny nyckel: ['X-First'] värde: ['1']).
+web töm-huvuden.
+web huvud: (HTTP-Huvud ny nyckel: ['X-Second'] värde: ['2']).
+web säker-sessionskaka: Falsk.
+web samma-webbplats-sessionskaka: ['Lax'].
+försök tillämpa: ['same-site Wrong'] och: { web samma-webbplats-sessionskaka: ['Wrong']. }.
+web skriv-ut: ['first body'].
+Utdata stop.
+web skriv-ut: ['more output after the headers'].
+Utdata stop.
+försök tillämpa: ['header: after the headers'] och: { web huvud: (HTTP-Huvud ny nyckel: ['X-Late'] värde: ['3']). }.
+försök tillämpa: ['secure-session-cookie: after the headers'] och: { web säker-sessionskaka: Sann. }.
+>> web2 := Webbdokument ny.
+web2 avsluta: ['héllo'].
+Utdata stop.
+>> web3 := Webbdokument ny.
+web3 huvud: (HTTP-Huvud ny nyckel: ['X-Dropped'] värde: ['4']).
+web3 hittades-inte: ['not here'].
+Utdata stop.
+Utdata skriv: (HTTP-Förfrågan ny HTTP-huvud: ['HTTP_COOKIE']), stop.
+försök tillämpa: ['Session save:'] och: { Session ny spara: (Ordbok ny). }.
+försök tillämpa: ['Session load'] och: { Session ny läs-in. }.
+försök tillämpa: ['Session destroy'] och: { Session ny förstör. }.
+>> manager := Tillfällig-fil-session ny.
+manager sökvägsprefix: ['/tmp/test0953-'].
+>> data := manager för: ['abc'], läs-in.
+data sätt: ['blue'] vid: ['color'].
+manager spara: data.
+Utdata skriv: ((manager för: ['abc'], läs-in) vid: ['color']), stop.
+manager förstör.
+>> tpl := Mall ny: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl sätt: ['a'] html: ['<b>bold</b>'].
+tpl sätt: ['b'] värde: ['<b>escaped</b>'].
+Utdata skriv: tpl, stop.
+Utdata skriv: (E-post ny huvud: ['Subject: hi\r\nBcc: someone@example.com']), stop.

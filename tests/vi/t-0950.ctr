@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> thử := { :tên :mã
+	{ mã chạy. Xuất ghi: tên + [': no error'], xuống-dòng. }
+	bắt-lỗi: { :e Xuất ghi: tên + [': '] + e, xuống-dòng. }, chạy.
+}.
+>> server-error := { :tên :mã
+	{ mã chạy. Xuất ghi: tên + [': no error'], xuống-dòng. }
+	bắt-lỗi: { :e Xuất ghi: tên + [': error of the server'], xuống-dòng. }, chạy.
+}.
+thử áp-dụng: ['no username'] và: { Maria-DB mới máy-trạm: ['localhost'], kết-nối. }.
+thử áp-dụng: ['no password'] và: { Maria-DB mới máy-trạm: ['localhost'], tên-người-dùng: ['xo'], kết-nối. }.
+thử áp-dụng: ['no dbname'] và: { Maria-DB mới máy-trạm: ['localhost'], tên-người-dùng: ['xo'], mật-khẩu: ['pass123'], kết-nối. }.
+server-error áp-dụng: ['wrong password'] và: { Maria-DB mới máy-trạm: ['localhost'], tên-người-dùng: ['xo'], mật-khẩu: ['wrong'], tên-cơ-sở-dữ-liệu: ['xobase'], kết-nối. }.
+thử áp-dụng: ['no query'] và: { Maria-Truy-vấn mới thực-thi. }.
+>> db := Maria-DB mới máy-trạm: ['localhost'], tên-người-dùng: ['xo'], mật-khẩu: ['pass123'], tên-cơ-sở-dữ-liệu: ['xobase'], kết-nối.
+server-error áp-dụng: ['invalid SQL'] và: { (db truy-vấn: ['SELEKT nothing']) thực-thi. }.
+server-error áp-dụng: ['fetch: of an insert'] và: { (db truy-vấn: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) lấy: { :row Xuất ghi: row, xuống-dòng. }. }.
+server-error áp-dụng: ['the same key twice'] và: { (db truy-vấn: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) thực-thi. }.
+db hoàn-tác.
+>> đếm := db truy-vấn: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+đếm lấy: { :row Xuất ghi: ['after rollback: '] + row num, xuống-dòng. }.
+(db truy-vấn: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) thực-thi.
+db xác-nhận.
+>> other := Maria-DB mới máy-trạm: ['localhost'], tên-người-dùng: ['xo'], mật-khẩu: ['pass123'], tên-cơ-sở-dữ-liệu: ['xobase'], kết-nối.
+(other truy-vấn: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) lấy: { :row Xuất ghi: ['after commit, other connection: '] + row num, xuống-dòng. }.
+(db truy-vấn: ['DELETE FROM movies WHERE id = 9502']) thực-thi.
+db xác-nhận.
+>> q := db truy-vấn: ['SELECT 1 AS one'].
+q thực-thi.
+Xuất ghi: q đóng, xuống-dòng.
+Xuất ghi: q đóng, xuống-dòng.
+>> late := db truy-vấn: ['SELECT 1'].
+db đóng.
+thử áp-dụng: ['query after close'] và: { late thực-thi. }.
+other đóng.

@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server ініцыялізаваць.
+Праграма выкарыстаць: ['../../../src/xo/be/webtools.xo'].
+Праграма выкарыстаць: ['../../../src/xo/be/template.xo'].
+Праграма выкарыстаць: ['../../../src/xo/be/mailtools.xo'].
+>> паспрабаваць := { :імя :код
+	{ код запусціць. Вывад пісаць: імя + [': no error'], новы-радок. }
+	перахапіць: { :e Вывад пісаць: імя + [': '] + e, новы-радок. }, запусціць.
+}.
+>> web := Вэб-дакумент новы.
+web загаловак: (HTTP-Загаловак новы ключ: ['X-First'] значэнне: ['1']).
+web скінуць-загалоўкі.
+web загаловак: (HTTP-Загаловак новы ключ: ['X-Second'] значэнне: ['2']).
+web абаронены-cookie-сесіі: Хлусня.
+web cookie-сесіі-same-site: ['Lax'].
+паспрабаваць прымяніць: ['same-site Wrong'] і: { web cookie-сесіі-same-site: ['Wrong']. }.
+web вывесці: ['first body'].
+Вывад новы-радок.
+web вывесці: ['more output after the headers'].
+Вывад новы-радок.
+паспрабаваць прымяніць: ['header: after the headers'] і: { web загаловак: (HTTP-Загаловак новы ключ: ['X-Late'] значэнне: ['3']). }.
+паспрабаваць прымяніць: ['secure-session-cookie: after the headers'] і: { web абаронены-cookie-сесіі: Праўда. }.
+>> web2 := Вэб-дакумент новы.
+web2 завяршыць: ['héllo'].
+Вывад новы-радок.
+>> web3 := Вэб-дакумент новы.
+web3 загаловак: (HTTP-Загаловак новы ключ: ['X-Dropped'] значэнне: ['4']).
+web3 не-знойдзена: ['not here'].
+Вывад новы-радок.
+Вывад пісаць: (HTTP-Запыт новы HTTP-загаловак: ['HTTP_COOKIE']), новы-радок.
+паспрабаваць прымяніць: ['Session save:'] і: { Сесія новы захаваць: (Слоўнік новы). }.
+паспрабаваць прымяніць: ['Session load'] і: { Сесія новы загрузіць. }.
+паспрабаваць прымяніць: ['Session destroy'] і: { Сесія новы знішчыць. }.
+>> manager := Сесія-часовы-файл новы.
+manager прэфікс-шляху: ['/tmp/test0953-'].
+>> data := manager для: ['abc'], загрузіць.
+data пакласці: ['blue'] на: ['color'].
+manager захаваць: data.
+Вывад пісаць: ((manager для: ['abc'], загрузіць) на: ['color']), новы-радок.
+manager знішчыць.
+>> tpl := Нарыхтоўка новы: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl задаць: ['a'] html: ['<b>bold</b>'].
+tpl задаць: ['b'] значэнне: ['<b>escaped</b>'].
+Вывад пісаць: tpl, новы-радок.
+Вывад пісаць: (Імэйл новы загаловак: ['Subject: hi\r\nBcc: someone@example.com']), новы-радок.

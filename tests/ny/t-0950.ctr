@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> yesa := { :dzina :khodi
+	{ khodi yamba. Zotuluka lembani: dzina + [': no error'], mzere-watsopano. }
+	gwira: { :e Zotuluka lembani: dzina + [': '] + e, mzere-watsopano. }, yamba.
+}.
+>> server-error := { :dzina :khodi
+	{ khodi yamba. Zotuluka lembani: dzina + [': no error'], mzere-watsopano. }
+	gwira: { :e Zotuluka lembani: dzina + [': error of the server'], mzere-watsopano. }, yamba.
+}.
+yesa gwiritsa-pa: ['no username'] ndi: { Maria-DB chatsopano wolandira: ['localhost'], lumikizana. }.
+yesa gwiritsa-pa: ['no password'] ndi: { Maria-DB chatsopano wolandira: ['localhost'], dzina-la-wogwiritsa: ['xo'], lumikizana. }.
+yesa gwiritsa-pa: ['no dbname'] ndi: { Maria-DB chatsopano wolandira: ['localhost'], dzina-la-wogwiritsa: ['xo'], mawu-achinsinsi: ['pass123'], lumikizana. }.
+server-error gwiritsa-pa: ['wrong password'] ndi: { Maria-DB chatsopano wolandira: ['localhost'], dzina-la-wogwiritsa: ['xo'], mawu-achinsinsi: ['wrong'], dzina-la-nkhokwe-ya-deta: ['xobase'], lumikizana. }.
+yesa gwiritsa-pa: ['no query'] ndi: { Funso-Maria chatsopano chita-lamulo. }.
+>> db := Maria-DB chatsopano wolandira: ['localhost'], dzina-la-wogwiritsa: ['xo'], mawu-achinsinsi: ['pass123'], dzina-la-nkhokwe-ya-deta: ['xobase'], lumikizana.
+server-error gwiritsa-pa: ['invalid SQL'] ndi: { (db funso: ['SELEKT nothing']) chita-lamulo. }.
+server-error gwiritsa-pa: ['fetch: of an insert'] ndi: { (db funso: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) tenga: { :row Zotuluka lembani: row, mzere-watsopano. }. }.
+server-error gwiritsa-pa: ['the same key twice'] ndi: { (db funso: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) chita-lamulo. }.
+db bwezera-mmbuyo.
+>> chiwerengero-cha-zinthu := db funso: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+chiwerengero-cha-zinthu tenga: { :row Zotuluka lembani: ['after rollback: '] + row num, mzere-watsopano. }.
+(db funso: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) chita-lamulo.
+db tsimikizira.
+>> other := Maria-DB chatsopano wolandira: ['localhost'], dzina-la-wogwiritsa: ['xo'], mawu-achinsinsi: ['pass123'], dzina-la-nkhokwe-ya-deta: ['xobase'], lumikizana.
+(other funso: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) tenga: { :row Zotuluka lembani: ['after commit, other connection: '] + row num, mzere-watsopano. }.
+(db funso: ['DELETE FROM movies WHERE id = 9502']) chita-lamulo.
+db tsimikizira.
+>> q := db funso: ['SELECT 1 AS one'].
+q chita-lamulo.
+Zotuluka lembani: q tseka, mzere-watsopano.
+Zotuluka lembani: q tseka, mzere-watsopano.
+>> late := db funso: ['SELECT 1'].
+db tseka.
+yesa gwiritsa-pa: ['query after close'] ndi: { late chita-lamulo. }.
+other tseka.

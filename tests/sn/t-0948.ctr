@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> edza := { :zita :kodhi
+	{ kodhi tanga. Zvabuda nyora: zita + [': no error'], mutsara-mutsva. }
+	bata: { :e Zvabuda nyora: zita + [': '] + e, mutsara-mutsva. }, tanga.
+}.
+>> missing := Faira nyowani: ['/tmp/t0948-missing-dir/file.txt'].
+edza shandisa: ['read'] uye: { missing verenga. }.
+edza shandisa: ['write:'] uye: { missing nyora: ['x']. }.
+edza shandisa: ['append:'] uye: { missing wedzera-kumagumo: ['x']. }.
+edza shandisa: ['delete'] uye: { missing bvisa. }.
+edza shandisa: ['lines:'] uye: { missing mitsara: { :line Zvabuda nyora: line, mutsara-mutsva. }. }.
+edza shandisa: ['delimiter:quote:lines:'] uye: { missing chipatsanuri: [','] chiratidzo-chekutaura: ['"'] mitsara: { :row Zvabuda nyora: row, mutsara-mutsva. }. }.
+edza shandisa: ['chmod:'] uye: { missing chmod: 420. }.
+edza shandisa: ['stat'] uye: { missing stat. }.
+edza shandisa: ['checksum'] uye: { missing huwandu-hwekuongorora. }.
+>> f := Faira nyowani: ['/tmp/t0948.csv'].
+f nyora: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+edza shandisa: ['delimiter of two characters'] uye: { f chipatsanuri: [',,'] chiratidzo-chekutaura: ['"'] mitsara: { :row Zvabuda nyora: row, mutsara-mutsva. }. }.
+f chipatsanuri: [','] chiratidzo-chekutaura: ['"'] mitsara: { :row Zvabuda nyora: (row pa: 1), mutsara-mutsva. }.
+>> me := Chirongwa sisitimu: ['whoami'], cheka-nzvimbo.
+>> group := Chirongwa sisitimu: ['id -gn'], cheka-nzvimbo.
+edza shandisa: ['owner: unknown user'] uye: { f owner: ['t0948-nobody-like-this'] group: group. }.
+edza shandisa: ['group: unknown group'] uye: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+edza shandisa: ['owner: root'] uye: { f owner: ['root'] group: group. }.
+f bvisa.

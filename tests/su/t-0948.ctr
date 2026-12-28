@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> cobaan := { :ngaran :kode
+	{ kode jalankeun. Kaluaran tulis: ngaran + [': no error'], baris-anyar. }
+	tangkep: { :e Kaluaran tulis: ngaran + [': '] + e, baris-anyar. }, jalankeun.
+}.
+>> missing := Berkas anyar: ['/tmp/t0948-missing-dir/file.txt'].
+cobaan larapkeun: ['read'] jeung: { missing baca. }.
+cobaan larapkeun: ['write:'] jeung: { missing tulis: ['x']. }.
+cobaan larapkeun: ['append:'] jeung: { missing tambah-di-tungtung: ['x']. }.
+cobaan larapkeun: ['delete'] jeung: { missing pupus. }.
+cobaan larapkeun: ['lines:'] jeung: { missing baris: { :line Kaluaran tulis: line, baris-anyar. }. }.
+cobaan larapkeun: ['delimiter:quote:lines:'] jeung: { missing pamisah: [','] tanda-kutip: ['"'] baris: { :row Kaluaran tulis: row, baris-anyar. }. }.
+cobaan larapkeun: ['chmod:'] jeung: { missing chmod: 420. }.
+cobaan larapkeun: ['stat'] jeung: { missing stat. }.
+cobaan larapkeun: ['checksum'] jeung: { missing checksum. }.
+>> f := Berkas anyar: ['/tmp/t0948.csv'].
+f tulis: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+cobaan larapkeun: ['delimiter of two characters'] jeung: { f pamisah: [',,'] tanda-kutip: ['"'] baris: { :row Kaluaran tulis: row, baris-anyar. }. }.
+f pamisah: [','] tanda-kutip: ['"'] baris: { :row Kaluaran tulis: (row di: 1), baris-anyar. }.
+>> me := Program sistem: ['whoami'], pangkas.
+>> group := Program sistem: ['id -gn'], pangkas.
+cobaan larapkeun: ['owner: unknown user'] jeung: { f owner: ['t0948-nobody-like-this'] group: group. }.
+cobaan larapkeun: ['group: unknown group'] jeung: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+cobaan larapkeun: ['owner: root'] jeung: { f owner: ['root'] group: group. }.
+f pupus.

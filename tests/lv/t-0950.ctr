@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> mēģināt := { :nosaukums :kods
+	{ kods palaist. Izvade rakstīt: nosaukums + [': no error'], jauna-rinda. }
+	tvert: { :e Izvade rakstīt: nosaukums + [': '] + e, jauna-rinda. }, palaist.
+}.
+>> server-error := { :nosaukums :kods
+	{ kods palaist. Izvade rakstīt: nosaukums + [': no error'], jauna-rinda. }
+	tvert: { :e Izvade rakstīt: nosaukums + [': error of the server'], jauna-rinda. }, palaist.
+}.
+mēģināt lietot: ['no username'] un: { Maria-DB jauns resursdators: ['localhost'], savienot. }.
+mēģināt lietot: ['no password'] un: { Maria-DB jauns resursdators: ['localhost'], lietotājs: ['xo'], savienot. }.
+mēģināt lietot: ['no dbname'] un: { Maria-DB jauns resursdators: ['localhost'], lietotājs: ['xo'], parole: ['pass123'], savienot. }.
+server-error lietot: ['wrong password'] un: { Maria-DB jauns resursdators: ['localhost'], lietotājs: ['xo'], parole: ['wrong'], datubāzes-nosaukums: ['xobase'], savienot. }.
+mēģināt lietot: ['no query'] un: { Maria-Vaicājums jauns izpildīt. }.
+>> db := Maria-DB jauns resursdators: ['localhost'], lietotājs: ['xo'], parole: ['pass123'], datubāzes-nosaukums: ['xobase'], savienot.
+server-error lietot: ['invalid SQL'] un: { (db vaicājums: ['SELEKT nothing']) izpildīt. }.
+server-error lietot: ['fetch: of an insert'] un: { (db vaicājums: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) iegūt: { :row Izvade rakstīt: row, jauna-rinda. }. }.
+server-error lietot: ['the same key twice'] un: { (db vaicājums: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) izpildīt. }.
+db atcelt.
+>> skaits := db vaicājums: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+skaits iegūt: { :row Izvade rakstīt: ['after rollback: '] + row num, jauna-rinda. }.
+(db vaicājums: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) izpildīt.
+db apstiprināt.
+>> other := Maria-DB jauns resursdators: ['localhost'], lietotājs: ['xo'], parole: ['pass123'], datubāzes-nosaukums: ['xobase'], savienot.
+(other vaicājums: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) iegūt: { :row Izvade rakstīt: ['after commit, other connection: '] + row num, jauna-rinda. }.
+(db vaicājums: ['DELETE FROM movies WHERE id = 9502']) izpildīt.
+db apstiprināt.
+>> q := db vaicājums: ['SELECT 1 AS one'].
+q izpildīt.
+Izvade rakstīt: q aizvērt, jauna-rinda.
+Izvade rakstīt: q aizvērt, jauna-rinda.
+>> late := db vaicājums: ['SELECT 1'].
+db aizvērt.
+mēģināt lietot: ['query after close'] un: { late izpildīt. }.
+other aizvērt.

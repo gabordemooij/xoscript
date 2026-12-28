@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> પ્રયાસ := { :નામ :કોડ
+	{ કોડ ચલાવો. આઉટપુટ લખો: નામ + [': no error'], નવી-લીટી. }
+	પકડો: { :e આઉટપુટ લખો: નામ + [': '] + e, નવી-લીટી. }, ચલાવો.
+}.
+આઉટપુટ લખો: (Server html-એન્કોડ: ['Tom & Jerry say "hi" and \'bye\' <b>']), નવી-લીટી.
+પ્રોગ્રામ mkdir: ['/tmp/t0951'] mode: 448.
+પ્રોગ્રામ mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := શબ્દકોશ નવું
+	મૂકો: ['/9j/4AAAAAAAAAAA'] ચાવી: ['a.jpg'],
+	મૂકો: ['iVBORw0KGgoAAAAA'] ચાવી: ['b.png'],
+	મૂકો: ['//uQAAAAAAAAAAAA'] ચાવી: ['c.mp3'],
+	મૂકો: ['GkXfowAAAAAAAAAA'] ચાવી: ['d.webm'],
+	મૂકો: ['UEsDBAAAAAAAAAAA'] ચાવી: ['e.zip'],
+	મૂકો: ['H4sIAAAAAAAAAAAA'] ચાવી: ['f.gz'].
+binary દરેક: { :નામ :data
+	>> blob := Blob base64-ડિકોડ: data.
+	(ફાઇલ નવું: ['/tmp/t0951/'] + નામ) blob: blob.
+	blob મુક્ત.
+}.
+(ફાઇલ નવું: ['/tmp/t0951/g.gif']) લખો: ['GIF89a text of a gif'].
+(ફાઇલ નવું: ['/tmp/t0951/h.svg']) લખો: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(ફાઇલ નવું: ['/tmp/t0951/i.pdf']) લખો: ['%PDF-1.4 text of a pdf'].
+(ફાઇલ નવું: ['/tmp/t0951/j.webp']) લખો: ['RIFFabcdWEBP text of a webp'].
+(ફાઇલ નવું: ['/tmp/t0951/k.mp4']) લખો: ['abcdftypisom text of an mp4'].
+(ફાઇલ નવું: ['/tmp/t0951/l.txt']) લખો: ['plain text, no known type'].
+(ફાઇલ નવું: ['/tmp/t0951/m.txt']) લખો: ['tiny'].
+(સૂચિ નવું ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) દરેક: { :i :નામ
+	આઉટપુટ લખો: નામ + [': '] + (Server mimetype: ['/tmp/t0951/'] + નામ), નવી-લીટી.
+}.
+પ્રયાસ લાગુ: ['mimetype: of a missing file'] અને: { Server mimetype: ['/tmp/t0951/missing']. }.
+પ્રયાસ લાગુ: ['passthru: of a directory'] અને: { Server આગળ-મોકલો: ['sub'] ઉપસર્ગ: ['/tmp/t0951']. }.
+પ્રયાસ લાગુ: ['passthru: of a tiny file'] અને: { Server આગળ-મોકલો: ['m.txt'] ઉપસર્ગ: ['/tmp/t0951']. }.
+પ્રયાસ લાગુ: ['passthru: of an unknown type'] અને: { Server આગળ-મોકલો: ['l.txt'] ઉપસર્ગ: ['/tmp/t0951']. }.
+(સૂચિ નવું ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) દરેક: { :i :નામ
+	Server આગળ-મોકલો: નામ ઉપસર્ગ: ['/tmp/t0951'].
+	આઉટપુટ નવી-લીટી.
+}.
+(ફાઇલ નવું: ['/tmp/t0951p.ctr']) લખો: ['Server init.\nServer આગળ-મોકલો: (પ્રોગ્રામ દલીલ: 2) ઉપસર્ગ: [\'/tmp/t0951\'].\n'].
+(સૂચિ નવું ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) દરેક: { :i :નામ
+	આઉટપુટ લખો: (પ્રોગ્રામ સિસ્ટમ: (પ્રોગ્રામ દલીલ: 0) + [' /tmp/t0951p.ctr '] + નામ + [' | grep -a Content-']).
+}.
+(ફાઇલ નવું: ['/tmp/t0951p.ctr']) કાઢી-નાખો.
+>> deep := [''].
+{ deep અંતે-ઉમેરો: ['{"a":']. } × 101.
+deep અંતે-ઉમેરો: ['1'].
+{ deep અંતે-ઉમેરો: ['}']. } × 101.
+પ્રયાસ લાગુ: ['JSON વસ્તુ: nested 101 deep'] અને: { JSON વસ્તુ: deep. }.
+(સૂચિ નવું ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) દરેક: { :i :નામ
+	(ફાઇલ નવું: ['/tmp/t0951/'] + નામ) કાઢી-નાખો.
+}.
+પ્રોગ્રામ સિસ્ટમ: ['rmdir /tmp/t0951/sub /tmp/t0951'].

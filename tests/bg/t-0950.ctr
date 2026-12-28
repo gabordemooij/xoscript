@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> опитай := { :име :код
+	{ код стартирай. Изход пиши: име + [': no error'], нов-ред. }
+	прихвани: { :e Изход пиши: име + [': '] + e, нов-ред. }, стартирай.
+}.
+>> server-error := { :име :код
+	{ код стартирай. Изход пиши: име + [': no error'], нов-ред. }
+	прихвани: { :e Изход пиши: име + [': error of the server'], нов-ред. }, стартирай.
+}.
+опитай приложи: ['no username'] и: { Maria-DB нов хост: ['localhost'], свържи-се. }.
+опитай приложи: ['no password'] и: { Maria-DB нов хост: ['localhost'], потребител: ['xo'], свържи-се. }.
+опитай приложи: ['no dbname'] и: { Maria-DB нов хост: ['localhost'], потребител: ['xo'], парола: ['pass123'], свържи-се. }.
+server-error приложи: ['wrong password'] и: { Maria-DB нов хост: ['localhost'], потребител: ['xo'], парола: ['wrong'], име-на-база: ['xobase'], свържи-се. }.
+опитай приложи: ['no query'] и: { Maria-Заявка нов изпълни. }.
+>> db := Maria-DB нов хост: ['localhost'], потребител: ['xo'], парола: ['pass123'], име-на-база: ['xobase'], свържи-се.
+server-error приложи: ['invalid SQL'] и: { (db заявка: ['SELEKT nothing']) изпълни. }.
+server-error приложи: ['fetch: of an insert'] и: { (db заявка: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) извлечи: { :row Изход пиши: row, нов-ред. }. }.
+server-error приложи: ['the same key twice'] и: { (db заявка: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) изпълни. }.
+db отмени.
+>> брой := db заявка: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+брой извлечи: { :row Изход пиши: ['after rollback: '] + row num, нов-ред. }.
+(db заявка: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) изпълни.
+db потвърди.
+>> other := Maria-DB нов хост: ['localhost'], потребител: ['xo'], парола: ['pass123'], име-на-база: ['xobase'], свържи-се.
+(other заявка: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) извлечи: { :row Изход пиши: ['after commit, other connection: '] + row num, нов-ред. }.
+(db заявка: ['DELETE FROM movies WHERE id = 9502']) изпълни.
+db потвърди.
+>> q := db заявка: ['SELECT 1 AS one'].
+q изпълни.
+Изход пиши: q затвори, нов-ред.
+Изход пиши: q затвори, нов-ред.
+>> late := db заявка: ['SELECT 1'].
+db затвори.
+опитай приложи: ['query after close'] и: { late изпълни. }.
+other затвори.

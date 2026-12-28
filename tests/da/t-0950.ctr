@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> prøv := { :navn :code
+	{ code start. Uddata skriv: navn + [': no error'], stop. }
+	fang: { :e Uddata skriv: navn + [': '] + e, stop. }, start.
+}.
+>> server-error := { :navn :code
+	{ code start. Uddata skriv: navn + [': no error'], stop. }
+	fang: { :e Uddata skriv: navn + [': error of the server'], stop. }, start.
+}.
+prøv anvend: ['no username'] og: { Maria-DB ny vært: ['localhost'], tilslut. }.
+prøv anvend: ['no password'] og: { Maria-DB ny vært: ['localhost'], brugernavn: ['xo'], tilslut. }.
+prøv anvend: ['no dbname'] og: { Maria-DB ny vært: ['localhost'], brugernavn: ['xo'], adgangskode: ['pass123'], tilslut. }.
+server-error anvend: ['wrong password'] og: { Maria-DB ny vært: ['localhost'], brugernavn: ['xo'], adgangskode: ['wrong'], databasenavn: ['xobase'], tilslut. }.
+prøv anvend: ['no query'] og: { Maria-Forespørgsel ny udfør. }.
+>> db := Maria-DB ny vært: ['localhost'], brugernavn: ['xo'], adgangskode: ['pass123'], databasenavn: ['xobase'], tilslut.
+server-error anvend: ['invalid SQL'] og: { (db forespørgsel: ['SELEKT nothing']) udfør. }.
+server-error anvend: ['fetch: of an insert'] og: { (db forespørgsel: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) hent: { :row Uddata skriv: row, stop. }. }.
+server-error anvend: ['the same key twice'] og: { (db forespørgsel: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) udfør. }.
+db rul-tilbage.
+>> antal := db forespørgsel: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+antal hent: { :row Uddata skriv: ['after rollback: '] + row num, stop. }.
+(db forespørgsel: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) udfør.
+db bekræft.
+>> other := Maria-DB ny vært: ['localhost'], brugernavn: ['xo'], adgangskode: ['pass123'], databasenavn: ['xobase'], tilslut.
+(other forespørgsel: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) hent: { :row Uddata skriv: ['after commit, other connection: '] + row num, stop. }.
+(db forespørgsel: ['DELETE FROM movies WHERE id = 9502']) udfør.
+db bekræft.
+>> q := db forespørgsel: ['SELECT 1 AS one'].
+q udfør.
+Uddata skriv: q luk, stop.
+Uddata skriv: q luk, stop.
+>> late := db forespørgsel: ['SELECT 1'].
+db luk.
+prøv anvend: ['query after close'] og: { late udfør. }.
+other luk.

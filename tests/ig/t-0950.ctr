@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> nwaa := { :aha :koodu
+	{ koodu bido. Mpụta dee: aha + [': no error'], ahịrị-ọhụrụ. }
+	jide: { :e Mpụta dee: aha + [': '] + e, ahịrị-ọhụrụ. }, bido.
+}.
+>> server-error := { :aha :koodu
+	{ koodu bido. Mpụta dee: aha + [': no error'], ahịrị-ọhụrụ. }
+	jide: { :e Mpụta dee: aha + [': error of the server'], ahịrị-ọhụrụ. }, bido.
+}.
+nwaa tinye-nọrụ: ['no username'] na: { Maria-DB ohuru onye-nnabata: ['localhost'], jikọta. }.
+nwaa tinye-nọrụ: ['no password'] na: { Maria-DB ohuru onye-nnabata: ['localhost'], aha-onye-ọrụ: ['xo'], jikọta. }.
+nwaa tinye-nọrụ: ['no dbname'] na: { Maria-DB ohuru onye-nnabata: ['localhost'], aha-onye-ọrụ: ['xo'], okwuntughe: ['pass123'], jikọta. }.
+server-error tinye-nọrụ: ['wrong password'] na: { Maria-DB ohuru onye-nnabata: ['localhost'], aha-onye-ọrụ: ['xo'], okwuntughe: ['wrong'], aha-nchekwa-data: ['xobase'], jikọta. }.
+nwaa tinye-nọrụ: ['no query'] na: { Ajụjụ-Maria ohuru mezuo. }.
+>> db := Maria-DB ohuru onye-nnabata: ['localhost'], aha-onye-ọrụ: ['xo'], okwuntughe: ['pass123'], aha-nchekwa-data: ['xobase'], jikọta.
+server-error tinye-nọrụ: ['invalid SQL'] na: { (db ajụjụ: ['SELEKT nothing']) mezuo. }.
+server-error tinye-nọrụ: ['fetch: of an insert'] na: { (db ajụjụ: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) weta: { :row Mpụta dee: row, ahịrị-ọhụrụ. }. }.
+server-error tinye-nọrụ: ['the same key twice'] na: { (db ajụjụ: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) mezuo. }.
+db laghachi-azụ.
+>> ọnụ-ọgụgụ := db ajụjụ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+ọnụ-ọgụgụ weta: { :row Mpụta dee: ['after rollback: '] + row num, ahịrị-ọhụrụ. }.
+(db ajụjụ: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) mezuo.
+db kwado.
+>> other := Maria-DB ohuru onye-nnabata: ['localhost'], aha-onye-ọrụ: ['xo'], okwuntughe: ['pass123'], aha-nchekwa-data: ['xobase'], jikọta.
+(other ajụjụ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) weta: { :row Mpụta dee: ['after commit, other connection: '] + row num, ahịrị-ọhụrụ. }.
+(db ajụjụ: ['DELETE FROM movies WHERE id = 9502']) mezuo.
+db kwado.
+>> q := db ajụjụ: ['SELECT 1 AS one'].
+q mezuo.
+Mpụta dee: q mechie, ahịrị-ọhụrụ.
+Mpụta dee: q mechie, ahịrị-ọhụrụ.
+>> late := db ajụjụ: ['SELECT 1'].
+db mechie.
+nwaa tinye-nọrụ: ['query after close'] na: { late mezuo. }.
+other mechie.

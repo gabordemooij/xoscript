@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> provo := { :emër :kod
+	{ kod nis. Dalje shkruaj: emër + [': no error'], rresht-ri. }
+	kap: { :e Dalje shkruaj: emër + [': '] + e, rresht-ri. }, nis.
+}.
+>> server-error := { :emër :kod
+	{ kod nis. Dalje shkruaj: emër + [': no error'], rresht-ri. }
+	kap: { :e Dalje shkruaj: emër + [': error of the server'], rresht-ri. }, nis.
+}.
+provo zbato: ['no username'] dhe: { Maria-DB ri pritës: ['localhost'], lidhu. }.
+provo zbato: ['no password'] dhe: { Maria-DB ri pritës: ['localhost'], përdorues: ['xo'], lidhu. }.
+provo zbato: ['no dbname'] dhe: { Maria-DB ri pritës: ['localhost'], përdorues: ['xo'], fjalëkalim: ['pass123'], lidhu. }.
+server-error zbato: ['wrong password'] dhe: { Maria-DB ri pritës: ['localhost'], përdorues: ['xo'], fjalëkalim: ['wrong'], emër-baze: ['xobase'], lidhu. }.
+provo zbato: ['no query'] dhe: { Maria-Pyetësor ri ekzekuto. }.
+>> db := Maria-DB ri pritës: ['localhost'], përdorues: ['xo'], fjalëkalim: ['pass123'], emër-baze: ['xobase'], lidhu.
+server-error zbato: ['invalid SQL'] dhe: { (db pyetësor: ['SELEKT nothing']) ekzekuto. }.
+server-error zbato: ['fetch: of an insert'] dhe: { (db pyetësor: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) merr: { :row Dalje shkruaj: row, rresht-ri. }. }.
+server-error zbato: ['the same key twice'] dhe: { (db pyetësor: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ekzekuto. }.
+db zhbëj.
+>> numëro := db pyetësor: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+numëro merr: { :row Dalje shkruaj: ['after rollback: '] + row num, rresht-ri. }.
+(db pyetësor: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ekzekuto.
+db konfirmo.
+>> other := Maria-DB ri pritës: ['localhost'], përdorues: ['xo'], fjalëkalim: ['pass123'], emër-baze: ['xobase'], lidhu.
+(other pyetësor: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) merr: { :row Dalje shkruaj: ['after commit, other connection: '] + row num, rresht-ri. }.
+(db pyetësor: ['DELETE FROM movies WHERE id = 9502']) ekzekuto.
+db konfirmo.
+>> q := db pyetësor: ['SELECT 1 AS one'].
+q ekzekuto.
+Dalje shkruaj: q mbyll, rresht-ri.
+Dalje shkruaj: q mbyll, rresht-ri.
+>> late := db pyetësor: ['SELECT 1'].
+db mbyll.
+provo zbato: ['query after close'] dhe: { late ekzekuto. }.
+other mbyll.

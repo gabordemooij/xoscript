@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> andramo := { :anarana :kaody
+	{ kaody atombohy. Vokatra soraty: anarana + [': no error'], andalana-vaovao. }
+	sambory: { :e Vokatra soraty: anarana + [': '] + e, andalana-vaovao. }, atombohy.
+}.
+>> server-error := { :anarana :kaody
+	{ kaody atombohy. Vokatra soraty: anarana + [': no error'], andalana-vaovao. }
+	sambory: { :e Vokatra soraty: anarana + [': error of the server'], andalana-vaovao. }, atombohy.
+}.
+andramo ampiharo: ['no username'] ary: { Maria-DB vaovao mpampiantrano: ['localhost'], mifandraisa. }.
+andramo ampiharo: ['no password'] ary: { Maria-DB vaovao mpampiantrano: ['localhost'], anaran-mpampiasa: ['xo'], mifandraisa. }.
+andramo ampiharo: ['no dbname'] ary: { Maria-DB vaovao mpampiantrano: ['localhost'], anaran-mpampiasa: ['xo'], tenimiafina: ['pass123'], mifandraisa. }.
+server-error ampiharo: ['wrong password'] ary: { Maria-DB vaovao mpampiantrano: ['localhost'], anaran-mpampiasa: ['xo'], tenimiafina: ['wrong'], anaran-tahirin-kevitra: ['xobase'], mifandraisa. }.
+andramo ampiharo: ['no query'] ary: { Fanontaniana-Maria vaovao tanteraho. }.
+>> db := Maria-DB vaovao mpampiantrano: ['localhost'], anaran-mpampiasa: ['xo'], tenimiafina: ['pass123'], anaran-tahirin-kevitra: ['xobase'], mifandraisa.
+server-error ampiharo: ['invalid SQL'] ary: { (db fanontaniana: ['SELEKT nothing']) tanteraho. }.
+server-error ampiharo: ['fetch: of an insert'] ary: { (db fanontaniana: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) alaivo: { :row Vokatra soraty: row, andalana-vaovao. }. }.
+server-error ampiharo: ['the same key twice'] ary: { (db fanontaniana: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) tanteraho. }.
+db avereno.
+>> isan-javatra := db fanontaniana: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+isan-javatra alaivo: { :row Vokatra soraty: ['after rollback: '] + row num, andalana-vaovao. }.
+(db fanontaniana: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) tanteraho.
+db hamafiso.
+>> other := Maria-DB vaovao mpampiantrano: ['localhost'], anaran-mpampiasa: ['xo'], tenimiafina: ['pass123'], anaran-tahirin-kevitra: ['xobase'], mifandraisa.
+(other fanontaniana: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) alaivo: { :row Vokatra soraty: ['after commit, other connection: '] + row num, andalana-vaovao. }.
+(db fanontaniana: ['DELETE FROM movies WHERE id = 9502']) tanteraho.
+db hamafiso.
+>> q := db fanontaniana: ['SELECT 1 AS one'].
+q tanteraho.
+Vokatra soraty: q akatony, andalana-vaovao.
+Vokatra soraty: q akatony, andalana-vaovao.
+>> late := db fanontaniana: ['SELECT 1'].
+db akatony.
+andramo ampiharo: ['query after close'] ary: { late tanteraho. }.
+other akatony.

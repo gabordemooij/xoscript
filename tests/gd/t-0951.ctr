@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> feuch := { :ainm :còd
+	{ còd tòisich. Às-chur sgrìobh: ainm + [': no error'], loidhne-ùr. }
+	glac: { :e Às-chur sgrìobh: ainm + [': '] + e, loidhne-ùr. }, tòisich.
+}.
+Às-chur sgrìobh: (Server html-còdaich: ['Tom & Jerry say "hi" and \'bye\' <b>']), loidhne-ùr.
+Prògram mkdir: ['/tmp/t0951'] mode: 448.
+Prògram mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Faclair ùr
+	cuir: ['/9j/4AAAAAAAAAAA'] aig: ['a.jpg'],
+	cuir: ['iVBORw0KGgoAAAAA'] aig: ['b.png'],
+	cuir: ['//uQAAAAAAAAAAAA'] aig: ['c.mp3'],
+	cuir: ['GkXfowAAAAAAAAAA'] aig: ['d.webm'],
+	cuir: ['UEsDBAAAAAAAAAAA'] aig: ['e.zip'],
+	cuir: ['H4sIAAAAAAAAAAAA'] aig: ['f.gz'].
+binary gach: { :ainm :data
+	>> blob := Blob base64-dì-chòdaich: data.
+	(Faidhle ùr: ['/tmp/t0951/'] + ainm) blob: blob.
+	blob saor.
+}.
+(Faidhle ùr: ['/tmp/t0951/g.gif']) sgrìobh: ['GIF89a text of a gif'].
+(Faidhle ùr: ['/tmp/t0951/h.svg']) sgrìobh: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Faidhle ùr: ['/tmp/t0951/i.pdf']) sgrìobh: ['%PDF-1.4 text of a pdf'].
+(Faidhle ùr: ['/tmp/t0951/j.webp']) sgrìobh: ['RIFFabcdWEBP text of a webp'].
+(Faidhle ùr: ['/tmp/t0951/k.mp4']) sgrìobh: ['abcdftypisom text of an mp4'].
+(Faidhle ùr: ['/tmp/t0951/l.txt']) sgrìobh: ['plain text, no known type'].
+(Faidhle ùr: ['/tmp/t0951/m.txt']) sgrìobh: ['tiny'].
+(Liosta ùr ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) gach: { :i :ainm
+	Às-chur sgrìobh: ainm + [': '] + (Server mimetype: ['/tmp/t0951/'] + ainm), loidhne-ùr.
+}.
+feuch cuir-an-gnìomh: ['mimetype: of a missing file'] agus: { Server mimetype: ['/tmp/t0951/missing']. }.
+feuch cuir-an-gnìomh: ['passthru: of a directory'] agus: { Server cuir-air-adhart: ['sub'] ro-leasachan: ['/tmp/t0951']. }.
+feuch cuir-an-gnìomh: ['passthru: of a tiny file'] agus: { Server cuir-air-adhart: ['m.txt'] ro-leasachan: ['/tmp/t0951']. }.
+feuch cuir-an-gnìomh: ['passthru: of an unknown type'] agus: { Server cuir-air-adhart: ['l.txt'] ro-leasachan: ['/tmp/t0951']. }.
+(Liosta ùr ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) gach: { :i :ainm
+	Server cuir-air-adhart: ainm ro-leasachan: ['/tmp/t0951'].
+	Às-chur loidhne-ùr.
+}.
+(Faidhle ùr: ['/tmp/t0951p.ctr']) sgrìobh: ['Server init.\nServer cuir-air-adhart: (Prògram argamaid: 2) ro-leasachan: [\'/tmp/t0951\'].\n'].
+(Liosta ùr ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) gach: { :i :ainm
+	Às-chur sgrìobh: (Prògram siostam: (Prògram argamaid: 0) + [' /tmp/t0951p.ctr '] + ainm + [' | grep -a Content-']).
+}.
+(Faidhle ùr: ['/tmp/t0951p.ctr']) cuir-às.
+>> deep := [''].
+{ deep cuir-ris: ['{"a":']. } × 101.
+deep cuir-ris: ['1'].
+{ deep cuir-ris: ['}']. } × 101.
+feuch cuir-an-gnìomh: ['JSON oibseact: nested 101 deep'] agus: { JSON oibseact: deep. }.
+(Liosta ùr ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) gach: { :i :ainm
+	(Faidhle ùr: ['/tmp/t0951/'] + ainm) cuir-às.
+}.
+Prògram siostam: ['rmdir /tmp/t0951/sub /tmp/t0951'].

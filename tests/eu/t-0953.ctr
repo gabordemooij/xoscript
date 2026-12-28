@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server hasieratu.
+Programa erabili: ['../../../src/xo/eu/webtools.xo'].
+Programa erabili: ['../../../src/xo/eu/template.xo'].
+Programa erabili: ['../../../src/xo/eu/mailtools.xo'].
+>> saiatu := { :izena :kodea
+	{ kodea hasi. Irteera idatzi: izena + [': no error'], lerro-jauzia. }
+	harrapatu: { :e Irteera idatzi: izena + [': '] + e, lerro-jauzia. }, hasi.
+}.
+>> web := Web-dokumentua berria.
+web goiburua: (HTTP-Goiburua berria gakoa: ['X-First'] balioa: ['1']).
+web hustu-goiburuak.
+web goiburua: (HTTP-Goiburua berria gakoa: ['X-Second'] balioa: ['2']).
+web saio-cookie-segurua: Faltsua.
+web gune-bereko-saio-cookiea: ['Lax'].
+saiatu aplikatu: ['same-site Wrong'] eta: { web gune-bereko-saio-cookiea: ['Wrong']. }.
+web irteera-eman: ['first body'].
+Irteera lerro-jauzia.
+web irteera-eman: ['more output after the headers'].
+Irteera lerro-jauzia.
+saiatu aplikatu: ['header: after the headers'] eta: { web goiburua: (HTTP-Goiburua berria gakoa: ['X-Late'] balioa: ['3']). }.
+saiatu aplikatu: ['secure-session-cookie: after the headers'] eta: { web saio-cookie-segurua: Egia. }.
+>> web2 := Web-dokumentua berria.
+web2 amaitu: ['héllo'].
+Irteera lerro-jauzia.
+>> web3 := Web-dokumentua berria.
+web3 goiburua: (HTTP-Goiburua berria gakoa: ['X-Dropped'] balioa: ['4']).
+web3 ez-da-aurkitu: ['not here'].
+Irteera lerro-jauzia.
+Irteera idatzi: (HTTP-Eskaera berria HTTP-goiburua: ['HTTP_COOKIE']), lerro-jauzia.
+saiatu aplikatu: ['Session save:'] eta: { Saioa berria gorde: (Hiztegia berria). }.
+saiatu aplikatu: ['Session load'] eta: { Saioa berria kargatu. }.
+saiatu aplikatu: ['Session destroy'] eta: { Saioa berria suntsitu. }.
+>> manager := Behin-behineko-fitxategi-saioa berria.
+manager bide-aurrizkia: ['/tmp/test0953-'].
+>> data := manager honentzat: ['abc'], kargatu.
+data jarri: ['blue'] non: ['color'].
+manager gorde: data.
+Irteera idatzi: ((manager honentzat: ['abc'], kargatu) non: ['color']), lerro-jauzia.
+manager suntsitu.
+>> tpl := Txantiloia berria: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl ezarri: ['a'] html: ['<b>bold</b>'].
+tpl ezarri: ['b'] balioa: ['<b>escaped</b>'].
+Irteera idatzi: tpl, lerro-jauzia.
+Irteera idatzi: (Posta berria goiburua: ['Subject: hi\r\nBcc: someone@example.com']), lerro-jauzia.

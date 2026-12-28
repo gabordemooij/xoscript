@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> leka := { :lebitso :khoutu
+	{ khoutu qala. Sephetho ngola: lebitso + [': no error'], mola-o-mocha. }
+	tšoasa: { :e Sephetho ngola: lebitso + [': '] + e, mola-o-mocha. }, qala.
+}.
+>> server-error := { :lebitso :khoutu
+	{ khoutu qala. Sephetho ngola: lebitso + [': no error'], mola-o-mocha. }
+	tšoasa: { :e Sephetho ngola: lebitso + [': error of the server'], mola-o-mocha. }, qala.
+}.
+leka sebelisa-ho: ['no username'] le: { Maria-DB ncha moamoheli: ['localhost'], hokela. }.
+leka sebelisa-ho: ['no password'] le: { Maria-DB ncha moamoheli: ['localhost'], lebitso-la-mosebelisi: ['xo'], hokela. }.
+leka sebelisa-ho: ['no dbname'] le: { Maria-DB ncha moamoheli: ['localhost'], lebitso-la-mosebelisi: ['xo'], phasewete: ['pass123'], hokela. }.
+server-error sebelisa-ho: ['wrong password'] le: { Maria-DB ncha moamoheli: ['localhost'], lebitso-la-mosebelisi: ['xo'], phasewete: ['wrong'], lebitso-la-database: ['xobase'], hokela. }.
+leka sebelisa-ho: ['no query'] le: { Potso-Maria ncha phetha. }.
+>> db := Maria-DB ncha moamoheli: ['localhost'], lebitso-la-mosebelisi: ['xo'], phasewete: ['pass123'], lebitso-la-database: ['xobase'], hokela.
+server-error sebelisa-ho: ['invalid SQL'] le: { (db potso: ['SELEKT nothing']) phetha. }.
+server-error sebelisa-ho: ['fetch: of an insert'] le: { (db potso: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) lata: { :row Sephetho ngola: row, mola-o-mocha. }. }.
+server-error sebelisa-ho: ['the same key twice'] le: { (db potso: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) phetha. }.
+db khutlisetsa-morao.
+>> palo-ea-lintho := db potso: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+palo-ea-lintho lata: { :row Sephetho ngola: ['after rollback: '] + row num, mola-o-mocha. }.
+(db potso: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) phetha.
+db tiisa.
+>> other := Maria-DB ncha moamoheli: ['localhost'], lebitso-la-mosebelisi: ['xo'], phasewete: ['pass123'], lebitso-la-database: ['xobase'], hokela.
+(other potso: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) lata: { :row Sephetho ngola: ['after commit, other connection: '] + row num, mola-o-mocha. }.
+(db potso: ['DELETE FROM movies WHERE id = 9502']) phetha.
+db tiisa.
+>> q := db potso: ['SELECT 1 AS one'].
+q phetha.
+Sephetho ngola: q koala, mola-o-mocha.
+Sephetho ngola: q koala, mola-o-mocha.
+>> late := db potso: ['SELECT 1'].
+db koala.
+leka sebelisa-ho: ['query after close'] le: { late phetha. }.
+other koala.

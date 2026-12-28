@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inicializēt.
+Programma izmantot: ['../../../src/xo/lv/webtools.xo'].
+Programma izmantot: ['../../../src/xo/lv/template.xo'].
+Programma izmantot: ['../../../src/xo/lv/mailtools.xo'].
+>> mēģināt := { :nosaukums :kods
+	{ kods palaist. Izvade rakstīt: nosaukums + [': no error'], jauna-rinda. }
+	tvert: { :e Izvade rakstīt: nosaukums + [': '] + e, jauna-rinda. }, palaist.
+}.
+>> web := Tīmekļa-dokuments jauns.
+web galvene: (HTTP-Galvene jauns atslēga: ['X-First'] vērtība: ['1']).
+web notīrīt-galvenes.
+web galvene: (HTTP-Galvene jauns atslēga: ['X-Second'] vērtība: ['2']).
+web droša-sesijas-sīkdatne: Aplams.
+web sesijas-sīkdatne-tā-pati-vietne: ['Lax'].
+mēģināt lietot: ['same-site Wrong'] un: { web sesijas-sīkdatne-tā-pati-vietne: ['Wrong']. }.
+web izvadīt: ['first body'].
+Izvade jauna-rinda.
+web izvadīt: ['more output after the headers'].
+Izvade jauna-rinda.
+mēģināt lietot: ['header: after the headers'] un: { web galvene: (HTTP-Galvene jauns atslēga: ['X-Late'] vērtība: ['3']). }.
+mēģināt lietot: ['secure-session-cookie: after the headers'] un: { web droša-sesijas-sīkdatne: Patiess. }.
+>> web2 := Tīmekļa-dokuments jauns.
+web2 pabeigt: ['héllo'].
+Izvade jauna-rinda.
+>> web3 := Tīmekļa-dokuments jauns.
+web3 galvene: (HTTP-Galvene jauns atslēga: ['X-Dropped'] vērtība: ['4']).
+web3 nav-atrasts: ['not here'].
+Izvade jauna-rinda.
+Izvade rakstīt: (HTTP-Pieprasījums jauns HTTP-galvene: ['HTTP_COOKIE']), jauna-rinda.
+mēģināt lietot: ['Session save:'] un: { Sesija jauns saglabāt: (Vārdnīca jauns). }.
+mēģināt lietot: ['Session load'] un: { Sesija jauns ielādēt. }.
+mēģināt lietot: ['Session destroy'] un: { Sesija jauns iznīcināt. }.
+>> manager := Pagaidu-faila-sesija jauns.
+manager ceļa-prefikss: ['/tmp/test0953-'].
+>> data := manager priekš: ['abc'], ielādēt.
+data ielikt: ['blue'] pie: ['color'].
+manager saglabāt: data.
+Izvade rakstīt: ((manager priekš: ['abc'], ielādēt) pie: ['color']), jauna-rinda.
+manager iznīcināt.
+>> tpl := Veidne jauns: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl iestatīt: ['a'] html: ['<b>bold</b>'].
+tpl iestatīt: ['b'] vērtība: ['<b>escaped</b>'].
+Izvade rakstīt: tpl, jauna-rinda.
+Izvade rakstīt: (E-pasts jauns galvene: ['Subject: hi\r\nBcc: someone@example.com']), jauna-rinda.

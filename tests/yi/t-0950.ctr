@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> פּרוביר := ⎬ :נאָמען :קאָד
+	⎬ קאָד לאָז-לויפֿן. אויסגאָב שרײַב: נאָמען + ⌝': no error'⌜, נײַע-שורה. ⎨
+	כאַפּ: ⎬ :e אויסגאָב שרײַב: נאָמען + ⌝': '⌜ + e, נײַע-שורה. ⎨, לאָז-לויפֿן.
+⎨.
+>> server-error := ⎬ :נאָמען :קאָד
+	⎬ קאָד לאָז-לויפֿן. אויסגאָב שרײַב: נאָמען + ⌝': no error'⌜, נײַע-שורה. ⎨
+	כאַפּ: ⎬ :e אויסגאָב שרײַב: נאָמען + ⌝': error of the server'⌜, נײַע-שורה. ⎨, לאָז-לויפֿן.
+⎨.
+פּרוביר ווענד-אָן: ⌝'no username'⌜ און: ⎬ Maria-DB ניי באַלעבאָס: ⌝'localhost'⌜, פֿאַרבינד-זיך. ⎨.
+פּרוביר ווענד-אָן: ⌝'no password'⌜ און: ⎬ Maria-DB ניי באַלעבאָס: ⌝'localhost'⌜, באַניצער-נאָמען: ⌝'xo'⌜, פֿאַרבינד-זיך. ⎨.
+פּרוביר ווענד-אָן: ⌝'no dbname'⌜ און: ⎬ Maria-DB ניי באַלעבאָס: ⌝'localhost'⌜, באַניצער-נאָמען: ⌝'xo'⌜, פּאַראָל: ⌝'pass123'⌜, פֿאַרבינד-זיך. ⎨.
+server-error ווענד-אָן: ⌝'wrong password'⌜ און: ⎬ Maria-DB ניי באַלעבאָס: ⌝'localhost'⌜, באַניצער-נאָמען: ⌝'xo'⌜, פּאַראָל: ⌝'wrong'⌜, דאַטנבאַזע-נאָמען: ⌝'xobase'⌜, פֿאַרבינד-זיך. ⎨.
+פּרוביר ווענד-אָן: ⌝'no query'⌜ און: ⎬ פֿראַגע-Maria ניי פֿיר-אויס. ⎨.
+>> db := Maria-DB ניי באַלעבאָס: ⌝'localhost'⌜, באַניצער-נאָמען: ⌝'xo'⌜, פּאַראָל: ⌝'pass123'⌜, דאַטנבאַזע-נאָמען: ⌝'xobase'⌜, פֿאַרבינד-זיך.
+server-error ווענד-אָן: ⌝'invalid SQL'⌜ און: ⎬ ﴿db פֿראַגע: ⌝'SELEKT nothing'⌜﴾ פֿיר-אויס. ⎨.
+server-error ווענד-אָן: ⌝'fetch: of an insert'⌜ און: ⎬ ﴿db פֿראַגע: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'a\')'⌜﴾ ברענג: ⎬ :row אויסגאָב שרײַב: row, נײַע-שורה. ⎨. ⎨.
+server-error ווענד-אָן: ⌝'the same key twice'⌜ און: ⎬ ﴿db פֿראַגע: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'b\')'⌜﴾ פֿיר-אויס. ⎨.
+db צי-צוריק.
+>> צאָל-עלעמענטן := db פֿראַגע: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9501'⌜.
+צאָל-עלעמענטן ברענג: ⎬ :row אויסגאָב שרײַב: ⌝'after rollback: '⌜ + row num, נײַע-שורה. ⎨.
+﴿db פֿראַגע: ⌝'INSERT INTO movies (id, title) VALUES (9502, \'c\')'⌜﴾ פֿיר-אויס.
+db באַשטעטיק.
+>> other := Maria-DB ניי באַלעבאָס: ⌝'localhost'⌜, באַניצער-נאָמען: ⌝'xo'⌜, פּאַראָל: ⌝'pass123'⌜, דאַטנבאַזע-נאָמען: ⌝'xobase'⌜, פֿאַרבינד-זיך.
+﴿other פֿראַגע: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9502'⌜﴾ ברענג: ⎬ :row אויסגאָב שרײַב: ⌝'after commit, other connection: '⌜ + row num, נײַע-שורה. ⎨.
+﴿db פֿראַגע: ⌝'DELETE FROM movies WHERE id = 9502'⌜﴾ פֿיר-אויס.
+db באַשטעטיק.
+>> q := db פֿראַגע: ⌝'SELECT 1 AS one'⌜.
+q פֿיר-אויס.
+אויסגאָב שרײַב: q פֿאַרמאַך, נײַע-שורה.
+אויסגאָב שרײַב: q פֿאַרמאַך, נײַע-שורה.
+>> late := db פֿראַגע: ⌝'SELECT 1'⌜.
+db פֿאַרמאַך.
+פּרוביר ווענד-אָן: ⌝'query after close'⌜ און: ⎬ late פֿיר-אויס. ⎨.
+other פֿאַרמאַך.

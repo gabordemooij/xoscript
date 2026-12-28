@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> yritä := { :nimi :koodi
+	{ koodi käynnistä. Tuloste kirjoita: nimi + [': no error'], rivinvaihto. }
+	sieppaa: { :e Tuloste kirjoita: nimi + [': '] + e, rivinvaihto. }, käynnistä.
+}.
+>> missing := Tiedosto uusi: ['/tmp/t0948-missing-dir/file.txt'].
+yritä sovella: ['read'] ja: { missing lue. }.
+yritä sovella: ['write:'] ja: { missing kirjoita: ['x']. }.
+yritä sovella: ['append:'] ja: { missing lisää-loppuun: ['x']. }.
+yritä sovella: ['delete'] ja: { missing poista. }.
+yritä sovella: ['lines:'] ja: { missing rivit: { :line Tuloste kirjoita: line, rivinvaihto. }. }.
+yritä sovella: ['delimiter:quote:lines:'] ja: { missing erotin: [','] lainausmerkki: ['"'] rivit: { :row Tuloste kirjoita: row, rivinvaihto. }. }.
+yritä sovella: ['chmod:'] ja: { missing chmod: 420. }.
+yritä sovella: ['stat'] ja: { missing stat. }.
+yritä sovella: ['checksum'] ja: { missing tarkistussumma. }.
+>> f := Tiedosto uusi: ['/tmp/t0948.csv'].
+f kirjoita: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+yritä sovella: ['delimiter of two characters'] ja: { f erotin: [',,'] lainausmerkki: ['"'] rivit: { :row Tuloste kirjoita: row, rivinvaihto. }. }.
+f erotin: [','] lainausmerkki: ['"'] rivit: { :row Tuloste kirjoita: (row kohdassa: 1), rivinvaihto. }.
+>> me := Ohjelma järjestelmä: ['whoami'], siisti.
+>> group := Ohjelma järjestelmä: ['id -gn'], siisti.
+yritä sovella: ['owner: unknown user'] ja: { f owner: ['t0948-nobody-like-this'] group: group. }.
+yritä sovella: ['group: unknown group'] ja: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+yritä sovella: ['owner: root'] ja: { f owner: ['root'] group: group. }.
+f poista.

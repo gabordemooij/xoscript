@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> subukan := { :pangalan :kodigo
+	{ kodigo patakbuhin. Labas isulat: pangalan + [': no error'], bagong-linya. }
+	saluhin: { :e Labas isulat: pangalan + [': '] + e, bagong-linya. }, patakbuhin.
+}.
+>> server-error := { :pangalan :kodigo
+	{ kodigo patakbuhin. Labas isulat: pangalan + [': no error'], bagong-linya. }
+	saluhin: { :e Labas isulat: pangalan + [': error of the server'], bagong-linya. }, patakbuhin.
+}.
+subukan ilapat: ['no username'] at: { Maria-DB bago host: ['localhost'], kumonekta. }.
+subukan ilapat: ['no password'] at: { Maria-DB bago host: ['localhost'], pangalan-ng-user: ['xo'], kumonekta. }.
+subukan ilapat: ['no dbname'] at: { Maria-DB bago host: ['localhost'], pangalan-ng-user: ['xo'], password: ['pass123'], kumonekta. }.
+server-error ilapat: ['wrong password'] at: { Maria-DB bago host: ['localhost'], pangalan-ng-user: ['xo'], password: ['wrong'], pangalan-ng-database: ['xobase'], kumonekta. }.
+subukan ilapat: ['no query'] at: { Maria-Tanong bago isagawa. }.
+>> db := Maria-DB bago host: ['localhost'], pangalan-ng-user: ['xo'], password: ['pass123'], pangalan-ng-database: ['xobase'], kumonekta.
+server-error ilapat: ['invalid SQL'] at: { (db tanong: ['SELEKT nothing']) isagawa. }.
+server-error ilapat: ['fetch: of an insert'] at: { (db tanong: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) kunin: { :row Labas isulat: row, bagong-linya. }. }.
+server-error ilapat: ['the same key twice'] at: { (db tanong: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) isagawa. }.
+db ibalik.
+>> bilangin := db tanong: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+bilangin kunin: { :row Labas isulat: ['after rollback: '] + row num, bagong-linya. }.
+(db tanong: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) isagawa.
+db pagtibayin.
+>> other := Maria-DB bago host: ['localhost'], pangalan-ng-user: ['xo'], password: ['pass123'], pangalan-ng-database: ['xobase'], kumonekta.
+(other tanong: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) kunin: { :row Labas isulat: ['after commit, other connection: '] + row num, bagong-linya. }.
+(db tanong: ['DELETE FROM movies WHERE id = 9502']) isagawa.
+db pagtibayin.
+>> q := db tanong: ['SELECT 1 AS one'].
+q isagawa.
+Labas isulat: q isara, bagong-linya.
+Labas isulat: q isara, bagong-linya.
+>> late := db tanong: ['SELECT 1'].
+db isara.
+subukan ilapat: ['query after close'] at: { late isagawa. }.
+other isara.

@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> ڪوشش := ⎬ :نالو :ڪوڊ
+	⎬ ڪوڊ هلايو. آئوٽ-پٽ لکو: نالو + ⌝': no error'⌜, نئين-سٽ. ⎨
+	پڪڙيو: ⎬ :e آئوٽ-پٽ لکو: نالو + ⌝': '⌜ + e, نئين-سٽ. ⎨, هلايو.
+⎨.
+>> server-error := ⎬ :نالو :ڪوڊ
+	⎬ ڪوڊ هلايو. آئوٽ-پٽ لکو: نالو + ⌝': no error'⌜, نئين-سٽ. ⎨
+	پڪڙيو: ⎬ :e آئوٽ-پٽ لکو: نالو + ⌝': error of the server'⌜, نئين-سٽ. ⎨, هلايو.
+⎨.
+ڪوشش لاڳو: ⌝'no username'⌜ ۽: ⎬ Maria-DB نئون ميزبان: ⌝'localhost'⌜, ڳنڍجو. ⎨.
+ڪوشش لاڳو: ⌝'no password'⌜ ۽: ⎬ Maria-DB نئون ميزبان: ⌝'localhost'⌜, يوزر-نالو: ⌝'xo'⌜, ڳنڍجو. ⎨.
+ڪوشش لاڳو: ⌝'no dbname'⌜ ۽: ⎬ Maria-DB نئون ميزبان: ⌝'localhost'⌜, يوزر-نالو: ⌝'xo'⌜, پاسورڊ: ⌝'pass123'⌜, ڳنڍجو. ⎨.
+server-error لاڳو: ⌝'wrong password'⌜ ۽: ⎬ Maria-DB نئون ميزبان: ⌝'localhost'⌜, يوزر-نالو: ⌝'xo'⌜, پاسورڊ: ⌝'wrong'⌜, ڊيٽابيس-نالو: ⌝'xobase'⌜, ڳنڍجو. ⎨.
+ڪوشش لاڳو: ⌝'no query'⌜ ۽: ⎬ سوال-Maria نئون عمل-ڪريو. ⎨.
+>> db := Maria-DB نئون ميزبان: ⌝'localhost'⌜, يوزر-نالو: ⌝'xo'⌜, پاسورڊ: ⌝'pass123'⌜, ڊيٽابيس-نالو: ⌝'xobase'⌜, ڳنڍجو.
+server-error لاڳو: ⌝'invalid SQL'⌜ ۽: ⎬ ﴿db سوال: ⌝'SELEKT nothing'⌜﴾ عمل-ڪريو. ⎨.
+server-error لاڳو: ⌝'fetch: of an insert'⌜ ۽: ⎬ ﴿db سوال: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'a\')'⌜﴾ آڻيو: ⎬ :row آئوٽ-پٽ لکو: row, نئين-سٽ. ⎨. ⎨.
+server-error لاڳو: ⌝'the same key twice'⌜ ۽: ⎬ ﴿db سوال: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'b\')'⌜﴾ عمل-ڪريو. ⎨.
+db واپس-ورايو.
+>> ڳڻپ := db سوال: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9501'⌜.
+ڳڻپ آڻيو: ⎬ :row آئوٽ-پٽ لکو: ⌝'after rollback: '⌜ + row num, نئين-سٽ. ⎨.
+﴿db سوال: ⌝'INSERT INTO movies (id, title) VALUES (9502, \'c\')'⌜﴾ عمل-ڪريو.
+db پڪو-ڪريو.
+>> other := Maria-DB نئون ميزبان: ⌝'localhost'⌜, يوزر-نالو: ⌝'xo'⌜, پاسورڊ: ⌝'pass123'⌜, ڊيٽابيس-نالو: ⌝'xobase'⌜, ڳنڍجو.
+﴿other سوال: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9502'⌜﴾ آڻيو: ⎬ :row آئوٽ-پٽ لکو: ⌝'after commit, other connection: '⌜ + row num, نئين-سٽ. ⎨.
+﴿db سوال: ⌝'DELETE FROM movies WHERE id = 9502'⌜﴾ عمل-ڪريو.
+db پڪو-ڪريو.
+>> q := db سوال: ⌝'SELECT 1 AS one'⌜.
+q عمل-ڪريو.
+آئوٽ-پٽ لکو: q بند-ڪريو, نئين-سٽ.
+آئوٽ-پٽ لکو: q بند-ڪريو, نئين-سٽ.
+>> late := db سوال: ⌝'SELECT 1'⌜.
+db بند-ڪريو.
+ڪوشش لاڳو: ⌝'query after close'⌜ ۽: ⎬ late عمل-ڪريو. ⎨.
+other بند-ڪريو.

@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> بیازما := ⎬ :نام :کد
+	⎬ کد اجرا. خروجی بنویس: نام + ⌝': no error'⌜, سطر-نو. ⎨
+	بگیر: ⎬ :e خروجی بنویس: نام + ⌝': '⌜ + e, سطر-نو. ⎨, اجرا.
+⎨.
+>> server-error := ⎬ :نام :کد
+	⎬ کد اجرا. خروجی بنویس: نام + ⌝': no error'⌜, سطر-نو. ⎨
+	بگیر: ⎬ :e خروجی بنویس: نام + ⌝': error of the server'⌜, سطر-نو. ⎨, اجرا.
+⎨.
+بیازما اعمال: ⌝'no username'⌜ و: ⎬ Maria-DB جدید میزبان: ⌝'localhost'⌜, وصل-شو. ⎨.
+بیازما اعمال: ⌝'no password'⌜ و: ⎬ Maria-DB جدید میزبان: ⌝'localhost'⌜, نام-کاربری: ⌝'xo'⌜, وصل-شو. ⎨.
+بیازما اعمال: ⌝'no dbname'⌜ و: ⎬ Maria-DB جدید میزبان: ⌝'localhost'⌜, نام-کاربری: ⌝'xo'⌜, گذرواژه: ⌝'pass123'⌜, وصل-شو. ⎨.
+server-error اعمال: ⌝'wrong password'⌜ و: ⎬ Maria-DB جدید میزبان: ⌝'localhost'⌜, نام-کاربری: ⌝'xo'⌜, گذرواژه: ⌝'wrong'⌜, نام-پایگاه: ⌝'xobase'⌜, وصل-شو. ⎨.
+بیازما اعمال: ⌝'no query'⌜ و: ⎬ پرس-و-جوی-Maria جدید اجرا-کن. ⎨.
+>> db := Maria-DB جدید میزبان: ⌝'localhost'⌜, نام-کاربری: ⌝'xo'⌜, گذرواژه: ⌝'pass123'⌜, نام-پایگاه: ⌝'xobase'⌜, وصل-شو.
+server-error اعمال: ⌝'invalid SQL'⌜ و: ⎬ ﴿db پرس-و-جو: ⌝'SELEKT nothing'⌜﴾ اجرا-کن. ⎨.
+server-error اعمال: ⌝'fetch: of an insert'⌜ و: ⎬ ﴿db پرس-و-جو: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'a\')'⌜﴾ واکشی: ⎬ :row خروجی بنویس: row, سطر-نو. ⎨. ⎨.
+server-error اعمال: ⌝'the same key twice'⌜ و: ⎬ ﴿db پرس-و-جو: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'b\')'⌜﴾ اجرا-کن. ⎨.
+db برگردان.
+>> تعداد := db پرس-و-جو: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9501'⌜.
+تعداد واکشی: ⎬ :row خروجی بنویس: ⌝'after rollback: '⌜ + row num, سطر-نو. ⎨.
+﴿db پرس-و-جو: ⌝'INSERT INTO movies (id, title) VALUES (9502, \'c\')'⌜﴾ اجرا-کن.
+db تایید.
+>> other := Maria-DB جدید میزبان: ⌝'localhost'⌜, نام-کاربری: ⌝'xo'⌜, گذرواژه: ⌝'pass123'⌜, نام-پایگاه: ⌝'xobase'⌜, وصل-شو.
+﴿other پرس-و-جو: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9502'⌜﴾ واکشی: ⎬ :row خروجی بنویس: ⌝'after commit, other connection: '⌜ + row num, سطر-نو. ⎨.
+﴿db پرس-و-جو: ⌝'DELETE FROM movies WHERE id = 9502'⌜﴾ اجرا-کن.
+db تایید.
+>> q := db پرس-و-جو: ⌝'SELECT 1 AS one'⌜.
+q اجرا-کن.
+خروجی بنویس: q ببند, سطر-نو.
+خروجی بنویس: q ببند, سطر-نو.
+>> late := db پرس-و-جو: ⌝'SELECT 1'⌜.
+db ببند.
+بیازما اعمال: ⌝'query after close'⌜ و: ⎬ late اجرا-کن. ⎨.
+other ببند.

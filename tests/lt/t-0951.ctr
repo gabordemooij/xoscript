@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> bandyti := { :pavadinimas :kodas
+	{ kodas paleisti. Išvestis rašyti: pavadinimas + [': no error'], nauja-eilutė. }
+	pagauti: { :e Išvestis rašyti: pavadinimas + [': '] + e, nauja-eilutė. }, paleisti.
+}.
+Išvestis rašyti: (Server html-koduoti: ['Tom & Jerry say "hi" and \'bye\' <b>']), nauja-eilutė.
+Programa mkdir: ['/tmp/t0951'] mode: 448.
+Programa mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Žodynas naujas
+	įdėti: ['/9j/4AAAAAAAAAAA'] į: ['a.jpg'],
+	įdėti: ['iVBORw0KGgoAAAAA'] į: ['b.png'],
+	įdėti: ['//uQAAAAAAAAAAAA'] į: ['c.mp3'],
+	įdėti: ['GkXfowAAAAAAAAAA'] į: ['d.webm'],
+	įdėti: ['UEsDBAAAAAAAAAAA'] į: ['e.zip'],
+	įdėti: ['H4sIAAAAAAAAAAAA'] į: ['f.gz'].
+binary kiekvienas: { :pavadinimas :data
+	>> blob := Blob base64-dekoduoti: data.
+	(Failas naujas: ['/tmp/t0951/'] + pavadinimas) blob: blob.
+	blob atlaisvinti.
+}.
+(Failas naujas: ['/tmp/t0951/g.gif']) rašyti: ['GIF89a text of a gif'].
+(Failas naujas: ['/tmp/t0951/h.svg']) rašyti: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Failas naujas: ['/tmp/t0951/i.pdf']) rašyti: ['%PDF-1.4 text of a pdf'].
+(Failas naujas: ['/tmp/t0951/j.webp']) rašyti: ['RIFFabcdWEBP text of a webp'].
+(Failas naujas: ['/tmp/t0951/k.mp4']) rašyti: ['abcdftypisom text of an mp4'].
+(Failas naujas: ['/tmp/t0951/l.txt']) rašyti: ['plain text, no known type'].
+(Failas naujas: ['/tmp/t0951/m.txt']) rašyti: ['tiny'].
+(Sąrašas naujas ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) kiekvienas: { :i :pavadinimas
+	Išvestis rašyti: pavadinimas + [': '] + (Server mimetype: ['/tmp/t0951/'] + pavadinimas), nauja-eilutė.
+}.
+bandyti taikyti: ['mimetype: of a missing file'] ir: { Server mimetype: ['/tmp/t0951/missing']. }.
+bandyti taikyti: ['passthru: of a directory'] ir: { Server perduoti: ['sub'] priešdėlis: ['/tmp/t0951']. }.
+bandyti taikyti: ['passthru: of a tiny file'] ir: { Server perduoti: ['m.txt'] priešdėlis: ['/tmp/t0951']. }.
+bandyti taikyti: ['passthru: of an unknown type'] ir: { Server perduoti: ['l.txt'] priešdėlis: ['/tmp/t0951']. }.
+(Sąrašas naujas ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) kiekvienas: { :i :pavadinimas
+	Server perduoti: pavadinimas priešdėlis: ['/tmp/t0951'].
+	Išvestis nauja-eilutė.
+}.
+(Failas naujas: ['/tmp/t0951p.ctr']) rašyti: ['Server init.\nServer perduoti: (Programa argumentas: 2) priešdėlis: [\'/tmp/t0951\'].\n'].
+(Sąrašas naujas ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) kiekvienas: { :i :pavadinimas
+	Išvestis rašyti: (Programa sistema: (Programa argumentas: 0) + [' /tmp/t0951p.ctr '] + pavadinimas + [' | grep -a Content-']).
+}.
+(Failas naujas: ['/tmp/t0951p.ctr']) ištrinti.
+>> deep := [''].
+{ deep pridėti: ['{"a":']. } × 101.
+deep pridėti: ['1'].
+{ deep pridėti: ['}']. } × 101.
+bandyti taikyti: ['JSON objektas: nested 101 deep'] ir: { JSON objektas: deep. }.
+(Sąrašas naujas ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) kiekvienas: { :i :pavadinimas
+	(Failas naujas: ['/tmp/t0951/'] + pavadinimas) ištrinti.
+}.
+Programa sistema: ['rmdir /tmp/t0951/sub /tmp/t0951'].

@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> försök := { :namn :code
+	{ code starta. Utdata skriv: namn + [': no error'], stop. }
+	fånga: { :e Utdata skriv: namn + [': '] + e, stop. }, starta.
+}.
+>> server-error := { :namn :code
+	{ code starta. Utdata skriv: namn + [': no error'], stop. }
+	fånga: { :e Utdata skriv: namn + [': error of the server'], stop. }, starta.
+}.
+försök tillämpa: ['no username'] och: { Maria-DB ny värd: ['localhost'], anslut. }.
+försök tillämpa: ['no password'] och: { Maria-DB ny värd: ['localhost'], användarnamn: ['xo'], anslut. }.
+försök tillämpa: ['no dbname'] och: { Maria-DB ny värd: ['localhost'], användarnamn: ['xo'], lösenord: ['pass123'], anslut. }.
+server-error tillämpa: ['wrong password'] och: { Maria-DB ny värd: ['localhost'], användarnamn: ['xo'], lösenord: ['wrong'], databasnamn: ['xobase'], anslut. }.
+försök tillämpa: ['no query'] och: { Maria-Fråga ny utför. }.
+>> db := Maria-DB ny värd: ['localhost'], användarnamn: ['xo'], lösenord: ['pass123'], databasnamn: ['xobase'], anslut.
+server-error tillämpa: ['invalid SQL'] och: { (db fråga: ['SELEKT nothing']) utför. }.
+server-error tillämpa: ['fetch: of an insert'] och: { (db fråga: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) hämta: { :row Utdata skriv: row, stop. }. }.
+server-error tillämpa: ['the same key twice'] och: { (db fråga: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) utför. }.
+db återställ.
+>> antal := db fråga: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+antal hämta: { :row Utdata skriv: ['after rollback: '] + row num, stop. }.
+(db fråga: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) utför.
+db bekräfta.
+>> other := Maria-DB ny värd: ['localhost'], användarnamn: ['xo'], lösenord: ['pass123'], databasnamn: ['xobase'], anslut.
+(other fråga: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) hämta: { :row Utdata skriv: ['after commit, other connection: '] + row num, stop. }.
+(db fråga: ['DELETE FROM movies WHERE id = 9502']) utför.
+db bekräfta.
+>> q := db fråga: ['SELECT 1 AS one'].
+q utför.
+Utdata skriv: q stäng, stop.
+Utdata skriv: q stäng, stop.
+>> late := db fråga: ['SELECT 1'].
+db stäng.
+försök tillämpa: ['query after close'] och: { late utför. }.
+other stäng.

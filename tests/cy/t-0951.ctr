@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> ceisio := { :enw :cod
+	{ cod cychwyn. Allbwn ysgrifennu: enw + [': no error'], llinell-newydd. }
+	dal: { :e Allbwn ysgrifennu: enw + [': '] + e, llinell-newydd. }, cychwyn.
+}.
+Allbwn ysgrifennu: (Server html-amgodio: ['Tom & Jerry say "hi" and \'bye\' <b>']), llinell-newydd.
+Rhaglen mkdir: ['/tmp/t0951'] mode: 448.
+Rhaglen mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Geiriadur newydd
+	rhoi: ['/9j/4AAAAAAAAAAA'] yn: ['a.jpg'],
+	rhoi: ['iVBORw0KGgoAAAAA'] yn: ['b.png'],
+	rhoi: ['//uQAAAAAAAAAAAA'] yn: ['c.mp3'],
+	rhoi: ['GkXfowAAAAAAAAAA'] yn: ['d.webm'],
+	rhoi: ['UEsDBAAAAAAAAAAA'] yn: ['e.zip'],
+	rhoi: ['H4sIAAAAAAAAAAAA'] yn: ['f.gz'].
+binary pob: { :enw :data
+	>> blob := Blob base64-datgodio: data.
+	(Ffeil newydd: ['/tmp/t0951/'] + enw) blob: blob.
+	blob rhyddhau.
+}.
+(Ffeil newydd: ['/tmp/t0951/g.gif']) ysgrifennu: ['GIF89a text of a gif'].
+(Ffeil newydd: ['/tmp/t0951/h.svg']) ysgrifennu: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Ffeil newydd: ['/tmp/t0951/i.pdf']) ysgrifennu: ['%PDF-1.4 text of a pdf'].
+(Ffeil newydd: ['/tmp/t0951/j.webp']) ysgrifennu: ['RIFFabcdWEBP text of a webp'].
+(Ffeil newydd: ['/tmp/t0951/k.mp4']) ysgrifennu: ['abcdftypisom text of an mp4'].
+(Ffeil newydd: ['/tmp/t0951/l.txt']) ysgrifennu: ['plain text, no known type'].
+(Ffeil newydd: ['/tmp/t0951/m.txt']) ysgrifennu: ['tiny'].
+(Rhestr newydd ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) pob: { :i :enw
+	Allbwn ysgrifennu: enw + [': '] + (Server mimetype: ['/tmp/t0951/'] + enw), llinell-newydd.
+}.
+ceisio cymhwyso: ['mimetype: of a missing file'] a: { Server mimetype: ['/tmp/t0951/missing']. }.
+ceisio cymhwyso: ['passthru: of a directory'] a: { Server trosglwyddo: ['sub'] rhagddodiad: ['/tmp/t0951']. }.
+ceisio cymhwyso: ['passthru: of a tiny file'] a: { Server trosglwyddo: ['m.txt'] rhagddodiad: ['/tmp/t0951']. }.
+ceisio cymhwyso: ['passthru: of an unknown type'] a: { Server trosglwyddo: ['l.txt'] rhagddodiad: ['/tmp/t0951']. }.
+(Rhestr newydd ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) pob: { :i :enw
+	Server trosglwyddo: enw rhagddodiad: ['/tmp/t0951'].
+	Allbwn llinell-newydd.
+}.
+(Ffeil newydd: ['/tmp/t0951p.ctr']) ysgrifennu: ['Server init.\nServer trosglwyddo: (Rhaglen dadl: 2) rhagddodiad: [\'/tmp/t0951\'].\n'].
+(Rhestr newydd ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) pob: { :i :enw
+	Allbwn ysgrifennu: (Rhaglen system: (Rhaglen dadl: 0) + [' /tmp/t0951p.ctr '] + enw + [' | grep -a Content-']).
+}.
+(Ffeil newydd: ['/tmp/t0951p.ctr']) dileu.
+>> deep := [''].
+{ deep atodi: ['{"a":']. } × 101.
+deep atodi: ['1'].
+{ deep atodi: ['}']. } × 101.
+ceisio cymhwyso: ['JSON gwrthrych: nested 101 deep'] a: { JSON gwrthrych: deep. }.
+(Rhestr newydd ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) pob: { :i :enw
+	(Ffeil newydd: ['/tmp/t0951/'] + enw) dileu.
+}.
+Rhaglen system: ['rmdir /tmp/t0951/sub /tmp/t0951'].

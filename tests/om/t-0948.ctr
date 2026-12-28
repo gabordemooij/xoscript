@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> yaali := { :maqaa :koodii
+	{ koodii fiigi. Baʼii barreessi: maqaa + [': no error'], dhaabi. }
+	qabi: { :e Baʼii barreessi: maqaa + [': '] + e, dhaabi. }, fiigi.
+}.
+>> missing := Faayila haaraa: ['/tmp/t0948-missing-dir/file.txt'].
+yaali raawwadhu: ['read'] fi: { missing dubbisi. }.
+yaali raawwadhu: ['write:'] fi: { missing barreessi: ['x']. }.
+yaali raawwadhu: ['append:'] fi: { missing dabaliboodatti: ['x']. }.
+yaali raawwadhu: ['delete'] fi: { missing haqi. }.
+yaali raawwadhu: ['lines:'] fi: { missing sararoota: { :line Baʼii barreessi: line, dhaabi. }. }.
+yaali raawwadhu: ['delimiter:quote:lines:'] fi: { missing addaan-baasaa: [','] mallattoo-waraabbii: ['"'] sararoota: { :row Baʼii barreessi: row, dhaabi. }. }.
+yaali raawwadhu: ['chmod:'] fi: { missing chmod: 420. }.
+yaali raawwadhu: ['stat'] fi: { missing stat. }.
+yaali raawwadhu: ['checksum'] fi: { missing ida-mirkaneessaa. }.
+>> f := Faayila haaraa: ['/tmp/t0948.csv'].
+f barreessi: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+yaali raawwadhu: ['delimiter of two characters'] fi: { f addaan-baasaa: [',,'] mallattoo-waraabbii: ['"'] sararoota: { :row Baʼii barreessi: row, dhaabi. }. }.
+f addaan-baasaa: [','] mallattoo-waraabbii: ['"'] sararoota: { :row Baʼii barreessi: (row bakka: 1), dhaabi. }.
+>> me := Sagantaa shelli: ['whoami'], halaga-naannawa-balleessi.
+>> group := Sagantaa shelli: ['id -gn'], halaga-naannawa-balleessi.
+yaali raawwadhu: ['owner: unknown user'] fi: { f owner: ['t0948-nobody-like-this'] group: group. }.
+yaali raawwadhu: ['group: unknown group'] fi: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+yaali raawwadhu: ['owner: root'] fi: { f owner: ['root'] group: group. }.
+f haqi.

@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> аракет := { :аталыш :код
+	{ код иштетүү. Чыгаруу жазуу: аталыш + [': no error'], жаңы-сап. }
+	кармоо: { :e Чыгаруу жазуу: аталыш + [': '] + e, жаңы-сап. }, иштетүү.
+}.
+>> server-error := { :аталыш :код
+	{ код иштетүү. Чыгаруу жазуу: аталыш + [': no error'], жаңы-сап. }
+	кармоо: { :e Чыгаруу жазуу: аталыш + [': error of the server'], жаңы-сап. }, иштетүү.
+}.
+аракет колдонуу: ['no username'] жана: { Maria-DB жаңы хост: ['localhost'], туташуу. }.
+аракет колдонуу: ['no password'] жана: { Maria-DB жаңы хост: ['localhost'], колдонуучу-аты: ['xo'], туташуу. }.
+аракет колдонуу: ['no dbname'] жана: { Maria-DB жаңы хост: ['localhost'], колдонуучу-аты: ['xo'], сырсөз: ['pass123'], туташуу. }.
+server-error колдонуу: ['wrong password'] жана: { Maria-DB жаңы хост: ['localhost'], колдонуучу-аты: ['xo'], сырсөз: ['wrong'], маалымат-базасынын-аты: ['xobase'], туташуу. }.
+аракет колдонуу: ['no query'] жана: { Maria-Суроо жаңы аткаруу. }.
+>> db := Maria-DB жаңы хост: ['localhost'], колдонуучу-аты: ['xo'], сырсөз: ['pass123'], маалымат-базасынын-аты: ['xobase'], туташуу.
+server-error колдонуу: ['invalid SQL'] жана: { (db суроо-талап: ['SELEKT nothing']) аткаруу. }.
+server-error колдонуу: ['fetch: of an insert'] жана: { (db суроо-талап: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) алуу: { :row Чыгаруу жазуу: row, жаңы-сап. }. }.
+server-error колдонуу: ['the same key twice'] жана: { (db суроо-талап: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) аткаруу. }.
+db артка-кайтаруу.
+>> саны := db суроо-талап: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+саны алуу: { :row Чыгаруу жазуу: ['after rollback: '] + row num, жаңы-сап. }.
+(db суроо-талап: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) аткаруу.
+db бекитүү.
+>> other := Maria-DB жаңы хост: ['localhost'], колдонуучу-аты: ['xo'], сырсөз: ['pass123'], маалымат-базасынын-аты: ['xobase'], туташуу.
+(other суроо-талап: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) алуу: { :row Чыгаруу жазуу: ['after commit, other connection: '] + row num, жаңы-сап. }.
+(db суроо-талап: ['DELETE FROM movies WHERE id = 9502']) аткаруу.
+db бекитүү.
+>> q := db суроо-талап: ['SELECT 1 AS one'].
+q аткаруу.
+Чыгаруу жазуу: q жабуу, жаңы-сап.
+Чыгаруу жазуу: q жабуу, жаңы-сап.
+>> late := db суроо-талап: ['SELECT 1'].
+db жабуу.
+аракет колдонуу: ['query after close'] жана: { late аткаруу. }.
+other жабуу.

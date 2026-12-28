@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> ሞክር := { :ስም :ኮድ
+	{ ኮድ ጀምር. ውጤት ፃፍ: ስም + [': no error'], አዲስ-መስመር. }
+	ያዝ: { :e ውጤት ፃፍ: ስም + [': '] + e, አዲስ-መስመር. }, ጀምር.
+}.
+>> server-error := { :ስም :ኮድ
+	{ ኮድ ጀምር. ውጤት ፃፍ: ስም + [': no error'], አዲስ-መስመር. }
+	ያዝ: { :e ውጤት ፃፍ: ስም + [': error of the server'], አዲስ-መስመር. }, ጀምር.
+}.
+ሞክር ተግብር: ['no username'] እና: { Maria-DB አዲስ አስተናጋጅ: ['localhost'], ተገናኝ. }.
+ሞክር ተግብር: ['no password'] እና: { Maria-DB አዲስ አስተናጋጅ: ['localhost'], የተጠቃሚ-ስም: ['xo'], ተገናኝ. }.
+ሞክር ተግብር: ['no dbname'] እና: { Maria-DB አዲስ አስተናጋጅ: ['localhost'], የተጠቃሚ-ስም: ['xo'], የይለፍ-ቃል: ['pass123'], ተገናኝ. }.
+server-error ተግብር: ['wrong password'] እና: { Maria-DB አዲስ አስተናጋጅ: ['localhost'], የተጠቃሚ-ስም: ['xo'], የይለፍ-ቃል: ['wrong'], የውሂብ-ጎታ-ስም: ['xobase'], ተገናኝ. }.
+ሞክር ተግብር: ['no query'] እና: { Maria-መጠይቅ አዲስ አስፈጽም. }.
+>> db := Maria-DB አዲስ አስተናጋጅ: ['localhost'], የተጠቃሚ-ስም: ['xo'], የይለፍ-ቃል: ['pass123'], የውሂብ-ጎታ-ስም: ['xobase'], ተገናኝ.
+server-error ተግብር: ['invalid SQL'] እና: { (db መጠይቅ: ['SELEKT nothing']) አስፈጽም. }.
+server-error ተግብር: ['fetch: of an insert'] እና: { (db መጠይቅ: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) አምጣ: { :row ውጤት ፃፍ: row, አዲስ-መስመር. }. }.
+server-error ተግብር: ['the same key twice'] እና: { (db መጠይቅ: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) አስፈጽም. }.
+db ወደኋላ-መልስ.
+>> ብዛት := db መጠይቅ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+ብዛት አምጣ: { :row ውጤት ፃፍ: ['after rollback: '] + row num, አዲስ-መስመር. }.
+(db መጠይቅ: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) አስፈጽም.
+db አጽድቅ.
+>> other := Maria-DB አዲስ አስተናጋጅ: ['localhost'], የተጠቃሚ-ስም: ['xo'], የይለፍ-ቃል: ['pass123'], የውሂብ-ጎታ-ስም: ['xobase'], ተገናኝ.
+(other መጠይቅ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) አምጣ: { :row ውጤት ፃፍ: ['after commit, other connection: '] + row num, አዲስ-መስመር. }.
+(db መጠይቅ: ['DELETE FROM movies WHERE id = 9502']) አስፈጽም.
+db አጽድቅ.
+>> q := db መጠይቅ: ['SELECT 1 AS one'].
+q አስፈጽም.
+ውጤት ፃፍ: q ዝጋ, አዲስ-መስመር.
+ውጤት ፃፍ: q ዝጋ, አዲስ-መስመር.
+>> late := db መጠይቅ: ['SELECT 1'].
+db ዝጋ.
+ሞክር ተግብር: ['query after close'] እና: { late አስፈጽም. }.
+other ዝጋ.

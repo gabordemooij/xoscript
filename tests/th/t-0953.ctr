@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server เตรียม.
+โปรแกรม ใช้: ['../../../src/xo/th/webtools.xo'].
+โปรแกรม ใช้: ['../../../src/xo/th/template.xo'].
+โปรแกรม ใช้: ['../../../src/xo/th/mailtools.xo'].
+>> ลอง := { :ชื่อ :โค้ด
+	{ โค้ด เริ่ม. แสดงผล เขียน: ชื่อ + [': no error'], ขึ้นบรรทัดใหม่. }
+	ดักจับ: { :e แสดงผล เขียน: ชื่อ + [': '] + e, ขึ้นบรรทัดใหม่. }, เริ่ม.
+}.
+>> web := เอกสารเว็บ สร้างใหม่.
+web ส่วนหัว: (ส่วนหัว-HTTP สร้างใหม่ คีย์: ['X-First'] ค่า: ['1']).
+web ล้างส่วนหัว.
+web ส่วนหัว: (ส่วนหัว-HTTP สร้างใหม่ คีย์: ['X-Second'] ค่า: ['2']).
+web คุกกี้เซสชันปลอดภัย: เท็จ.
+web คุกกี้เซสชันไซต์เดียวกัน: ['Lax'].
+ลอง ใช้กับ: ['same-site Wrong'] และ: { web คุกกี้เซสชันไซต์เดียวกัน: ['Wrong']. }.
+web แสดงผล: ['first body'].
+แสดงผล ขึ้นบรรทัดใหม่.
+web แสดงผล: ['more output after the headers'].
+แสดงผล ขึ้นบรรทัดใหม่.
+ลอง ใช้กับ: ['header: after the headers'] และ: { web ส่วนหัว: (ส่วนหัว-HTTP สร้างใหม่ คีย์: ['X-Late'] ค่า: ['3']). }.
+ลอง ใช้กับ: ['secure-session-cookie: after the headers'] และ: { web คุกกี้เซสชันปลอดภัย: จริง. }.
+>> web2 := เอกสารเว็บ สร้างใหม่.
+web2 เสร็จสิ้น: ['héllo'].
+แสดงผล ขึ้นบรรทัดใหม่.
+>> web3 := เอกสารเว็บ สร้างใหม่.
+web3 ส่วนหัว: (ส่วนหัว-HTTP สร้างใหม่ คีย์: ['X-Dropped'] ค่า: ['4']).
+web3 ไม่พบ: ['not here'].
+แสดงผล ขึ้นบรรทัดใหม่.
+แสดงผล เขียน: (HTTP-คำขอ สร้างใหม่ HTTP-ส่วนหัว: ['HTTP_COOKIE']), ขึ้นบรรทัดใหม่.
+ลอง ใช้กับ: ['Session save:'] และ: { เซสชัน สร้างใหม่ จัดเก็บ: (พจนานุกรม สร้างใหม่). }.
+ลอง ใช้กับ: ['Session load'] และ: { เซสชัน สร้างใหม่ โหลด. }.
+ลอง ใช้กับ: ['Session destroy'] และ: { เซสชัน สร้างใหม่ ทำลาย. }.
+>> manager := เซสชันไฟล์ชั่วคราว สร้างใหม่.
+manager คำนำหน้าเส้นทาง: ['/tmp/test0953-'].
+>> data := manager สำหรับ: ['abc'], โหลด.
+data ใส่: ['blue'] ที่: ['color'].
+manager จัดเก็บ: data.
+แสดงผล เขียน: ((manager สำหรับ: ['abc'], โหลด) ที่: ['color']), ขึ้นบรรทัดใหม่.
+manager ทำลาย.
+>> tpl := แม่แบบ สร้างใหม่: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl กำหนด: ['a'] html: ['<b>bold</b>'].
+tpl กำหนด: ['b'] ค่า: ['<b>escaped</b>'].
+แสดงผล เขียน: tpl, ขึ้นบรรทัดใหม่.
+แสดงผล เขียน: (อีเมล สร้างใหม่ ส่วนหัว: ['Subject: hi\r\nBcc: someone@example.com']), ขึ้นบรรทัดใหม่.

@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> 試行 := { :名前 :コード
+	{ コード 開始. 出力 書く: 名前 + [': no error'], 改行. }
+	例外時: { :e 出力 書く: 名前 + [': '] + e, 改行. }, 開始.
+}.
+>> missing := ファイル 新規: ['/tmp/t0948-missing-dir/file.txt'].
+試行 適用: ['read'] かつ: { missing 読む. }.
+試行 適用: ['write:'] かつ: { missing 書く: ['x']. }.
+試行 適用: ['append:'] かつ: { missing 末尾に追加: ['x']. }.
+試行 適用: ['delete'] かつ: { missing 削除. }.
+試行 適用: ['lines:'] かつ: { missing 各行: { :line 出力 書く: line, 改行. }. }.
+試行 適用: ['delimiter:quote:lines:'] かつ: { missing 区切り: [','] 引用符: ['"'] 各行: { :row 出力 書く: row, 改行. }. }.
+試行 適用: ['chmod:'] かつ: { missing chmod: 420. }.
+試行 適用: ['stat'] かつ: { missing stat. }.
+試行 適用: ['checksum'] かつ: { missing チェックサム. }.
+>> f := ファイル 新規: ['/tmp/t0948.csv'].
+f 書く: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+試行 適用: ['delimiter of two characters'] かつ: { f 区切り: [',,'] 引用符: ['"'] 各行: { :row 出力 書く: row, 改行. }. }.
+f 区切り: [','] 引用符: ['"'] 各行: { :row 出力 書く: (row 位置で: 1), 改行. }.
+>> me := プログラム システム: ['whoami'], 空白除去.
+>> group := プログラム システム: ['id -gn'], 空白除去.
+試行 適用: ['owner: unknown user'] かつ: { f owner: ['t0948-nobody-like-this'] group: group. }.
+試行 適用: ['group: unknown group'] かつ: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+試行 適用: ['owner: root'] かつ: { f owner: ['root'] group: group. }.
+f 削除.

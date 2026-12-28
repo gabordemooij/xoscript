@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> gerageza := { :izina :kode
+	{ kode tangira. Ibisohoka andika: izina + [': no error'], umurongo-mushya. }
+	fata-ikosa: { :e Ibisohoka andika: izina + [': '] + e, umurongo-mushya. }, tangira.
+}.
+>> missing := Dosiye gishya: ['/tmp/t0948-missing-dir/file.txt'].
+gerageza shyira-kuri: ['read'] na: { missing soma. }.
+gerageza shyira-kuri: ['write:'] na: { missing andika: ['x']. }.
+gerageza shyira-kuri: ['append:'] na: { missing ongera-ku-mpera: ['x']. }.
+gerageza shyira-kuri: ['delete'] na: { missing siba. }.
+gerageza shyira-kuri: ['lines:'] na: { missing imirongo: { :line Ibisohoka andika: line, umurongo-mushya. }. }.
+gerageza shyira-kuri: ['delimiter:quote:lines:'] na: { missing igitandukanya: [','] akabago-kamagambo: ['"'] imirongo: { :row Ibisohoka andika: row, umurongo-mushya. }. }.
+gerageza shyira-kuri: ['chmod:'] na: { missing chmod: 420. }.
+gerageza shyira-kuri: ['stat'] na: { missing stat. }.
+gerageza shyira-kuri: ['checksum'] na: { missing igiteranyo-ngenzuzi. }.
+>> f := Dosiye gishya: ['/tmp/t0948.csv'].
+f andika: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+gerageza shyira-kuri: ['delimiter of two characters'] na: { f igitandukanya: [',,'] akabago-kamagambo: ['"'] imirongo: { :row Ibisohoka andika: row, umurongo-mushya. }. }.
+f igitandukanya: [','] akabago-kamagambo: ['"'] imirongo: { :row Ibisohoka andika: (row ahantu: 1), umurongo-mushya. }.
+>> me := Gahunda sisitemu: ['whoami'], kata-imyanya.
+>> group := Gahunda sisitemu: ['id -gn'], kata-imyanya.
+gerageza shyira-kuri: ['owner: unknown user'] na: { f owner: ['t0948-nobody-like-this'] group: group. }.
+gerageza shyira-kuri: ['group: unknown group'] na: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+gerageza shyira-kuri: ['owner: root'] na: { f owner: ['root'] group: group. }.
+f siba.

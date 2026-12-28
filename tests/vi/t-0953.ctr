@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server khởi-tạo.
+Chương-trình dùng: ['../../../src/xo/vi/webtools.xo'].
+Chương-trình dùng: ['../../../src/xo/vi/template.xo'].
+Chương-trình dùng: ['../../../src/xo/vi/mailtools.xo'].
+>> thử := { :tên :mã
+	{ mã chạy. Xuất ghi: tên + [': no error'], xuống-dòng. }
+	bắt-lỗi: { :e Xuất ghi: tên + [': '] + e, xuống-dòng. }, chạy.
+}.
+>> web := Tài-liệu-Web mới.
+web tiêu-đề: (Tiêu-đề-HTTP mới khóa-tiêu-đề: ['X-First'] giá-trị: ['1']).
+web xóa-tiêu-đề.
+web tiêu-đề: (Tiêu-đề-HTTP mới khóa-tiêu-đề: ['X-Second'] giá-trị: ['2']).
+web cookie-phiên-an-toàn: Sai.
+web cookie-phiên-cùng-trang: ['Lax'].
+thử áp-dụng: ['same-site Wrong'] và: { web cookie-phiên-cùng-trang: ['Wrong']. }.
+web xuất: ['first body'].
+Xuất xuống-dòng.
+web xuất: ['more output after the headers'].
+Xuất xuống-dòng.
+thử áp-dụng: ['header: after the headers'] và: { web tiêu-đề: (Tiêu-đề-HTTP mới khóa-tiêu-đề: ['X-Late'] giá-trị: ['3']). }.
+thử áp-dụng: ['secure-session-cookie: after the headers'] và: { web cookie-phiên-an-toàn: Đúng. }.
+>> web2 := Tài-liệu-Web mới.
+web2 hoàn-tất: ['héllo'].
+Xuất xuống-dòng.
+>> web3 := Tài-liệu-Web mới.
+web3 tiêu-đề: (Tiêu-đề-HTTP mới khóa-tiêu-đề: ['X-Dropped'] giá-trị: ['4']).
+web3 không-tìm-thấy: ['not here'].
+Xuất xuống-dòng.
+Xuất ghi: (Yêu-cầu-HTTP mới HTTP-tiêu-đề: ['HTTP_COOKIE']), xuống-dòng.
+thử áp-dụng: ['Session save:'] và: { Phiên mới lưu: (Từ-điển mới). }.
+thử áp-dụng: ['Session load'] và: { Phiên mới tải. }.
+thử áp-dụng: ['Session destroy'] và: { Phiên mới hủy. }.
+>> manager := Phiên-tệp-tạm mới.
+manager tiền-tố-đường-dẫn: ['/tmp/test0953-'].
+>> data := manager cho: ['abc'], tải.
+data đặt: ['blue'] tại: ['color'].
+manager lưu: data.
+Xuất ghi: ((manager cho: ['abc'], tải) tại: ['color']), xuống-dòng.
+manager hủy.
+>> tpl := Mẫu-trang mới: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl đặt: ['a'] html: ['<b>bold</b>'].
+tpl đặt: ['b'] giá-trị: ['<b>escaped</b>'].
+Xuất ghi: tpl, xuống-dòng.
+Xuất ghi: (Thư-điện-tử mới tiêu-đề: ['Subject: hi\r\nBcc: someone@example.com']), xuống-dòng.

@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inicializar.
+Programa usar: ['../../../src/xo/pt_br/webtools.xo'].
+Programa usar: ['../../../src/xo/pt_br/template.xo'].
+Programa usar: ['../../../src/xo/pt_br/mailtools.xo'].
+>> tentar := { :nome :code
+	{ code iniciar. Saída escrever: nome + [': no error'], stop. }
+	pegar: { :e Saída escrever: nome + [': '] + e, stop. }, iniciar.
+}.
+>> web := Documento-Web novo.
+web cabeçalho: (Cabeçalho-HTTP novo chave: ['X-First'] valor: ['1']).
+web apagar-cabeçalhos.
+web cabeçalho: (Cabeçalho-HTTP novo chave: ['X-Second'] valor: ['2']).
+web cookie-sessão-seguro: Não.
+web cookie-sessão-mesmo-site: ['Lax'].
+tentar aplicar: ['same-site Wrong'] e: { web cookie-sessão-mesmo-site: ['Wrong']. }.
+web emitir: ['first body'].
+Saída stop.
+web emitir: ['more output after the headers'].
+Saída stop.
+tentar aplicar: ['header: after the headers'] e: { web cabeçalho: (Cabeçalho-HTTP novo chave: ['X-Late'] valor: ['3']). }.
+tentar aplicar: ['secure-session-cookie: after the headers'] e: { web cookie-sessão-seguro: Sim. }.
+>> web2 := Documento-Web novo.
+web2 finalizar: ['héllo'].
+Saída stop.
+>> web3 := Documento-Web novo.
+web3 cabeçalho: (Cabeçalho-HTTP novo chave: ['X-Dropped'] valor: ['4']).
+web3 não-encontrado: ['not here'].
+Saída stop.
+Saída escrever: (Requisição-HTTP novo HTTP-cabeçalho: ['HTTP_COOKIE']), stop.
+tentar aplicar: ['Session save:'] e: { Sessão novo salvar: (Mapa novo). }.
+tentar aplicar: ['Session load'] e: { Sessão novo carregar. }.
+tentar aplicar: ['Session destroy'] e: { Sessão novo destruir. }.
+>> manager := Sessão-arquivo-temporário novo.
+manager prefixo-caminho: ['/tmp/test0953-'].
+>> data := manager para: ['abc'], carregar.
+data colocar: ['blue'] em: ['color'].
+manager salvar: data.
+Saída escrever: ((manager para: ['abc'], carregar) em: ['color']), stop.
+manager destruir.
+>> tpl := Modelo novo: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl setar: ['a'] html: ['<b>bold</b>'].
+tpl setar: ['b'] valor: ['<b>escaped</b>'].
+Saída escrever: tpl, stop.
+Saída escrever: (Email novo cabeçalho: ['Subject: hi\r\nBcc: someone@example.com']), stop.

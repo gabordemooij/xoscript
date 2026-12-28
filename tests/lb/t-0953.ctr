@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server initialiséieren.
+Programm benotzen: ['../../../src/xo/lb/webtools.xo'].
+Programm benotzen: ['../../../src/xo/lb/template.xo'].
+Programm benotzen: ['../../../src/xo/lb/mailtools.xo'].
+>> probéieren := { :numm :code
+	{ code starten. Ausgab schreiwen: numm + [': no error'], nei-zeil. }
+	offänken: { :e Ausgab schreiwen: numm + [': '] + e, nei-zeil. }, starten.
+}.
+>> web := Web-Dokument nei.
+web kappzeil: (HTTP-Kappzeil nei schlëssel: ['X-First'] wäert: ['1']).
+web kappzeilen-läschen.
+web kappzeil: (HTTP-Kappzeil nei schlëssel: ['X-Second'] wäert: ['2']).
+web séchere-sessiounscookie: Falsch.
+web same-site-sessiounscookie: ['Lax'].
+probéieren uwenden: ['same-site Wrong'] an: { web same-site-sessiounscookie: ['Wrong']. }.
+web ausginn: ['first body'].
+Ausgab nei-zeil.
+web ausginn: ['more output after the headers'].
+Ausgab nei-zeil.
+probéieren uwenden: ['header: after the headers'] an: { web kappzeil: (HTTP-Kappzeil nei schlëssel: ['X-Late'] wäert: ['3']). }.
+probéieren uwenden: ['secure-session-cookie: after the headers'] an: { web séchere-sessiounscookie: Wouer. }.
+>> web2 := Web-Dokument nei.
+web2 ofschléissen: ['héllo'].
+Ausgab nei-zeil.
+>> web3 := Web-Dokument nei.
+web3 kappzeil: (HTTP-Kappzeil nei schlëssel: ['X-Dropped'] wäert: ['4']).
+web3 net-fonnt: ['not here'].
+Ausgab nei-zeil.
+Ausgab schreiwen: (HTTP-Ufro nei HTTP-kappzeil: ['HTTP_COOKIE']), nei-zeil.
+probéieren uwenden: ['Session save:'] an: { Sessioun nei späicheren: (Dictionnaire nei). }.
+probéieren uwenden: ['Session load'] an: { Sessioun nei lueden. }.
+probéieren uwenden: ['Session destroy'] an: { Sessioun nei zerstéieren. }.
+>> manager := Tempfichier-Sessioun nei.
+manager pfad-präfix: ['/tmp/test0953-'].
+>> data := manager fir: ['abc'], lueden.
+data setzen: ['blue'] bei: ['color'].
+manager späicheren: data.
+Ausgab schreiwen: ((manager fir: ['abc'], lueden) bei: ['color']), nei-zeil.
+manager zerstéieren.
+>> tpl := Virlag nei: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl setzen: ['a'] html: ['<b>bold</b>'].
+tpl setzen: ['b'] wäert: ['<b>escaped</b>'].
+Ausgab schreiwen: tpl, nei-zeil.
+Ausgab schreiwen: (E-Mail nei kappzeil: ['Subject: hi\r\nBcc: someone@example.com']), nei-zeil.

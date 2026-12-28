@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> кӯшиш := { :ном :код
+	{ код оғоз. Баромад навис: ном + [': no error'], сатри-нав. }
+	дошта-гир: { :e Баромад навис: ном + [': '] + e, сатри-нав. }, оғоз.
+}.
+>> server-error := { :ном :код
+	{ код оғоз. Баромад навис: ном + [': no error'], сатри-нав. }
+	дошта-гир: { :e Баромад навис: ном + [': error of the server'], сатри-нав. }, оғоз.
+}.
+кӯшиш татбиқ: ['no username'] ва: { Maria-DB нав мизбон: ['localhost'], пайваст-шав. }.
+кӯшиш татбиқ: ['no password'] ва: { Maria-DB нав мизбон: ['localhost'], номи-корбар: ['xo'], пайваст-шав. }.
+кӯшиш татбиқ: ['no dbname'] ва: { Maria-DB нав мизбон: ['localhost'], номи-корбар: ['xo'], парол: ['pass123'], пайваст-шав. }.
+server-error татбиқ: ['wrong password'] ва: { Maria-DB нав мизбон: ['localhost'], номи-корбар: ['xo'], парол: ['wrong'], номи-пойгоҳ: ['xobase'], пайваст-шав. }.
+кӯшиш татбиқ: ['no query'] ва: { Maria-Дархост нав иҷро-кун. }.
+>> db := Maria-DB нав мизбон: ['localhost'], номи-корбар: ['xo'], парол: ['pass123'], номи-пойгоҳ: ['xobase'], пайваст-шав.
+server-error татбиқ: ['invalid SQL'] ва: { (db дархост: ['SELEKT nothing']) иҷро-кун. }.
+server-error татбиқ: ['fetch: of an insert'] ва: { (db дархост: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) гирифтан: { :row Баромад навис: row, сатри-нав. }. }.
+server-error татбиқ: ['the same key twice'] ва: { (db дархост: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) иҷро-кун. }.
+db бозгашт.
+>> шумора := db дархост: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+шумора гирифтан: { :row Баромад навис: ['after rollback: '] + row num, сатри-нав. }.
+(db дархост: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) иҷро-кун.
+db тасдиқ.
+>> other := Maria-DB нав мизбон: ['localhost'], номи-корбар: ['xo'], парол: ['pass123'], номи-пойгоҳ: ['xobase'], пайваст-шав.
+(other дархост: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) гирифтан: { :row Баромад навис: ['after commit, other connection: '] + row num, сатри-нав. }.
+(db дархост: ['DELETE FROM movies WHERE id = 9502']) иҷро-кун.
+db тасдиқ.
+>> q := db дархост: ['SELECT 1 AS one'].
+q иҷро-кун.
+Баромад навис: q пӯш, сатри-нав.
+Баромад навис: q пӯш, сатри-нав.
+>> late := db дархост: ['SELECT 1'].
+db пӯш.
+кӯшиш татбиқ: ['query after close'] ва: { late иҷро-кун. }.
+other пӯш.

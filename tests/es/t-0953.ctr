@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server iniciar.
+Programa utilizar: ['../../../src/xo/es/webtools.xo'].
+Programa utilizar: ['../../../src/xo/es/template.xo'].
+Programa utilizar: ['../../../src/xo/es/mailtools.xo'].
+>> intentar := { :nombre :código
+	{ código empezar. Salida escribir: nombre + [': no error'], detener. }
+	capturar: { :e Salida escribir: nombre + [': '] + e, detener. }, empezar.
+}.
+>> web := Documento-Web crear.
+web cabezera: (Cabezera-HTTP crear clave: ['X-First'] valor: ['1']).
+web limpiar-cabezeras.
+web cabezera: (Cabezera-HTTP crear clave: ['X-Second'] valor: ['2']).
+web seguridad-sesión-cookie: Falso.
+web mismo-sitio-sesión-cookie: ['Lax'].
+intentar aplicar: ['same-site Wrong'] y: { web mismo-sitio-sesión-cookie: ['Wrong']. }.
+web salida: ['first body'].
+Salida detener.
+web salida: ['more output after the headers'].
+Salida detener.
+intentar aplicar: ['header: after the headers'] y: { web cabezera: (Cabezera-HTTP crear clave: ['X-Late'] valor: ['3']). }.
+intentar aplicar: ['secure-session-cookie: after the headers'] y: { web seguridad-sesión-cookie: Verdadero. }.
+>> web2 := Documento-Web crear.
+web2 finalizar: ['héllo'].
+Salida detener.
+>> web3 := Documento-Web crear.
+web3 cabezera: (Cabezera-HTTP crear clave: ['X-Dropped'] valor: ['4']).
+web3 no-encontrado: ['not here'].
+Salida detener.
+Salida escribir: (Petición-HTTP crear Cabezera-HTTP: ['HTTP_COOKIE']), detener.
+intentar aplicar: ['Session save:'] y: { Sesión crear salvar: (Diccionario crear). }.
+intentar aplicar: ['Session load'] y: { Sesión crear cargar. }.
+intentar aplicar: ['Session destroy'] y: { Sesión crear destrozar. }.
+>> manager := Ficherotemporal-sesión crear.
+manager prefijo-ruta: ['/tmp/test0953-'].
+>> data := manager para: ['abc'], cargar.
+data poner: ['blue'] en: ['color'].
+manager salvar: data.
+Salida escribir: ((manager para: ['abc'], cargar) en: ['color']), detener.
+manager destrozar.
+>> tpl := Plantilla crear: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl establecer: ['a'] html: ['<b>bold</b>'].
+tpl valor: ['b'] asignar: ['<b>escaped</b>'].
+Salida escribir: tpl, detener.
+Salida escribir: (Email crear cabezera: ['Subject: hi\r\nBcc: someone@example.com']), detener.

@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> 시도 := { :이름 :코드
+	{ 코드 시작. 출력 쓰기: 이름 + [': no error'], 줄바꿈. }
+	예외시: { :e 출력 쓰기: 이름 + [': '] + e, 줄바꿈. }, 시작.
+}.
+>> server-error := { :이름 :코드
+	{ 코드 시작. 출력 쓰기: 이름 + [': no error'], 줄바꿈. }
+	예외시: { :e 출력 쓰기: 이름 + [': error of the server'], 줄바꿈. }, 시작.
+}.
+시도 적용: ['no username'] 그리고: { Maria-DB 새로 호스트: ['localhost'], 접속. }.
+시도 적용: ['no password'] 그리고: { Maria-DB 새로 호스트: ['localhost'], 사용자이름: ['xo'], 접속. }.
+시도 적용: ['no dbname'] 그리고: { Maria-DB 새로 호스트: ['localhost'], 사용자이름: ['xo'], 비밀번호: ['pass123'], 접속. }.
+server-error 적용: ['wrong password'] 그리고: { Maria-DB 새로 호스트: ['localhost'], 사용자이름: ['xo'], 비밀번호: ['wrong'], 데이터베이스이름: ['xobase'], 접속. }.
+시도 적용: ['no query'] 그리고: { Maria-쿼리 새로 실행. }.
+>> db := Maria-DB 새로 호스트: ['localhost'], 사용자이름: ['xo'], 비밀번호: ['pass123'], 데이터베이스이름: ['xobase'], 접속.
+server-error 적용: ['invalid SQL'] 그리고: { (db 쿼리: ['SELEKT nothing']) 실행. }.
+server-error 적용: ['fetch: of an insert'] 그리고: { (db 쿼리: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) 가져오기: { :row 출력 쓰기: row, 줄바꿈. }. }.
+server-error 적용: ['the same key twice'] 그리고: { (db 쿼리: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) 실행. }.
+db 롤백.
+>> 개수 := db 쿼리: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+개수 가져오기: { :row 출력 쓰기: ['after rollback: '] + row num, 줄바꿈. }.
+(db 쿼리: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) 실행.
+db 커밋.
+>> other := Maria-DB 새로 호스트: ['localhost'], 사용자이름: ['xo'], 비밀번호: ['pass123'], 데이터베이스이름: ['xobase'], 접속.
+(other 쿼리: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) 가져오기: { :row 출력 쓰기: ['after commit, other connection: '] + row num, 줄바꿈. }.
+(db 쿼리: ['DELETE FROM movies WHERE id = 9502']) 실행.
+db 커밋.
+>> q := db 쿼리: ['SELECT 1 AS one'].
+q 실행.
+출력 쓰기: q 닫기, 줄바꿈.
+출력 쓰기: q 닫기, 줄바꿈.
+>> late := db 쿼리: ['SELECT 1'].
+db 닫기.
+시도 적용: ['query after close'] 그리고: { late 실행. }.
+other 닫기.

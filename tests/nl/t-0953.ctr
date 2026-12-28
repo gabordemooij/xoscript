@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server initialiseren.
+Programma gebruik: ['../../../src/xo/nl/webtools.xo'].
+Programma gebruik: ['../../../src/xo/nl/template.xo'].
+Programma gebruik: ['../../../src/xo/nl/mailtools.xo'].
+>> probeer := { :naam :code
+	{ code start. Uit schrijf: naam + [': no error'], stop. }
+	afhandelen: { :e Uit schrijf: naam + [': '] + e, stop. }, start.
+}.
+>> web := Webdocument nieuw.
+web kop: (HTTP-Kop nieuw sleutel: ['X-First'] waarde: ['1']).
+web koppen-wissen.
+web kop: (HTTP-Kop nieuw sleutel: ['X-Second'] waarde: ['2']).
+web veilige-sessiecookie: Nee.
+web zelfde-site-sessiecookie: ['Lax'].
+probeer toepassen: ['same-site Wrong'] en: { web zelfde-site-sessiecookie: ['Wrong']. }.
+web uitvoeren: ['first body'].
+Uit stop.
+web uitvoeren: ['more output after the headers'].
+Uit stop.
+probeer toepassen: ['header: after the headers'] en: { web kop: (HTTP-Kop nieuw sleutel: ['X-Late'] waarde: ['3']). }.
+probeer toepassen: ['secure-session-cookie: after the headers'] en: { web veilige-sessiecookie: Ja. }.
+>> web2 := Webdocument nieuw.
+web2 afronden: ['héllo'].
+Uit stop.
+>> web3 := Webdocument nieuw.
+web3 kop: (HTTP-Kop nieuw sleutel: ['X-Dropped'] waarde: ['4']).
+web3 niet-gevonden: ['not here'].
+Uit stop.
+Uit schrijf: (HTTP-Request nieuw HTTP-kop: ['HTTP_COOKIE']), stop.
+probeer toepassen: ['Session save:'] en: { Sessie nieuw opslaan: (Lijst nieuw). }.
+probeer toepassen: ['Session load'] en: { Sessie nieuw laden. }.
+probeer toepassen: ['Session destroy'] en: { Sessie nieuw vernietigen. }.
+>> manager := Tijdelijk-bestand-sessie nieuw.
+manager padvoorvoegsel: ['/tmp/test0953-'].
+>> data := manager voor: ['abc'], laden.
+data zet: ['blue'] bij: ['color'].
+manager opslaan: data.
+Uit schrijf: ((manager voor: ['abc'], laden) bij: ['color']), stop.
+manager vernietigen.
+>> tpl := Sjabloon nieuw: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl gebruik: ['a'] html: ['<b>bold</b>'].
+tpl gebruik: ['b'] waarde: ['<b>escaped</b>'].
+Uit schrijf: tpl, stop.
+Uit schrijf: (E-mail nieuw kop: ['Subject: hi\r\nBcc: someone@example.com']), stop.

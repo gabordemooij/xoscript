@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> cobaan := { :ngaran :kode
+	{ kode jalankeun. Kaluaran tulis: ngaran + [': no error'], baris-anyar. }
+	tangkep: { :e Kaluaran tulis: ngaran + [': '] + e, baris-anyar. }, jalankeun.
+}.
+>> server-error := { :ngaran :kode
+	{ kode jalankeun. Kaluaran tulis: ngaran + [': no error'], baris-anyar. }
+	tangkep: { :e Kaluaran tulis: ngaran + [': error of the server'], baris-anyar. }, jalankeun.
+}.
+cobaan larapkeun: ['no username'] jeung: { Maria-DB anyar hos: ['localhost'], sambungkeun. }.
+cobaan larapkeun: ['no password'] jeung: { Maria-DB anyar hos: ['localhost'], ngaran-pamaké: ['xo'], sambungkeun. }.
+cobaan larapkeun: ['no dbname'] jeung: { Maria-DB anyar hos: ['localhost'], ngaran-pamaké: ['xo'], sandi: ['pass123'], sambungkeun. }.
+server-error larapkeun: ['wrong password'] jeung: { Maria-DB anyar hos: ['localhost'], ngaran-pamaké: ['xo'], sandi: ['wrong'], ngaran-basis-data: ['xobase'], sambungkeun. }.
+cobaan larapkeun: ['no query'] jeung: { Maria-Kueri anyar laksanakeun. }.
+>> db := Maria-DB anyar hos: ['localhost'], ngaran-pamaké: ['xo'], sandi: ['pass123'], ngaran-basis-data: ['xobase'], sambungkeun.
+server-error larapkeun: ['invalid SQL'] jeung: { (db kueri: ['SELEKT nothing']) laksanakeun. }.
+server-error larapkeun: ['fetch: of an insert'] jeung: { (db kueri: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) cokot: { :row Kaluaran tulis: row, baris-anyar. }. }.
+server-error larapkeun: ['the same key twice'] jeung: { (db kueri: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) laksanakeun. }.
+db bolaykeun.
+>> jumlah := db kueri: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+jumlah cokot: { :row Kaluaran tulis: ['after rollback: '] + row num, baris-anyar. }.
+(db kueri: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) laksanakeun.
+db tetepkeun.
+>> other := Maria-DB anyar hos: ['localhost'], ngaran-pamaké: ['xo'], sandi: ['pass123'], ngaran-basis-data: ['xobase'], sambungkeun.
+(other kueri: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) cokot: { :row Kaluaran tulis: ['after commit, other connection: '] + row num, baris-anyar. }.
+(db kueri: ['DELETE FROM movies WHERE id = 9502']) laksanakeun.
+db tetepkeun.
+>> q := db kueri: ['SELECT 1 AS one'].
+q laksanakeun.
+Kaluaran tulis: q tutup, baris-anyar.
+Kaluaran tulis: q tutup, baris-anyar.
+>> late := db kueri: ['SELECT 1'].
+db tutup.
+cobaan larapkeun: ['query after close'] jeung: { late laksanakeun. }.
+other tutup.

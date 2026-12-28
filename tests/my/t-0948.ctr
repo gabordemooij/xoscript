@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> ကြိုးစား := { :အမည် :ကုဒ်
+	{ ကုဒ် စတင်. အထွက် ရေး: အမည် + [': no error'], စာကြောင်းသစ်. }
+	ဖမ်း: { :e အထွက် ရေး: အမည် + [': '] + e, စာကြောင်းသစ်. }, စတင်.
+}.
+>> missing := ဖိုင် အသစ်: ['/tmp/t0948-missing-dir/file.txt'].
+ကြိုးစား အသုံးချ: ['read'] နှင့်: { missing ဖတ်. }.
+ကြိုးစား အသုံးချ: ['write:'] နှင့်: { missing ရေး: ['x']. }.
+ကြိုးစား အသုံးချ: ['append:'] နှင့်: { missing အဆုံးတွင်ထည့်: ['x']. }.
+ကြိုးစား အသုံးချ: ['delete'] နှင့်: { missing ဖျက်. }.
+ကြိုးစား အသုံးချ: ['lines:'] နှင့်: { missing စာကြောင်းများ: { :line အထွက် ရေး: line, စာကြောင်းသစ်. }. }.
+ကြိုးစား အသုံးချ: ['delimiter:quote:lines:'] နှင့်: { missing ခြားနားချက်: [','] မျက်တောင်အဖွင့်: ['"'] စာကြောင်းများ: { :row အထွက် ရေး: row, စာကြောင်းသစ်. }. }.
+ကြိုးစား အသုံးချ: ['chmod:'] နှင့်: { missing chmod: 420. }.
+ကြိုးစား အသုံးချ: ['stat'] နှင့်: { missing stat. }.
+ကြိုးစား အသုံးချ: ['checksum'] နှင့်: { missing စစ်ဆေးပေါင်းလဒ်. }.
+>> f := ဖိုင် အသစ်: ['/tmp/t0948.csv'].
+f ရေး: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+ကြိုးစား အသုံးချ: ['delimiter of two characters'] နှင့်: { f ခြားနားချက်: [',,'] မျက်တောင်အဖွင့်: ['"'] စာကြောင်းများ: { :row အထွက် ရေး: row, စာကြောင်းသစ်. }. }.
+f ခြားနားချက်: [','] မျက်တောင်အဖွင့်: ['"'] စာကြောင်းများ: { :row အထွက် ရေး: (row တွင်: 1), စာကြောင်းသစ်. }.
+>> me := ပရိုဂရမ် စနစ်: ['whoami'], နေရာလွတ်ဖြတ်.
+>> group := ပရိုဂရမ် စနစ်: ['id -gn'], နေရာလွတ်ဖြတ်.
+ကြိုးစား အသုံးချ: ['owner: unknown user'] နှင့်: { f owner: ['t0948-nobody-like-this'] group: group. }.
+ကြိုးစား အသုံးချ: ['group: unknown group'] နှင့်: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+ကြိုးစား အသုံးချ: ['owner: root'] နှင့်: { f owner: ['root'] group: group. }.
+f ဖျက်.

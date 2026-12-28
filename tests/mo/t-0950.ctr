@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> încearcă := { :nume :cod
+	{ cod pornește. Ieșire scrie: nume + [': no error'], rând-nou. }
+	prinde: { :e Ieșire scrie: nume + [': '] + e, rând-nou. }, pornește.
+}.
+>> server-error := { :nume :cod
+	{ cod pornește. Ieșire scrie: nume + [': no error'], rând-nou. }
+	prinde: { :e Ieșire scrie: nume + [': error of the server'], rând-nou. }, pornește.
+}.
+încearcă aplică: ['no username'] și: { Maria-DB nou gazdă: ['localhost'], conectează. }.
+încearcă aplică: ['no password'] și: { Maria-DB nou gazdă: ['localhost'], utilizator: ['xo'], conectează. }.
+încearcă aplică: ['no dbname'] și: { Maria-DB nou gazdă: ['localhost'], utilizator: ['xo'], parolă: ['pass123'], conectează. }.
+server-error aplică: ['wrong password'] și: { Maria-DB nou gazdă: ['localhost'], utilizator: ['xo'], parolă: ['wrong'], nume-bază: ['xobase'], conectează. }.
+încearcă aplică: ['no query'] și: { Maria-Interogare nou execută-interogare. }.
+>> db := Maria-DB nou gazdă: ['localhost'], utilizator: ['xo'], parolă: ['pass123'], nume-bază: ['xobase'], conectează.
+server-error aplică: ['invalid SQL'] și: { (db interogare: ['SELEKT nothing']) execută-interogare. }.
+server-error aplică: ['fetch: of an insert'] și: { (db interogare: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) preia: { :row Ieșire scrie: row, rând-nou. }. }.
+server-error aplică: ['the same key twice'] și: { (db interogare: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) execută-interogare. }.
+db anulează.
+>> numără := db interogare: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+numără preia: { :row Ieșire scrie: ['after rollback: '] + row num, rând-nou. }.
+(db interogare: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) execută-interogare.
+db confirmă.
+>> other := Maria-DB nou gazdă: ['localhost'], utilizator: ['xo'], parolă: ['pass123'], nume-bază: ['xobase'], conectează.
+(other interogare: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) preia: { :row Ieșire scrie: ['after commit, other connection: '] + row num, rând-nou. }.
+(db interogare: ['DELETE FROM movies WHERE id = 9502']) execută-interogare.
+db confirmă.
+>> q := db interogare: ['SELECT 1 AS one'].
+q execută-interogare.
+Ieșire scrie: q închide, rând-nou.
+Ieșire scrie: q închide, rând-nou.
+>> late := db interogare: ['SELECT 1'].
+db închide.
+încearcă aplică: ['query after close'] și: { late execută-interogare. }.
+other închide.

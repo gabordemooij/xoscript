@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> besykje := { :namme :koade
+	{ koade begjinne. Utfier skriuwe: namme + [': no error'], nije-rigel. }
+	fange: { :e Utfier skriuwe: namme + [': '] + e, nije-rigel. }, begjinne.
+}.
+>> missing := Bestand nĳ: ['/tmp/t0948-missing-dir/file.txt'].
+besykje tapasse: ['read'] en: { missing lêze. }.
+besykje tapasse: ['write:'] en: { missing skriuwe: ['x']. }.
+besykje tapasse: ['append:'] en: { missing tafoegje: ['x']. }.
+besykje tapasse: ['delete'] en: { missing wiskje. }.
+besykje tapasse: ['lines:'] en: { missing rigels: { :line Utfier skriuwe: line, nije-rigel. }. }.
+besykje tapasse: ['delimiter:quote:lines:'] en: { missing skiedingsteken: [','] oanhellingsteken: ['"'] rigels: { :row Utfier skriuwe: row, nije-rigel. }. }.
+besykje tapasse: ['chmod:'] en: { missing chmod: 420. }.
+besykje tapasse: ['stat'] en: { missing stat. }.
+besykje tapasse: ['checksum'] en: { missing kontrôlesom. }.
+>> f := Bestand nĳ: ['/tmp/t0948.csv'].
+f skriuwe: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+besykje tapasse: ['delimiter of two characters'] en: { f skiedingsteken: [',,'] oanhellingsteken: ['"'] rigels: { :row Utfier skriuwe: row, nije-rigel. }. }.
+f skiedingsteken: [','] oanhellingsteken: ['"'] rigels: { :row Utfier skriuwe: (row by: 1), nije-rigel. }.
+>> me := Programma systeem: ['whoami'], ynkoartsje.
+>> group := Programma systeem: ['id -gn'], ynkoartsje.
+besykje tapasse: ['owner: unknown user'] en: { f owner: ['t0948-nobody-like-this'] group: group. }.
+besykje tapasse: ['group: unknown group'] en: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+besykje tapasse: ['owner: root'] en: { f owner: ['root'] group: group. }.
+f wiskje.

@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> mēģināt := { :nosaukums :kods
+	{ kods palaist. Izvade rakstīt: nosaukums + [': no error'], jauna-rinda. }
+	tvert: { :e Izvade rakstīt: nosaukums + [': '] + e, jauna-rinda. }, palaist.
+}.
+>> missing := Fails jauns: ['/tmp/t0948-missing-dir/file.txt'].
+mēģināt lietot: ['read'] un: { missing lasīt. }.
+mēģināt lietot: ['write:'] un: { missing rakstīt: ['x']. }.
+mēģināt lietot: ['append:'] un: { missing pievienot-beigās: ['x']. }.
+mēģināt lietot: ['delete'] un: { missing dzēst. }.
+mēģināt lietot: ['lines:'] un: { missing rindas: { :line Izvade rakstīt: line, jauna-rinda. }. }.
+mēģināt lietot: ['delimiter:quote:lines:'] un: { missing atdalītājs: [','] pēdiņa: ['"'] rindas: { :row Izvade rakstīt: row, jauna-rinda. }. }.
+mēģināt lietot: ['chmod:'] un: { missing chmod: 420. }.
+mēģināt lietot: ['stat'] un: { missing stat. }.
+mēģināt lietot: ['checksum'] un: { missing kontrolsumma. }.
+>> f := Fails jauns: ['/tmp/t0948.csv'].
+f rakstīt: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+mēģināt lietot: ['delimiter of two characters'] un: { f atdalītājs: [',,'] pēdiņa: ['"'] rindas: { :row Izvade rakstīt: row, jauna-rinda. }. }.
+f atdalītājs: [','] pēdiņa: ['"'] rindas: { :row Izvade rakstīt: (row pie: 1), jauna-rinda. }.
+>> me := Programma sistēma: ['whoami'], apgriezt.
+>> group := Programma sistēma: ['id -gn'], apgriezt.
+mēģināt lietot: ['owner: unknown user'] un: { f owner: ['t0948-nobody-like-this'] group: group. }.
+mēģināt lietot: ['group: unknown group'] un: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+mēģināt lietot: ['owner: root'] un: { f owner: ['root'] group: group. }.
+f dzēst.

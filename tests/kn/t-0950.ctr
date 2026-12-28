@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> ಪ್ರಯತ್ನಿಸು := { :ಹೆಸರು :ಕೋಡ್
+	{ ಕೋಡ್ ಚಲಾಯಿಸು. ಔಟ್-ಪುಟ್ ಬರೆ: ಹೆಸರು + [': no error'], ಹೊಸ-ಸಾಲು. }
+	ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: ಹೆಸರು + [': '] + e, ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+}.
+>> server-error := { :ಹೆಸರು :ಕೋಡ್
+	{ ಕೋಡ್ ಚಲಾಯಿಸು. ಔಟ್-ಪುಟ್ ಬರೆ: ಹೆಸರು + [': no error'], ಹೊಸ-ಸಾಲು. }
+	ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: ಹೆಸರು + [': error of the server'], ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+}.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['no username'] ಮತ್ತು: { Maria-DB ಹೊಸ ಹೋಸ್ಟ್: ['localhost'], ಸಂಪರ್ಕಿಸು. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['no password'] ಮತ್ತು: { Maria-DB ಹೊಸ ಹೋಸ್ಟ್: ['localhost'], ಬಳಕೆದಾರ-ಹೆಸರು: ['xo'], ಸಂಪರ್ಕಿಸು. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['no dbname'] ಮತ್ತು: { Maria-DB ಹೊಸ ಹೋಸ್ಟ್: ['localhost'], ಬಳಕೆದಾರ-ಹೆಸರು: ['xo'], ಗುಪ್ತಪದ: ['pass123'], ಸಂಪರ್ಕಿಸು. }.
+server-error ಅನ್ವಯಿಸು: ['wrong password'] ಮತ್ತು: { Maria-DB ಹೊಸ ಹೋಸ್ಟ್: ['localhost'], ಬಳಕೆದಾರ-ಹೆಸರು: ['xo'], ಗುಪ್ತಪದ: ['wrong'], ದತ್ತಸಂಚಯ-ಹೆಸರು: ['xobase'], ಸಂಪರ್ಕಿಸು. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['no query'] ಮತ್ತು: { Maria-ಪ್ರಶ್ನೆ ಹೊಸ ಕಾರ್ಯಗತಗೊಳಿಸು. }.
+>> db := Maria-DB ಹೊಸ ಹೋಸ್ಟ್: ['localhost'], ಬಳಕೆದಾರ-ಹೆಸರು: ['xo'], ಗುಪ್ತಪದ: ['pass123'], ದತ್ತಸಂಚಯ-ಹೆಸರು: ['xobase'], ಸಂಪರ್ಕಿಸು.
+server-error ಅನ್ವಯಿಸು: ['invalid SQL'] ಮತ್ತು: { (db ಪ್ರಶ್ನೆ: ['SELEKT nothing']) ಕಾರ್ಯಗತಗೊಳಿಸು. }.
+server-error ಅನ್ವಯಿಸು: ['fetch: of an insert'] ಮತ್ತು: { (db ಪ್ರಶ್ನೆ: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ತರು: { :row ಔಟ್-ಪುಟ್ ಬರೆ: row, ಹೊಸ-ಸಾಲು. }. }.
+server-error ಅನ್ವಯಿಸು: ['the same key twice'] ಮತ್ತು: { (db ಪ್ರಶ್ನೆ: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ಕಾರ್ಯಗತಗೊಳಿಸು. }.
+db ಹಿಂತೆಗೆ.
+>> ಎಣಿಕೆ := db ಪ್ರಶ್ನೆ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+ಎಣಿಕೆ ತರು: { :row ಔಟ್-ಪುಟ್ ಬರೆ: ['after rollback: '] + row num, ಹೊಸ-ಸಾಲು. }.
+(db ಪ್ರಶ್ನೆ: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ಕಾರ್ಯಗತಗೊಳಿಸು.
+db ದೃಢೀಕರಿಸು.
+>> other := Maria-DB ಹೊಸ ಹೋಸ್ಟ್: ['localhost'], ಬಳಕೆದಾರ-ಹೆಸರು: ['xo'], ಗುಪ್ತಪದ: ['pass123'], ದತ್ತಸಂಚಯ-ಹೆಸರು: ['xobase'], ಸಂಪರ್ಕಿಸು.
+(other ಪ್ರಶ್ನೆ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ತರು: { :row ಔಟ್-ಪುಟ್ ಬರೆ: ['after commit, other connection: '] + row num, ಹೊಸ-ಸಾಲು. }.
+(db ಪ್ರಶ್ನೆ: ['DELETE FROM movies WHERE id = 9502']) ಕಾರ್ಯಗತಗೊಳಿಸು.
+db ದೃಢೀಕರಿಸು.
+>> q := db ಪ್ರಶ್ನೆ: ['SELECT 1 AS one'].
+q ಕಾರ್ಯಗತಗೊಳಿಸು.
+ಔಟ್-ಪುಟ್ ಬರೆ: q ಮುಚ್ಚು, ಹೊಸ-ಸಾಲು.
+ಔಟ್-ಪುಟ್ ಬರೆ: q ಮುಚ್ಚು, ಹೊಸ-ಸಾಲು.
+>> late := db ಪ್ರಶ್ನೆ: ['SELECT 1'].
+db ಮುಚ್ಚು.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['query after close'] ಮತ್ತು: { late ಕಾರ್ಯಗತಗೊಳಿಸು. }.
+other ಮುಚ್ಚು.

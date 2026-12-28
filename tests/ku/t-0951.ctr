@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> biceribîne := { :nav :kod
+	{ kod bide-destpêkirin. Derketin binivîse: nav + [': no error'], rêza-nû. }
+	bigire: { :e Derketin binivîse: nav + [': '] + e, rêza-nû. }, bide-destpêkirin.
+}.
+Derketin binivîse: (Server html-kod-bike: ['Tom & Jerry say "hi" and \'bye\' <b>']), rêza-nû.
+Bername mkdir: ['/tmp/t0951'] mode: 448.
+Bername mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Ferheng nû
+	deyne: ['/9j/4AAAAAAAAAAA'] li: ['a.jpg'],
+	deyne: ['iVBORw0KGgoAAAAA'] li: ['b.png'],
+	deyne: ['//uQAAAAAAAAAAAA'] li: ['c.mp3'],
+	deyne: ['GkXfowAAAAAAAAAA'] li: ['d.webm'],
+	deyne: ['UEsDBAAAAAAAAAAA'] li: ['e.zip'],
+	deyne: ['H4sIAAAAAAAAAAAA'] li: ['f.gz'].
+binary her-yek: { :nav :data
+	>> blob := Blob base64-kodê-veke: data.
+	(Pel nû: ['/tmp/t0951/'] + nav) blob: blob.
+	blob azad-bike.
+}.
+(Pel nû: ['/tmp/t0951/g.gif']) binivîse: ['GIF89a text of a gif'].
+(Pel nû: ['/tmp/t0951/h.svg']) binivîse: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Pel nû: ['/tmp/t0951/i.pdf']) binivîse: ['%PDF-1.4 text of a pdf'].
+(Pel nû: ['/tmp/t0951/j.webp']) binivîse: ['RIFFabcdWEBP text of a webp'].
+(Pel nû: ['/tmp/t0951/k.mp4']) binivîse: ['abcdftypisom text of an mp4'].
+(Pel nû: ['/tmp/t0951/l.txt']) binivîse: ['plain text, no known type'].
+(Pel nû: ['/tmp/t0951/m.txt']) binivîse: ['tiny'].
+(Lîste nû ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) her-yek: { :i :nav
+	Derketin binivîse: nav + [': '] + (Server mimetype: ['/tmp/t0951/'] + nav), rêza-nû.
+}.
+biceribîne bisepîne: ['mimetype: of a missing file'] û: { Server mimetype: ['/tmp/t0951/missing']. }.
+biceribîne bisepîne: ['passthru: of a directory'] û: { Server derbasî-bike: ['sub'] pêşgir: ['/tmp/t0951']. }.
+biceribîne bisepîne: ['passthru: of a tiny file'] û: { Server derbasî-bike: ['m.txt'] pêşgir: ['/tmp/t0951']. }.
+biceribîne bisepîne: ['passthru: of an unknown type'] û: { Server derbasî-bike: ['l.txt'] pêşgir: ['/tmp/t0951']. }.
+(Lîste nû ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) her-yek: { :i :nav
+	Server derbasî-bike: nav pêşgir: ['/tmp/t0951'].
+	Derketin rêza-nû.
+}.
+(Pel nû: ['/tmp/t0951p.ctr']) binivîse: ['Server init.\nServer derbasî-bike: (Bername argûman: 2) pêşgir: [\'/tmp/t0951\'].\n'].
+(Lîste nû ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) her-yek: { :i :nav
+	Derketin binivîse: (Bername pergal: (Bername argûman: 0) + [' /tmp/t0951p.ctr '] + nav + [' | grep -a Content-']).
+}.
+(Pel nû: ['/tmp/t0951p.ctr']) jê-bibe.
+>> deep := [''].
+{ deep li-dawiyê-zêde-bike: ['{"a":']. } × 101.
+deep li-dawiyê-zêde-bike: ['1'].
+{ deep li-dawiyê-zêde-bike: ['}']. } × 101.
+biceribîne bisepîne: ['JSON tişt: nested 101 deep'] û: { JSON tişt: deep. }.
+(Lîste nû ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) her-yek: { :i :nav
+	(Pel nû: ['/tmp/t0951/'] + nav) jê-bibe.
+}.
+Bername pergal: ['rmdir /tmp/t0951/sub /tmp/t0951'].

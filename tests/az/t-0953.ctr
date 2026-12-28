@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server hazırla.
+Proqram istifadə-et: ['../../../src/xo/az/webtools.xo'].
+Proqram istifadə-et: ['../../../src/xo/az/template.xo'].
+Proqram istifadə-et: ['../../../src/xo/az/mailtools.xo'].
+>> cəhd-et := { :ad :kod
+	{ kod başlat. Çıxış yaz: ad + [': no error'], yeni-sətir. }
+	tut: { :e Çıxış yaz: ad + [': '] + e, yeni-sətir. }, başlat.
+}.
+>> web := Veb-sənəd yeni.
+web başlıq: (HTTP-Başlığı yeni açar: ['X-First'] dəyər: ['1']).
+web başlıqları-boşalt.
+web başlıq: (HTTP-Başlığı yeni açar: ['X-Second'] dəyər: ['2']).
+web təhlükəsiz-sessiya-kukisi: Yalan.
+web eyni-sayt-sessiya-kukisi: ['Lax'].
+cəhd-et tətbiq-et: ['same-site Wrong'] və: { web eyni-sayt-sessiya-kukisi: ['Wrong']. }.
+web çıxar: ['first body'].
+Çıxış yeni-sətir.
+web çıxar: ['more output after the headers'].
+Çıxış yeni-sətir.
+cəhd-et tətbiq-et: ['header: after the headers'] və: { web başlıq: (HTTP-Başlığı yeni açar: ['X-Late'] dəyər: ['3']). }.
+cəhd-et tətbiq-et: ['secure-session-cookie: after the headers'] və: { web təhlükəsiz-sessiya-kukisi: Doğru. }.
+>> web2 := Veb-sənəd yeni.
+web2 tamamla: ['héllo'].
+Çıxış yeni-sətir.
+>> web3 := Veb-sənəd yeni.
+web3 başlıq: (HTTP-Başlığı yeni açar: ['X-Dropped'] dəyər: ['4']).
+web3 tapılmadı: ['not here'].
+Çıxış yeni-sətir.
+Çıxış yaz: (HTTP-Sorğu yeni HTTP-başlıq: ['HTTP_COOKIE']), yeni-sətir.
+cəhd-et tətbiq-et: ['Session save:'] və: { Sessiya yeni saxla: (Lüğət yeni). }.
+cəhd-et tətbiq-et: ['Session load'] və: { Sessiya yeni yüklə. }.
+cəhd-et tətbiq-et: ['Session destroy'] və: { Sessiya yeni məhv-et. }.
+>> manager := Müvəqqəti-fayl-sessiyası yeni.
+manager yol-prefiksi: ['/tmp/test0953-'].
+>> data := manager üçün: ['abc'], yüklə.
+data qoy: ['blue'] yerə: ['color'].
+manager saxla: data.
+Çıxış yaz: ((manager üçün: ['abc'], yüklə) yerdə: ['color']), yeni-sətir.
+manager məhv-et.
+>> tpl := Qəlib yeni: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl təyin-et: ['a'] html: ['<b>bold</b>'].
+tpl təyin-et: ['b'] dəyər: ['<b>escaped</b>'].
+Çıxış yaz: tpl, yeni-sətir.
+Çıxış yaz: (E-poçt yeni başlıq: ['Subject: hi\r\nBcc: someone@example.com']), yeni-sətir.

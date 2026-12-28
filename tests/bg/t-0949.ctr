@@ -1,0 +1,24 @@
+# error paths of Vault that no test reached: empty input, base64 that is invalid, a wrong length or a wrong password for decrypt:key:, an empty password for password-hash:, a hash of an unknown type or that is not base64, an unsupported hash type, a token that is too short; and Vault name
+Server init.
+>> опитай := { :име :код
+	{ код стартирай. Изход пиши: име + [': no error'], нов-ред. }
+	прихвани: { :e Изход пиши: име + [': '] + e, нов-ред. }, стартирай.
+}.
+Изход пиши: (Трезор нов: ['shop']) име, нов-ред.
+Изход пиши: Трезор нов име, нов-ред.
+>> secret := Трезор шифровай: ['the message'] ключ: ['key one'].
+Изход пиши: (Трезор дешифровай: secret ключ: ['key one']), нов-ред.
+опитай приложи: ['decrypt with another key'] и: { Трезор дешифровай: secret ключ: ['key two']. }.
+опитай приложи: ['decrypt an empty message'] и: { Трезор дешифровай: [''] ключ: ['key one']. }.
+опитай приложи: ['decrypt with an empty key'] и: { Трезор дешифровай: secret ключ: ['']. }.
+>> stars := [''].
+{ stars добави-в-края: ['*']. } × 88.
+опитай приложи: ['decrypt invalid base64'] и: { Трезор дешифровай: stars ключ: ['key one']. }.
+# 64 zero bytes: long enough, but the length field (0) does not fit the rest
+опитай приложи: ['decrypt a wrong length'] и: { Трезор дешифровай: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='] ключ: ['key one']. }.
+опитай приложи: ['password-hash: empty'] и: { Трезор хеш-на-парола: ['']. }.
+опитай приложи: ['verify an unknown type'] и: { Трезор хеш-на-парола: ['X99999$abcdefgh'] провери: ['pass']. }.
+опитай приложи: ['verify a hash that is not base64'] и: { Трезор хеш-на-парола: ['C20262$********'] провери: ['pass']. }.
+опитай приложи: ['hash:type: unknown'] и: { Трезор хеш: ['text'] тип: ['md5']. }.
+опитай приложи: ['token: 10'] и: { Трезор токен: 10. }.
+опитай приложи: ['token: 500'] и: { Трезор токен: 500. }.

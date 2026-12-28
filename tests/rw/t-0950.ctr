@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> gerageza := { :izina :kode
+	{ kode tangira. Ibisohoka andika: izina + [': no error'], umurongo-mushya. }
+	fata-ikosa: { :e Ibisohoka andika: izina + [': '] + e, umurongo-mushya. }, tangira.
+}.
+>> server-error := { :izina :kode
+	{ kode tangira. Ibisohoka andika: izina + [': no error'], umurongo-mushya. }
+	fata-ikosa: { :e Ibisohoka andika: izina + [': error of the server'], umurongo-mushya. }, tangira.
+}.
+gerageza shyira-kuri: ['no username'] na: { Maria-DB gishya uwakira: ['localhost'], ihuze. }.
+gerageza shyira-kuri: ['no password'] na: { Maria-DB gishya uwakira: ['localhost'], izina-ryukoresha: ['xo'], ihuze. }.
+gerageza shyira-kuri: ['no dbname'] na: { Maria-DB gishya uwakira: ['localhost'], izina-ryukoresha: ['xo'], ijambobanga: ['pass123'], ihuze. }.
+server-error shyira-kuri: ['wrong password'] na: { Maria-DB gishya uwakira: ['localhost'], izina-ryukoresha: ['xo'], ijambobanga: ['wrong'], izina-ryububikoshingiro: ['xobase'], ihuze. }.
+gerageza shyira-kuri: ['no query'] na: { Ikibazo-Maria gishya shyira-mu-bikorwa. }.
+>> db := Maria-DB gishya uwakira: ['localhost'], izina-ryukoresha: ['xo'], ijambobanga: ['pass123'], izina-ryububikoshingiro: ['xobase'], ihuze.
+server-error shyira-kuri: ['invalid SQL'] na: { (db ikibazo: ['SELEKT nothing']) shyira-mu-bikorwa. }.
+server-error shyira-kuri: ['fetch: of an insert'] na: { (db ikibazo: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) zana: { :row Ibisohoka andika: row, umurongo-mushya. }. }.
+server-error shyira-kuri: ['the same key twice'] na: { (db ikibazo: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) shyira-mu-bikorwa. }.
+db subiza-inyuma.
+>> umubare-wibintu := db ikibazo: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+umubare-wibintu zana: { :row Ibisohoka andika: ['after rollback: '] + row num, umurongo-mushya. }.
+(db ikibazo: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) shyira-mu-bikorwa.
+db emeza.
+>> other := Maria-DB gishya uwakira: ['localhost'], izina-ryukoresha: ['xo'], ijambobanga: ['pass123'], izina-ryububikoshingiro: ['xobase'], ihuze.
+(other ikibazo: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) zana: { :row Ibisohoka andika: ['after commit, other connection: '] + row num, umurongo-mushya. }.
+(db ikibazo: ['DELETE FROM movies WHERE id = 9502']) shyira-mu-bikorwa.
+db emeza.
+>> q := db ikibazo: ['SELECT 1 AS one'].
+q shyira-mu-bikorwa.
+Ibisohoka andika: q funga-ihuza, umurongo-mushya.
+Ibisohoka andika: q funga-ihuza, umurongo-mushya.
+>> late := db ikibazo: ['SELECT 1'].
+db funga-ihuza.
+gerageza shyira-kuri: ['query after close'] na: { late shyira-mu-bikorwa. }.
+other funga-ihuza.

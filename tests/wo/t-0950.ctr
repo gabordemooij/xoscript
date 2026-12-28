@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> jéem := { :tur :koodu
+	{ koodu dox. Génn bind: tur + [': no error'], taxaw. }
+	jàpp: { :e Génn bind: tur + [': '] + e, taxaw. }, dox.
+}.
+>> server-error := { :tur :koodu
+	{ koodu dox. Génn bind: tur + [': no error'], taxaw. }
+	jàpp: { :e Génn bind: tur + [': error of the server'], taxaw. }, dox.
+}.
+jéem jëfandikoo: ['no username'] ak: { Maria-DB xees dalalkat: ['localhost'], lëkkaloo. }.
+jéem jëfandikoo: ['no password'] ak: { Maria-DB xees dalalkat: ['localhost'], turu-jëfandikukat: ['xo'], lëkkaloo. }.
+jéem jëfandikoo: ['no dbname'] ak: { Maria-DB xees dalalkat: ['localhost'], turu-jëfandikukat: ['xo'], baatu-jall: ['pass123'], lëkkaloo. }.
+server-error jëfandikoo: ['wrong password'] ak: { Maria-DB xees dalalkat: ['localhost'], turu-jëfandikukat: ['xo'], baatu-jall: ['wrong'], turu-dencukaayu-njoxe: ['xobase'], lëkkaloo. }.
+jéem jëfandikoo: ['no query'] ak: { Laaj-Maria xees jëfe. }.
+>> db := Maria-DB xees dalalkat: ['localhost'], turu-jëfandikukat: ['xo'], baatu-jall: ['pass123'], turu-dencukaayu-njoxe: ['xobase'], lëkkaloo.
+server-error jëfandikoo: ['invalid SQL'] ak: { (db laaj-njoxe: ['SELEKT nothing']) jëfe. }.
+server-error jëfandikoo: ['fetch: of an insert'] ak: { (db laaj-njoxe: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) indi: { :row Génn bind: row, taxaw. }. }.
+server-error jëfandikoo: ['the same key twice'] ak: { (db laaj-njoxe: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) jëfe. }.
+db delloo-gannaaw.
+>> waññ := db laaj-njoxe: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+waññ indi: { :row Génn bind: ['after rollback: '] + row num, taxaw. }.
+(db laaj-njoxe: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) jëfe.
+db dëggal.
+>> other := Maria-DB xees dalalkat: ['localhost'], turu-jëfandikukat: ['xo'], baatu-jall: ['pass123'], turu-dencukaayu-njoxe: ['xobase'], lëkkaloo.
+(other laaj-njoxe: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) indi: { :row Génn bind: ['after commit, other connection: '] + row num, taxaw. }.
+(db laaj-njoxe: ['DELETE FROM movies WHERE id = 9502']) jëfe.
+db dëggal.
+>> q := db laaj-njoxe: ['SELECT 1 AS one'].
+q jëfe.
+Génn bind: q tëj-lëkkaloo, taxaw.
+Génn bind: q tëj-lëkkaloo, taxaw.
+>> late := db laaj-njoxe: ['SELECT 1'].
+db tëj-lëkkaloo.
+jéem jëfandikoo: ['query after close'] ak: { late jëfe. }.
+other tëj-lëkkaloo.

@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> চেষ্টা := { :নাম :কোড
+	{ কোড চালাও. আউটপুট লেখো: নাম + [': no error'], নতুন-লাইন. }
+	ধরো: { :e আউটপুট লেখো: নাম + [': '] + e, নতুন-লাইন. }, চালাও.
+}.
+>> server-error := { :নাম :কোড
+	{ কোড চালাও. আউটপুট লেখো: নাম + [': no error'], নতুন-লাইন. }
+	ধরো: { :e আউটপুট লেখো: নাম + [': error of the server'], নতুন-লাইন. }, চালাও.
+}.
+চেষ্টা প্রয়োগ: ['no username'] এবং: { Maria-DB নতুন হোস্ট: ['localhost'], যুক্ত-হও. }.
+চেষ্টা প্রয়োগ: ['no password'] এবং: { Maria-DB নতুন হোস্ট: ['localhost'], ব্যবহারকারী-নাম: ['xo'], যুক্ত-হও. }.
+চেষ্টা প্রয়োগ: ['no dbname'] এবং: { Maria-DB নতুন হোস্ট: ['localhost'], ব্যবহারকারী-নাম: ['xo'], পাসওয়ার্ড: ['pass123'], যুক্ত-হও. }.
+server-error প্রয়োগ: ['wrong password'] এবং: { Maria-DB নতুন হোস্ট: ['localhost'], ব্যবহারকারী-নাম: ['xo'], পাসওয়ার্ড: ['wrong'], ডেটাবেস-নাম: ['xobase'], যুক্ত-হও. }.
+চেষ্টা প্রয়োগ: ['no query'] এবং: { Maria-কোয়েরি নতুন নির্বাহ. }.
+>> db := Maria-DB নতুন হোস্ট: ['localhost'], ব্যবহারকারী-নাম: ['xo'], পাসওয়ার্ড: ['pass123'], ডেটাবেস-নাম: ['xobase'], যুক্ত-হও.
+server-error প্রয়োগ: ['invalid SQL'] এবং: { (db কোয়েরি: ['SELEKT nothing']) নির্বাহ. }.
+server-error প্রয়োগ: ['fetch: of an insert'] এবং: { (db কোয়েরি: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) আনো: { :row আউটপুট লেখো: row, নতুন-লাইন. }. }.
+server-error প্রয়োগ: ['the same key twice'] এবং: { (db কোয়েরি: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) নির্বাহ. }.
+db ফিরিয়ে-নাও.
+>> গণনা := db কোয়েরি: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+গণনা আনো: { :row আউটপুট লেখো: ['after rollback: '] + row num, নতুন-লাইন. }.
+(db কোয়েরি: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) নির্বাহ.
+db নিশ্চিত.
+>> other := Maria-DB নতুন হোস্ট: ['localhost'], ব্যবহারকারী-নাম: ['xo'], পাসওয়ার্ড: ['pass123'], ডেটাবেস-নাম: ['xobase'], যুক্ত-হও.
+(other কোয়েরি: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) আনো: { :row আউটপুট লেখো: ['after commit, other connection: '] + row num, নতুন-লাইন. }.
+(db কোয়েরি: ['DELETE FROM movies WHERE id = 9502']) নির্বাহ.
+db নিশ্চিত.
+>> q := db কোয়েরি: ['SELECT 1 AS one'].
+q নির্বাহ.
+আউটপুট লেখো: q বন্ধ, নতুন-লাইন.
+আউটপুট লেখো: q বন্ধ, নতুন-লাইন.
+>> late := db কোয়েরি: ['SELECT 1'].
+db বন্ধ.
+চেষ্টা প্রয়োগ: ['query after close'] এবং: { late নির্বাহ. }.
+other বন্ধ.

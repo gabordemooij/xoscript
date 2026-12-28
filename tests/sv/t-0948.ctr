@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> försök := { :namn :code
+	{ code starta. Utdata skriv: namn + [': no error'], stop. }
+	fånga: { :e Utdata skriv: namn + [': '] + e, stop. }, starta.
+}.
+>> missing := Fil ny: ['/tmp/t0948-missing-dir/file.txt'].
+försök tillämpa: ['read'] och: { missing läs. }.
+försök tillämpa: ['write:'] och: { missing skriv: ['x']. }.
+försök tillämpa: ['append:'] och: { missing lägg-till-sist: ['x']. }.
+försök tillämpa: ['delete'] och: { missing radera. }.
+försök tillämpa: ['lines:'] och: { missing rader: { :line Utdata skriv: line, stop. }. }.
+försök tillämpa: ['delimiter:quote:lines:'] och: { missing avgränsare: [','] citattecken: ['"'] rader: { :row Utdata skriv: row, stop. }. }.
+försök tillämpa: ['chmod:'] och: { missing chmod: 420. }.
+försök tillämpa: ['stat'] och: { missing stat. }.
+försök tillämpa: ['checksum'] och: { missing kontrollsumma. }.
+>> f := Fil ny: ['/tmp/t0948.csv'].
+f skriv: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+försök tillämpa: ['delimiter of two characters'] och: { f avgränsare: [',,'] citattecken: ['"'] rader: { :row Utdata skriv: row, stop. }. }.
+f avgränsare: [','] citattecken: ['"'] rader: { :row Utdata skriv: (row vid: 1), stop. }.
+>> me := Program system: ['whoami'], trimma.
+>> group := Program system: ['id -gn'], trimma.
+försök tillämpa: ['owner: unknown user'] och: { f owner: ['t0948-nobody-like-this'] group: group. }.
+försök tillämpa: ['group: unknown group'] och: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+försök tillämpa: ['owner: root'] och: { f owner: ['root'] group: group. }.
+f radera.

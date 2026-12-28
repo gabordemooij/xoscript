@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> saiatu := { :izena :kodea
+	{ kodea hasi. Irteera idatzi: izena + [': no error'], lerro-jauzia. }
+	harrapatu: { :e Irteera idatzi: izena + [': '] + e, lerro-jauzia. }, hasi.
+}.
+>> server-error := { :izena :kodea
+	{ kodea hasi. Irteera idatzi: izena + [': no error'], lerro-jauzia. }
+	harrapatu: { :e Irteera idatzi: izena + [': error of the server'], lerro-jauzia. }, hasi.
+}.
+saiatu aplikatu: ['no username'] eta: { Maria-DB berria ostalaria: ['localhost'], konektatu. }.
+saiatu aplikatu: ['no password'] eta: { Maria-DB berria ostalaria: ['localhost'], erabiltzailea: ['xo'], konektatu. }.
+saiatu aplikatu: ['no dbname'] eta: { Maria-DB berria ostalaria: ['localhost'], erabiltzailea: ['xo'], pasahitza: ['pass123'], konektatu. }.
+server-error aplikatu: ['wrong password'] eta: { Maria-DB berria ostalaria: ['localhost'], erabiltzailea: ['xo'], pasahitza: ['wrong'], datu-base-izena: ['xobase'], konektatu. }.
+saiatu aplikatu: ['no query'] eta: { Maria-Kontsulta berria exekutatu. }.
+>> db := Maria-DB berria ostalaria: ['localhost'], erabiltzailea: ['xo'], pasahitza: ['pass123'], datu-base-izena: ['xobase'], konektatu.
+server-error aplikatu: ['invalid SQL'] eta: { (db kontsulta: ['SELEKT nothing']) exekutatu. }.
+server-error aplikatu: ['fetch: of an insert'] eta: { (db kontsulta: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) eskuratu: { :row Irteera idatzi: row, lerro-jauzia. }. }.
+server-error aplikatu: ['the same key twice'] eta: { (db kontsulta: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) exekutatu. }.
+db desegin.
+>> zenbatu := db kontsulta: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+zenbatu eskuratu: { :row Irteera idatzi: ['after rollback: '] + row num, lerro-jauzia. }.
+(db kontsulta: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) exekutatu.
+db berretsi.
+>> other := Maria-DB berria ostalaria: ['localhost'], erabiltzailea: ['xo'], pasahitza: ['pass123'], datu-base-izena: ['xobase'], konektatu.
+(other kontsulta: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) eskuratu: { :row Irteera idatzi: ['after commit, other connection: '] + row num, lerro-jauzia. }.
+(db kontsulta: ['DELETE FROM movies WHERE id = 9502']) exekutatu.
+db berretsi.
+>> q := db kontsulta: ['SELECT 1 AS one'].
+q exekutatu.
+Irteera idatzi: q itxi, lerro-jauzia.
+Irteera idatzi: q itxi, lerro-jauzia.
+>> late := db kontsulta: ['SELECT 1'].
+db itxi.
+saiatu aplikatu: ['query after close'] eta: { late exekutatu. }.
+other itxi.

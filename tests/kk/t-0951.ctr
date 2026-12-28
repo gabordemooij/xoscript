@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> байқап-көру := { :атау :код
+	{ код іске-қосу. Шығыс жазу: атау + [': no error'], жаңа-жол. }
+	ұстау: { :e Шығыс жазу: атау + [': '] + e, жаңа-жол. }, іске-қосу.
+}.
+Шығыс жазу: (Server html-кодтау: ['Tom & Jerry say "hi" and \'bye\' <b>']), жаңа-жол.
+Бағдарлама mkdir: ['/tmp/t0951'] mode: 448.
+Бағдарлама mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Сөздік жаңа
+	қою: ['/9j/4AAAAAAAAAAA'] кілт: ['a.jpg'],
+	қою: ['iVBORw0KGgoAAAAA'] кілт: ['b.png'],
+	қою: ['//uQAAAAAAAAAAAA'] кілт: ['c.mp3'],
+	қою: ['GkXfowAAAAAAAAAA'] кілт: ['d.webm'],
+	қою: ['UEsDBAAAAAAAAAAA'] кілт: ['e.zip'],
+	қою: ['H4sIAAAAAAAAAAAA'] кілт: ['f.gz'].
+binary әрбір: { :атау :data
+	>> blob := Blob base64-декодтау: data.
+	(Файл жаңа: ['/tmp/t0951/'] + атау) blob: blob.
+	blob босату.
+}.
+(Файл жаңа: ['/tmp/t0951/g.gif']) жазу: ['GIF89a text of a gif'].
+(Файл жаңа: ['/tmp/t0951/h.svg']) жазу: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Файл жаңа: ['/tmp/t0951/i.pdf']) жазу: ['%PDF-1.4 text of a pdf'].
+(Файл жаңа: ['/tmp/t0951/j.webp']) жазу: ['RIFFabcdWEBP text of a webp'].
+(Файл жаңа: ['/tmp/t0951/k.mp4']) жазу: ['abcdftypisom text of an mp4'].
+(Файл жаңа: ['/tmp/t0951/l.txt']) жазу: ['plain text, no known type'].
+(Файл жаңа: ['/tmp/t0951/m.txt']) жазу: ['tiny'].
+(Тізім жаңа ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) әрбір: { :i :атау
+	Шығыс жазу: атау + [': '] + (Server mimetype: ['/tmp/t0951/'] + атау), жаңа-жол.
+}.
+байқап-көру қолдану: ['mimetype: of a missing file'] және: { Server mimetype: ['/tmp/t0951/missing']. }.
+байқап-көру қолдану: ['passthru: of a directory'] және: { Server өткізу: ['sub'] префикс: ['/tmp/t0951']. }.
+байқап-көру қолдану: ['passthru: of a tiny file'] және: { Server өткізу: ['m.txt'] префикс: ['/tmp/t0951']. }.
+байқап-көру қолдану: ['passthru: of an unknown type'] және: { Server өткізу: ['l.txt'] префикс: ['/tmp/t0951']. }.
+(Тізім жаңа ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) әрбір: { :i :атау
+	Server өткізу: атау префикс: ['/tmp/t0951'].
+	Шығыс жаңа-жол.
+}.
+(Файл жаңа: ['/tmp/t0951p.ctr']) жазу: ['Server init.\nServer өткізу: (Бағдарлама аргумент: 2) префикс: [\'/tmp/t0951\'].\n'].
+(Тізім жаңа ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) әрбір: { :i :атау
+	Шығыс жазу: (Бағдарлама жүйе: (Бағдарлама аргумент: 0) + [' /tmp/t0951p.ctr '] + атау + [' | grep -a Content-']).
+}.
+(Файл жаңа: ['/tmp/t0951p.ctr']) жою.
+>> deep := [''].
+{ deep соңына-қосу: ['{"a":']. } × 101.
+deep соңына-қосу: ['1'].
+{ deep соңына-қосу: ['}']. } × 101.
+байқап-көру қолдану: ['JSON нысан: nested 101 deep'] және: { JSON нысан: deep. }.
+(Тізім жаңа ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) әрбір: { :i :атау
+	(Файл жаңа: ['/tmp/t0951/'] + атау) жою.
+}.
+Бағдарлама жүйе: ['rmdir /tmp/t0951/sub /tmp/t0951'].

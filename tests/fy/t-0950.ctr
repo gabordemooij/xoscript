@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> besykje := { :namme :koade
+	{ koade begjinne. Utfier skriuwe: namme + [': no error'], nije-rigel. }
+	fange: { :e Utfier skriuwe: namme + [': '] + e, nije-rigel. }, begjinne.
+}.
+>> server-error := { :namme :koade
+	{ koade begjinne. Utfier skriuwe: namme + [': no error'], nije-rigel. }
+	fange: { :e Utfier skriuwe: namme + [': error of the server'], nije-rigel. }, begjinne.
+}.
+besykje tapasse: ['no username'] en: { Maria-DB nĳ host: ['localhost'], ferbine. }.
+besykje tapasse: ['no password'] en: { Maria-DB nĳ host: ['localhost'], brûkersnamme: ['xo'], ferbine. }.
+besykje tapasse: ['no dbname'] en: { Maria-DB nĳ host: ['localhost'], brûkersnamme: ['xo'], wachtwurd: ['pass123'], ferbine. }.
+server-error tapasse: ['wrong password'] en: { Maria-DB nĳ host: ['localhost'], brûkersnamme: ['xo'], wachtwurd: ['wrong'], databanknamme: ['xobase'], ferbine. }.
+besykje tapasse: ['no query'] en: { Maria-Fraach nĳ útfiere. }.
+>> db := Maria-DB nĳ host: ['localhost'], brûkersnamme: ['xo'], wachtwurd: ['pass123'], databanknamme: ['xobase'], ferbine.
+server-error tapasse: ['invalid SQL'] en: { (db fraach: ['SELEKT nothing']) útfiere. }.
+server-error tapasse: ['fetch: of an insert'] en: { (db fraach: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ophelje: { :row Utfier skriuwe: row, nije-rigel. }. }.
+server-error tapasse: ['the same key twice'] en: { (db fraach: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) útfiere. }.
+db weromdraaie.
+>> telle := db fraach: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+telle ophelje: { :row Utfier skriuwe: ['after rollback: '] + row num, nije-rigel. }.
+(db fraach: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) útfiere.
+db befêstigje.
+>> other := Maria-DB nĳ host: ['localhost'], brûkersnamme: ['xo'], wachtwurd: ['pass123'], databanknamme: ['xobase'], ferbine.
+(other fraach: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ophelje: { :row Utfier skriuwe: ['after commit, other connection: '] + row num, nije-rigel. }.
+(db fraach: ['DELETE FROM movies WHERE id = 9502']) útfiere.
+db befêstigje.
+>> q := db fraach: ['SELECT 1 AS one'].
+q útfiere.
+Utfier skriuwe: q slute, nije-rigel.
+Utfier skriuwe: q slute, nije-rigel.
+>> late := db fraach: ['SELECT 1'].
+db slute.
+besykje tapasse: ['query after close'] en: { late útfiere. }.
+other slute.

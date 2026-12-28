@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> обиди-се := { :име :код
+	{ код стартувај. Излез напиши: име + [': no error'], нов-ред. }
+	фати: { :e Излез напиши: име + [': '] + e, нов-ред. }, стартувај.
+}.
+>> server-error := { :име :код
+	{ код стартувај. Излез напиши: име + [': no error'], нов-ред. }
+	фати: { :e Излез напиши: име + [': error of the server'], нов-ред. }, стартувај.
+}.
+обиди-се примени: ['no username'] и: { Maria-DB нов домаќин: ['localhost'], поврзи-се. }.
+обиди-се примени: ['no password'] и: { Maria-DB нов домаќин: ['localhost'], корисник: ['xo'], поврзи-се. }.
+обиди-се примени: ['no dbname'] и: { Maria-DB нов домаќин: ['localhost'], корисник: ['xo'], лозинка: ['pass123'], поврзи-се. }.
+server-error примени: ['wrong password'] и: { Maria-DB нов домаќин: ['localhost'], корисник: ['xo'], лозинка: ['wrong'], име-на-база: ['xobase'], поврзи-се. }.
+обиди-се примени: ['no query'] и: { Maria-Барање нов изврши. }.
+>> db := Maria-DB нов домаќин: ['localhost'], корисник: ['xo'], лозинка: ['pass123'], име-на-база: ['xobase'], поврзи-се.
+server-error примени: ['invalid SQL'] и: { (db барање: ['SELEKT nothing']) изврши. }.
+server-error примени: ['fetch: of an insert'] и: { (db барање: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) преземи: { :row Излез напиши: row, нов-ред. }. }.
+server-error примени: ['the same key twice'] и: { (db барање: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) изврши. }.
+db поништи.
+>> број-на-елементи := db барање: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+број-на-елементи преземи: { :row Излез напиши: ['after rollback: '] + row num, нов-ред. }.
+(db барање: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) изврши.
+db потврди.
+>> other := Maria-DB нов домаќин: ['localhost'], корисник: ['xo'], лозинка: ['pass123'], име-на-база: ['xobase'], поврзи-се.
+(other барање: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) преземи: { :row Излез напиши: ['after commit, other connection: '] + row num, нов-ред. }.
+(db барање: ['DELETE FROM movies WHERE id = 9502']) изврши.
+db потврди.
+>> q := db барање: ['SELECT 1 AS one'].
+q изврши.
+Излез напиши: q затвори, нов-ред.
+Излез напиши: q затвори, нов-ред.
+>> late := db барање: ['SELECT 1'].
+db затвори.
+обиди-се примени: ['query after close'] и: { late изврши. }.
+other затвори.

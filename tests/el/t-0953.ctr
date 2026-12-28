@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server αρχικοποίησε.
+Πρόγραμμα χρήση: ['../../../src/xo/el/webtools.xo'].
+Πρόγραμμα χρήση: ['../../../src/xo/el/template.xo'].
+Πρόγραμμα χρήση: ['../../../src/xo/el/mailtools.xo'].
+>> δοκίμασε := { :όνομα :κώδικας
+	{ κώδικας εκκίνηση. Έξοδος γράψε: όνομα + [': no error'], νέα-γραμμή. }
+	σύλληψη: { :e Έξοδος γράψε: όνομα + [': '] + e, νέα-γραμμή. }, εκκίνηση.
+}.
+>> web := Έγγραφο-Ιστού νέο.
+web κεφαλίδα: (Κεφαλίδα-HTTP νέο κλειδί: ['X-First'] τιμή: ['1']).
+web άδειασε-κεφαλίδες.
+web κεφαλίδα: (Κεφαλίδα-HTTP νέο κλειδί: ['X-Second'] τιμή: ['2']).
+web ασφαλές-cookie-συνεδρίας: Ψευδές.
+web cookie-συνεδρίας-ίδιου-ιστότοπου: ['Lax'].
+δοκίμασε εφαρμογή: ['same-site Wrong'] και: { web cookie-συνεδρίας-ίδιου-ιστότοπου: ['Wrong']. }.
+web έξοδος: ['first body'].
+Έξοδος νέα-γραμμή.
+web έξοδος: ['more output after the headers'].
+Έξοδος νέα-γραμμή.
+δοκίμασε εφαρμογή: ['header: after the headers'] και: { web κεφαλίδα: (Κεφαλίδα-HTTP νέο κλειδί: ['X-Late'] τιμή: ['3']). }.
+δοκίμασε εφαρμογή: ['secure-session-cookie: after the headers'] και: { web ασφαλές-cookie-συνεδρίας: Αληθές. }.
+>> web2 := Έγγραφο-Ιστού νέο.
+web2 ολοκλήρωσε: ['héllo'].
+Έξοδος νέα-γραμμή.
+>> web3 := Έγγραφο-Ιστού νέο.
+web3 κεφαλίδα: (Κεφαλίδα-HTTP νέο κλειδί: ['X-Dropped'] τιμή: ['4']).
+web3 δεν-βρέθηκε: ['not here'].
+Έξοδος νέα-γραμμή.
+Έξοδος γράψε: (HTTP-Αίτημα νέο HTTP-κεφαλίδα: ['HTTP_COOKIE']), νέα-γραμμή.
+δοκίμασε εφαρμογή: ['Session save:'] και: { Συνεδρία νέο αποθήκευσε: (Λεξικό νέο). }.
+δοκίμασε εφαρμογή: ['Session load'] και: { Συνεδρία νέο φόρτωσε. }.
+δοκίμασε εφαρμογή: ['Session destroy'] και: { Συνεδρία νέο κατάστρεψε. }.
+>> manager := Συνεδρία-προσωρινού-αρχείου νέο.
+manager πρόθεμα-διαδρομής: ['/tmp/test0953-'].
+>> data := manager για: ['abc'], φόρτωσε.
+data τοποθέτηση: ['blue'] στο: ['color'].
+manager αποθήκευσε: data.
+Έξοδος γράψε: ((manager για: ['abc'], φόρτωσε) στο: ['color']), νέα-γραμμή.
+manager κατάστρεψε.
+>> tpl := Πρότυπο νέο: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl ορισμός: ['a'] html: ['<b>bold</b>'].
+tpl ορισμός: ['b'] τιμή: ['<b>escaped</b>'].
+Έξοδος γράψε: tpl, νέα-γραμμή.
+Έξοδος γράψε: (Ηλ-μήνυμα νέο κεφαλίδα: ['Subject: hi\r\nBcc: someone@example.com']), νέα-γραμμή.

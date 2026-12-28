@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> edza := { :zita :kodhi
+	{ kodhi tanga. Zvabuda nyora: zita + [': no error'], mutsara-mutsva. }
+	bata: { :e Zvabuda nyora: zita + [': '] + e, mutsara-mutsva. }, tanga.
+}.
+>> server-error := { :zita :kodhi
+	{ kodhi tanga. Zvabuda nyora: zita + [': no error'], mutsara-mutsva. }
+	bata: { :e Zvabuda nyora: zita + [': error of the server'], mutsara-mutsva. }, tanga.
+}.
+edza shandisa: ['no username'] uye: { Maria-DB nyowani mugamuchiri: ['localhost'], batana. }.
+edza shandisa: ['no password'] uye: { Maria-DB nyowani mugamuchiri: ['localhost'], zita-remushandisi: ['xo'], batana. }.
+edza shandisa: ['no dbname'] uye: { Maria-DB nyowani mugamuchiri: ['localhost'], zita-remushandisi: ['xo'], pasiwedhi: ['pass123'], batana. }.
+server-error shandisa: ['wrong password'] uye: { Maria-DB nyowani mugamuchiri: ['localhost'], zita-remushandisi: ['xo'], pasiwedhi: ['wrong'], zita-redhatabhesi: ['xobase'], batana. }.
+edza shandisa: ['no query'] uye: { Mubvunzo-Maria nyowani ita-murairo. }.
+>> db := Maria-DB nyowani mugamuchiri: ['localhost'], zita-remushandisi: ['xo'], pasiwedhi: ['pass123'], zita-redhatabhesi: ['xobase'], batana.
+server-error shandisa: ['invalid SQL'] uye: { (db mubvunzo: ['SELEKT nothing']) ita-murairo. }.
+server-error shandisa: ['fetch: of an insert'] uye: { (db mubvunzo: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) tora: { :row Zvabuda nyora: row, mutsara-mutsva. }. }.
+server-error shandisa: ['the same key twice'] uye: { (db mubvunzo: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ita-murairo. }.
+db dzosera-shure.
+>> huwandu := db mubvunzo: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+huwandu tora: { :row Zvabuda nyora: ['after rollback: '] + row num, mutsara-mutsva. }.
+(db mubvunzo: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ita-murairo.
+db simbisa.
+>> other := Maria-DB nyowani mugamuchiri: ['localhost'], zita-remushandisi: ['xo'], pasiwedhi: ['pass123'], zita-redhatabhesi: ['xobase'], batana.
+(other mubvunzo: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) tora: { :row Zvabuda nyora: ['after commit, other connection: '] + row num, mutsara-mutsva. }.
+(db mubvunzo: ['DELETE FROM movies WHERE id = 9502']) ita-murairo.
+db simbisa.
+>> q := db mubvunzo: ['SELECT 1 AS one'].
+q ita-murairo.
+Zvabuda nyora: q vhara, mutsara-mutsva.
+Zvabuda nyora: q vhara, mutsara-mutsva.
+>> late := db mubvunzo: ['SELECT 1'].
+db vhara.
+edza shandisa: ['query after close'] uye: { late ita-murairo. }.
+other vhara.

@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> cuba := { :nama :kod
+	{ kod mula. Keluaran tulis: nama + [': no error'], baris-baharu. }
+	tangkap: { :e Keluaran tulis: nama + [': '] + e, baris-baharu. }, mula.
+}.
+>> server-error := { :nama :kod
+	{ kod mula. Keluaran tulis: nama + [': no error'], baris-baharu. }
+	tangkap: { :e Keluaran tulis: nama + [': error of the server'], baris-baharu. }, mula.
+}.
+cuba gunakan-pada: ['no username'] dan: { Maria-DB baharu hos: ['localhost'], sambung. }.
+cuba gunakan-pada: ['no password'] dan: { Maria-DB baharu hos: ['localhost'], nama-pengguna: ['xo'], sambung. }.
+cuba gunakan-pada: ['no dbname'] dan: { Maria-DB baharu hos: ['localhost'], nama-pengguna: ['xo'], kata-laluan: ['pass123'], sambung. }.
+server-error gunakan-pada: ['wrong password'] dan: { Maria-DB baharu hos: ['localhost'], nama-pengguna: ['xo'], kata-laluan: ['wrong'], nama-pangkalan-data: ['xobase'], sambung. }.
+cuba gunakan-pada: ['no query'] dan: { Maria-Pertanyaan baharu laksana. }.
+>> db := Maria-DB baharu hos: ['localhost'], nama-pengguna: ['xo'], kata-laluan: ['pass123'], nama-pangkalan-data: ['xobase'], sambung.
+server-error gunakan-pada: ['invalid SQL'] dan: { (db pertanyaan: ['SELEKT nothing']) laksana. }.
+server-error gunakan-pada: ['fetch: of an insert'] dan: { (db pertanyaan: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) dapatkan: { :row Keluaran tulis: row, baris-baharu. }. }.
+server-error gunakan-pada: ['the same key twice'] dan: { (db pertanyaan: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) laksana. }.
+db batalkan.
+>> bilangan := db pertanyaan: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+bilangan dapatkan: { :row Keluaran tulis: ['after rollback: '] + row num, baris-baharu. }.
+(db pertanyaan: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) laksana.
+db sahkan.
+>> other := Maria-DB baharu hos: ['localhost'], nama-pengguna: ['xo'], kata-laluan: ['pass123'], nama-pangkalan-data: ['xobase'], sambung.
+(other pertanyaan: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) dapatkan: { :row Keluaran tulis: ['after commit, other connection: '] + row num, baris-baharu. }.
+(db pertanyaan: ['DELETE FROM movies WHERE id = 9502']) laksana.
+db sahkan.
+>> q := db pertanyaan: ['SELECT 1 AS one'].
+q laksana.
+Keluaran tulis: q tutup, baris-baharu.
+Keluaran tulis: q tutup, baris-baharu.
+>> late := db pertanyaan: ['SELECT 1'].
+db tutup.
+cuba gunakan-pada: ['query after close'] dan: { late laksana. }.
+other tutup.

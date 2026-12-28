@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> ceisio := { :enw :cod
+	{ cod cychwyn. Allbwn ysgrifennu: enw + [': no error'], llinell-newydd. }
+	dal: { :e Allbwn ysgrifennu: enw + [': '] + e, llinell-newydd. }, cychwyn.
+}.
+>> missing := Ffeil newydd: ['/tmp/t0948-missing-dir/file.txt'].
+ceisio cymhwyso: ['read'] a: { missing darllen. }.
+ceisio cymhwyso: ['write:'] a: { missing ysgrifennu: ['x']. }.
+ceisio cymhwyso: ['append:'] a: { missing atodi: ['x']. }.
+ceisio cymhwyso: ['delete'] a: { missing dileu. }.
+ceisio cymhwyso: ['lines:'] a: { missing llinellau: { :line Allbwn ysgrifennu: line, llinell-newydd. }. }.
+ceisio cymhwyso: ['delimiter:quote:lines:'] a: { missing amffinydd: [','] dyfynnod: ['"'] llinellau: { :row Allbwn ysgrifennu: row, llinell-newydd. }. }.
+ceisio cymhwyso: ['chmod:'] a: { missing chmod: 420. }.
+ceisio cymhwyso: ['stat'] a: { missing stat. }.
+ceisio cymhwyso: ['checksum'] a: { missing prawfswm. }.
+>> f := Ffeil newydd: ['/tmp/t0948.csv'].
+f ysgrifennu: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+ceisio cymhwyso: ['delimiter of two characters'] a: { f amffinydd: [',,'] dyfynnod: ['"'] llinellau: { :row Allbwn ysgrifennu: row, llinell-newydd. }. }.
+f amffinydd: [','] dyfynnod: ['"'] llinellau: { :row Allbwn ysgrifennu: (row yn: 1), llinell-newydd. }.
+>> me := Rhaglen system: ['whoami'], tocio.
+>> group := Rhaglen system: ['id -gn'], tocio.
+ceisio cymhwyso: ['owner: unknown user'] a: { f owner: ['t0948-nobody-like-this'] group: group. }.
+ceisio cymhwyso: ['group: unknown group'] a: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+ceisio cymhwyso: ['owner: root'] a: { f owner: ['root'] group: group. }.
+f dileu.

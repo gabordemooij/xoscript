@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> попробуй := { :имя :код
+	{ код запуск. Выход написать: имя + [': no error'], стоп. }
+	впоймать: { :e Выход написать: имя + [': '] + e, стоп. }, запуск.
+}.
+>> missing := Файл новый: ['/tmp/t0948-missing-dir/file.txt'].
+попробуй применить: ['read'] и: { missing прочитать. }.
+попробуй применить: ['write:'] и: { missing написать: ['x']. }.
+попробуй применить: ['append:'] и: { missing добавить-в-конец: ['x']. }.
+попробуй применить: ['delete'] и: { missing удалить. }.
+попробуй применить: ['lines:'] и: { missing строки: { :line Выход написать: line, стоп. }. }.
+попробуй применить: ['delimiter:quote:lines:'] и: { missing разделитель: [','] кавычки: ['"'] строки: { :row Выход написать: row, стоп. }. }.
+попробуй применить: ['chmod:'] и: { missing chmod: 420. }.
+попробуй применить: ['stat'] и: { missing stat. }.
+попробуй применить: ['checksum'] и: { missing checksum. }.
+>> f := Файл новый: ['/tmp/t0948.csv'].
+f написать: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+попробуй применить: ['delimiter of two characters'] и: { f разделитель: [',,'] кавычки: ['"'] строки: { :row Выход написать: row, стоп. }. }.
+f разделитель: [','] кавычки: ['"'] строки: { :row Выход написать: (row в: 1), стоп. }.
+>> me := Программа Системная-команда: ['whoami'], сократить.
+>> group := Программа Системная-команда: ['id -gn'], сократить.
+попробуй применить: ['owner: unknown user'] и: { f owner: ['t0948-nobody-like-this'] group: group. }.
+попробуй применить: ['group: unknown group'] и: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+попробуй применить: ['owner: root'] и: { f owner: ['root'] group: group. }.
+f удалить.

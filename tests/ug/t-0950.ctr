@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> سىنا := ⎬ :ئات :كود
+	⎬ كود ئىجرا. چىقىرىش ياز: ئات + ⌝': no error'⌜, يېڭى-قۇر. ⎨
+	تۇت: ⎬ :e چىقىرىش ياز: ئات + ⌝': '⌜ + e, يېڭى-قۇر. ⎨, ئىجرا.
+⎨.
+>> server-error := ⎬ :ئات :كود
+	⎬ كود ئىجرا. چىقىرىش ياز: ئات + ⌝': no error'⌜, يېڭى-قۇر. ⎨
+	تۇت: ⎬ :e چىقىرىش ياز: ئات + ⌝': error of the server'⌜, يېڭى-قۇر. ⎨, ئىجرا.
+⎨.
+سىنا قوللان: ⌝'no username'⌜ ۋە: ⎬ Maria-DB يېڭى باش-ماشىنا: ⌝'localhost'⌜, باغلان. ⎨.
+سىنا قوللان: ⌝'no password'⌜ ۋە: ⎬ Maria-DB يېڭى باش-ماشىنا: ⌝'localhost'⌜, ئىشلەتكۈچى-ئاتى: ⌝'xo'⌜, باغلان. ⎨.
+سىنا قوللان: ⌝'no dbname'⌜ ۋە: ⎬ Maria-DB يېڭى باش-ماشىنا: ⌝'localhost'⌜, ئىشلەتكۈچى-ئاتى: ⌝'xo'⌜, ئىم: ⌝'pass123'⌜, باغلان. ⎨.
+server-error قوللان: ⌝'wrong password'⌜ ۋە: ⎬ Maria-DB يېڭى باش-ماشىنا: ⌝'localhost'⌜, ئىشلەتكۈچى-ئاتى: ⌝'xo'⌜, ئىم: ⌝'wrong'⌜, ساندان-ئاتى: ⌝'xobase'⌜, باغلان. ⎨.
+سىنا قوللان: ⌝'no query'⌜ ۋە: ⎬ سۈرۈشتۈرۈش-Maria يېڭى ئىجرا-قىل. ⎨.
+>> db := Maria-DB يېڭى باش-ماشىنا: ⌝'localhost'⌜, ئىشلەتكۈچى-ئاتى: ⌝'xo'⌜, ئىم: ⌝'pass123'⌜, ساندان-ئاتى: ⌝'xobase'⌜, باغلان.
+server-error قوللان: ⌝'invalid SQL'⌜ ۋە: ⎬ ﴿db سۈرۈشتۈرۈش: ⌝'SELEKT nothing'⌜﴾ ئىجرا-قىل. ⎨.
+server-error قوللان: ⌝'fetch: of an insert'⌜ ۋە: ⎬ ﴿db سۈرۈشتۈرۈش: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'a\')'⌜﴾ ئېلىپ-كەل: ⎬ :row چىقىرىش ياز: row, يېڭى-قۇر. ⎨. ⎨.
+server-error قوللان: ⌝'the same key twice'⌜ ۋە: ⎬ ﴿db سۈرۈشتۈرۈش: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'b\')'⌜﴾ ئىجرا-قىل. ⎨.
+db قايتۇر.
+>> سانى := db سۈرۈشتۈرۈش: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9501'⌜.
+سانى ئېلىپ-كەل: ⎬ :row چىقىرىش ياز: ⌝'after rollback: '⌜ + row num, يېڭى-قۇر. ⎨.
+﴿db سۈرۈشتۈرۈش: ⌝'INSERT INTO movies (id, title) VALUES (9502, \'c\')'⌜﴾ ئىجرا-قىل.
+db جەزملە.
+>> other := Maria-DB يېڭى باش-ماشىنا: ⌝'localhost'⌜, ئىشلەتكۈچى-ئاتى: ⌝'xo'⌜, ئىم: ⌝'pass123'⌜, ساندان-ئاتى: ⌝'xobase'⌜, باغلان.
+﴿other سۈرۈشتۈرۈش: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9502'⌜﴾ ئېلىپ-كەل: ⎬ :row چىقىرىش ياز: ⌝'after commit, other connection: '⌜ + row num, يېڭى-قۇر. ⎨.
+﴿db سۈرۈشتۈرۈش: ⌝'DELETE FROM movies WHERE id = 9502'⌜﴾ ئىجرا-قىل.
+db جەزملە.
+>> q := db سۈرۈشتۈرۈش: ⌝'SELECT 1 AS one'⌜.
+q ئىجرا-قىل.
+چىقىرىش ياز: q تاقا, يېڭى-قۇر.
+چىقىرىش ياز: q تاقا, يېڭى-قۇر.
+>> late := db سۈرۈشتۈرۈش: ⌝'SELECT 1'⌜.
+db تاقا.
+سىنا قوللان: ⌝'query after close'⌜ ۋە: ⎬ late ئىجرا-قىل. ⎨.
+other تاقا.

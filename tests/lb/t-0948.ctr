@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> probéieren := { :numm :code
+	{ code starten. Ausgab schreiwen: numm + [': no error'], nei-zeil. }
+	offänken: { :e Ausgab schreiwen: numm + [': '] + e, nei-zeil. }, starten.
+}.
+>> missing := Fichier nei: ['/tmp/t0948-missing-dir/file.txt'].
+probéieren uwenden: ['read'] an: { missing liesen. }.
+probéieren uwenden: ['write:'] an: { missing schreiwen: ['x']. }.
+probéieren uwenden: ['append:'] an: { missing drunhänken: ['x']. }.
+probéieren uwenden: ['delete'] an: { missing läschen. }.
+probéieren uwenden: ['lines:'] an: { missing zeilen: { :line Ausgab schreiwen: line, nei-zeil. }. }.
+probéieren uwenden: ['delimiter:quote:lines:'] an: { missing trennzeechen: [','] gänseféisschen: ['"'] zeilen: { :row Ausgab schreiwen: row, nei-zeil. }. }.
+probéieren uwenden: ['chmod:'] an: { missing chmod: 420. }.
+probéieren uwenden: ['stat'] an: { missing stat. }.
+probéieren uwenden: ['checksum'] an: { missing kontrollzomm. }.
+>> f := Fichier nei: ['/tmp/t0948.csv'].
+f schreiwen: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+probéieren uwenden: ['delimiter of two characters'] an: { f trennzeechen: [',,'] gänseféisschen: ['"'] zeilen: { :row Ausgab schreiwen: row, nei-zeil. }. }.
+f trennzeechen: [','] gänseféisschen: ['"'] zeilen: { :row Ausgab schreiwen: (row bei: 1), nei-zeil. }.
+>> me := Programm system: ['whoami'], ofschneiden.
+>> group := Programm system: ['id -gn'], ofschneiden.
+probéieren uwenden: ['owner: unknown user'] an: { f owner: ['t0948-nobody-like-this'] group: group. }.
+probéieren uwenden: ['group: unknown group'] an: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+probéieren uwenden: ['owner: root'] an: { f owner: ['root'] group: group. }.
+f läschen.

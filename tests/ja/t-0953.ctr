@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server 初期化.
+プログラム 使用: ['../../../src/xo/ja/webtools.xo'].
+プログラム 使用: ['../../../src/xo/ja/template.xo'].
+プログラム 使用: ['../../../src/xo/ja/mailtools.xo'].
+>> 試行 := { :名前 :コード
+	{ コード 開始. 出力 書く: 名前 + [': no error'], 改行. }
+	例外時: { :e 出力 書く: 名前 + [': '] + e, 改行. }, 開始.
+}.
+>> web := ウェブ文書 新規.
+web ヘッダー: (HTTPヘッダー 新規 キー: ['X-First'] 設定値: ['1']).
+web ヘッダー消去.
+web ヘッダー: (HTTPヘッダー 新規 キー: ['X-Second'] 設定値: ['2']).
+web 安全セッションクッキー: 偽.
+web 同一サイトセッションクッキー: ['Lax'].
+試行 適用: ['same-site Wrong'] かつ: { web 同一サイトセッションクッキー: ['Wrong']. }.
+web 出力: ['first body'].
+出力 改行.
+web 出力: ['more output after the headers'].
+出力 改行.
+試行 適用: ['header: after the headers'] かつ: { web ヘッダー: (HTTPヘッダー 新規 キー: ['X-Late'] 設定値: ['3']). }.
+試行 適用: ['secure-session-cookie: after the headers'] かつ: { web 安全セッションクッキー: 真. }.
+>> web2 := ウェブ文書 新規.
+web2 仕上げ: ['héllo'].
+出力 改行.
+>> web3 := ウェブ文書 新規.
+web3 ヘッダー: (HTTPヘッダー 新規 キー: ['X-Dropped'] 設定値: ['4']).
+web3 見つかりません: ['not here'].
+出力 改行.
+出力 書く: (HTTP-リクエスト 新規 HTTP-ヘッダー: ['HTTP_COOKIE']), 改行.
+試行 適用: ['Session save:'] かつ: { セッション 新規 保存: (辞書 新規). }.
+試行 適用: ['Session load'] かつ: { セッション 新規 読み込み. }.
+試行 適用: ['Session destroy'] かつ: { セッション 新規 破棄. }.
+>> manager := 一時ファイルセッション 新規.
+manager パス接頭辞: ['/tmp/test0953-'].
+>> data := manager 対象: ['abc'], 読み込み.
+data 格納: ['blue'] 場所: ['color'].
+manager 保存: data.
+出力 書く: ((manager 対象: ['abc'], 読み込み) 位置で: ['color']), 改行.
+manager 破棄.
+>> tpl := テンプレート 新規: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl 設定: ['a'] html: ['<b>bold</b>'].
+tpl 設定: ['b'] 値: ['<b>escaped</b>'].
+出力 書く: tpl, 改行.
+出力 書く: (メール 新規 ヘッダー: ['Subject: hi\r\nBcc: someone@example.com']), 改行.

@@ -1,0 +1,24 @@
+# error paths of Vault that no test reached: empty input, base64 that is invalid, a wrong length or a wrong password for decrypt:key:, an empty password for password-hash:, a hash of an unknown type or that is not base64, an unsupported hash type, a token that is too short; and Vault name
+Server init.
+>> 試行 := { :名前 :コード
+	{ コード 開始. 出力 書く: 名前 + [': no error'], 改行. }
+	例外時: { :e 出力 書く: 名前 + [': '] + e, 改行. }, 開始.
+}.
+出力 書く: (金庫 新規: ['shop']) 名前, 改行.
+出力 書く: 金庫 新規 名前, 改行.
+>> secret := 金庫 暗号化: ['the message'] 鍵: ['key one'].
+出力 書く: (金庫 復号: secret 鍵: ['key one']), 改行.
+試行 適用: ['decrypt with another key'] かつ: { 金庫 復号: secret 鍵: ['key two']. }.
+試行 適用: ['decrypt an empty message'] かつ: { 金庫 復号: [''] 鍵: ['key one']. }.
+試行 適用: ['decrypt with an empty key'] かつ: { 金庫 復号: secret 鍵: ['']. }.
+>> stars := [''].
+{ stars 末尾に追加: ['*']. } × 88.
+試行 適用: ['decrypt invalid base64'] かつ: { 金庫 復号: stars 鍵: ['key one']. }.
+# 64 zero bytes: long enough, but the length field (0) does not fit the rest
+試行 適用: ['decrypt a wrong length'] かつ: { 金庫 復号: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='] 鍵: ['key one']. }.
+試行 適用: ['password-hash: empty'] かつ: { 金庫 パスワードハッシュ: ['']. }.
+試行 適用: ['verify an unknown type'] かつ: { 金庫 パスワードハッシュ: ['X99999$abcdefgh'] 検証: ['pass']. }.
+試行 適用: ['verify a hash that is not base64'] かつ: { 金庫 パスワードハッシュ: ['C20262$********'] 検証: ['pass']. }.
+試行 適用: ['hash:type: unknown'] かつ: { 金庫 ハッシュ: ['text'] 型: ['md5']. }.
+試行 適用: ['token: 10'] かつ: { 金庫 トークン: 10. }.
+試行 適用: ['token: 500'] かつ: { 金庫 トークン: 500. }.

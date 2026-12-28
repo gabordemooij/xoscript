@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> yesa := { :dzina :khodi
+	{ khodi yamba. Zotuluka lembani: dzina + [': no error'], mzere-watsopano. }
+	gwira: { :e Zotuluka lembani: dzina + [': '] + e, mzere-watsopano. }, yamba.
+}.
+>> missing := Fayilo chatsopano: ['/tmp/t0948-missing-dir/file.txt'].
+yesa gwiritsa-pa: ['read'] ndi: { missing werengani. }.
+yesa gwiritsa-pa: ['write:'] ndi: { missing lembani: ['x']. }.
+yesa gwiritsa-pa: ['append:'] ndi: { missing onjeza-kumapeto: ['x']. }.
+yesa gwiritsa-pa: ['delete'] ndi: { missing chotsani. }.
+yesa gwiritsa-pa: ['lines:'] ndi: { missing mizere: { :line Zotuluka lembani: line, mzere-watsopano. }. }.
+yesa gwiritsa-pa: ['delimiter:quote:lines:'] ndi: { missing cholekanitsa: [','] chizindikiro-cha-mawu: ['"'] mizere: { :row Zotuluka lembani: row, mzere-watsopano. }. }.
+yesa gwiritsa-pa: ['chmod:'] ndi: { missing chmod: 420. }.
+yesa gwiritsa-pa: ['stat'] ndi: { missing stat. }.
+yesa gwiritsa-pa: ['checksum'] ndi: { missing chiwerengero-chotsimikizira. }.
+>> f := Fayilo chatsopano: ['/tmp/t0948.csv'].
+f lembani: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+yesa gwiritsa-pa: ['delimiter of two characters'] ndi: { f cholekanitsa: [',,'] chizindikiro-cha-mawu: ['"'] mizere: { :row Zotuluka lembani: row, mzere-watsopano. }. }.
+f cholekanitsa: [','] chizindikiro-cha-mawu: ['"'] mizere: { :row Zotuluka lembani: (row pamalo: 1), mzere-watsopano. }.
+>> me := Pulogalamu dongosolo-la-makina: ['whoami'], dula-mipata.
+>> group := Pulogalamu dongosolo-la-makina: ['id -gn'], dula-mipata.
+yesa gwiritsa-pa: ['owner: unknown user'] ndi: { f owner: ['t0948-nobody-like-this'] group: group. }.
+yesa gwiritsa-pa: ['group: unknown group'] ndi: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+yesa gwiritsa-pa: ['owner: root'] ndi: { f owner: ['root'] group: group. }.
+f chotsani.

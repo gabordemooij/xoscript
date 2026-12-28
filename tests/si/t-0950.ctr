@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> උත්සාහය := { :නම :කේතය
+	{ කේතය ධාවනය. නිමැවුම ලියන්න: නම + [': no error'], නව-පේළිය. }
+	අල්ලන්න: { :e නිමැවුම ලියන්න: නම + [': '] + e, නව-පේළිය. }, ධාවනය.
+}.
+>> server-error := { :නම :කේතය
+	{ කේතය ධාවනය. නිමැවුම ලියන්න: නම + [': no error'], නව-පේළිය. }
+	අල්ලන්න: { :e නිමැවුම ලියන්න: නම + [': error of the server'], නව-පේළිය. }, ධාවනය.
+}.
+උත්සාහය යොදන්න: ['no username'] සහ: { Maria-DB නව සත්කාරකය: ['localhost'], සම්බන්ධ-වන්න. }.
+උත්සාහය යොදන්න: ['no password'] සහ: { Maria-DB නව සත්කාරකය: ['localhost'], පරිශීලක-නම: ['xo'], සම්බන්ධ-වන්න. }.
+උත්සාහය යොදන්න: ['no dbname'] සහ: { Maria-DB නව සත්කාරකය: ['localhost'], පරිශීලක-නම: ['xo'], මුරපදය: ['pass123'], සම්බන්ධ-වන්න. }.
+server-error යොදන්න: ['wrong password'] සහ: { Maria-DB නව සත්කාරකය: ['localhost'], පරිශීලක-නම: ['xo'], මුරපදය: ['wrong'], දත්ත-සමුදා-නම: ['xobase'], සම්බන්ධ-වන්න. }.
+උත්සාහය යොදන්න: ['no query'] සහ: { Maria-විමසුම නව ඉටුකරන්න. }.
+>> db := Maria-DB නව සත්කාරකය: ['localhost'], පරිශීලක-නම: ['xo'], මුරපදය: ['pass123'], දත්ත-සමුදා-නම: ['xobase'], සම්බන්ධ-වන්න.
+server-error යොදන්න: ['invalid SQL'] සහ: { (db විමසුම: ['SELEKT nothing']) ඉටුකරන්න. }.
+server-error යොදන්න: ['fetch: of an insert'] සහ: { (db විමසුම: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ගෙනෙන්න: { :row නිමැවුම ලියන්න: row, නව-පේළිය. }. }.
+server-error යොදන්න: ['the same key twice'] සහ: { (db විමසුම: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ඉටුකරන්න. }.
+db ආපසු-හරවන්න.
+>> ගණන := db විමසුම: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+ගණන ගෙනෙන්න: { :row නිමැවුම ලියන්න: ['after rollback: '] + row num, නව-පේළිය. }.
+(db විමසුම: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ඉටුකරන්න.
+db තහවුරු-කරන්න.
+>> other := Maria-DB නව සත්කාරකය: ['localhost'], පරිශීලක-නම: ['xo'], මුරපදය: ['pass123'], දත්ත-සමුදා-නම: ['xobase'], සම්බන්ධ-වන්න.
+(other විමසුම: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ගෙනෙන්න: { :row නිමැවුම ලියන්න: ['after commit, other connection: '] + row num, නව-පේළිය. }.
+(db විමසුම: ['DELETE FROM movies WHERE id = 9502']) ඉටුකරන්න.
+db තහවුරු-කරන්න.
+>> q := db විමසුම: ['SELECT 1 AS one'].
+q ඉටුකරන්න.
+නිමැවුම ලියන්න: q වසන්න, නව-පේළිය.
+නිමැවුම ලියන්න: q වසන්න, නව-පේළිය.
+>> late := db විමසුම: ['SELECT 1'].
+db වසන්න.
+උත්සාහය යොදන්න: ['query after close'] සහ: { late ඉටුකරන්න. }.
+other වසන්න.

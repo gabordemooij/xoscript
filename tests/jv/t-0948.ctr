@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> cobanen := { :jeneng :kode
+	{ kode wiwiti. Wetonan tulis: jeneng + [': no error'], baris-anyar. }
+	cekel: { :e Wetonan tulis: jeneng + [': '] + e, baris-anyar. }, wiwiti.
+}.
+>> missing := Berkas anyar: ['/tmp/t0948-missing-dir/file.txt'].
+cobanen trapna: ['read'] lan: { missing waca. }.
+cobanen trapna: ['write:'] lan: { missing tulis: ['x']. }.
+cobanen trapna: ['append:'] lan: { missing tambah-ing-mburi: ['x']. }.
+cobanen trapna: ['delete'] lan: { missing busak. }.
+cobanen trapna: ['lines:'] lan: { missing larik: { :line Wetonan tulis: line, baris-anyar. }. }.
+cobanen trapna: ['delimiter:quote:lines:'] lan: { missing pamisah: [','] tandha-petik: ['"'] larik: { :row Wetonan tulis: row, baris-anyar. }. }.
+cobanen trapna: ['chmod:'] lan: { missing chmod: 420. }.
+cobanen trapna: ['stat'] lan: { missing stat. }.
+cobanen trapna: ['checksum'] lan: { missing checksum. }.
+>> f := Berkas anyar: ['/tmp/t0948.csv'].
+f tulis: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+cobanen trapna: ['delimiter of two characters'] lan: { f pamisah: [',,'] tandha-petik: ['"'] larik: { :row Wetonan tulis: row, baris-anyar. }. }.
+f pamisah: [','] tandha-petik: ['"'] larik: { :row Wetonan tulis: (row ing: 1), baris-anyar. }.
+>> me := Program sistem: ['whoami'], pangkas.
+>> group := Program sistem: ['id -gn'], pangkas.
+cobanen trapna: ['owner: unknown user'] lan: { f owner: ['t0948-nobody-like-this'] group: group. }.
+cobanen trapna: ['group: unknown group'] lan: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+cobanen trapna: ['owner: root'] lan: { f owner: ['root'] group: group. }.
+f busak.

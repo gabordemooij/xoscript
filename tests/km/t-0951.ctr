@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> ព្យាយាម := { :ឈ្មោះ :កូដ
+	{ កូដ ដំណើរការ. លទ្ធផល សរសេរ: ឈ្មោះ + [': no error'], បន្ទាត់ថ្មី. }
+	ចាប់: { :e លទ្ធផល សរសេរ: ឈ្មោះ + [': '] + e, បន្ទាត់ថ្មី. }, ដំណើរការ.
+}.
+លទ្ធផល សរសេរ: (Server html-អ៊ិនកូដ: ['Tom & Jerry say "hi" and \'bye\' <b>']), បន្ទាត់ថ្មី.
+កម្មវិធី mkdir: ['/tmp/t0951'] mode: 448.
+កម្មវិធី mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := វចនានុក្រម ថ្មី
+	ដាក់: ['/9j/4AAAAAAAAAAA'] សោ: ['a.jpg'],
+	ដាក់: ['iVBORw0KGgoAAAAA'] សោ: ['b.png'],
+	ដាក់: ['//uQAAAAAAAAAAAA'] សោ: ['c.mp3'],
+	ដាក់: ['GkXfowAAAAAAAAAA'] សោ: ['d.webm'],
+	ដាក់: ['UEsDBAAAAAAAAAAA'] សោ: ['e.zip'],
+	ដាក់: ['H4sIAAAAAAAAAAAA'] សោ: ['f.gz'].
+binary នីមួយៗ: { :ឈ្មោះ :data
+	>> blob := Blob base64-ឌិកូដ: data.
+	(ឯកសារ ថ្មី: ['/tmp/t0951/'] + ឈ្មោះ) blob: blob.
+	blob ដោះលែង.
+}.
+(ឯកសារ ថ្មី: ['/tmp/t0951/g.gif']) សរសេរ: ['GIF89a text of a gif'].
+(ឯកសារ ថ្មី: ['/tmp/t0951/h.svg']) សរសេរ: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(ឯកសារ ថ្មី: ['/tmp/t0951/i.pdf']) សរសេរ: ['%PDF-1.4 text of a pdf'].
+(ឯកសារ ថ្មី: ['/tmp/t0951/j.webp']) សរសេរ: ['RIFFabcdWEBP text of a webp'].
+(ឯកសារ ថ្មី: ['/tmp/t0951/k.mp4']) សរសេរ: ['abcdftypisom text of an mp4'].
+(ឯកសារ ថ្មី: ['/tmp/t0951/l.txt']) សរសេរ: ['plain text, no known type'].
+(ឯកសារ ថ្មី: ['/tmp/t0951/m.txt']) សរសេរ: ['tiny'].
+(ស៊េរី ថ្មី ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) នីមួយៗ: { :i :ឈ្មោះ
+	លទ្ធផល សរសេរ: ឈ្មោះ + [': '] + (Server mimetype: ['/tmp/t0951/'] + ឈ្មោះ), បន្ទាត់ថ្មី.
+}.
+ព្យាយាម អនុវត្ត: ['mimetype: of a missing file'] និង: { Server mimetype: ['/tmp/t0951/missing']. }.
+ព្យាយាម អនុវត្ត: ['passthru: of a directory'] និង: { Server បញ្ជូនបន្ត: ['sub'] បុព្វបទ: ['/tmp/t0951']. }.
+ព្យាយាម អនុវត្ត: ['passthru: of a tiny file'] និង: { Server បញ្ជូនបន្ត: ['m.txt'] បុព្វបទ: ['/tmp/t0951']. }.
+ព្យាយាម អនុវត្ត: ['passthru: of an unknown type'] និង: { Server បញ្ជូនបន្ត: ['l.txt'] បុព្វបទ: ['/tmp/t0951']. }.
+(ស៊េរី ថ្មី ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) នីមួយៗ: { :i :ឈ្មោះ
+	Server បញ្ជូនបន្ត: ឈ្មោះ បុព្វបទ: ['/tmp/t0951'].
+	លទ្ធផល បន្ទាត់ថ្មី.
+}.
+(ឯកសារ ថ្មី: ['/tmp/t0951p.ctr']) សរសេរ: ['Server init.\nServer បញ្ជូនបន្ត: (កម្មវិធី អាគុយម៉ង់: 2) បុព្វបទ: [\'/tmp/t0951\'].\n'].
+(ស៊េរី ថ្មី ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) នីមួយៗ: { :i :ឈ្មោះ
+	លទ្ធផល សរសេរ: (កម្មវិធី ប្រព័ន្ធ: (កម្មវិធី អាគុយម៉ង់: 0) + [' /tmp/t0951p.ctr '] + ឈ្មោះ + [' | grep -a Content-']).
+}.
+(ឯកសារ ថ្មី: ['/tmp/t0951p.ctr']) លុប.
+>> deep := [''].
+{ deep បន្ថែមខាងចុង: ['{"a":']. } × 101.
+deep បន្ថែមខាងចុង: ['1'].
+{ deep បន្ថែមខាងចុង: ['}']. } × 101.
+ព្យាយាម អនុវត្ត: ['JSON វត្ថុ: nested 101 deep'] និង: { JSON វត្ថុ: deep. }.
+(ស៊េរី ថ្មី ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) នីមួយៗ: { :i :ឈ្មោះ
+	(ឯកសារ ថ្មី: ['/tmp/t0951/'] + ឈ្មោះ) លុប.
+}.
+កម្មវិធី ប្រព័ន្ធ: ['rmdir /tmp/t0951/sub /tmp/t0951'].

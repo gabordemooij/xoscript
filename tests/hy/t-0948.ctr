@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> փորձել := { :անուն :կոդ
+	{ կոդ գործարկել. Ելք գրել: անուն + [': no error'], նոր-տող. }
+	որսալ: { :e Ելք գրել: անուն + [': '] + e, նոր-տող. }, գործարկել.
+}.
+>> missing := Ֆայլ նոր: ['/tmp/t0948-missing-dir/file.txt'].
+փորձել կիրառել: ['read'] և: { missing կարդալ. }.
+փորձել կիրառել: ['write:'] և: { missing գրել: ['x']. }.
+փորձել կիրառել: ['append:'] և: { missing ավելացնել-վերջում: ['x']. }.
+փորձել կիրառել: ['delete'] և: { missing ջնջել. }.
+փորձել կիրառել: ['lines:'] և: { missing տողեր: { :line Ելք գրել: line, նոր-տող. }. }.
+փորձել կիրառել: ['delimiter:quote:lines:'] և: { missing բաժանիչ: [','] չակերտ: ['"'] տողեր: { :row Ելք գրել: row, նոր-տող. }. }.
+փորձել կիրառել: ['chmod:'] և: { missing chmod: 420. }.
+փորձել կիրառել: ['stat'] և: { missing stat. }.
+փորձել կիրառել: ['checksum'] և: { missing ստուգիչ-գումար. }.
+>> f := Ֆայլ նոր: ['/tmp/t0948.csv'].
+f գրել: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+փորձել կիրառել: ['delimiter of two characters'] և: { f բաժանիչ: [',,'] չակերտ: ['"'] տողեր: { :row Ելք գրել: row, նոր-տող. }. }.
+f բաժանիչ: [','] չակերտ: ['"'] տողեր: { :row Ելք գրել: (row դիրքում: 1), նոր-տող. }.
+>> me := Ծրագիր համակարգ: ['whoami'], կտրել-բացատները.
+>> group := Ծրագիր համակարգ: ['id -gn'], կտրել-բացատները.
+փորձել կիրառել: ['owner: unknown user'] և: { f owner: ['t0948-nobody-like-this'] group: group. }.
+փորձել կիրառել: ['group: unknown group'] և: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+փորձել կիրառել: ['owner: root'] և: { f owner: ['root'] group: group. }.
+f ջնջել.

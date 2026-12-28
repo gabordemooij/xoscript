@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> спробувати := { :імʼя :код
+	{ код запустити. Вивід написати: імʼя + [': no error'], новий-рядок. }
+	перехопити: { :e Вивід написати: імʼя + [': '] + e, новий-рядок. }, запустити.
+}.
+>> missing := Файл новий: ['/tmp/t0948-missing-dir/file.txt'].
+спробувати застосувати: ['read'] і: { missing читати. }.
+спробувати застосувати: ['write:'] і: { missing написати: ['x']. }.
+спробувати застосувати: ['append:'] і: { missing додати-в-кінець: ['x']. }.
+спробувати застосувати: ['delete'] і: { missing видалити. }.
+спробувати застосувати: ['lines:'] і: { missing рядки: { :line Вивід написати: line, новий-рядок. }. }.
+спробувати застосувати: ['delimiter:quote:lines:'] і: { missing роздільник: [','] лапки: ['"'] рядки: { :row Вивід написати: row, новий-рядок. }. }.
+спробувати застосувати: ['chmod:'] і: { missing chmod: 420. }.
+спробувати застосувати: ['stat'] і: { missing stat. }.
+спробувати застосувати: ['checksum'] і: { missing контрольна-сума. }.
+>> f := Файл новий: ['/tmp/t0948.csv'].
+f написати: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+спробувати застосувати: ['delimiter of two characters'] і: { f роздільник: [',,'] лапки: ['"'] рядки: { :row Вивід написати: row, новий-рядок. }. }.
+f роздільник: [','] лапки: ['"'] рядки: { :row Вивід написати: (row на: 1), новий-рядок. }.
+>> me := Програма система: ['whoami'], обрізати.
+>> group := Програма система: ['id -gn'], обрізати.
+спробувати застосувати: ['owner: unknown user'] і: { f owner: ['t0948-nobody-like-this'] group: group. }.
+спробувати застосувати: ['group: unknown group'] і: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+спробувати застосувати: ['owner: root'] і: { f owner: ['root'] group: group. }.
+f видалити.

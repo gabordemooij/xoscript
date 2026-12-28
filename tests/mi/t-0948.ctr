@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> whakamātau := { :ingoa :waehere
+	{ waehere tīmata. Huaputa tuhi: ingoa + [': no error'], rārangi-hou. }
+	hopu: { :e Huaputa tuhi: ingoa + [': '] + e, rārangi-hou. }, tīmata.
+}.
+>> missing := Kōnae hou: ['/tmp/t0948-missing-dir/file.txt'].
+whakamātau whakahaere: ['read'] a: { missing pānui. }.
+whakamātau whakahaere: ['write:'] a: { missing tuhi: ['x']. }.
+whakamātau whakahaere: ['append:'] a: { missing tāpiri-muri: ['x']. }.
+whakamātau whakahaere: ['delete'] a: { missing muku. }.
+whakamātau whakahaere: ['lines:'] a: { missing rārangi-kupu: { :line Huaputa tuhi: line, rārangi-hou. }. }.
+whakamātau whakahaere: ['delimiter:quote:lines:'] a: { missing kaiwehe: [','] tohukī: ['"'] rārangi-kupu: { :row Huaputa tuhi: row, rārangi-hou. }. }.
+whakamātau whakahaere: ['chmod:'] a: { missing chmod: 420. }.
+whakamātau whakahaere: ['stat'] a: { missing stat. }.
+whakamātau whakahaere: ['checksum'] a: { missing tapeke-arowhai. }.
+>> f := Kōnae hou: ['/tmp/t0948.csv'].
+f tuhi: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+whakamātau whakahaere: ['delimiter of two characters'] a: { f kaiwehe: [',,'] tohukī: ['"'] rārangi-kupu: { :row Huaputa tuhi: row, rārangi-hou. }. }.
+f kaiwehe: [','] tohukī: ['"'] rārangi-kupu: { :row Huaputa tuhi: (row kei: 1), rārangi-hou. }.
+>> me := Papatono pūnaha: ['whoami'], tapahi-mokowā.
+>> group := Papatono pūnaha: ['id -gn'], tapahi-mokowā.
+whakamātau whakahaere: ['owner: unknown user'] a: { f owner: ['t0948-nobody-like-this'] group: group. }.
+whakamātau whakahaere: ['group: unknown group'] a: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+whakamātau whakahaere: ['owner: root'] a: { f owner: ['root'] group: group. }.
+f muku.

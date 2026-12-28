@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> боруобалаа := { :аат :код
+	{ код саҕалаа. Таһаарыы суруй: аат + [': no error'], стоп. }
+	проблеманы-быһаарыы: { :e Таһаарыы суруй: аат + [': '] + e, стоп. }, саҕалаа.
+}.
+>> missing := Файл саҥа: ['/tmp/t0948-missing-dir/file.txt'].
+боруобалаа туһан: ['read'] и: { missing аах. }.
+боруобалаа туһан: ['write:'] и: { missing суруй: ['x']. }.
+боруобалаа туһан: ['append:'] и: { missing эбэн-биэр: ['x']. }.
+боруобалаа туһан: ['delete'] и: { missing ыраас. }.
+боруобалаа туһан: ['lines:'] и: { missing строкалар: { :line Таһаарыы суруй: line, стоп. }. }.
+боруобалаа туһан: ['delimiter:quote:lines:'] и: { missing разделитель: [','] кавычка: ['"'] строкалар: { :row Таһаарыы суруй: row, стоп. }. }.
+боруобалаа туһан: ['chmod:'] и: { missing chmod: 420. }.
+боруобалаа туһан: ['stat'] и: { missing stat. }.
+боруобалаа туһан: ['checksum'] и: { missing контрольнай-сумма. }.
+>> f := Файл саҥа: ['/tmp/t0948.csv'].
+f суруй: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+боруобалаа туһан: ['delimiter of two characters'] и: { f разделитель: [',,'] кавычка: ['"'] строкалар: { :row Таһаарыы суруй: row, стоп. }. }.
+f разделитель: [','] кавычка: ['"'] строкалар: { :row Таһаарыы суруй: (row в: 1), стоп. }.
+>> me := Программа система: ['whoami'], тулалыыр-итэҕэстэри-ыраастаа.
+>> group := Программа система: ['id -gn'], тулалыыр-итэҕэстэри-ыраастаа.
+боруобалаа туһан: ['owner: unknown user'] и: { f owner: ['t0948-nobody-like-this'] group: group. }.
+боруобалаа туһан: ['group: unknown group'] и: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+боруобалаа туһан: ['owner: root'] и: { f owner: ['root'] group: group. }.
+f ыраас.

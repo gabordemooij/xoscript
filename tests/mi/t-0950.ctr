@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> whakamātau := { :ingoa :waehere
+	{ waehere tīmata. Huaputa tuhi: ingoa + [': no error'], rārangi-hou. }
+	hopu: { :e Huaputa tuhi: ingoa + [': '] + e, rārangi-hou. }, tīmata.
+}.
+>> server-error := { :ingoa :waehere
+	{ waehere tīmata. Huaputa tuhi: ingoa + [': no error'], rārangi-hou. }
+	hopu: { :e Huaputa tuhi: ingoa + [': error of the server'], rārangi-hou. }, tīmata.
+}.
+whakamātau whakahaere: ['no username'] a: { Maria-DB hou manaaki: ['localhost'], tūhono. }.
+whakamātau whakahaere: ['no password'] a: { Maria-DB hou manaaki: ['localhost'], ingoa-kaiwhakamahi: ['xo'], tūhono. }.
+whakamātau whakahaere: ['no dbname'] a: { Maria-DB hou manaaki: ['localhost'], ingoa-kaiwhakamahi: ['xo'], kupuhipa: ['pass123'], tūhono. }.
+server-error whakahaere: ['wrong password'] a: { Maria-DB hou manaaki: ['localhost'], ingoa-kaiwhakamahi: ['xo'], kupuhipa: ['wrong'], ingoa-pātengi-raraunga: ['xobase'], tūhono. }.
+whakamātau whakahaere: ['no query'] a: { Uiui-Maria hou whakatutuki. }.
+>> db := Maria-DB hou manaaki: ['localhost'], ingoa-kaiwhakamahi: ['xo'], kupuhipa: ['pass123'], ingoa-pātengi-raraunga: ['xobase'], tūhono.
+server-error whakahaere: ['invalid SQL'] a: { (db uiui: ['SELEKT nothing']) whakatutuki. }.
+server-error whakahaere: ['fetch: of an insert'] a: { (db uiui: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) tikina: { :row Huaputa tuhi: row, rārangi-hou. }. }.
+server-error whakahaere: ['the same key twice'] a: { (db uiui: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) whakatutuki. }.
+db hoki-whakamuri.
+>> tatau := db uiui: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+tatau tikina: { :row Huaputa tuhi: ['after rollback: '] + row num, rārangi-hou. }.
+(db uiui: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) whakatutuki.
+db whakaū.
+>> other := Maria-DB hou manaaki: ['localhost'], ingoa-kaiwhakamahi: ['xo'], kupuhipa: ['pass123'], ingoa-pātengi-raraunga: ['xobase'], tūhono.
+(other uiui: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) tikina: { :row Huaputa tuhi: ['after commit, other connection: '] + row num, rārangi-hou. }.
+(db uiui: ['DELETE FROM movies WHERE id = 9502']) whakatutuki.
+db whakaū.
+>> q := db uiui: ['SELECT 1 AS one'].
+q whakatutuki.
+Huaputa tuhi: q kati-hononga, rārangi-hou.
+Huaputa tuhi: q kati-hononga, rārangi-hou.
+>> late := db uiui: ['SELECT 1'].
+db kati-hononga.
+whakamātau whakahaere: ['query after close'] a: { late whakatutuki. }.
+other kati-hononga.

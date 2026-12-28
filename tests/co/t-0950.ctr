@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> pruvà := { :nome :codice
+	{ codice lancià. Esciuta scrive: nome + [': no error'], linea-nova. }
+	catturà: { :e Esciuta scrive: nome + [': '] + e, linea-nova. }, lancià.
+}.
+>> server-error := { :nome :codice
+	{ codice lancià. Esciuta scrive: nome + [': no error'], linea-nova. }
+	catturà: { :e Esciuta scrive: nome + [': error of the server'], linea-nova. }, lancià.
+}.
+pruvà applicà: ['no username'] è: { Maria-DB novu ospite: ['localhost'], cunnette. }.
+pruvà applicà: ['no password'] è: { Maria-DB novu ospite: ['localhost'], nome-di-utilizatore: ['xo'], cunnette. }.
+pruvà applicà: ['no dbname'] è: { Maria-DB novu ospite: ['localhost'], nome-di-utilizatore: ['xo'], parolla-secreta: ['pass123'], cunnette. }.
+server-error applicà: ['wrong password'] è: { Maria-DB novu ospite: ['localhost'], nome-di-utilizatore: ['xo'], parolla-secreta: ['wrong'], nome-di-basa: ['xobase'], cunnette. }.
+pruvà applicà: ['no query'] è: { Maria-Richiesta novu eseguisce. }.
+>> db := Maria-DB novu ospite: ['localhost'], nome-di-utilizatore: ['xo'], parolla-secreta: ['pass123'], nome-di-basa: ['xobase'], cunnette.
+server-error applicà: ['invalid SQL'] è: { (db richiesta: ['SELEKT nothing']) eseguisce. }.
+server-error applicà: ['fetch: of an insert'] è: { (db richiesta: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ricuperà: { :row Esciuta scrive: row, linea-nova. }. }.
+server-error applicà: ['the same key twice'] è: { (db richiesta: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) eseguisce. }.
+db annullà.
+>> cuntà := db richiesta: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+cuntà ricuperà: { :row Esciuta scrive: ['after rollback: '] + row num, linea-nova. }.
+(db richiesta: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) eseguisce.
+db cunfirmà.
+>> other := Maria-DB novu ospite: ['localhost'], nome-di-utilizatore: ['xo'], parolla-secreta: ['pass123'], nome-di-basa: ['xobase'], cunnette.
+(other richiesta: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ricuperà: { :row Esciuta scrive: ['after commit, other connection: '] + row num, linea-nova. }.
+(db richiesta: ['DELETE FROM movies WHERE id = 9502']) eseguisce.
+db cunfirmà.
+>> q := db richiesta: ['SELECT 1 AS one'].
+q eseguisce.
+Esciuta scrive: q chjode, linea-nova.
+Esciuta scrive: q chjode, linea-nova.
+>> late := db richiesta: ['SELECT 1'].
+db chjode.
+pruvà applicà: ['query after close'] è: { late eseguisce. }.
+other chjode.

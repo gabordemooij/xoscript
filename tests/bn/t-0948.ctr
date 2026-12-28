@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> চেষ্টা := { :নাম :কোড
+	{ কোড চালাও. আউটপুট লেখো: নাম + [': no error'], নতুন-লাইন. }
+	ধরো: { :e আউটপুট লেখো: নাম + [': '] + e, নতুন-লাইন. }, চালাও.
+}.
+>> missing := ফাইল নতুন: ['/tmp/t0948-missing-dir/file.txt'].
+চেষ্টা প্রয়োগ: ['read'] এবং: { missing পড়ো. }.
+চেষ্টা প্রয়োগ: ['write:'] এবং: { missing লেখো: ['x']. }.
+চেষ্টা প্রয়োগ: ['append:'] এবং: { missing শেষে-যোগ: ['x']. }.
+চেষ্টা প্রয়োগ: ['delete'] এবং: { missing মুছো. }.
+চেষ্টা প্রয়োগ: ['lines:'] এবং: { missing লাইনগুলো: { :line আউটপুট লেখো: line, নতুন-লাইন. }. }.
+চেষ্টা প্রয়োগ: ['delimiter:quote:lines:'] এবং: { missing বিভাজক: [','] উদ্ধৃতি: ['"'] লাইনগুলো: { :row আউটপুট লেখো: row, নতুন-লাইন. }. }.
+চেষ্টা প্রয়োগ: ['chmod:'] এবং: { missing chmod: 420. }.
+চেষ্টা প্রয়োগ: ['stat'] এবং: { missing stat. }.
+চেষ্টা প্রয়োগ: ['checksum'] এবং: { missing চেকসাম. }.
+>> f := ফাইল নতুন: ['/tmp/t0948.csv'].
+f লেখো: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+চেষ্টা প্রয়োগ: ['delimiter of two characters'] এবং: { f বিভাজক: [',,'] উদ্ধৃতি: ['"'] লাইনগুলো: { :row আউটপুট লেখো: row, নতুন-লাইন. }. }.
+f বিভাজক: [','] উদ্ধৃতি: ['"'] লাইনগুলো: { :row আউটপুট লেখো: (row এ: 1), নতুন-লাইন. }.
+>> me := প্রোগ্রাম সিস্টেম: ['whoami'], ছাঁটো.
+>> group := প্রোগ্রাম সিস্টেম: ['id -gn'], ছাঁটো.
+চেষ্টা প্রয়োগ: ['owner: unknown user'] এবং: { f owner: ['t0948-nobody-like-this'] group: group. }.
+চেষ্টা প্রয়োগ: ['group: unknown group'] এবং: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+চেষ্টা প্রয়োগ: ['owner: root'] এবং: { f owner: ['root'] group: group. }.
+f মুছো.

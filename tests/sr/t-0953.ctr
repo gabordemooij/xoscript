@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server иницијализуј.
+Програм користи: ['../../../src/xo/sr/webtools.xo'].
+Програм користи: ['../../../src/xo/sr/template.xo'].
+Програм користи: ['../../../src/xo/sr/mailtools.xo'].
+>> покушај := { :назив :код
+	{ код покрени. Излаз пиши: назив + [': no error'], нови-ред. }
+	ухвати: { :e Излаз пиши: назив + [': '] + e, нови-ред. }, покрени.
+}.
+>> web := Веб-документ нови.
+web заглавље: (HTTP-Заглавље нови кључ: ['X-First'] вредност: ['1']).
+web испразни-заглавља.
+web заглавље: (HTTP-Заглавље нови кључ: ['X-Second'] вредност: ['2']).
+web безбедни-колачић-сесије: Нетачно.
+web колачић-сесије-исти-сајт: ['Lax'].
+покушај примени: ['same-site Wrong'] и: { web колачић-сесије-исти-сајт: ['Wrong']. }.
+web испиши: ['first body'].
+Излаз нови-ред.
+web испиши: ['more output after the headers'].
+Излаз нови-ред.
+покушај примени: ['header: after the headers'] и: { web заглавље: (HTTP-Заглавље нови кључ: ['X-Late'] вредност: ['3']). }.
+покушај примени: ['secure-session-cookie: after the headers'] и: { web безбедни-колачић-сесије: Тачно. }.
+>> web2 := Веб-документ нови.
+web2 заврши: ['héllo'].
+Излаз нови-ред.
+>> web3 := Веб-документ нови.
+web3 заглавље: (HTTP-Заглавље нови кључ: ['X-Dropped'] вредност: ['4']).
+web3 није-пронађено: ['not here'].
+Излаз нови-ред.
+Излаз пиши: (HTTP-Захтев нови HTTP-заглавље: ['HTTP_COOKIE']), нови-ред.
+покушај примени: ['Session save:'] и: { Сесија нови сачувај: (Речник нови). }.
+покушај примени: ['Session load'] и: { Сесија нови учитај. }.
+покушај примени: ['Session destroy'] и: { Сесија нови уништи. }.
+>> manager := Сесија-привремена-датотека нови.
+manager префикс-путање: ['/tmp/test0953-'].
+>> data := manager за: ['abc'], учитај.
+data стави: ['blue'] на: ['color'].
+manager сачувај: data.
+Излаз пиши: ((manager за: ['abc'], учитај) на: ['color']), нови-ред.
+manager уништи.
+>> tpl := Шаблон нови: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl постави: ['a'] html: ['<b>bold</b>'].
+tpl постави: ['b'] вредност: ['<b>escaped</b>'].
+Излаз пиши: tpl, нови-ред.
+Излаз пиши: (Имејл нови заглавље: ['Subject: hi\r\nBcc: someone@example.com']), нови-ред.

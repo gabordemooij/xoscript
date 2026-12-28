@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server ініціалізувати.
+Програма використати: ['../../../src/xo/uk/webtools.xo'].
+Програма використати: ['../../../src/xo/uk/template.xo'].
+Програма використати: ['../../../src/xo/uk/mailtools.xo'].
+>> спробувати := { :імʼя :код
+	{ код запустити. Вивід написати: імʼя + [': no error'], новий-рядок. }
+	перехопити: { :e Вивід написати: імʼя + [': '] + e, новий-рядок. }, запустити.
+}.
+>> web := Веб-документ новий.
+web заголовок: (HTTP-Заголовок новий ключ: ['X-First'] величина: ['1']).
+web скинути-заголовки.
+web заголовок: (HTTP-Заголовок новий ключ: ['X-Second'] величина: ['2']).
+web захищений-cookie-сесії: Хиба.
+web cookie-сесії-same-site: ['Lax'].
+спробувати застосувати: ['same-site Wrong'] і: { web cookie-сесії-same-site: ['Wrong']. }.
+web вивести: ['first body'].
+Вивід новий-рядок.
+web вивести: ['more output after the headers'].
+Вивід новий-рядок.
+спробувати застосувати: ['header: after the headers'] і: { web заголовок: (HTTP-Заголовок новий ключ: ['X-Late'] величина: ['3']). }.
+спробувати застосувати: ['secure-session-cookie: after the headers'] і: { web захищений-cookie-сесії: Істина. }.
+>> web2 := Веб-документ новий.
+web2 завершити: ['héllo'].
+Вивід новий-рядок.
+>> web3 := Веб-документ новий.
+web3 заголовок: (HTTP-Заголовок новий ключ: ['X-Dropped'] величина: ['4']).
+web3 не-знайдено: ['not here'].
+Вивід новий-рядок.
+Вивід написати: (HTTP-Запит новий HTTP-заголовок: ['HTTP_COOKIE']), новий-рядок.
+спробувати застосувати: ['Session save:'] і: { Сесія новий зберегти: (Словник новий). }.
+спробувати застосувати: ['Session load'] і: { Сесія новий завантажити. }.
+спробувати застосувати: ['Session destroy'] і: { Сесія новий знищити. }.
+>> manager := Сесія-тимчасовий-файл новий.
+manager префікс-шляху: ['/tmp/test0953-'].
+>> data := manager для: ['abc'], завантажити.
+data поставити: ['blue'] у: ['color'].
+manager зберегти: data.
+Вивід написати: ((manager для: ['abc'], завантажити) на: ['color']), новий-рядок.
+manager знищити.
+>> tpl := Заготовка новий: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl задати: ['a'] html: ['<b>bold</b>'].
+tpl задати: ['b'] значення: ['<b>escaped</b>'].
+Вивід написати: tpl, новий-рядок.
+Вивід написати: (Імейл новий заголовок: ['Subject: hi\r\nBcc: someone@example.com']), новий-рядок.

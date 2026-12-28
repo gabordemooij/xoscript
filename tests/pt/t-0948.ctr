@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> tentar := { :nome :code
+	{ code iniciar. Saída escrever: nome + [': no error'], stop. }
+	pegar: { :e Saída escrever: nome + [': '] + e, stop. }, iniciar.
+}.
+>> missing := Arquivo novo: ['/tmp/t0948-missing-dir/file.txt'].
+tentar aplicar: ['read'] e: { missing ler. }.
+tentar aplicar: ['write:'] e: { missing escrever: ['x']. }.
+tentar aplicar: ['append:'] e: { missing acrescentar: ['x']. }.
+tentar aplicar: ['delete'] e: { missing apagar. }.
+tentar aplicar: ['lines:'] e: { missing linhas: { :line Saída escrever: line, stop. }. }.
+tentar aplicar: ['delimiter:quote:lines:'] e: { missing separador: [','] quotes: ['"'] linhas: { :row Saída escrever: row, stop. }. }.
+tentar aplicar: ['chmod:'] e: { missing chmod: 420. }.
+tentar aplicar: ['stat'] e: { missing stat. }.
+tentar aplicar: ['checksum'] e: { missing checksum. }.
+>> f := Arquivo novo: ['/tmp/t0948.csv'].
+f escrever: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+tentar aplicar: ['delimiter of two characters'] e: { f separador: [',,'] quotes: ['"'] linhas: { :row Saída escrever: row, stop. }. }.
+f separador: [','] quotes: ['"'] linhas: { :row Saída escrever: (row em: 1), stop. }.
+>> me := Programa comando-do-sistema: ['whoami'], trim.
+>> group := Programa comando-do-sistema: ['id -gn'], trim.
+tentar aplicar: ['owner: unknown user'] e: { f owner: ['t0948-nobody-like-this'] group: group. }.
+tentar aplicar: ['group: unknown group'] e: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+tentar aplicar: ['owner: root'] e: { f owner: ['root'] group: group. }.
+f apagar.

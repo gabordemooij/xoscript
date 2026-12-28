@@ -1,0 +1,24 @@
+# error paths of Vault that no test reached: empty input, base64 that is invalid, a wrong length or a wrong password for decrypt:key:, an empty password for password-hash:, a hash of an unknown type or that is not base64, an unsupported hash type, a token that is too short; and Vault name
+Server init.
+>> 시도 := { :이름 :코드
+	{ 코드 시작. 출력 쓰기: 이름 + [': no error'], 줄바꿈. }
+	예외시: { :e 출력 쓰기: 이름 + [': '] + e, 줄바꿈. }, 시작.
+}.
+출력 쓰기: (금고 새로: ['shop']) 이름, 줄바꿈.
+출력 쓰기: 금고 새로 이름, 줄바꿈.
+>> secret := 금고 암호화: ['the message'] 키: ['key one'].
+출력 쓰기: (금고 복호화: secret 키: ['key one']), 줄바꿈.
+시도 적용: ['decrypt with another key'] 그리고: { 금고 복호화: secret 키: ['key two']. }.
+시도 적용: ['decrypt an empty message'] 그리고: { 금고 복호화: [''] 키: ['key one']. }.
+시도 적용: ['decrypt with an empty key'] 그리고: { 금고 복호화: secret 키: ['']. }.
+>> stars := [''].
+{ stars 뒤에추가: ['*']. } × 88.
+시도 적용: ['decrypt invalid base64'] 그리고: { 금고 복호화: stars 키: ['key one']. }.
+# 64 zero bytes: long enough, but the length field (0) does not fit the rest
+시도 적용: ['decrypt a wrong length'] 그리고: { 금고 복호화: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='] 키: ['key one']. }.
+시도 적용: ['password-hash: empty'] 그리고: { 금고 비밀번호해시: ['']. }.
+시도 적용: ['verify an unknown type'] 그리고: { 금고 비밀번호해시: ['X99999$abcdefgh'] 검증: ['pass']. }.
+시도 적용: ['verify a hash that is not base64'] 그리고: { 금고 비밀번호해시: ['C20262$********'] 검증: ['pass']. }.
+시도 적용: ['hash:type: unknown'] 그리고: { 금고 해시: ['text'] 유형: ['md5']. }.
+시도 적용: ['token: 10'] 그리고: { 금고 토큰: 10. }.
+시도 적용: ['token: 500'] 그리고: { 금고 토큰: 500. }.

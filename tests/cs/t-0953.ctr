@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inicializovat.
+Program použít: ['../../../src/xo/cs/webtools.xo'].
+Program použít: ['../../../src/xo/cs/template.xo'].
+Program použít: ['../../../src/xo/cs/mailtools.xo'].
+>> zkusit := { :název :kód
+	{ kód spustit. Výstup psát: název + [': no error'], nový-řádek. }
+	chytit: { :e Výstup psát: název + [': '] + e, nový-řádek. }, spustit.
+}.
+>> web := Webový-dokument nový.
+web hlavička: (HTTP-Hlavička nový klíč: ['X-First'] hodnota: ['1']).
+web vymazat-hlavičky.
+web hlavička: (HTTP-Hlavička nový klíč: ['X-Second'] hodnota: ['2']).
+web zabezpečená-relační-cookie: Nepravda.
+web relační-cookie-stejný-web: ['Lax'].
+zkusit aplikovat: ['same-site Wrong'] a: { web relační-cookie-stejný-web: ['Wrong']. }.
+web vypsat: ['first body'].
+Výstup nový-řádek.
+web vypsat: ['more output after the headers'].
+Výstup nový-řádek.
+zkusit aplikovat: ['header: after the headers'] a: { web hlavička: (HTTP-Hlavička nový klíč: ['X-Late'] hodnota: ['3']). }.
+zkusit aplikovat: ['secure-session-cookie: after the headers'] a: { web zabezpečená-relační-cookie: Pravda. }.
+>> web2 := Webový-dokument nový.
+web2 dokončit: ['héllo'].
+Výstup nový-řádek.
+>> web3 := Webový-dokument nový.
+web3 hlavička: (HTTP-Hlavička nový klíč: ['X-Dropped'] hodnota: ['4']).
+web3 nenalezeno: ['not here'].
+Výstup nový-řádek.
+Výstup psát: (HTTP-Požadavek nový HTTP-hlavička: ['HTTP_COOKIE']), nový-řádek.
+zkusit aplikovat: ['Session save:'] a: { Relace nový uložit: (Slovník nový). }.
+zkusit aplikovat: ['Session load'] a: { Relace nový načíst. }.
+zkusit aplikovat: ['Session destroy'] a: { Relace nový zničit. }.
+>> manager := Relace-dočasný-soubor nový.
+manager předpona-cesty: ['/tmp/test0953-'].
+>> data := manager pro: ['abc'], načíst.
+data umístit: ['blue'] na: ['color'].
+manager uložit: data.
+Výstup psát: ((manager pro: ['abc'], načíst) na: ['color']), nový-řádek.
+manager zničit.
+>> tpl := Šablona nový: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl nastavit: ['a'] html: ['<b>bold</b>'].
+tpl nastavit: ['b'] na: ['<b>escaped</b>'].
+Výstup psát: tpl, nový-řádek.
+Výstup psát: (Email nový hlavička: ['Subject: hi\r\nBcc: someone@example.com']), nový-řádek.

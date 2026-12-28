@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inicializovať.
+Program použiť: ['../../../src/xo/sk/webtools.xo'].
+Program použiť: ['../../../src/xo/sk/template.xo'].
+Program použiť: ['../../../src/xo/sk/mailtools.xo'].
+>> skúsiť := { :názov :kód
+	{ kód spustiť. Výstup písať: názov + [': no error'], nový-riadok. }
+	zachytiť: { :e Výstup písať: názov + [': '] + e, nový-riadok. }, spustiť.
+}.
+>> web := Webový-dokument nový.
+web hlavička: (HTTP-Hlavička nový kľúč: ['X-First'] hodnota: ['1']).
+web vymazať-hlavičky.
+web hlavička: (HTTP-Hlavička nový kľúč: ['X-Second'] hodnota: ['2']).
+web zabezpečená-reláčná-cookie: Nepravda.
+web reláčná-cookie-rovnaký-web: ['Lax'].
+skúsiť aplikovať: ['same-site Wrong'] a: { web reláčná-cookie-rovnaký-web: ['Wrong']. }.
+web vypísať: ['first body'].
+Výstup nový-riadok.
+web vypísať: ['more output after the headers'].
+Výstup nový-riadok.
+skúsiť aplikovať: ['header: after the headers'] a: { web hlavička: (HTTP-Hlavička nový kľúč: ['X-Late'] hodnota: ['3']). }.
+skúsiť aplikovať: ['secure-session-cookie: after the headers'] a: { web zabezpečená-reláčná-cookie: Pravda. }.
+>> web2 := Webový-dokument nový.
+web2 dokončiť: ['héllo'].
+Výstup nový-riadok.
+>> web3 := Webový-dokument nový.
+web3 hlavička: (HTTP-Hlavička nový kľúč: ['X-Dropped'] hodnota: ['4']).
+web3 nenájdené: ['not here'].
+Výstup nový-riadok.
+Výstup písať: (HTTP-Požiadavka nový HTTP-hlavička: ['HTTP_COOKIE']), nový-riadok.
+skúsiť aplikovať: ['Session save:'] a: { Relácia nový uložiť: (Slovník nový). }.
+skúsiť aplikovať: ['Session load'] a: { Relácia nový načítať. }.
+skúsiť aplikovať: ['Session destroy'] a: { Relácia nový zničiť. }.
+>> manager := Relácia-dočasný-súbor nový.
+manager predpona-cesty: ['/tmp/test0953-'].
+>> data := manager pre: ['abc'], načítať.
+data umiestniť: ['blue'] na: ['color'].
+manager uložiť: data.
+Výstup písať: ((manager pre: ['abc'], načítať) na: ['color']), nový-riadok.
+manager zničiť.
+>> tpl := Šablóna nový: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl nastaviť: ['a'] html: ['<b>bold</b>'].
+tpl nastaviť: ['b'] hodnota: ['<b>escaped</b>'].
+Výstup písať: tpl, nový-riadok.
+Výstup písať: (Email nový hlavička: ['Subject: hi\r\nBcc: someone@example.com']), nový-riadok.

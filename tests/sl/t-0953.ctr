@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inicializiraj.
+Program uporabljaj: ['../../../src/xo/sl/webtools.xo'].
+Program uporabljaj: ['../../../src/xo/sl/template.xo'].
+Program uporabljaj: ['../../../src/xo/sl/mailtools.xo'].
+>> poskusi := { :ime :koda
+	{ koda zaženi. Izhod piši: ime + [': no error'], nova-vrstica. }
+	ujemi: { :e Izhod piši: ime + [': '] + e, nova-vrstica. }, zaženi.
+}.
+>> web := Spletni-dokument nov.
+web glava: (Glava-HTTP nov ključ: ['X-First'] vrednost: ['1']).
+web izprazni-glave.
+web glava: (Glava-HTTP nov ključ: ['X-Second'] vrednost: ['2']).
+web varen-piškotek-seje: Neresnično.
+web piškotek-seje-isto-mesto: ['Lax'].
+poskusi uporabi: ['same-site Wrong'] in: { web piškotek-seje-isto-mesto: ['Wrong']. }.
+web izpiši: ['first body'].
+Izhod nova-vrstica.
+web izpiši: ['more output after the headers'].
+Izhod nova-vrstica.
+poskusi uporabi: ['header: after the headers'] in: { web glava: (Glava-HTTP nov ključ: ['X-Late'] vrednost: ['3']). }.
+poskusi uporabi: ['secure-session-cookie: after the headers'] in: { web varen-piškotek-seje: Resnično. }.
+>> web2 := Spletni-dokument nov.
+web2 zaključi: ['héllo'].
+Izhod nova-vrstica.
+>> web3 := Spletni-dokument nov.
+web3 glava: (Glava-HTTP nov ključ: ['X-Dropped'] vrednost: ['4']).
+web3 ni-najdeno: ['not here'].
+Izhod nova-vrstica.
+Izhod piši: (HTTP-Zahteva nov HTTP-glava: ['HTTP_COOKIE']), nova-vrstica.
+poskusi uporabi: ['Session save:'] in: { Seja nov shrani: (Slovar nov). }.
+poskusi uporabi: ['Session load'] in: { Seja nov naloži. }.
+poskusi uporabi: ['Session destroy'] in: { Seja nov uniči. }.
+>> manager := Seja-začasna-datoteka nov.
+manager predpona-poti: ['/tmp/test0953-'].
+>> data := manager za: ['abc'], naloži.
+data postavi: ['blue'] na: ['color'].
+manager shrani: data.
+Izhod piši: ((manager za: ['abc'], naloži) na: ['color']), nova-vrstica.
+manager uniči.
+>> tpl := Predloga nov: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl nastavi: ['a'] html: ['<b>bold</b>'].
+tpl nastavi: ['b'] vrednost: ['<b>escaped</b>'].
+Izhod piši: tpl, nova-vrstica.
+Izhod piši: (Email nov glava: ['Subject: hi\r\nBcc: someone@example.com']), nova-vrstica.

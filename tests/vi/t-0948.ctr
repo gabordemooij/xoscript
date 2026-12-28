@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> thử := { :tên :mã
+	{ mã chạy. Xuất ghi: tên + [': no error'], xuống-dòng. }
+	bắt-lỗi: { :e Xuất ghi: tên + [': '] + e, xuống-dòng. }, chạy.
+}.
+>> missing := Tệp mới: ['/tmp/t0948-missing-dir/file.txt'].
+thử áp-dụng: ['read'] và: { missing đọc. }.
+thử áp-dụng: ['write:'] và: { missing ghi: ['x']. }.
+thử áp-dụng: ['append:'] và: { missing thêm-cuối: ['x']. }.
+thử áp-dụng: ['delete'] và: { missing xóa. }.
+thử áp-dụng: ['lines:'] và: { missing các-dòng: { :line Xuất ghi: line, xuống-dòng. }. }.
+thử áp-dụng: ['delimiter:quote:lines:'] và: { missing dấu-phân-cách: [','] dấu-nháy: ['"'] các-dòng: { :row Xuất ghi: row, xuống-dòng. }. }.
+thử áp-dụng: ['chmod:'] và: { missing chmod: 420. }.
+thử áp-dụng: ['stat'] và: { missing stat. }.
+thử áp-dụng: ['checksum'] và: { missing tổng-kiểm. }.
+>> f := Tệp mới: ['/tmp/t0948.csv'].
+f ghi: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+thử áp-dụng: ['delimiter of two characters'] và: { f dấu-phân-cách: [',,'] dấu-nháy: ['"'] các-dòng: { :row Xuất ghi: row, xuống-dòng. }. }.
+f dấu-phân-cách: [','] dấu-nháy: ['"'] các-dòng: { :row Xuất ghi: (row tại: 1), xuống-dòng. }.
+>> me := Chương-trình hệ-thống: ['whoami'], cắt-khoảng-trắng.
+>> group := Chương-trình hệ-thống: ['id -gn'], cắt-khoảng-trắng.
+thử áp-dụng: ['owner: unknown user'] và: { f owner: ['t0948-nobody-like-this'] group: group. }.
+thử áp-dụng: ['group: unknown group'] và: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+thử áp-dụng: ['owner: root'] và: { f owner: ['root'] group: group. }.
+f xóa.

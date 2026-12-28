@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> боруобалаа := { :аат :код
+	{ код саҕалаа. Таһаарыы суруй: аат + [': no error'], стоп. }
+	проблеманы-быһаарыы: { :e Таһаарыы суруй: аат + [': '] + e, стоп. }, саҕалаа.
+}.
+>> server-error := { :аат :код
+	{ код саҕалаа. Таһаарыы суруй: аат + [': no error'], стоп. }
+	проблеманы-быһаарыы: { :e Таһаарыы суруй: аат + [': error of the server'], стоп. }, саҕалаа.
+}.
+боруобалаа туһан: ['no username'] и: { Maria-DB саҥа хост: ['localhost'], холбон. }.
+боруобалаа туһан: ['no password'] и: { Maria-DB саҥа хост: ['localhost'], туһааччы-аата: ['xo'], холбон. }.
+боруобалаа туһан: ['no dbname'] и: { Maria-DB саҥа хост: ['localhost'], туһааччы-аата: ['xo'], пароль: ['pass123'], холбон. }.
+server-error туһан: ['wrong password'] и: { Maria-DB саҥа хост: ['localhost'], туһааччы-аата: ['xo'], пароль: ['wrong'], база-аата: ['xobase'], холбон. }.
+боруобалаа туһан: ['no query'] и: { Maria-Запрос саҥа толор. }.
+>> db := Maria-DB саҥа хост: ['localhost'], туһааччы-аата: ['xo'], пароль: ['pass123'], база-аата: ['xobase'], холбон.
+server-error туһан: ['invalid SQL'] и: { (db запрос: ['SELEKT nothing']) толор. }.
+server-error туһан: ['fetch: of an insert'] и: { (db запрос: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) аҕал: { :row Таһаарыы суруй: row, стоп. }. }.
+server-error туһан: ['the same key twice'] и: { (db запрос: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) толор. }.
+db төттөрү-төнүннэр.
+>> счетчик := db запрос: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+счетчик аҕал: { :row Таһаарыы суруй: ['after rollback: '] + row num, стоп. }.
+(db запрос: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) толор.
+db бигэргэт.
+>> other := Maria-DB саҥа хост: ['localhost'], туһааччы-аата: ['xo'], пароль: ['pass123'], база-аата: ['xobase'], холбон.
+(other запрос: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) аҕал: { :row Таһаарыы суруй: ['after commit, other connection: '] + row num, стоп. }.
+(db запрос: ['DELETE FROM movies WHERE id = 9502']) толор.
+db бигэргэт.
+>> q := db запрос: ['SELECT 1 AS one'].
+q толор.
+Таһаарыы суруй: q сап, стоп.
+Таһаарыы суруй: q сап, стоп.
+>> late := db запрос: ['SELECT 1'].
+db сап.
+боруобалаа туһан: ['query after close'] и: { late толор. }.
+other сап.

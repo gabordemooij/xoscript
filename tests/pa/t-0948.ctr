@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> ਕੋਸ਼ਿਸ਼ := { :ਨਾਮ :ਕੋਡ
+	{ ਕੋਡ ਚਲਾਓ. ਆਉਟਪੁੱਟ ਲਿਖੋ: ਨਾਮ + [': no error'], ਨਵੀਂ-ਲਾਈਨ. }
+	ਫੜੋ: { :e ਆਉਟਪੁੱਟ ਲਿਖੋ: ਨਾਮ + [': '] + e, ਨਵੀਂ-ਲਾਈਨ. }, ਚਲਾਓ.
+}.
+>> missing := ਫਾਈਲ ਨਵਾਂ: ['/tmp/t0948-missing-dir/file.txt'].
+ਕੋਸ਼ਿਸ਼ ਲਾਗੂ: ['read'] ਅਤੇ: { missing ਪੜ੍ਹੋ. }.
+ਕੋਸ਼ਿਸ਼ ਲਾਗੂ: ['write:'] ਅਤੇ: { missing ਲਿਖੋ: ['x']. }.
+ਕੋਸ਼ਿਸ਼ ਲਾਗੂ: ['append:'] ਅਤੇ: { missing ਅੰਤ-ਵਿੱਚ-ਜੋੜੋ: ['x']. }.
+ਕੋਸ਼ਿਸ਼ ਲਾਗੂ: ['delete'] ਅਤੇ: { missing ਮਿਟਾਓ. }.
+ਕੋਸ਼ਿਸ਼ ਲਾਗੂ: ['lines:'] ਅਤੇ: { missing ਲਾਈਨਾਂ: { :line ਆਉਟਪੁੱਟ ਲਿਖੋ: line, ਨਵੀਂ-ਲਾਈਨ. }. }.
+ਕੋਸ਼ਿਸ਼ ਲਾਗੂ: ['delimiter:quote:lines:'] ਅਤੇ: { missing ਵੰਡਕ: [','] ਹਵਾਲਾ-ਚਿੰਨ੍ਹ: ['"'] ਲਾਈਨਾਂ: { :row ਆਉਟਪੁੱਟ ਲਿਖੋ: row, ਨਵੀਂ-ਲਾਈਨ. }. }.
+ਕੋਸ਼ਿਸ਼ ਲਾਗੂ: ['chmod:'] ਅਤੇ: { missing chmod: 420. }.
+ਕੋਸ਼ਿਸ਼ ਲਾਗੂ: ['stat'] ਅਤੇ: { missing stat. }.
+ਕੋਸ਼ਿਸ਼ ਲਾਗੂ: ['checksum'] ਅਤੇ: { missing ਚੈੱਕਸਮ. }.
+>> f := ਫਾਈਲ ਨਵਾਂ: ['/tmp/t0948.csv'].
+f ਲਿਖੋ: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+ਕੋਸ਼ਿਸ਼ ਲਾਗੂ: ['delimiter of two characters'] ਅਤੇ: { f ਵੰਡਕ: [',,'] ਹਵਾਲਾ-ਚਿੰਨ੍ਹ: ['"'] ਲਾਈਨਾਂ: { :row ਆਉਟਪੁੱਟ ਲਿਖੋ: row, ਨਵੀਂ-ਲਾਈਨ. }. }.
+f ਵੰਡਕ: [','] ਹਵਾਲਾ-ਚਿੰਨ੍ਹ: ['"'] ਲਾਈਨਾਂ: { :row ਆਉਟਪੁੱਟ ਲਿਖੋ: (row ਉੱਤੇ: 1), ਨਵੀਂ-ਲਾਈਨ. }.
+>> me := ਪ੍ਰੋਗਰਾਮ ਸਿਸਟਮ: ['whoami'], ਛਾਂਟੋ.
+>> group := ਪ੍ਰੋਗਰਾਮ ਸਿਸਟਮ: ['id -gn'], ਛਾਂਟੋ.
+ਕੋਸ਼ਿਸ਼ ਲਾਗੂ: ['owner: unknown user'] ਅਤੇ: { f owner: ['t0948-nobody-like-this'] group: group. }.
+ਕੋਸ਼ਿਸ਼ ਲਾਗੂ: ['group: unknown group'] ਅਤੇ: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+ਕੋਸ਼ਿਸ਼ ਲਾਗੂ: ['owner: root'] ਅਤੇ: { f owner: ['root'] group: group. }.
+f ਮਿਟਾਓ.

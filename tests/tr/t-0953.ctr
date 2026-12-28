@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server hazırla.
+Program kullan: ['../../../src/xo/tr/webtools.xo'].
+Program kullan: ['../../../src/xo/tr/template.xo'].
+Program kullan: ['../../../src/xo/tr/mailtools.xo'].
+>> dene := { :ad :kod
+	{ kod başlat. Çıktı yaz: ad + [': no error'], yeni-satır. }
+	yakala: { :e Çıktı yaz: ad + [': '] + e, yeni-satır. }, başlat.
+}.
+>> web := Web-Belgesi yeni.
+web başlık: (HTTP-Başlığı yeni anahtar: ['X-First'] değer: ['1']).
+web başlıkları-boşalt.
+web başlık: (HTTP-Başlığı yeni anahtar: ['X-Second'] değer: ['2']).
+web güvenli-oturum-çerezi: Yanlış.
+web aynı-site-oturum-çerezi: ['Lax'].
+dene uygula: ['same-site Wrong'] ve: { web aynı-site-oturum-çerezi: ['Wrong']. }.
+web çıktıla: ['first body'].
+Çıktı yeni-satır.
+web çıktıla: ['more output after the headers'].
+Çıktı yeni-satır.
+dene uygula: ['header: after the headers'] ve: { web başlık: (HTTP-Başlığı yeni anahtar: ['X-Late'] değer: ['3']). }.
+dene uygula: ['secure-session-cookie: after the headers'] ve: { web güvenli-oturum-çerezi: Doğru. }.
+>> web2 := Web-Belgesi yeni.
+web2 bitir: ['héllo'].
+Çıktı yeni-satır.
+>> web3 := Web-Belgesi yeni.
+web3 başlık: (HTTP-Başlığı yeni anahtar: ['X-Dropped'] değer: ['4']).
+web3 bulunamadı: ['not here'].
+Çıktı yeni-satır.
+Çıktı yaz: (HTTP-İstek yeni HTTP-başlık: ['HTTP_COOKIE']), yeni-satır.
+dene uygula: ['Session save:'] ve: { Oturum yeni kaydet: (Sözlük yeni). }.
+dene uygula: ['Session load'] ve: { Oturum yeni yükle. }.
+dene uygula: ['Session destroy'] ve: { Oturum yeni yok-et. }.
+>> manager := Geçici-dosya-oturumu yeni.
+manager yol-öneki: ['/tmp/test0953-'].
+>> data := manager için: ['abc'], yükle.
+data koy: ['blue'] konum: ['color'].
+manager kaydet: data.
+Çıktı yaz: ((manager için: ['abc'], yükle) konum: ['color']), yeni-satır.
+manager yok-et.
+>> tpl := Şablon yeni: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl ayarla: ['a'] html: ['<b>bold</b>'].
+tpl ayarla: ['b'] değer: ['<b>escaped</b>'].
+Çıktı yaz: tpl, yeni-satır.
+Çıktı yaz: (Eposta yeni başlık: ['Subject: hi\r\nBcc: someone@example.com']), yeni-satır.

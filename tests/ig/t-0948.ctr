@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> nwaa := { :aha :koodu
+	{ koodu bido. Mpụta dee: aha + [': no error'], ahịrị-ọhụrụ. }
+	jide: { :e Mpụta dee: aha + [': '] + e, ahịrị-ọhụrụ. }, bido.
+}.
+>> missing := Faịlụ ohuru: ['/tmp/t0948-missing-dir/file.txt'].
+nwaa tinye-nọrụ: ['read'] na: { missing gụọ. }.
+nwaa tinye-nọrụ: ['write:'] na: { missing dee: ['x']. }.
+nwaa tinye-nọrụ: ['append:'] na: { missing tinye-na-njedebe: ['x']. }.
+nwaa tinye-nọrụ: ['delete'] na: { missing hichapụ. }.
+nwaa tinye-nọrụ: ['lines:'] na: { missing ahịrị-niile: { :line Mpụta dee: line, ahịrị-ọhụrụ. }. }.
+nwaa tinye-nọrụ: ['delimiter:quote:lines:'] na: { missing nkewa: [','] akara-nhota: ['"'] ahịrị-niile: { :row Mpụta dee: row, ahịrị-ọhụrụ. }. }.
+nwaa tinye-nọrụ: ['chmod:'] na: { missing chmod: 420. }.
+nwaa tinye-nọrụ: ['stat'] na: { missing stat. }.
+nwaa tinye-nọrụ: ['checksum'] na: { missing nchịkọta-nlele. }.
+>> f := Faịlụ ohuru: ['/tmp/t0948.csv'].
+f dee: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+nwaa tinye-nọrụ: ['delimiter of two characters'] na: { f nkewa: [',,'] akara-nhota: ['"'] ahịrị-niile: { :row Mpụta dee: row, ahịrị-ọhụrụ. }. }.
+f nkewa: [','] akara-nhota: ['"'] ahịrị-niile: { :row Mpụta dee: (row ebe: 1), ahịrị-ọhụrụ. }.
+>> me := Mmemme sistemụ: ['whoami'], bee-oghere.
+>> group := Mmemme sistemụ: ['id -gn'], bee-oghere.
+nwaa tinye-nọrụ: ['owner: unknown user'] na: { f owner: ['t0948-nobody-like-this'] group: group. }.
+nwaa tinye-nọrụ: ['group: unknown group'] na: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+nwaa tinye-nọrụ: ['owner: root'] na: { f owner: ['root'] group: group. }.
+f hichapụ.

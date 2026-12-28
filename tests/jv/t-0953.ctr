@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server siapake.
+Program gunakna: ['../../../src/xo/jv/webtools.xo'].
+Program gunakna: ['../../../src/xo/jv/template.xo'].
+Program gunakna: ['../../../src/xo/jv/mailtools.xo'].
+>> cobanen := { :jeneng :kode
+	{ kode wiwiti. Wetonan tulis: jeneng + [': no error'], baris-anyar. }
+	cekel: { :e Wetonan tulis: jeneng + [': '] + e, baris-anyar. }, wiwiti.
+}.
+>> web := Dokumen-Web anyar.
+web sesirah: (Sesirah-HTTP anyar kunci-sesirah: ['X-First'] nilai: ['1']).
+web kosongake-sesirah.
+web sesirah: (Sesirah-HTTP anyar kunci-sesirah: ['X-Second'] nilai: ['2']).
+web kuki-sesi-aman: Salah.
+web kuki-sesi-situs-padha: ['Lax'].
+cobanen trapna: ['same-site Wrong'] lan: { web kuki-sesi-situs-padha: ['Wrong']. }.
+web wetokake: ['first body'].
+Wetonan baris-anyar.
+web wetokake: ['more output after the headers'].
+Wetonan baris-anyar.
+cobanen trapna: ['header: after the headers'] lan: { web sesirah: (Sesirah-HTTP anyar kunci-sesirah: ['X-Late'] nilai: ['3']). }.
+cobanen trapna: ['secure-session-cookie: after the headers'] lan: { web kuki-sesi-aman: Bener. }.
+>> web2 := Dokumen-Web anyar.
+web2 rampungake: ['héllo'].
+Wetonan baris-anyar.
+>> web3 := Dokumen-Web anyar.
+web3 sesirah: (Sesirah-HTTP anyar kunci-sesirah: ['X-Dropped'] nilai: ['4']).
+web3 ora-ketemu: ['not here'].
+Wetonan baris-anyar.
+Wetonan tulis: (Panjaluk-HTTP anyar HTTP-sesirah: ['HTTP_COOKIE']), baris-anyar.
+cobanen trapna: ['Session save:'] lan: { Sesi anyar simpen: (Kamus anyar). }.
+cobanen trapna: ['Session load'] lan: { Sesi anyar muat. }.
+cobanen trapna: ['Session destroy'] lan: { Sesi anyar rusak. }.
+>> manager := Sesi-berkas-sementara anyar.
+manager awalan-dalan: ['/tmp/test0953-'].
+>> data := manager kanggo: ['abc'], muat.
+data seleh: ['blue'] ing: ['color'].
+manager simpen: data.
+Wetonan tulis: ((manager kanggo: ['abc'], muat) ing: ['color']), baris-anyar.
+manager rusak.
+>> tpl := Cithakan anyar: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl atur: ['a'] html: ['<b>bold</b>'].
+tpl atur: ['b'] nilai: ['<b>escaped</b>'].
+Wetonan tulis: tpl, baris-anyar.
+Wetonan tulis: (Layang-e anyar sesirah: ['Subject: hi\r\nBcc: someone@example.com']), baris-anyar.

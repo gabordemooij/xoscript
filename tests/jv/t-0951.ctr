@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> cobanen := { :jeneng :kode
+	{ kode wiwiti. Wetonan tulis: jeneng + [': no error'], baris-anyar. }
+	cekel: { :e Wetonan tulis: jeneng + [': '] + e, baris-anyar. }, wiwiti.
+}.
+Wetonan tulis: (Server html-enkode: ['Tom & Jerry say "hi" and \'bye\' <b>']), baris-anyar.
+Program mkdir: ['/tmp/t0951'] mode: 448.
+Program mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Kamus anyar
+	seleh: ['/9j/4AAAAAAAAAAA'] ing: ['a.jpg'],
+	seleh: ['iVBORw0KGgoAAAAA'] ing: ['b.png'],
+	seleh: ['//uQAAAAAAAAAAAA'] ing: ['c.mp3'],
+	seleh: ['GkXfowAAAAAAAAAA'] ing: ['d.webm'],
+	seleh: ['UEsDBAAAAAAAAAAA'] ing: ['e.zip'],
+	seleh: ['H4sIAAAAAAAAAAAA'] ing: ['f.gz'].
+binary saben: { :jeneng :data
+	>> blob := Blob base64-dekode: data.
+	(Berkas anyar: ['/tmp/t0951/'] + jeneng) blob: blob.
+	blob bebasna.
+}.
+(Berkas anyar: ['/tmp/t0951/g.gif']) tulis: ['GIF89a text of a gif'].
+(Berkas anyar: ['/tmp/t0951/h.svg']) tulis: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Berkas anyar: ['/tmp/t0951/i.pdf']) tulis: ['%PDF-1.4 text of a pdf'].
+(Berkas anyar: ['/tmp/t0951/j.webp']) tulis: ['RIFFabcdWEBP text of a webp'].
+(Berkas anyar: ['/tmp/t0951/k.mp4']) tulis: ['abcdftypisom text of an mp4'].
+(Berkas anyar: ['/tmp/t0951/l.txt']) tulis: ['plain text, no known type'].
+(Berkas anyar: ['/tmp/t0951/m.txt']) tulis: ['tiny'].
+(Dhaptar anyar ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) saben: { :i :jeneng
+	Wetonan tulis: jeneng + [': '] + (Server mimetype: ['/tmp/t0951/'] + jeneng), baris-anyar.
+}.
+cobanen trapna: ['mimetype: of a missing file'] lan: { Server mimetype: ['/tmp/t0951/missing']. }.
+cobanen trapna: ['passthru: of a directory'] lan: { Server terusake: ['sub'] ater-ater: ['/tmp/t0951']. }.
+cobanen trapna: ['passthru: of a tiny file'] lan: { Server terusake: ['m.txt'] ater-ater: ['/tmp/t0951']. }.
+cobanen trapna: ['passthru: of an unknown type'] lan: { Server terusake: ['l.txt'] ater-ater: ['/tmp/t0951']. }.
+(Dhaptar anyar ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) saben: { :i :jeneng
+	Server terusake: jeneng ater-ater: ['/tmp/t0951'].
+	Wetonan baris-anyar.
+}.
+(Berkas anyar: ['/tmp/t0951p.ctr']) tulis: ['Server init.\nServer terusake: (Program argumen: 2) ater-ater: [\'/tmp/t0951\'].\n'].
+(Dhaptar anyar ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) saben: { :i :jeneng
+	Wetonan tulis: (Program sistem: (Program argumen: 0) + [' /tmp/t0951p.ctr '] + jeneng + [' | grep -a Content-']).
+}.
+(Berkas anyar: ['/tmp/t0951p.ctr']) busak.
+>> deep := [''].
+{ deep tambah-ing-mburi: ['{"a":']. } × 101.
+deep tambah-ing-mburi: ['1'].
+{ deep tambah-ing-mburi: ['}']. } × 101.
+cobanen trapna: ['JSON obyek: nested 101 deep'] lan: { JSON obyek: deep. }.
+(Dhaptar anyar ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) saben: { :i :jeneng
+	(Berkas anyar: ['/tmp/t0951/'] + jeneng) busak.
+}.
+Program sistem: ['rmdir /tmp/t0951/sub /tmp/t0951'].

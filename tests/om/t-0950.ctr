@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> yaali := { :maqaa :koodii
+	{ koodii fiigi. Baʼii barreessi: maqaa + [': no error'], dhaabi. }
+	qabi: { :e Baʼii barreessi: maqaa + [': '] + e, dhaabi. }, fiigi.
+}.
+>> server-error := { :maqaa :koodii
+	{ koodii fiigi. Baʼii barreessi: maqaa + [': no error'], dhaabi. }
+	qabi: { :e Baʼii barreessi: maqaa + [': error of the server'], dhaabi. }, fiigi.
+}.
+yaali raawwadhu: ['no username'] fi: { Maria-DB haaraa keessummeessaa: ['localhost'], walqunnami. }.
+yaali raawwadhu: ['no password'] fi: { Maria-DB haaraa keessummeessaa: ['localhost'], maqaa-fayyadamaa: ['xo'], walqunnami. }.
+yaali raawwadhu: ['no dbname'] fi: { Maria-DB haaraa keessummeessaa: ['localhost'], maqaa-fayyadamaa: ['xo'], jecha-icciitii: ['pass123'], walqunnami. }.
+server-error raawwadhu: ['wrong password'] fi: { Maria-DB haaraa keessummeessaa: ['localhost'], maqaa-fayyadamaa: ['xo'], jecha-icciitii: ['wrong'], maqaa-kuusaa-deetaa: ['xobase'], walqunnami. }.
+yaali raawwadhu: ['no query'] fi: { Iyyaafannoo-Maria haaraa hojiirra-oolchi. }.
+>> db := Maria-DB haaraa keessummeessaa: ['localhost'], maqaa-fayyadamaa: ['xo'], jecha-icciitii: ['pass123'], maqaa-kuusaa-deetaa: ['xobase'], walqunnami.
+server-error raawwadhu: ['invalid SQL'] fi: { (db iyyaafannoo: ['SELEKT nothing']) hojiirra-oolchi. }.
+server-error raawwadhu: ['fetch: of an insert'] fi: { (db iyyaafannoo: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) fidi: { :row Baʼii barreessi: row, dhaabi. }. }.
+server-error raawwadhu: ['the same key twice'] fi: { (db iyyaafannoo: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) hojiirra-oolchi. }.
+db duubatti-deebisi.
+>> lakkaaʼi := db iyyaafannoo: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+lakkaaʼi fidi: { :row Baʼii barreessi: ['after rollback: '] + row num, dhaabi. }.
+(db iyyaafannoo: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) hojiirra-oolchi.
+db mirkaneessi.
+>> other := Maria-DB haaraa keessummeessaa: ['localhost'], maqaa-fayyadamaa: ['xo'], jecha-icciitii: ['pass123'], maqaa-kuusaa-deetaa: ['xobase'], walqunnami.
+(other iyyaafannoo: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) fidi: { :row Baʼii barreessi: ['after commit, other connection: '] + row num, dhaabi. }.
+(db iyyaafannoo: ['DELETE FROM movies WHERE id = 9502']) hojiirra-oolchi.
+db mirkaneessi.
+>> q := db iyyaafannoo: ['SELECT 1 AS one'].
+q hojiirra-oolchi.
+Baʼii barreessi: q cufi-walqunnamtii, dhaabi.
+Baʼii barreessi: q cufi-walqunnamtii, dhaabi.
+>> late := db iyyaafannoo: ['SELECT 1'].
+db cufi-walqunnamtii.
+yaali raawwadhu: ['query after close'] fi: { late hojiirra-oolchi. }.
+other cufi-walqunnamtii.

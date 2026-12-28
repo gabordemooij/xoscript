@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> gwada := { :suna :lamba-tsari
+	{ lamba-tsari fara. Fitarwa rubuta: suna + [': no error'], sabon-layi. }
+	kama: { :e Fitarwa rubuta: suna + [': '] + e, sabon-layi. }, fara.
+}.
+Fitarwa rubuta: (Server html-ɓoye-lamba: ['Tom & Jerry say "hi" and \'bye\' <b>']), sabon-layi.
+Shiri mkdir: ['/tmp/t0951'] mode: 448.
+Shiri mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Ƙamus sabo
+	sanya: ['/9j/4AAAAAAAAAAA'] a: ['a.jpg'],
+	sanya: ['iVBORw0KGgoAAAAA'] a: ['b.png'],
+	sanya: ['//uQAAAAAAAAAAAA'] a: ['c.mp3'],
+	sanya: ['GkXfowAAAAAAAAAA'] a: ['d.webm'],
+	sanya: ['UEsDBAAAAAAAAAAA'] a: ['e.zip'],
+	sanya: ['H4sIAAAAAAAAAAAA'] a: ['f.gz'].
+binary kowane: { :suna :data
+	>> blob := Blob base64-warware-lamba: data.
+	(Fayil sabo: ['/tmp/t0951/'] + suna) blob: blob.
+	blob saki.
+}.
+(Fayil sabo: ['/tmp/t0951/g.gif']) rubuta: ['GIF89a text of a gif'].
+(Fayil sabo: ['/tmp/t0951/h.svg']) rubuta: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Fayil sabo: ['/tmp/t0951/i.pdf']) rubuta: ['%PDF-1.4 text of a pdf'].
+(Fayil sabo: ['/tmp/t0951/j.webp']) rubuta: ['RIFFabcdWEBP text of a webp'].
+(Fayil sabo: ['/tmp/t0951/k.mp4']) rubuta: ['abcdftypisom text of an mp4'].
+(Fayil sabo: ['/tmp/t0951/l.txt']) rubuta: ['plain text, no known type'].
+(Fayil sabo: ['/tmp/t0951/m.txt']) rubuta: ['tiny'].
+(Jeri sabo ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) kowane: { :i :suna
+	Fitarwa rubuta: suna + [': '] + (Server mimetype: ['/tmp/t0951/'] + suna), sabon-layi.
+}.
+gwada aiwatar: ['mimetype: of a missing file'] da: { Server mimetype: ['/tmp/t0951/missing']. }.
+gwada aiwatar: ['passthru: of a directory'] da: { Server wuce: ['sub'] karin-farko: ['/tmp/t0951']. }.
+gwada aiwatar: ['passthru: of a tiny file'] da: { Server wuce: ['m.txt'] karin-farko: ['/tmp/t0951']. }.
+gwada aiwatar: ['passthru: of an unknown type'] da: { Server wuce: ['l.txt'] karin-farko: ['/tmp/t0951']. }.
+(Jeri sabo ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) kowane: { :i :suna
+	Server wuce: suna karin-farko: ['/tmp/t0951'].
+	Fitarwa sabon-layi.
+}.
+(Fayil sabo: ['/tmp/t0951p.ctr']) rubuta: ['Server init.\nServer wuce: (Shiri hujja: 2) karin-farko: [\'/tmp/t0951\'].\n'].
+(Jeri sabo ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) kowane: { :i :suna
+	Fitarwa rubuta: (Shiri tsarin-aiki: (Shiri hujja: 0) + [' /tmp/t0951p.ctr '] + suna + [' | grep -a Content-']).
+}.
+(Fayil sabo: ['/tmp/t0951p.ctr']) goge.
+>> deep := [''].
+{ deep ƙara-a-ƙarshe: ['{"a":']. } × 101.
+deep ƙara-a-ƙarshe: ['1'].
+{ deep ƙara-a-ƙarshe: ['}']. } × 101.
+gwada aiwatar: ['JSON abu: nested 101 deep'] da: { JSON abu: deep. }.
+(Jeri sabo ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) kowane: { :i :suna
+	(Fayil sabo: ['/tmp/t0951/'] + suna) goge.
+}.
+Shiri tsarin-aiki: ['rmdir /tmp/t0951/sub /tmp/t0951'].

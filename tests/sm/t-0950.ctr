@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> taumafai := { :igoa :faʻailoga
+	{ faʻailoga amata. Tuuina-atu tusi: igoa + [': no error'], laina-fou. }
+	puʻe: { :e Tuuina-atu tusi: igoa + [': '] + e, laina-fou. }, amata.
+}.
+>> server-error := { :igoa :faʻailoga
+	{ faʻailoga amata. Tuuina-atu tusi: igoa + [': no error'], laina-fou. }
+	puʻe: { :e Tuuina-atu tusi: igoa + [': error of the server'], laina-fou. }, amata.
+}.
+taumafai faʻaaoga: ['no username'] ma: { Maria-DB fou talimalo: ['localhost'], fesootai-atu. }.
+taumafai faʻaaoga: ['no password'] ma: { Maria-DB fou talimalo: ['localhost'], igoa-tagata-faaaoga: ['xo'], fesootai-atu. }.
+taumafai faʻaaoga: ['no dbname'] ma: { Maria-DB fou talimalo: ['localhost'], igoa-tagata-faaaoga: ['xo'], upu-faataga: ['pass123'], fesootai-atu. }.
+server-error faʻaaoga: ['wrong password'] ma: { Maria-DB fou talimalo: ['localhost'], igoa-tagata-faaaoga: ['xo'], upu-faataga: ['wrong'], igoa-faaputuga-faamatalaga: ['xobase'], fesootai-atu. }.
+taumafai faʻaaoga: ['no query'] ma: { Fesili-Maria fou faatino. }.
+>> db := Maria-DB fou talimalo: ['localhost'], igoa-tagata-faaaoga: ['xo'], upu-faataga: ['pass123'], igoa-faaputuga-faamatalaga: ['xobase'], fesootai-atu.
+server-error faʻaaoga: ['invalid SQL'] ma: { (db fesili-faamatalaga: ['SELEKT nothing']) faatino. }.
+server-error faʻaaoga: ['fetch: of an insert'] ma: { (db fesili-faamatalaga: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) aumai: { :row Tuuina-atu tusi: row, laina-fou. }. }.
+server-error faʻaaoga: ['the same key twice'] ma: { (db fesili-faamatalaga: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) faatino. }.
+db toe-foi-i-tua.
+>> aofaiga := db fesili-faamatalaga: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+aofaiga aumai: { :row Tuuina-atu tusi: ['after rollback: '] + row num, laina-fou. }.
+(db fesili-faamatalaga: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) faatino.
+db faamautu.
+>> other := Maria-DB fou talimalo: ['localhost'], igoa-tagata-faaaoga: ['xo'], upu-faataga: ['pass123'], igoa-faaputuga-faamatalaga: ['xobase'], fesootai-atu.
+(other fesili-faamatalaga: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) aumai: { :row Tuuina-atu tusi: ['after commit, other connection: '] + row num, laina-fou. }.
+(db fesili-faamatalaga: ['DELETE FROM movies WHERE id = 9502']) faatino.
+db faamautu.
+>> q := db fesili-faamatalaga: ['SELECT 1 AS one'].
+q faatino.
+Tuuina-atu tusi: q tapuni, laina-fou.
+Tuuina-atu tusi: q tapuni, laina-fou.
+>> late := db fesili-faamatalaga: ['SELECT 1'].
+db tapuni.
+taumafai faʻaaoga: ['query after close'] ma: { late faatino. }.
+other tapuni.

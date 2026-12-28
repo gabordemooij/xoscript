@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> biceribîne := { :nav :kod
+	{ kod bide-destpêkirin. Derketin binivîse: nav + [': no error'], rêza-nû. }
+	bigire: { :e Derketin binivîse: nav + [': '] + e, rêza-nû. }, bide-destpêkirin.
+}.
+>> server-error := { :nav :kod
+	{ kod bide-destpêkirin. Derketin binivîse: nav + [': no error'], rêza-nû. }
+	bigire: { :e Derketin binivîse: nav + [': error of the server'], rêza-nû. }, bide-destpêkirin.
+}.
+biceribîne bisepîne: ['no username'] û: { Maria-DB nû mêvandar: ['localhost'], girêbide-pê. }.
+biceribîne bisepîne: ['no password'] û: { Maria-DB nû mêvandar: ['localhost'], navê-bikarhêner: ['xo'], girêbide-pê. }.
+biceribîne bisepîne: ['no dbname'] û: { Maria-DB nû mêvandar: ['localhost'], navê-bikarhêner: ['xo'], şîfre: ['pass123'], girêbide-pê. }.
+server-error bisepîne: ['wrong password'] û: { Maria-DB nû mêvandar: ['localhost'], navê-bikarhêner: ['xo'], şîfre: ['wrong'], navê-danegehê: ['xobase'], girêbide-pê. }.
+biceribîne bisepîne: ['no query'] û: { Lêpirsîna-Maria nû bixebitîne. }.
+>> db := Maria-DB nû mêvandar: ['localhost'], navê-bikarhêner: ['xo'], şîfre: ['pass123'], navê-danegehê: ['xobase'], girêbide-pê.
+server-error bisepîne: ['invalid SQL'] û: { (db lêpirsîn: ['SELEKT nothing']) bixebitîne. }.
+server-error bisepîne: ['fetch: of an insert'] û: { (db lêpirsîn: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) bîne: { :row Derketin binivîse: row, rêza-nû. }. }.
+server-error bisepîne: ['the same key twice'] û: { (db lêpirsîn: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) bixebitîne. }.
+db vegerîne.
+>> hejmara-tiştan := db lêpirsîn: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+hejmara-tiştan bîne: { :row Derketin binivîse: ['after rollback: '] + row num, rêza-nû. }.
+(db lêpirsîn: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) bixebitîne.
+db piştrast-bike.
+>> other := Maria-DB nû mêvandar: ['localhost'], navê-bikarhêner: ['xo'], şîfre: ['pass123'], navê-danegehê: ['xobase'], girêbide-pê.
+(other lêpirsîn: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) bîne: { :row Derketin binivîse: ['after commit, other connection: '] + row num, rêza-nû. }.
+(db lêpirsîn: ['DELETE FROM movies WHERE id = 9502']) bixebitîne.
+db piştrast-bike.
+>> q := db lêpirsîn: ['SELECT 1 AS one'].
+q bixebitîne.
+Derketin binivîse: q bigire-girêdanê, rêza-nû.
+Derketin binivîse: q bigire-girêdanê, rêza-nû.
+>> late := db lêpirsîn: ['SELECT 1'].
+db bigire-girêdanê.
+biceribîne bisepîne: ['query after close'] û: { late bixebitîne. }.
+other bigire-girêdanê.

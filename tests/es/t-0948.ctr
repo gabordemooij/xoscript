@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> intentar := { :nombre :código
+	{ código empezar. Salida escribir: nombre + [': no error'], detener. }
+	capturar: { :e Salida escribir: nombre + [': '] + e, detener. }, empezar.
+}.
+>> missing := Archivo crear: ['/tmp/t0948-missing-dir/file.txt'].
+intentar aplicar: ['read'] y: { missing leer. }.
+intentar aplicar: ['write:'] y: { missing escribir: ['x']. }.
+intentar aplicar: ['append:'] y: { missing adjuntar: ['x']. }.
+intentar aplicar: ['delete'] y: { missing eliminar. }.
+intentar aplicar: ['lines:'] y: { missing reglas: { :line Salida escribir: line, detener. }. }.
+intentar aplicar: ['delimiter:quote:lines:'] y: { missing separador: [','] comillas: ['"'] reglas: { :row Salida escribir: row, detener. }. }.
+intentar aplicar: ['chmod:'] y: { missing chmod: 420. }.
+intentar aplicar: ['stat'] y: { missing stat. }.
+intentar aplicar: ['checksum'] y: { missing suma-verificación. }.
+>> f := Archivo crear: ['/tmp/t0948.csv'].
+f escribir: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+intentar aplicar: ['delimiter of two characters'] y: { f separador: [',,'] comillas: ['"'] reglas: { :row Salida escribir: row, detener. }. }.
+f separador: [','] comillas: ['"'] reglas: { :row Salida escribir: (row en: 1), detener. }.
+>> me := Programa sistema: ['whoami'], recortar.
+>> group := Programa sistema: ['id -gn'], recortar.
+intentar aplicar: ['owner: unknown user'] y: { f propietario: ['t0948-nobody-like-this'] grupo: group. }.
+intentar aplicar: ['group: unknown group'] y: { f propietario: me grupo: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+intentar aplicar: ['owner: root'] y: { f propietario: ['root'] grupo: group. }.
+f eliminar.

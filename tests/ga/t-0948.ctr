@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> triail := { :ainm :cód
+	{ cód tosaigh. Aschur scríobh: ainm + [': no error'], líne-nua. }
+	gabh: { :e Aschur scríobh: ainm + [': '] + e, líne-nua. }, tosaigh.
+}.
+>> missing := Comhad nua: ['/tmp/t0948-missing-dir/file.txt'].
+triail feidhmigh: ['read'] agus: { missing léigh. }.
+triail feidhmigh: ['write:'] agus: { missing scríobh: ['x']. }.
+triail feidhmigh: ['append:'] agus: { missing iarcheangail: ['x']. }.
+triail feidhmigh: ['delete'] agus: { missing scrios. }.
+triail feidhmigh: ['lines:'] agus: { missing línte: { :line Aschur scríobh: line, líne-nua. }. }.
+triail feidhmigh: ['delimiter:quote:lines:'] agus: { missing teorantóir: [','] comhartha-athfhriotail: ['"'] línte: { :row Aschur scríobh: row, líne-nua. }. }.
+triail feidhmigh: ['chmod:'] agus: { missing chmod: 420. }.
+triail feidhmigh: ['stat'] agus: { missing stat. }.
+triail feidhmigh: ['checksum'] agus: { missing suim-sheiceála. }.
+>> f := Comhad nua: ['/tmp/t0948.csv'].
+f scríobh: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+triail feidhmigh: ['delimiter of two characters'] agus: { f teorantóir: [',,'] comhartha-athfhriotail: ['"'] línte: { :row Aschur scríobh: row, líne-nua. }. }.
+f teorantóir: [','] comhartha-athfhriotail: ['"'] línte: { :row Aschur scríobh: (row ag: 1), líne-nua. }.
+>> me := Ríomhchlár córas: ['whoami'], bearr.
+>> group := Ríomhchlár córas: ['id -gn'], bearr.
+triail feidhmigh: ['owner: unknown user'] agus: { f owner: ['t0948-nobody-like-this'] group: group. }.
+triail feidhmigh: ['group: unknown group'] agus: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+triail feidhmigh: ['owner: root'] agus: { f owner: ['root'] group: group. }.
+f scrios.

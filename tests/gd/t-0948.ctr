@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> feuch := { :ainm :còd
+	{ còd tòisich. Às-chur sgrìobh: ainm + [': no error'], loidhne-ùr. }
+	glac: { :e Às-chur sgrìobh: ainm + [': '] + e, loidhne-ùr. }, tòisich.
+}.
+>> missing := Faidhle ùr: ['/tmp/t0948-missing-dir/file.txt'].
+feuch cuir-an-gnìomh: ['read'] agus: { missing leugh. }.
+feuch cuir-an-gnìomh: ['write:'] agus: { missing sgrìobh: ['x']. }.
+feuch cuir-an-gnìomh: ['append:'] agus: { missing cuir-ris: ['x']. }.
+feuch cuir-an-gnìomh: ['delete'] agus: { missing cuir-às. }.
+feuch cuir-an-gnìomh: ['lines:'] agus: { missing loidhnichean: { :line Às-chur sgrìobh: line, loidhne-ùr. }. }.
+feuch cuir-an-gnìomh: ['delimiter:quote:lines:'] agus: { missing sgaradair: [','] comharra-labhairt: ['"'] loidhnichean: { :row Às-chur sgrìobh: row, loidhne-ùr. }. }.
+feuch cuir-an-gnìomh: ['chmod:'] agus: { missing chmod: 420. }.
+feuch cuir-an-gnìomh: ['stat'] agus: { missing stat. }.
+feuch cuir-an-gnìomh: ['checksum'] agus: { missing àireamh-dhearbhaidh. }.
+>> f := Faidhle ùr: ['/tmp/t0948.csv'].
+f sgrìobh: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+feuch cuir-an-gnìomh: ['delimiter of two characters'] agus: { f sgaradair: [',,'] comharra-labhairt: ['"'] loidhnichean: { :row Às-chur sgrìobh: row, loidhne-ùr. }. }.
+f sgaradair: [','] comharra-labhairt: ['"'] loidhnichean: { :row Às-chur sgrìobh: (row aig: 1), loidhne-ùr. }.
+>> me := Prògram siostam: ['whoami'], beàrr.
+>> group := Prògram siostam: ['id -gn'], beàrr.
+feuch cuir-an-gnìomh: ['owner: unknown user'] agus: { f owner: ['t0948-nobody-like-this'] group: group. }.
+feuch cuir-an-gnìomh: ['group: unknown group'] agus: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+feuch cuir-an-gnìomh: ['owner: root'] agus: { f owner: ['root'] group: group. }.
+f cuir-às.

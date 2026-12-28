@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server 初始化.
+程序 使用: ['../../../src/xo/zh/webtools.xo'].
+程序 使用: ['../../../src/xo/zh/template.xo'].
+程序 使用: ['../../../src/xo/zh/mailtools.xo'].
+>> 尝试 := { :名称 :代码
+	{ 代码 运行. 输出 写入: 名称 + [': no error'], 停止. }
+	捕获: { :e 输出 写入: 名称 + [': '] + e, 停止. }, 运行.
+}.
+>> web := 网页文档 新建.
+web 头部: (HTTP头 新建 键名: ['X-First'] 取值: ['1']).
+web 清空头部.
+web 头部: (HTTP头 新建 键名: ['X-Second'] 取值: ['2']).
+web 安全会话cookie: 否.
+web 同站会话cookie: ['Lax'].
+尝试 应用: ['same-site Wrong'] 和: { web 同站会话cookie: ['Wrong']. }.
+web 输出: ['first body'].
+输出 停止.
+web 输出: ['more output after the headers'].
+输出 停止.
+尝试 应用: ['header: after the headers'] 和: { web 头部: (HTTP头 新建 键名: ['X-Late'] 取值: ['3']). }.
+尝试 应用: ['secure-session-cookie: after the headers'] 和: { web 安全会话cookie: 是. }.
+>> web2 := 网页文档 新建.
+web2 完成: ['héllo'].
+输出 停止.
+>> web3 := 网页文档 新建.
+web3 头部: (HTTP头 新建 键名: ['X-Dropped'] 取值: ['4']).
+web3 未找到: ['not here'].
+输出 停止.
+输出 写入: (互联网请求 新建 HTTP-头部: ['HTTP_COOKIE']), 停止.
+尝试 应用: ['Session save:'] 和: { 会话 新建 保存: (映射对象 新建). }.
+尝试 应用: ['Session load'] 和: { 会话 新建 加载. }.
+尝试 应用: ['Session destroy'] 和: { 会话 新建 销毁. }.
+>> manager := 临时文件会话 新建.
+manager 路径前缀: ['/tmp/test0953-'].
+>> data := manager 针对: ['abc'], 加载.
+data 放: ['blue'] 在: ['color'].
+manager 保存: data.
+输出 写入: ((manager 针对: ['abc'], 加载) 在: ['color']), 停止.
+manager 销毁.
+>> tpl := 模板 新建: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl 设: ['a'] 互联网文档: ['<b>bold</b>'].
+tpl 设: ['b'] 值: ['<b>escaped</b>'].
+输出 写入: tpl, 停止.
+输出 写入: (电子邮件 新建 头部: ['Subject: hi\r\nBcc: someone@example.com']), 停止.

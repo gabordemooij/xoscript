@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> isku-day := { :magac :koodh
+	{ koodh bilow. Soo-saar qor: magac + [': no error'], sadar-cusub. }
+	qabo: { :e Soo-saar qor: magac + [': '] + e, sadar-cusub. }, bilow.
+}.
+>> missing := Fayl cusub: ['/tmp/t0948-missing-dir/file.txt'].
+isku-day ku-dabaq: ['read'] iyo: { missing akhri. }.
+isku-day ku-dabaq: ['write:'] iyo: { missing qor: ['x']. }.
+isku-day ku-dabaq: ['append:'] iyo: { missing dhammaadka-ku-dar: ['x']. }.
+isku-day ku-dabaq: ['delete'] iyo: { missing tirtir. }.
+isku-day ku-dabaq: ['lines:'] iyo: { missing sadarro: { :line Soo-saar qor: line, sadar-cusub. }. }.
+isku-day ku-dabaq: ['delimiter:quote:lines:'] iyo: { missing kala-saare: [','] calaamad-xigasho: ['"'] sadarro: { :row Soo-saar qor: row, sadar-cusub. }. }.
+isku-day ku-dabaq: ['chmod:'] iyo: { missing chmod: 420. }.
+isku-day ku-dabaq: ['stat'] iyo: { missing stat. }.
+isku-day ku-dabaq: ['checksum'] iyo: { missing wadarta-hubinta. }.
+>> f := Fayl cusub: ['/tmp/t0948.csv'].
+f qor: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+isku-day ku-dabaq: ['delimiter of two characters'] iyo: { f kala-saare: [',,'] calaamad-xigasho: ['"'] sadarro: { :row Soo-saar qor: row, sadar-cusub. }. }.
+f kala-saare: [','] calaamad-xigasho: ['"'] sadarro: { :row Soo-saar qor: (row meesha: 1), sadar-cusub. }.
+>> me := Barnaamij nidaam: ['whoami'], jar-bannaanka.
+>> group := Barnaamij nidaam: ['id -gn'], jar-bannaanka.
+isku-day ku-dabaq: ['owner: unknown user'] iyo: { f owner: ['t0948-nobody-like-this'] group: group. }.
+isku-day ku-dabaq: ['group: unknown group'] iyo: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+isku-day ku-dabaq: ['owner: root'] iyo: { f owner: ['root'] group: group. }.
+f tirtir.

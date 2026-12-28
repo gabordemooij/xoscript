@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> intenta := { :nom :codi
+	{ codi inicia. Sortida escriu: nom + [': no error'], salt-de-línia. }
+	captura: { :e Sortida escriu: nom + [': '] + e, salt-de-línia. }, inicia.
+}.
+Sortida escriu: (Server html-codifica: ['Tom & Jerry say "hi" and \'bye\' <b>']), salt-de-línia.
+Programa mkdir: ['/tmp/t0951'] mode: 448.
+Programa mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Diccionari nou
+	posa: ['/9j/4AAAAAAAAAAA'] a: ['a.jpg'],
+	posa: ['iVBORw0KGgoAAAAA'] a: ['b.png'],
+	posa: ['//uQAAAAAAAAAAAA'] a: ['c.mp3'],
+	posa: ['GkXfowAAAAAAAAAA'] a: ['d.webm'],
+	posa: ['UEsDBAAAAAAAAAAA'] a: ['e.zip'],
+	posa: ['H4sIAAAAAAAAAAAA'] a: ['f.gz'].
+binary cada: { :nom :data
+	>> blob := Blob base64-descodifica: data.
+	(Fitxer nou: ['/tmp/t0951/'] + nom) blob: blob.
+	blob allibera.
+}.
+(Fitxer nou: ['/tmp/t0951/g.gif']) escriu: ['GIF89a text of a gif'].
+(Fitxer nou: ['/tmp/t0951/h.svg']) escriu: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Fitxer nou: ['/tmp/t0951/i.pdf']) escriu: ['%PDF-1.4 text of a pdf'].
+(Fitxer nou: ['/tmp/t0951/j.webp']) escriu: ['RIFFabcdWEBP text of a webp'].
+(Fitxer nou: ['/tmp/t0951/k.mp4']) escriu: ['abcdftypisom text of an mp4'].
+(Fitxer nou: ['/tmp/t0951/l.txt']) escriu: ['plain text, no known type'].
+(Fitxer nou: ['/tmp/t0951/m.txt']) escriu: ['tiny'].
+(Llista nou ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) cada: { :i :nom
+	Sortida escriu: nom + [': '] + (Server mimetype: ['/tmp/t0951/'] + nom), salt-de-línia.
+}.
+intenta aplica: ['mimetype: of a missing file'] i: { Server mimetype: ['/tmp/t0951/missing']. }.
+intenta aplica: ['passthru: of a directory'] i: { Server transmet: ['sub'] prefix: ['/tmp/t0951']. }.
+intenta aplica: ['passthru: of a tiny file'] i: { Server transmet: ['m.txt'] prefix: ['/tmp/t0951']. }.
+intenta aplica: ['passthru: of an unknown type'] i: { Server transmet: ['l.txt'] prefix: ['/tmp/t0951']. }.
+(Llista nou ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) cada: { :i :nom
+	Server transmet: nom prefix: ['/tmp/t0951'].
+	Sortida salt-de-línia.
+}.
+(Fitxer nou: ['/tmp/t0951p.ctr']) escriu: ['Server init.\nServer transmet: (Programa argument: 2) prefix: [\'/tmp/t0951\'].\n'].
+(Llista nou ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) cada: { :i :nom
+	Sortida escriu: (Programa sistema: (Programa argument: 0) + [' /tmp/t0951p.ctr '] + nom + [' | grep -a Content-']).
+}.
+(Fitxer nou: ['/tmp/t0951p.ctr']) suprimeix.
+>> deep := [''].
+{ deep afegeix-al-final: ['{"a":']. } × 101.
+deep afegeix-al-final: ['1'].
+{ deep afegeix-al-final: ['}']. } × 101.
+intenta aplica: ['JSON objecte: nested 101 deep'] i: { JSON objecte: deep. }.
+(Llista nou ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) cada: { :i :nom
+	(Fitxer nou: ['/tmp/t0951/'] + nom) suprimeix.
+}.
+Programa sistema: ['rmdir /tmp/t0951/sub /tmp/t0951'].

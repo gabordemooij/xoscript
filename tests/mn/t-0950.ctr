@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> оролдох := { :нэр :код
+	{ код ажиллуулах. Гаралт бичих: нэр + [': no error'], шинэ-мөр. }
+	барих: { :e Гаралт бичих: нэр + [': '] + e, шинэ-мөр. }, ажиллуулах.
+}.
+>> server-error := { :нэр :код
+	{ код ажиллуулах. Гаралт бичих: нэр + [': no error'], шинэ-мөр. }
+	барих: { :e Гаралт бичих: нэр + [': error of the server'], шинэ-мөр. }, ажиллуулах.
+}.
+оролдох хэрэглэх: ['no username'] ба: { Maria-DB шинэ хост: ['localhost'], холбогдох. }.
+оролдох хэрэглэх: ['no password'] ба: { Maria-DB шинэ хост: ['localhost'], хэрэглэгчийн-нэр: ['xo'], холбогдох. }.
+оролдох хэрэглэх: ['no dbname'] ба: { Maria-DB шинэ хост: ['localhost'], хэрэглэгчийн-нэр: ['xo'], нууц-үг: ['pass123'], холбогдох. }.
+server-error хэрэглэх: ['wrong password'] ба: { Maria-DB шинэ хост: ['localhost'], хэрэглэгчийн-нэр: ['xo'], нууц-үг: ['wrong'], өгөгдлийн-сангийн-нэр: ['xobase'], холбогдох. }.
+оролдох хэрэглэх: ['no query'] ба: { Maria-Асуулга шинэ гүйцэтгэх. }.
+>> db := Maria-DB шинэ хост: ['localhost'], хэрэглэгчийн-нэр: ['xo'], нууц-үг: ['pass123'], өгөгдлийн-сангийн-нэр: ['xobase'], холбогдох.
+server-error хэрэглэх: ['invalid SQL'] ба: { (db асуулга: ['SELEKT nothing']) гүйцэтгэх. }.
+server-error хэрэглэх: ['fetch: of an insert'] ба: { (db асуулга: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) татах: { :row Гаралт бичих: row, шинэ-мөр. }. }.
+server-error хэрэглэх: ['the same key twice'] ба: { (db асуулга: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) гүйцэтгэх. }.
+db буцаах.
+>> тоо-ширхэг := db асуулга: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+тоо-ширхэг татах: { :row Гаралт бичих: ['after rollback: '] + row num, шинэ-мөр. }.
+(db асуулга: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) гүйцэтгэх.
+db батлах.
+>> other := Maria-DB шинэ хост: ['localhost'], хэрэглэгчийн-нэр: ['xo'], нууц-үг: ['pass123'], өгөгдлийн-сангийн-нэр: ['xobase'], холбогдох.
+(other асуулга: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) татах: { :row Гаралт бичих: ['after commit, other connection: '] + row num, шинэ-мөр. }.
+(db асуулга: ['DELETE FROM movies WHERE id = 9502']) гүйцэтгэх.
+db батлах.
+>> q := db асуулга: ['SELECT 1 AS one'].
+q гүйцэтгэх.
+Гаралт бичих: q хаах, шинэ-мөр.
+Гаралт бичих: q хаах, шинэ-мөр.
+>> late := db асуулга: ['SELECT 1'].
+db хаах.
+оролдох хэрэглэх: ['query after close'] ба: { late гүйцэтгэх. }.
+other хаах.

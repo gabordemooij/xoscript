@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> saiatu := { :izena :kodea
+	{ kodea hasi. Irteera idatzi: izena + [': no error'], lerro-jauzia. }
+	harrapatu: { :e Irteera idatzi: izena + [': '] + e, lerro-jauzia. }, hasi.
+}.
+>> missing := Fitxategia berria: ['/tmp/t0948-missing-dir/file.txt'].
+saiatu aplikatu: ['read'] eta: { missing irakurri. }.
+saiatu aplikatu: ['write:'] eta: { missing idatzi: ['x']. }.
+saiatu aplikatu: ['append:'] eta: { missing erantsi: ['x']. }.
+saiatu aplikatu: ['delete'] eta: { missing ezabatu. }.
+saiatu aplikatu: ['lines:'] eta: { missing lerroak: { :line Irteera idatzi: line, lerro-jauzia. }. }.
+saiatu aplikatu: ['delimiter:quote:lines:'] eta: { missing mugatzailea: [','] komatxoa: ['"'] lerroak: { :row Irteera idatzi: row, lerro-jauzia. }. }.
+saiatu aplikatu: ['chmod:'] eta: { missing chmod: 420. }.
+saiatu aplikatu: ['stat'] eta: { missing stat. }.
+saiatu aplikatu: ['checksum'] eta: { missing kontrol-batura. }.
+>> f := Fitxategia berria: ['/tmp/t0948.csv'].
+f idatzi: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+saiatu aplikatu: ['delimiter of two characters'] eta: { f mugatzailea: [',,'] komatxoa: ['"'] lerroak: { :row Irteera idatzi: row, lerro-jauzia. }. }.
+f mugatzailea: [','] komatxoa: ['"'] lerroak: { :row Irteera idatzi: (row non: 1), lerro-jauzia. }.
+>> me := Programa sistema: ['whoami'], moztu.
+>> group := Programa sistema: ['id -gn'], moztu.
+saiatu aplikatu: ['owner: unknown user'] eta: { f owner: ['t0948-nobody-like-this'] group: group. }.
+saiatu aplikatu: ['group: unknown group'] eta: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+saiatu aplikatu: ['owner: root'] eta: { f owner: ['root'] group: group. }.
+f ezabatu.

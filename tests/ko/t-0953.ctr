@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server 초기화.
+프로그램 사용: ['../../../src/xo/ko/webtools.xo'].
+프로그램 사용: ['../../../src/xo/ko/template.xo'].
+프로그램 사용: ['../../../src/xo/ko/mailtools.xo'].
+>> 시도 := { :이름 :코드
+	{ 코드 시작. 출력 쓰기: 이름 + [': no error'], 줄바꿈. }
+	예외시: { :e 출력 쓰기: 이름 + [': '] + e, 줄바꿈. }, 시작.
+}.
+>> web := 웹문서 새로.
+web 헤더: (HTTP헤더 새로 키값: ['X-First'] 설정값: ['1']).
+web 헤더비우기.
+web 헤더: (HTTP헤더 새로 키값: ['X-Second'] 설정값: ['2']).
+web 보안세션쿠키: 거짓.
+web 동일사이트세션쿠키: ['Lax'].
+시도 적용: ['same-site Wrong'] 그리고: { web 동일사이트세션쿠키: ['Wrong']. }.
+web 출력: ['first body'].
+출력 줄바꿈.
+web 출력: ['more output after the headers'].
+출력 줄바꿈.
+시도 적용: ['header: after the headers'] 그리고: { web 헤더: (HTTP헤더 새로 키값: ['X-Late'] 설정값: ['3']). }.
+시도 적용: ['secure-session-cookie: after the headers'] 그리고: { web 보안세션쿠키: 참. }.
+>> web2 := 웹문서 새로.
+web2 마무리: ['héllo'].
+출력 줄바꿈.
+>> web3 := 웹문서 새로.
+web3 헤더: (HTTP헤더 새로 키값: ['X-Dropped'] 설정값: ['4']).
+web3 찾을수없음: ['not here'].
+출력 줄바꿈.
+출력 쓰기: (HTTP-요청 새로 HTTP-헤더: ['HTTP_COOKIE']), 줄바꿈.
+시도 적용: ['Session save:'] 그리고: { 세션 새로 저장: (사전 새로). }.
+시도 적용: ['Session load'] 그리고: { 세션 새로 불러오기. }.
+시도 적용: ['Session destroy'] 그리고: { 세션 새로 파기. }.
+>> manager := 임시파일세션 새로.
+manager 경로접두사: ['/tmp/test0953-'].
+>> data := manager 대상: ['abc'], 불러오기.
+data 넣기: ['blue'] 위치: ['color'].
+manager 저장: data.
+출력 쓰기: ((manager 대상: ['abc'], 불러오기) 위치에서: ['color']), 줄바꿈.
+manager 파기.
+>> tpl := 템플릿 새로: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl 설정: ['a'] html: ['<b>bold</b>'].
+tpl 설정: ['b'] 값: ['<b>escaped</b>'].
+출력 쓰기: tpl, 줄바꿈.
+출력 쓰기: (이메일 새로 헤더: ['Subject: hi\r\nBcc: someone@example.com']), 줄바꿈.

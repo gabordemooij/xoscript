@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> încearcă := { :nume :cod
+	{ cod pornește. Ieșire scrie: nume + [': no error'], rând-nou. }
+	prinde: { :e Ieșire scrie: nume + [': '] + e, rând-nou. }, pornește.
+}.
+>> missing := Fișier nou: ['/tmp/t0948-missing-dir/file.txt'].
+încearcă aplică: ['read'] și: { missing citește. }.
+încearcă aplică: ['write:'] și: { missing scrie: ['x']. }.
+încearcă aplică: ['append:'] și: { missing adaugă-la-sfârșit: ['x']. }.
+încearcă aplică: ['delete'] și: { missing șterge. }.
+încearcă aplică: ['lines:'] și: { missing linii: { :line Ieșire scrie: line, rând-nou. }. }.
+încearcă aplică: ['delimiter:quote:lines:'] și: { missing delimitator: [','] ghilimele: ['"'] linii: { :row Ieșire scrie: row, rând-nou. }. }.
+încearcă aplică: ['chmod:'] și: { missing chmod: 420. }.
+încearcă aplică: ['stat'] și: { missing stat. }.
+încearcă aplică: ['checksum'] și: { missing sumă-de-control. }.
+>> f := Fișier nou: ['/tmp/t0948.csv'].
+f scrie: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+încearcă aplică: ['delimiter of two characters'] și: { f delimitator: [',,'] ghilimele: ['"'] linii: { :row Ieșire scrie: row, rând-nou. }. }.
+f delimitator: [','] ghilimele: ['"'] linii: { :row Ieșire scrie: (row la: 1), rând-nou. }.
+>> me := Program sistem: ['whoami'], curăță-spații.
+>> group := Program sistem: ['id -gn'], curăță-spații.
+încearcă aplică: ['owner: unknown user'] și: { f owner: ['t0948-nobody-like-this'] group: group. }.
+încearcă aplică: ['group: unknown group'] și: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+încearcă aplică: ['owner: root'] și: { f owner: ['root'] group: group. }.
+f șterge.

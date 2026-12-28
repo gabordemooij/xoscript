@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> 尝试 := { :名称 :代码
+	{ 代码 运行. 输出 写入: 名称 + [': no error'], 停止. }
+	捕获: { :e 输出 写入: 名称 + [': '] + e, 停止. }, 运行.
+}.
+>> server-error := { :名称 :代码
+	{ 代码 运行. 输出 写入: 名称 + [': no error'], 停止. }
+	捕获: { :e 输出 写入: 名称 + [': error of the server'], 停止. }, 运行.
+}.
+尝试 应用: ['no username'] 和: { 数据库 新建 主机: ['localhost'], 连接. }.
+尝试 应用: ['no password'] 和: { 数据库 新建 主机: ['localhost'], 用户名: ['xo'], 连接. }.
+尝试 应用: ['no dbname'] 和: { 数据库 新建 主机: ['localhost'], 用户名: ['xo'], 密码: ['pass123'], 连接. }.
+server-error 应用: ['wrong password'] 和: { 数据库 新建 主机: ['localhost'], 用户名: ['xo'], 密码: ['wrong'], 数据库名: ['xobase'], 连接. }.
+尝试 应用: ['no query'] 和: { 数据库查询 新建 突变. }.
+>> db := 数据库 新建 主机: ['localhost'], 用户名: ['xo'], 密码: ['pass123'], 数据库名: ['xobase'], 连接.
+server-error 应用: ['invalid SQL'] 和: { (db 查询: ['SELEKT nothing']) 突变. }.
+server-error 应用: ['fetch: of an insert'] 和: { (db 查询: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) 获取: { :row 输出 写入: row, 停止. }. }.
+server-error 应用: ['the same key twice'] 和: { (db 查询: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) 突变. }.
+db 回滚.
+>> 计数 := db 查询: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+计数 获取: { :row 输出 写入: ['after rollback: '] + row num, 停止. }.
+(db 查询: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) 突变.
+db 提交.
+>> other := 数据库 新建 主机: ['localhost'], 用户名: ['xo'], 密码: ['pass123'], 数据库名: ['xobase'], 连接.
+(other 查询: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) 获取: { :row 输出 写入: ['after commit, other connection: '] + row num, 停止. }.
+(db 查询: ['DELETE FROM movies WHERE id = 9502']) 突变.
+db 提交.
+>> q := db 查询: ['SELECT 1 AS one'].
+q 突变.
+输出 写入: q 关闭, 停止.
+输出 写入: q 关闭, 停止.
+>> late := db 查询: ['SELECT 1'].
+db 关闭.
+尝试 应用: ['query after close'] 和: { late 突变. }.
+other 关闭.

@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server paratoi.
+Rhaglen defnyddio: ['../../../src/xo/cy/webtools.xo'].
+Rhaglen defnyddio: ['../../../src/xo/cy/template.xo'].
+Rhaglen defnyddio: ['../../../src/xo/cy/mailtools.xo'].
+>> ceisio := { :enw :cod
+	{ cod cychwyn. Allbwn ysgrifennu: enw + [': no error'], llinell-newydd. }
+	dal: { :e Allbwn ysgrifennu: enw + [': '] + e, llinell-newydd. }, cychwyn.
+}.
+>> web := Dogfen-We newydd.
+web pennawd: (Pennawd-HTTP newydd allwedd: ['X-First'] gwerth: ['1']).
+web clirio-penawdau.
+web pennawd: (Pennawd-HTTP newydd allwedd: ['X-Second'] gwerth: ['2']).
+web cwci-sesiwn-diogel: Gau.
+web cwci-sesiwn-yr-un-safle: ['Lax'].
+ceisio cymhwyso: ['same-site Wrong'] a: { web cwci-sesiwn-yr-un-safle: ['Wrong']. }.
+web allbynnu: ['first body'].
+Allbwn llinell-newydd.
+web allbynnu: ['more output after the headers'].
+Allbwn llinell-newydd.
+ceisio cymhwyso: ['header: after the headers'] a: { web pennawd: (Pennawd-HTTP newydd allwedd: ['X-Late'] gwerth: ['3']). }.
+ceisio cymhwyso: ['secure-session-cookie: after the headers'] a: { web cwci-sesiwn-diogel: Gwir. }.
+>> web2 := Dogfen-We newydd.
+web2 gorffen: ['héllo'].
+Allbwn llinell-newydd.
+>> web3 := Dogfen-We newydd.
+web3 pennawd: (Pennawd-HTTP newydd allwedd: ['X-Dropped'] gwerth: ['4']).
+web3 heb-ei-ganfod: ['not here'].
+Allbwn llinell-newydd.
+Allbwn ysgrifennu: (HTTP-Cais newydd HTTP-pennawd: ['HTTP_COOKIE']), llinell-newydd.
+ceisio cymhwyso: ['Session save:'] a: { Sesiwn newydd cadw: (Geiriadur newydd). }.
+ceisio cymhwyso: ['Session load'] a: { Sesiwn newydd llwytho. }.
+ceisio cymhwyso: ['Session destroy'] a: { Sesiwn newydd dinistrio. }.
+>> manager := Sesiwn-ffeil-dros-dro newydd.
+manager rhagddodiad-llwybr: ['/tmp/test0953-'].
+>> data := manager ar-gyfer: ['abc'], llwytho.
+data rhoi: ['blue'] yn: ['color'].
+manager cadw: data.
+Allbwn ysgrifennu: ((manager ar-gyfer: ['abc'], llwytho) yn: ['color']), llinell-newydd.
+manager dinistrio.
+>> tpl := Templed newydd: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl gosod: ['a'] html: ['<b>bold</b>'].
+tpl gosod: ['b'] gwerth: ['<b>escaped</b>'].
+Allbwn ysgrifennu: tpl, llinell-newydd.
+Allbwn ysgrifennu: (E-bost newydd pennawd: ['Subject: hi\r\nBcc: someone@example.com']), llinell-newydd.

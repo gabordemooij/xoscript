@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> کوشش := ⎬ :نام :کوڈ
+	⎬ کوڈ چلاؤ. آؤٹ-پٹ لکھو: نام + ⌝': no error'⌜, نئی-سطر. ⎨
+	پکڑو: ⎬ :e آؤٹ-پٹ لکھو: نام + ⌝': '⌜ + e, نئی-سطر. ⎨, چلاؤ.
+⎨.
+>> server-error := ⎬ :نام :کوڈ
+	⎬ کوڈ چلاؤ. آؤٹ-پٹ لکھو: نام + ⌝': no error'⌜, نئی-سطر. ⎨
+	پکڑو: ⎬ :e آؤٹ-پٹ لکھو: نام + ⌝': error of the server'⌜, نئی-سطر. ⎨, چلاؤ.
+⎨.
+کوشش لاگو: ⌝'no username'⌜ اور: ⎬ Maria-DB نیا میزبان: ⌝'localhost'⌜, جڑو. ⎨.
+کوشش لاگو: ⌝'no password'⌜ اور: ⎬ Maria-DB نیا میزبان: ⌝'localhost'⌜, صارف-نام: ⌝'xo'⌜, جڑو. ⎨.
+کوشش لاگو: ⌝'no dbname'⌜ اور: ⎬ Maria-DB نیا میزبان: ⌝'localhost'⌜, صارف-نام: ⌝'xo'⌜, پاسورڈ: ⌝'pass123'⌜, جڑو. ⎨.
+server-error لاگو: ⌝'wrong password'⌜ اور: ⎬ Maria-DB نیا میزبان: ⌝'localhost'⌜, صارف-نام: ⌝'xo'⌜, پاسورڈ: ⌝'wrong'⌜, ڈیٹابیس-نام: ⌝'xobase'⌜, جڑو. ⎨.
+کوشش لاگو: ⌝'no query'⌜ اور: ⎬ استفسار-Maria نیا عمل-کرو. ⎨.
+>> db := Maria-DB نیا میزبان: ⌝'localhost'⌜, صارف-نام: ⌝'xo'⌜, پاسورڈ: ⌝'pass123'⌜, ڈیٹابیس-نام: ⌝'xobase'⌜, جڑو.
+server-error لاگو: ⌝'invalid SQL'⌜ اور: ⎬ ﴿db استفسار: ⌝'SELEKT nothing'⌜﴾ عمل-کرو. ⎨.
+server-error لاگو: ⌝'fetch: of an insert'⌜ اور: ⎬ ﴿db استفسار: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'a\')'⌜﴾ حاصل: ⎬ :row آؤٹ-پٹ لکھو: row, نئی-سطر. ⎨. ⎨.
+server-error لاگو: ⌝'the same key twice'⌜ اور: ⎬ ﴿db استفسار: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'b\')'⌜﴾ عمل-کرو. ⎨.
+db واپس-لو.
+>> تعداد := db استفسار: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9501'⌜.
+تعداد حاصل: ⎬ :row آؤٹ-پٹ لکھو: ⌝'after rollback: '⌜ + row num, نئی-سطر. ⎨.
+﴿db استفسار: ⌝'INSERT INTO movies (id, title) VALUES (9502, \'c\')'⌜﴾ عمل-کرو.
+db توثیق.
+>> other := Maria-DB نیا میزبان: ⌝'localhost'⌜, صارف-نام: ⌝'xo'⌜, پاسورڈ: ⌝'pass123'⌜, ڈیٹابیس-نام: ⌝'xobase'⌜, جڑو.
+﴿other استفسار: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9502'⌜﴾ حاصل: ⎬ :row آؤٹ-پٹ لکھو: ⌝'after commit, other connection: '⌜ + row num, نئی-سطر. ⎨.
+﴿db استفسار: ⌝'DELETE FROM movies WHERE id = 9502'⌜﴾ عمل-کرو.
+db توثیق.
+>> q := db استفسار: ⌝'SELECT 1 AS one'⌜.
+q عمل-کرو.
+آؤٹ-پٹ لکھو: q بند-کرو, نئی-سطر.
+آؤٹ-پٹ لکھو: q بند-کرو, نئی-سطر.
+>> late := db استفسار: ⌝'SELECT 1'⌜.
+db بند-کرو.
+کوشش لاگو: ⌝'query after close'⌜ اور: ⎬ late عمل-کرو. ⎨.
+other بند-کرو.

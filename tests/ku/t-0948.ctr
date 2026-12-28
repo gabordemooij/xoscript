@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> biceribîne := { :nav :kod
+	{ kod bide-destpêkirin. Derketin binivîse: nav + [': no error'], rêza-nû. }
+	bigire: { :e Derketin binivîse: nav + [': '] + e, rêza-nû. }, bide-destpêkirin.
+}.
+>> missing := Pel nû: ['/tmp/t0948-missing-dir/file.txt'].
+biceribîne bisepîne: ['read'] û: { missing bixwîne. }.
+biceribîne bisepîne: ['write:'] û: { missing binivîse: ['x']. }.
+biceribîne bisepîne: ['append:'] û: { missing li-dawiyê-zêde-bike: ['x']. }.
+biceribîne bisepîne: ['delete'] û: { missing jê-bibe. }.
+biceribîne bisepîne: ['lines:'] û: { missing rêzan: { :line Derketin binivîse: line, rêza-nû. }. }.
+biceribîne bisepîne: ['delimiter:quote:lines:'] û: { missing veqetîner: [','] dunik: ['"'] rêzan: { :row Derketin binivîse: row, rêza-nû. }. }.
+biceribîne bisepîne: ['chmod:'] û: { missing chmod: 420. }.
+biceribîne bisepîne: ['stat'] û: { missing stat. }.
+biceribîne bisepîne: ['checksum'] û: { missing berhevoka-kontrolê. }.
+>> f := Pel nû: ['/tmp/t0948.csv'].
+f binivîse: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+biceribîne bisepîne: ['delimiter of two characters'] û: { f veqetîner: [',,'] dunik: ['"'] rêzan: { :row Derketin binivîse: row, rêza-nû. }. }.
+f veqetîner: [','] dunik: ['"'] rêzan: { :row Derketin binivîse: (row li: 1), rêza-nû. }.
+>> me := Bername pergal: ['whoami'], valahiyan-jêke.
+>> group := Bername pergal: ['id -gn'], valahiyan-jêke.
+biceribîne bisepîne: ['owner: unknown user'] û: { f owner: ['t0948-nobody-like-this'] group: group. }.
+biceribîne bisepîne: ['group: unknown group'] û: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+biceribîne bisepîne: ['owner: root'] û: { f owner: ['root'] group: group. }.
+f jê-bibe.

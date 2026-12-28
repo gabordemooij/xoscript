@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> נסה := ⎬ :שם :קוד
+	⎬ קוד הפעל. פלט כתוב: שם + ⌝': no error'⌜, שורה-חדשה. ⎨
+	תפוס: ⎬ :e פלט כתוב: שם + ⌝': '⌜ + e, שורה-חדשה. ⎨, הפעל.
+⎨.
+>> server-error := ⎬ :שם :קוד
+	⎬ קוד הפעל. פלט כתוב: שם + ⌝': no error'⌜, שורה-חדשה. ⎨
+	תפוס: ⎬ :e פלט כתוב: שם + ⌝': error of the server'⌜, שורה-חדשה. ⎨, הפעל.
+⎨.
+נסה החל: ⌝'no username'⌜ וגם: ⎬ Maria-DB חדש מארח: ⌝'localhost'⌜, התחבר. ⎨.
+נסה החל: ⌝'no password'⌜ וגם: ⎬ Maria-DB חדש מארח: ⌝'localhost'⌜, שם-משתמש: ⌝'xo'⌜, התחבר. ⎨.
+נסה החל: ⌝'no dbname'⌜ וגם: ⎬ Maria-DB חדש מארח: ⌝'localhost'⌜, שם-משתמש: ⌝'xo'⌜, סיסמה: ⌝'pass123'⌜, התחבר. ⎨.
+server-error החל: ⌝'wrong password'⌜ וגם: ⎬ Maria-DB חדש מארח: ⌝'localhost'⌜, שם-משתמש: ⌝'xo'⌜, סיסמה: ⌝'wrong'⌜, שם-מסד: ⌝'xobase'⌜, התחבר. ⎨.
+נסה החל: ⌝'no query'⌜ וגם: ⎬ שאילתת-Maria חדש בצע. ⎨.
+>> db := Maria-DB חדש מארח: ⌝'localhost'⌜, שם-משתמש: ⌝'xo'⌜, סיסמה: ⌝'pass123'⌜, שם-מסד: ⌝'xobase'⌜, התחבר.
+server-error החל: ⌝'invalid SQL'⌜ וגם: ⎬ ﴿db שאילתה: ⌝'SELEKT nothing'⌜﴾ בצע. ⎨.
+server-error החל: ⌝'fetch: of an insert'⌜ וגם: ⎬ ﴿db שאילתה: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'a\')'⌜﴾ שלוף: ⎬ :row פלט כתוב: row, שורה-חדשה. ⎨. ⎨.
+server-error החל: ⌝'the same key twice'⌜ וגם: ⎬ ﴿db שאילתה: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'b\')'⌜﴾ בצע. ⎨.
+db בטל-שינויים.
+>> כמות := db שאילתה: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9501'⌜.
+כמות שלוף: ⎬ :row פלט כתוב: ⌝'after rollback: '⌜ + row num, שורה-חדשה. ⎨.
+﴿db שאילתה: ⌝'INSERT INTO movies (id, title) VALUES (9502, \'c\')'⌜﴾ בצע.
+db אשר.
+>> other := Maria-DB חדש מארח: ⌝'localhost'⌜, שם-משתמש: ⌝'xo'⌜, סיסמה: ⌝'pass123'⌜, שם-מסד: ⌝'xobase'⌜, התחבר.
+﴿other שאילתה: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9502'⌜﴾ שלוף: ⎬ :row פלט כתוב: ⌝'after commit, other connection: '⌜ + row num, שורה-חדשה. ⎨.
+﴿db שאילתה: ⌝'DELETE FROM movies WHERE id = 9502'⌜﴾ בצע.
+db אשר.
+>> q := db שאילתה: ⌝'SELECT 1 AS one'⌜.
+q בצע.
+פלט כתוב: q סגור, שורה-חדשה.
+פלט כתוב: q סגור, שורה-חדשה.
+>> late := db שאילתה: ⌝'SELECT 1'⌜.
+db סגור.
+נסה החל: ⌝'query after close'⌜ וגם: ⎬ late בצע. ⎨.
+other סגור.

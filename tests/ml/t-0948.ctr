@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> ശ്രമിക്കുക := { :പേര് :കോഡ്
+	{ കോഡ് പ്രവർത്തിപ്പിക്കുക. ഔട്ട്പുട്ട് എഴുതുക: പേര് + [': no error'], പുതിയ-വരി. }
+	പിടിക്കുക: { :e ഔട്ട്പുട്ട് എഴുതുക: പേര് + [': '] + e, പുതിയ-വരി. }, പ്രവർത്തിപ്പിക്കുക.
+}.
+>> missing := ഫയൽ പുതിയ: ['/tmp/t0948-missing-dir/file.txt'].
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['read'] കൂടാതെ: { missing വായിക്കുക. }.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['write:'] കൂടാതെ: { missing എഴുതുക: ['x']. }.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['append:'] കൂടാതെ: { missing അവസാനം-ചേർക്കുക: ['x']. }.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['delete'] കൂടാതെ: { missing മായ്ക്കുക. }.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['lines:'] കൂടാതെ: { missing വരികൾ: { :line ഔട്ട്പുട്ട് എഴുതുക: line, പുതിയ-വരി. }. }.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['delimiter:quote:lines:'] കൂടാതെ: { missing വിഭാജകം: [','] ഉദ്ധരണി: ['"'] വരികൾ: { :row ഔട്ട്പുട്ട് എഴുതുക: row, പുതിയ-വരി. }. }.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['chmod:'] കൂടാതെ: { missing chmod: 420. }.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['stat'] കൂടാതെ: { missing stat. }.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['checksum'] കൂടാതെ: { missing ചെക്ക്സം. }.
+>> f := ഫയൽ പുതിയ: ['/tmp/t0948.csv'].
+f എഴുതുക: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['delimiter of two characters'] കൂടാതെ: { f വിഭാജകം: [',,'] ഉദ്ധരണി: ['"'] വരികൾ: { :row ഔട്ട്പുട്ട് എഴുതുക: row, പുതിയ-വരി. }. }.
+f വിഭാജകം: [','] ഉദ്ധരണി: ['"'] വരികൾ: { :row ഔട്ട്പുട്ട് എഴുതുക: (row ഇടത്ത്: 1), പുതിയ-വരി. }.
+>> me := പ്രോഗ്രാം സിസ്റ്റം: ['whoami'], വെട്ടിയൊതുക്കുക.
+>> group := പ്രോഗ്രാം സിസ്റ്റം: ['id -gn'], വെട്ടിയൊതുക്കുക.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['owner: unknown user'] കൂടാതെ: { f owner: ['t0948-nobody-like-this'] group: group. }.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['group: unknown group'] കൂടാതെ: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['owner: root'] കൂടാതെ: { f owner: ['root'] group: group. }.
+f മായ്ക്കുക.

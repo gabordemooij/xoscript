@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> ลอง := { :ชื่อ :โค้ด
+	{ โค้ด เริ่ม. แสดงผล เขียน: ชื่อ + [': no error'], ขึ้นบรรทัดใหม่. }
+	ดักจับ: { :e แสดงผล เขียน: ชื่อ + [': '] + e, ขึ้นบรรทัดใหม่. }, เริ่ม.
+}.
+แสดงผล เขียน: (Server html-เข้ารหัส: ['Tom & Jerry say "hi" and \'bye\' <b>']), ขึ้นบรรทัดใหม่.
+โปรแกรม mkdir: ['/tmp/t0951'] mode: 448.
+โปรแกรม mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := พจนานุกรม สร้างใหม่
+	ใส่: ['/9j/4AAAAAAAAAAA'] ที่: ['a.jpg'],
+	ใส่: ['iVBORw0KGgoAAAAA'] ที่: ['b.png'],
+	ใส่: ['//uQAAAAAAAAAAAA'] ที่: ['c.mp3'],
+	ใส่: ['GkXfowAAAAAAAAAA'] ที่: ['d.webm'],
+	ใส่: ['UEsDBAAAAAAAAAAA'] ที่: ['e.zip'],
+	ใส่: ['H4sIAAAAAAAAAAAA'] ที่: ['f.gz'].
+binary แต่ละตัว: { :ชื่อ :data
+	>> blob := Blob base64-ถอดรหัส: data.
+	(ไฟล์ สร้างใหม่: ['/tmp/t0951/'] + ชื่อ) blob: blob.
+	blob คืนหน่วยความจำ.
+}.
+(ไฟล์ สร้างใหม่: ['/tmp/t0951/g.gif']) เขียน: ['GIF89a text of a gif'].
+(ไฟล์ สร้างใหม่: ['/tmp/t0951/h.svg']) เขียน: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(ไฟล์ สร้างใหม่: ['/tmp/t0951/i.pdf']) เขียน: ['%PDF-1.4 text of a pdf'].
+(ไฟล์ สร้างใหม่: ['/tmp/t0951/j.webp']) เขียน: ['RIFFabcdWEBP text of a webp'].
+(ไฟล์ สร้างใหม่: ['/tmp/t0951/k.mp4']) เขียน: ['abcdftypisom text of an mp4'].
+(ไฟล์ สร้างใหม่: ['/tmp/t0951/l.txt']) เขียน: ['plain text, no known type'].
+(ไฟล์ สร้างใหม่: ['/tmp/t0951/m.txt']) เขียน: ['tiny'].
+(ลิสต์ สร้างใหม่ ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) แต่ละตัว: { :i :ชื่อ
+	แสดงผล เขียน: ชื่อ + [': '] + (Server mimetype: ['/tmp/t0951/'] + ชื่อ), ขึ้นบรรทัดใหม่.
+}.
+ลอง ใช้กับ: ['mimetype: of a missing file'] และ: { Server mimetype: ['/tmp/t0951/missing']. }.
+ลอง ใช้กับ: ['passthru: of a directory'] และ: { Server ส่งผ่าน: ['sub'] คำนำหน้า: ['/tmp/t0951']. }.
+ลอง ใช้กับ: ['passthru: of a tiny file'] และ: { Server ส่งผ่าน: ['m.txt'] คำนำหน้า: ['/tmp/t0951']. }.
+ลอง ใช้กับ: ['passthru: of an unknown type'] และ: { Server ส่งผ่าน: ['l.txt'] คำนำหน้า: ['/tmp/t0951']. }.
+(ลิสต์ สร้างใหม่ ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) แต่ละตัว: { :i :ชื่อ
+	Server ส่งผ่าน: ชื่อ คำนำหน้า: ['/tmp/t0951'].
+	แสดงผล ขึ้นบรรทัดใหม่.
+}.
+(ไฟล์ สร้างใหม่: ['/tmp/t0951p.ctr']) เขียน: ['Server init.\nServer ส่งผ่าน: (โปรแกรม อาร์กิวเมนต์: 2) คำนำหน้า: [\'/tmp/t0951\'].\n'].
+(ลิสต์ สร้างใหม่ ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) แต่ละตัว: { :i :ชื่อ
+	แสดงผล เขียน: (โปรแกรม ระบบ: (โปรแกรม อาร์กิวเมนต์: 0) + [' /tmp/t0951p.ctr '] + ชื่อ + [' | grep -a Content-']).
+}.
+(ไฟล์ สร้างใหม่: ['/tmp/t0951p.ctr']) ลบ.
+>> deep := [''].
+{ deep ต่อท้าย: ['{"a":']. } × 101.
+deep ต่อท้าย: ['1'].
+{ deep ต่อท้าย: ['}']. } × 101.
+ลอง ใช้กับ: ['JSON ออบเจกต์: nested 101 deep'] และ: { JSON ออบเจกต์: deep. }.
+(ลิสต์ สร้างใหม่ ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) แต่ละตัว: { :i :ชื่อ
+	(ไฟล์ สร้างใหม่: ['/tmp/t0951/'] + ชื่อ) ลบ.
+}.
+โปรแกรม ระบบ: ['rmdir /tmp/t0951/sub /tmp/t0951'].

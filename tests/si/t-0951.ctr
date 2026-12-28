@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> උත්සාහය := { :නම :කේතය
+	{ කේතය ධාවනය. නිමැවුම ලියන්න: නම + [': no error'], නව-පේළිය. }
+	අල්ලන්න: { :e නිමැවුම ලියන්න: නම + [': '] + e, නව-පේළිය. }, ධාවනය.
+}.
+නිමැවුම ලියන්න: (Server html-කේතනය: ['Tom & Jerry say "hi" and \'bye\' <b>']), නව-පේළිය.
+වැඩසටහන mkdir: ['/tmp/t0951'] mode: 448.
+වැඩසටහන mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := ශබ්දකෝෂය නව
+	තබන්න: ['/9j/4AAAAAAAAAAA'] යතුර: ['a.jpg'],
+	තබන්න: ['iVBORw0KGgoAAAAA'] යතුර: ['b.png'],
+	තබන්න: ['//uQAAAAAAAAAAAA'] යතුර: ['c.mp3'],
+	තබන්න: ['GkXfowAAAAAAAAAA'] යතුර: ['d.webm'],
+	තබන්න: ['UEsDBAAAAAAAAAAA'] යතුර: ['e.zip'],
+	තබන්න: ['H4sIAAAAAAAAAAAA'] යතුර: ['f.gz'].
+binary එකිනෙක: { :නම :data
+	>> blob := Blob base64-විකේතනය: data.
+	(ගොනුව නව: ['/tmp/t0951/'] + නම) blob: blob.
+	blob නිදහස්-කරන්න.
+}.
+(ගොනුව නව: ['/tmp/t0951/g.gif']) ලියන්න: ['GIF89a text of a gif'].
+(ගොනුව නව: ['/tmp/t0951/h.svg']) ලියන්න: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(ගොනුව නව: ['/tmp/t0951/i.pdf']) ලියන්න: ['%PDF-1.4 text of a pdf'].
+(ගොනුව නව: ['/tmp/t0951/j.webp']) ලියන්න: ['RIFFabcdWEBP text of a webp'].
+(ගොනුව නව: ['/tmp/t0951/k.mp4']) ලියන්න: ['abcdftypisom text of an mp4'].
+(ගොනුව නව: ['/tmp/t0951/l.txt']) ලියන්න: ['plain text, no known type'].
+(ගොනුව නව: ['/tmp/t0951/m.txt']) ලියන්න: ['tiny'].
+(ලේඛනය නව ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) එකිනෙක: { :i :නම
+	නිමැවුම ලියන්න: නම + [': '] + (Server mimetype: ['/tmp/t0951/'] + නම), නව-පේළිය.
+}.
+උත්සාහය යොදන්න: ['mimetype: of a missing file'] සහ: { Server mimetype: ['/tmp/t0951/missing']. }.
+උත්සාහය යොදන්න: ['passthru: of a directory'] සහ: { Server යවන්න: ['sub'] උපසර්ගය: ['/tmp/t0951']. }.
+උත්සාහය යොදන්න: ['passthru: of a tiny file'] සහ: { Server යවන්න: ['m.txt'] උපසර්ගය: ['/tmp/t0951']. }.
+උත්සාහය යොදන්න: ['passthru: of an unknown type'] සහ: { Server යවන්න: ['l.txt'] උපසර්ගය: ['/tmp/t0951']. }.
+(ලේඛනය නව ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) එකිනෙක: { :i :නම
+	Server යවන්න: නම උපසර්ගය: ['/tmp/t0951'].
+	නිමැවුම නව-පේළිය.
+}.
+(ගොනුව නව: ['/tmp/t0951p.ctr']) ලියන්න: ['Server init.\nServer යවන්න: (වැඩසටහන තර්කය: 2) උපසර්ගය: [\'/tmp/t0951\'].\n'].
+(ලේඛනය නව ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) එකිනෙක: { :i :නම
+	නිමැවුම ලියන්න: (වැඩසටහන පද්ධතිය: (වැඩසටහන තර්කය: 0) + [' /tmp/t0951p.ctr '] + නම + [' | grep -a Content-']).
+}.
+(ගොනුව නව: ['/tmp/t0951p.ctr']) මකන්න.
+>> deep := [''].
+{ deep අගට-එක්කරන්න: ['{"a":']. } × 101.
+deep අගට-එක්කරන්න: ['1'].
+{ deep අගට-එක්කරන්න: ['}']. } × 101.
+උත්සාහය යොදන්න: ['JSON වස්තුව: nested 101 deep'] සහ: { JSON වස්තුව: deep. }.
+(ලේඛනය නව ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) එකිනෙක: { :i :නම
+	(ගොනුව නව: ['/tmp/t0951/'] + නම) මකන්න.
+}.
+වැඩසටහන පද්ධතිය: ['rmdir /tmp/t0951/sub /tmp/t0951'].

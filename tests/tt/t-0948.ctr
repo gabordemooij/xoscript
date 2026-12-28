@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> тырышу := { :исем :код
+	{ код җибәр. Чыгыш яз: исем + [': no error'], яңа-юл. }
+	тот: { :e Чыгыш яз: исем + [': '] + e, яңа-юл. }, җибәр.
+}.
+>> missing := Файл яңа: ['/tmp/t0948-missing-dir/file.txt'].
+тырышу куллан: ['read'] һәм: { missing укы. }.
+тырышу куллан: ['write:'] һәм: { missing яз: ['x']. }.
+тырышу куллан: ['append:'] һәм: { missing ахырга-өстә: ['x']. }.
+тырышу куллан: ['delete'] һәм: { missing бетер. }.
+тырышу куллан: ['lines:'] һәм: { missing юллар: { :line Чыгыш яз: line, яңа-юл. }. }.
+тырышу куллан: ['delimiter:quote:lines:'] һәм: { missing аергыч: [','] куштырнак: ['"'] юллар: { :row Чыгыш яз: row, яңа-юл. }. }.
+тырышу куллан: ['chmod:'] һәм: { missing chmod: 420. }.
+тырышу куллан: ['stat'] һәм: { missing stat. }.
+тырышу куллан: ['checksum'] һәм: { missing тикшерү-суммасы. }.
+>> f := Файл яңа: ['/tmp/t0948.csv'].
+f яз: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+тырышу куллан: ['delimiter of two characters'] һәм: { f аергыч: [',,'] куштырнак: ['"'] юллар: { :row Чыгыш яз: row, яңа-юл. }. }.
+f аергыч: [','] куштырнак: ['"'] юллар: { :row Чыгыш яз: (row урында: 1), яңа-юл. }.
+>> me := Программа система: ['whoami'], кыскарту.
+>> group := Программа система: ['id -gn'], кыскарту.
+тырышу куллан: ['owner: unknown user'] һәм: { f owner: ['t0948-nobody-like-this'] group: group. }.
+тырышу куллан: ['group: unknown group'] һәм: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+тырышу куллан: ['owner: root'] һәм: { f owner: ['root'] group: group. }.
+f бетер.

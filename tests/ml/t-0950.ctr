@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> ശ്രമിക്കുക := { :പേര് :കോഡ്
+	{ കോഡ് പ്രവർത്തിപ്പിക്കുക. ഔട്ട്പുട്ട് എഴുതുക: പേര് + [': no error'], പുതിയ-വരി. }
+	പിടിക്കുക: { :e ഔട്ട്പുട്ട് എഴുതുക: പേര് + [': '] + e, പുതിയ-വരി. }, പ്രവർത്തിപ്പിക്കുക.
+}.
+>> server-error := { :പേര് :കോഡ്
+	{ കോഡ് പ്രവർത്തിപ്പിക്കുക. ഔട്ട്പുട്ട് എഴുതുക: പേര് + [': no error'], പുതിയ-വരി. }
+	പിടിക്കുക: { :e ഔട്ട്പുട്ട് എഴുതുക: പേര് + [': error of the server'], പുതിയ-വരി. }, പ്രവർത്തിപ്പിക്കുക.
+}.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['no username'] കൂടാതെ: { Maria-DB പുതിയ ഹോസ്റ്റ്: ['localhost'], ബന്ധിപ്പിക്കുക. }.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['no password'] കൂടാതെ: { Maria-DB പുതിയ ഹോസ്റ്റ്: ['localhost'], ഉപയോക്തൃനാമം: ['xo'], ബന്ധിപ്പിക്കുക. }.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['no dbname'] കൂടാതെ: { Maria-DB പുതിയ ഹോസ്റ്റ്: ['localhost'], ഉപയോക്തൃനാമം: ['xo'], രഹസ്യവാക്ക്: ['pass123'], ബന്ധിപ്പിക്കുക. }.
+server-error പ്രയോഗിക്കുക: ['wrong password'] കൂടാതെ: { Maria-DB പുതിയ ഹോസ്റ്റ്: ['localhost'], ഉപയോക്തൃനാമം: ['xo'], രഹസ്യവാക്ക്: ['wrong'], ഡാറ്റാബേസ്-പേര്: ['xobase'], ബന്ധിപ്പിക്കുക. }.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['no query'] കൂടാതെ: { Maria-ചോദ്യം പുതിയ നടപ്പാക്കുക. }.
+>> db := Maria-DB പുതിയ ഹോസ്റ്റ്: ['localhost'], ഉപയോക്തൃനാമം: ['xo'], രഹസ്യവാക്ക്: ['pass123'], ഡാറ്റാബേസ്-പേര്: ['xobase'], ബന്ധിപ്പിക്കുക.
+server-error പ്രയോഗിക്കുക: ['invalid SQL'] കൂടാതെ: { (db ചോദ്യം: ['SELEKT nothing']) നടപ്പാക്കുക. }.
+server-error പ്രയോഗിക്കുക: ['fetch: of an insert'] കൂടാതെ: { (db ചോദ്യം: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) കൊണ്ടുവരിക: { :row ഔട്ട്പുട്ട് എഴുതുക: row, പുതിയ-വരി. }. }.
+server-error പ്രയോഗിക്കുക: ['the same key twice'] കൂടാതെ: { (db ചോദ്യം: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) നടപ്പാക്കുക. }.
+db പിൻവലിക്കുക.
+>> എണ്ണം := db ചോദ്യം: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+എണ്ണം കൊണ്ടുവരിക: { :row ഔട്ട്പുട്ട് എഴുതുക: ['after rollback: '] + row num, പുതിയ-വരി. }.
+(db ചോദ്യം: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) നടപ്പാക്കുക.
+db സ്ഥിരീകരിക്കുക.
+>> other := Maria-DB പുതിയ ഹോസ്റ്റ്: ['localhost'], ഉപയോക്തൃനാമം: ['xo'], രഹസ്യവാക്ക്: ['pass123'], ഡാറ്റാബേസ്-പേര്: ['xobase'], ബന്ധിപ്പിക്കുക.
+(other ചോദ്യം: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) കൊണ്ടുവരിക: { :row ഔട്ട്പുട്ട് എഴുതുക: ['after commit, other connection: '] + row num, പുതിയ-വരി. }.
+(db ചോദ്യം: ['DELETE FROM movies WHERE id = 9502']) നടപ്പാക്കുക.
+db സ്ഥിരീകരിക്കുക.
+>> q := db ചോദ്യം: ['SELECT 1 AS one'].
+q നടപ്പാക്കുക.
+ഔട്ട്പുട്ട് എഴുതുക: q അടയ്ക്കുക, പുതിയ-വരി.
+ഔട്ട്പുട്ട് എഴുതുക: q അടയ്ക്കുക, പുതിയ-വരി.
+>> late := db ചോദ്യം: ['SELECT 1'].
+db അടയ്ക്കുക.
+ശ്രമിക്കുക പ്രയോഗിക്കുക: ['query after close'] കൂടാതെ: { late നടപ്പാക്കുക. }.
+other അടയ്ക്കുക.

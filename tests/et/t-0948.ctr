@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> proovi := { :nimi :kood
+	{ kood käivita. Väljund kirjuta: nimi + [': no error'], reavahetus. }
+	püüa: { :e Väljund kirjuta: nimi + [': '] + e, reavahetus. }, käivita.
+}.
+>> missing := Fail uus: ['/tmp/t0948-missing-dir/file.txt'].
+proovi rakenda: ['read'] ja: { missing loe. }.
+proovi rakenda: ['write:'] ja: { missing kirjuta: ['x']. }.
+proovi rakenda: ['append:'] ja: { missing lisa-lõppu: ['x']. }.
+proovi rakenda: ['delete'] ja: { missing kustuta. }.
+proovi rakenda: ['lines:'] ja: { missing read: { :line Väljund kirjuta: line, reavahetus. }. }.
+proovi rakenda: ['delimiter:quote:lines:'] ja: { missing eraldaja: [','] jutumärk: ['"'] read: { :row Väljund kirjuta: row, reavahetus. }. }.
+proovi rakenda: ['chmod:'] ja: { missing chmod: 420. }.
+proovi rakenda: ['stat'] ja: { missing stat. }.
+proovi rakenda: ['checksum'] ja: { missing kontrollsumma. }.
+>> f := Fail uus: ['/tmp/t0948.csv'].
+f kirjuta: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+proovi rakenda: ['delimiter of two characters'] ja: { f eraldaja: [',,'] jutumärk: ['"'] read: { :row Väljund kirjuta: row, reavahetus. }. }.
+f eraldaja: [','] jutumärk: ['"'] read: { :row Väljund kirjuta: (row kohal: 1), reavahetus. }.
+>> me := Programm süsteem: ['whoami'], kärbi.
+>> group := Programm süsteem: ['id -gn'], kärbi.
+proovi rakenda: ['owner: unknown user'] ja: { f owner: ['t0948-nobody-like-this'] group: group. }.
+proovi rakenda: ['group: unknown group'] ja: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+proovi rakenda: ['owner: root'] ja: { f owner: ['root'] group: group. }.
+f kustuta.

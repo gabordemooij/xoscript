@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inicijaliziraj.
+Program koristi: ['../../../src/xo/bs/webtools.xo'].
+Program koristi: ['../../../src/xo/bs/template.xo'].
+Program koristi: ['../../../src/xo/bs/mailtools.xo'].
+>> pokušaj := { :naziv :kod
+	{ kod pokreni. Izlaz piši: naziv + [': no error'], novi-red. }
+	uhvati: { :e Izlaz piši: naziv + [': '] + e, novi-red. }, pokreni.
+}.
+>> web := Web-dokument novi.
+web zaglavlje: (HTTP-Zaglavlje novi ključ: ['X-First'] vrijednost: ['1']).
+web isprazni-zaglavlja.
+web zaglavlje: (HTTP-Zaglavlje novi ključ: ['X-Second'] vrijednost: ['2']).
+web sigurni-kolačić-sesije: Netačno.
+web kolačić-sesije-ista-stranica: ['Lax'].
+pokušaj primijeni: ['same-site Wrong'] i: { web kolačić-sesije-ista-stranica: ['Wrong']. }.
+web ispiši: ['first body'].
+Izlaz novi-red.
+web ispiši: ['more output after the headers'].
+Izlaz novi-red.
+pokušaj primijeni: ['header: after the headers'] i: { web zaglavlje: (HTTP-Zaglavlje novi ključ: ['X-Late'] vrijednost: ['3']). }.
+pokušaj primijeni: ['secure-session-cookie: after the headers'] i: { web sigurni-kolačić-sesije: Tačno. }.
+>> web2 := Web-dokument novi.
+web2 završi: ['héllo'].
+Izlaz novi-red.
+>> web3 := Web-dokument novi.
+web3 zaglavlje: (HTTP-Zaglavlje novi ključ: ['X-Dropped'] vrijednost: ['4']).
+web3 nije-pronađeno: ['not here'].
+Izlaz novi-red.
+Izlaz piši: (HTTP-Zahtjev novi HTTP-zaglavlje: ['HTTP_COOKIE']), novi-red.
+pokušaj primijeni: ['Session save:'] i: { Sesija novi sačuvaj: (Rječnik novi). }.
+pokušaj primijeni: ['Session load'] i: { Sesija novi učitaj. }.
+pokušaj primijeni: ['Session destroy'] i: { Sesija novi uništi. }.
+>> manager := Sesija-privremena-datoteka novi.
+manager prefiks-putanje: ['/tmp/test0953-'].
+>> data := manager za: ['abc'], učitaj.
+data stavi: ['blue'] na: ['color'].
+manager sačuvaj: data.
+Izlaz piši: ((manager za: ['abc'], učitaj) na: ['color']), novi-red.
+manager uništi.
+>> tpl := Šablon novi: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl postavi: ['a'] html: ['<b>bold</b>'].
+tpl postavi: ['b'] vrijednost: ['<b>escaped</b>'].
+Izlaz piši: tpl, novi-red.
+Izlaz piši: (Email novi zaglavlje: ['Subject: hi\r\nBcc: someone@example.com']), novi-red.

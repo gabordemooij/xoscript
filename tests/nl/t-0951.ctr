@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> probeer := { :naam :code
+	{ code start. Uit schrijf: naam + [': no error'], stop. }
+	afhandelen: { :e Uit schrijf: naam + [': '] + e, stop. }, start.
+}.
+Uit schrijf: (Server html-coderen: ['Tom & Jerry say "hi" and \'bye\' <b>']), stop.
+Programma mkdir: ['/tmp/t0951'] mode: 448.
+Programma mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Lijst nieuw
+	zet: ['/9j/4AAAAAAAAAAA'] bij: ['a.jpg'],
+	zet: ['iVBORw0KGgoAAAAA'] bij: ['b.png'],
+	zet: ['//uQAAAAAAAAAAAA'] bij: ['c.mp3'],
+	zet: ['GkXfowAAAAAAAAAA'] bij: ['d.webm'],
+	zet: ['UEsDBAAAAAAAAAAA'] bij: ['e.zip'],
+	zet: ['H4sIAAAAAAAAAAAA'] bij: ['f.gz'].
+binary elk: { :naam :data
+	>> blob := Blob base64-decoderen: data.
+	(Bestand nieuw: ['/tmp/t0951/'] + naam) blob: blob.
+	blob vrij.
+}.
+(Bestand nieuw: ['/tmp/t0951/g.gif']) schrijf: ['GIF89a text of a gif'].
+(Bestand nieuw: ['/tmp/t0951/h.svg']) schrijf: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Bestand nieuw: ['/tmp/t0951/i.pdf']) schrijf: ['%PDF-1.4 text of a pdf'].
+(Bestand nieuw: ['/tmp/t0951/j.webp']) schrijf: ['RIFFabcdWEBP text of a webp'].
+(Bestand nieuw: ['/tmp/t0951/k.mp4']) schrijf: ['abcdftypisom text of an mp4'].
+(Bestand nieuw: ['/tmp/t0951/l.txt']) schrijf: ['plain text, no known type'].
+(Bestand nieuw: ['/tmp/t0951/m.txt']) schrijf: ['tiny'].
+(Reeks nieuw ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) elk: { :i :naam
+	Uit schrijf: naam + [': '] + (Server mimetype: ['/tmp/t0951/'] + naam), stop.
+}.
+probeer toepassen: ['mimetype: of a missing file'] en: { Server mimetype: ['/tmp/t0951/missing']. }.
+probeer toepassen: ['passthru: of a directory'] en: { Server doorgave: ['sub'] prefix: ['/tmp/t0951']. }.
+probeer toepassen: ['passthru: of a tiny file'] en: { Server doorgave: ['m.txt'] prefix: ['/tmp/t0951']. }.
+probeer toepassen: ['passthru: of an unknown type'] en: { Server doorgave: ['l.txt'] prefix: ['/tmp/t0951']. }.
+(Reeks nieuw ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) elk: { :i :naam
+	Server doorgave: naam prefix: ['/tmp/t0951'].
+	Uit stop.
+}.
+(Bestand nieuw: ['/tmp/t0951p.ctr']) schrijf: ['Server init.\nServer doorgave: (Programma argument: 2) prefix: [\'/tmp/t0951\'].\n'].
+(Reeks nieuw ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) elk: { :i :naam
+	Uit schrijf: (Programma opdrachtregel: (Programma argument: 0) + [' /tmp/t0951p.ctr '] + naam + [' | grep -a Content-']).
+}.
+(Bestand nieuw: ['/tmp/t0951p.ctr']) verwijderen.
+>> deep := [''].
+{ deep toevoegen: ['{"a":']. } × 101.
+deep toevoegen: ['1'].
+{ deep toevoegen: ['}']. } × 101.
+probeer toepassen: ['JSON object: nested 101 deep'] en: { JSON object: deep. }.
+(Reeks nieuw ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) elk: { :i :naam
+	(Bestand nieuw: ['/tmp/t0951/'] + naam) verwijderen.
+}.
+Programma opdrachtregel: ['rmdir /tmp/t0951/sub /tmp/t0951'].

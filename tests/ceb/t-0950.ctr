@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> sulayi := { :ngalan :kodigo
+	{ kodigo padagana. Gawas isulat: ngalan + [': no error'], bag-ong-linya. }
+	dakpon: { :e Gawas isulat: ngalan + [': '] + e, bag-ong-linya. }, padagana.
+}.
+>> server-error := { :ngalan :kodigo
+	{ kodigo padagana. Gawas isulat: ngalan + [': no error'], bag-ong-linya. }
+	dakpon: { :e Gawas isulat: ngalan + [': error of the server'], bag-ong-linya. }, padagana.
+}.
+sulayi ipadapat: ['no username'] ug: { Maria-DB bag-o host: ['localhost'], sumpay. }.
+sulayi ipadapat: ['no password'] ug: { Maria-DB bag-o host: ['localhost'], ngalan-sa-user: ['xo'], sumpay. }.
+sulayi ipadapat: ['no dbname'] ug: { Maria-DB bag-o host: ['localhost'], ngalan-sa-user: ['xo'], password: ['pass123'], sumpay. }.
+server-error ipadapat: ['wrong password'] ug: { Maria-DB bag-o host: ['localhost'], ngalan-sa-user: ['xo'], password: ['wrong'], ngalan-sa-database: ['xobase'], sumpay. }.
+sulayi ipadapat: ['no query'] ug: { Maria-Pangutana bag-o ipatuman. }.
+>> db := Maria-DB bag-o host: ['localhost'], ngalan-sa-user: ['xo'], password: ['pass123'], ngalan-sa-database: ['xobase'], sumpay.
+server-error ipadapat: ['invalid SQL'] ug: { (db pangutana: ['SELEKT nothing']) ipatuman. }.
+server-error ipadapat: ['fetch: of an insert'] ug: { (db pangutana: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) kuhaa: { :row Gawas isulat: row, bag-ong-linya. }. }.
+server-error ipadapat: ['the same key twice'] ug: { (db pangutana: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ipatuman. }.
+db ibalik.
+>> ihap := db pangutana: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+ihap kuhaa: { :row Gawas isulat: ['after rollback: '] + row num, bag-ong-linya. }.
+(db pangutana: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ipatuman.
+db kumpirmaha.
+>> other := Maria-DB bag-o host: ['localhost'], ngalan-sa-user: ['xo'], password: ['pass123'], ngalan-sa-database: ['xobase'], sumpay.
+(other pangutana: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) kuhaa: { :row Gawas isulat: ['after commit, other connection: '] + row num, bag-ong-linya. }.
+(db pangutana: ['DELETE FROM movies WHERE id = 9502']) ipatuman.
+db kumpirmaha.
+>> q := db pangutana: ['SELECT 1 AS one'].
+q ipatuman.
+Gawas isulat: q sirad-i, bag-ong-linya.
+Gawas isulat: q sirad-i, bag-ong-linya.
+>> late := db pangutana: ['SELECT 1'].
+db sirad-i.
+sulayi ipadapat: ['query after close'] ug: { late ipatuman. }.
+other sirad-i.

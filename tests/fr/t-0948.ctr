@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> essayer := { :nom :code
+	{ code démarrer. Sortie écrire: nom + [': no error'], stop. }
+	intercepter: { :e Sortie écrire: nom + [': '] + e, stop. }, démarrer.
+}.
+>> missing := Fichier nouveau: ['/tmp/t0948-missing-dir/file.txt'].
+essayer appliquer: ['read'] et: { missing lire. }.
+essayer appliquer: ['write:'] et: { missing écrire: ['x']. }.
+essayer appliquer: ['append:'] et: { missing ajouter: ['x']. }.
+essayer appliquer: ['delete'] et: { missing supprimer. }.
+essayer appliquer: ['lines:'] et: { missing lignes: { :line Sortie écrire: line, stop. }. }.
+essayer appliquer: ['delimiter:quote:lines:'] et: { missing délimiteur: [','] guillemet: ['"'] lignes: { :row Sortie écrire: row, stop. }. }.
+essayer appliquer: ['chmod:'] et: { missing chmod: 420. }.
+essayer appliquer: ['stat'] et: { missing stat. }.
+essayer appliquer: ['checksum'] et: { missing somme-de-contrôle. }.
+>> f := Fichier nouveau: ['/tmp/t0948.csv'].
+f écrire: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+essayer appliquer: ['delimiter of two characters'] et: { f délimiteur: [',,'] guillemet: ['"'] lignes: { :row Sortie écrire: row, stop. }. }.
+f délimiteur: [','] guillemet: ['"'] lignes: { :row Sortie écrire: (row à: 1), stop. }.
+>> me := Programme système: ['whoami'], rogner.
+>> group := Programme système: ['id -gn'], rogner.
+essayer appliquer: ['owner: unknown user'] et: { f owner: ['t0948-nobody-like-this'] group: group. }.
+essayer appliquer: ['group: unknown group'] et: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+essayer appliquer: ['owner: root'] et: { f owner: ['root'] group: group. }.
+f supprimer.

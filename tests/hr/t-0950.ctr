@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> pokušaj := { :naziv :kod
+	{ kod pokreni. Izlaz piši: naziv + [': no error'], novi-red. }
+	uhvati: { :e Izlaz piši: naziv + [': '] + e, novi-red. }, pokreni.
+}.
+>> server-error := { :naziv :kod
+	{ kod pokreni. Izlaz piši: naziv + [': no error'], novi-red. }
+	uhvati: { :e Izlaz piši: naziv + [': error of the server'], novi-red. }, pokreni.
+}.
+pokušaj primijeni: ['no username'] i: { Maria-DB novi domaćin: ['localhost'], poveži-se. }.
+pokušaj primijeni: ['no password'] i: { Maria-DB novi domaćin: ['localhost'], korisnik: ['xo'], poveži-se. }.
+pokušaj primijeni: ['no dbname'] i: { Maria-DB novi domaćin: ['localhost'], korisnik: ['xo'], lozinka: ['pass123'], poveži-se. }.
+server-error primijeni: ['wrong password'] i: { Maria-DB novi domaćin: ['localhost'], korisnik: ['xo'], lozinka: ['wrong'], naziv-baze: ['xobase'], poveži-se. }.
+pokušaj primijeni: ['no query'] i: { Maria-Upit novi izvrši. }.
+>> db := Maria-DB novi domaćin: ['localhost'], korisnik: ['xo'], lozinka: ['pass123'], naziv-baze: ['xobase'], poveži-se.
+server-error primijeni: ['invalid SQL'] i: { (db upit: ['SELEKT nothing']) izvrši. }.
+server-error primijeni: ['fetch: of an insert'] i: { (db upit: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) dohvati: { :row Izlaz piši: row, novi-red. }. }.
+server-error primijeni: ['the same key twice'] i: { (db upit: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) izvrši. }.
+db poništi.
+>> broj-elemenata := db upit: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+broj-elemenata dohvati: { :row Izlaz piši: ['after rollback: '] + row num, novi-red. }.
+(db upit: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) izvrši.
+db potvrdi.
+>> other := Maria-DB novi domaćin: ['localhost'], korisnik: ['xo'], lozinka: ['pass123'], naziv-baze: ['xobase'], poveži-se.
+(other upit: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) dohvati: { :row Izlaz piši: ['after commit, other connection: '] + row num, novi-red. }.
+(db upit: ['DELETE FROM movies WHERE id = 9502']) izvrši.
+db potvrdi.
+>> q := db upit: ['SELECT 1 AS one'].
+q izvrši.
+Izlaz piši: q zatvori, novi-red.
+Izlaz piši: q zatvori, novi-red.
+>> late := db upit: ['SELECT 1'].
+db zatvori.
+pokušaj primijeni: ['query after close'] i: { late izvrši. }.
+other zatvori.

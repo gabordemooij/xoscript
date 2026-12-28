@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> ipprova := { :isem :kodiċi
+	{ kodiċi ibda. Ħruġ ikteb: isem + [': no error'], linja-ġdida. }
+	aqbad: { :e Ħruġ ikteb: isem + [': '] + e, linja-ġdida. }, ibda.
+}.
+>> missing := Fajl ġdid: ['/tmp/t0948-missing-dir/file.txt'].
+ipprova applika: ['read'] u: { missing aqra. }.
+ipprova applika: ['write:'] u: { missing ikteb: ['x']. }.
+ipprova applika: ['append:'] u: { missing żid-fit-tmiem: ['x']. }.
+ipprova applika: ['delete'] u: { missing ħassar. }.
+ipprova applika: ['lines:'] u: { missing linji: { :line Ħruġ ikteb: line, linja-ġdida. }. }.
+ipprova applika: ['delimiter:quote:lines:'] u: { missing delimitatur: [','] virgoletta: ['"'] linji: { :row Ħruġ ikteb: row, linja-ġdida. }. }.
+ipprova applika: ['chmod:'] u: { missing chmod: 420. }.
+ipprova applika: ['stat'] u: { missing stat. }.
+ipprova applika: ['checksum'] u: { missing somma-kontroll. }.
+>> f := Fajl ġdid: ['/tmp/t0948.csv'].
+f ikteb: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+ipprova applika: ['delimiter of two characters'] u: { f delimitatur: [',,'] virgoletta: ['"'] linji: { :row Ħruġ ikteb: row, linja-ġdida. }. }.
+f delimitatur: [','] virgoletta: ['"'] linji: { :row Ħruġ ikteb: (row fi: 1), linja-ġdida. }.
+>> me := Programm sistema: ['whoami'], aqta-spazji.
+>> group := Programm sistema: ['id -gn'], aqta-spazji.
+ipprova applika: ['owner: unknown user'] u: { f owner: ['t0948-nobody-like-this'] group: group. }.
+ipprova applika: ['group: unknown group'] u: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+ipprova applika: ['owner: root'] u: { f owner: ['root'] group: group. }.
+f ħassar.

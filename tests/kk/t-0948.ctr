@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> байқап-көру := { :атау :код
+	{ код іске-қосу. Шығыс жазу: атау + [': no error'], жаңа-жол. }
+	ұстау: { :e Шығыс жазу: атау + [': '] + e, жаңа-жол. }, іске-қосу.
+}.
+>> missing := Файл жаңа: ['/tmp/t0948-missing-dir/file.txt'].
+байқап-көру қолдану: ['read'] және: { missing оқу. }.
+байқап-көру қолдану: ['write:'] және: { missing жазу: ['x']. }.
+байқап-көру қолдану: ['append:'] және: { missing соңына-қосу: ['x']. }.
+байқап-көру қолдану: ['delete'] және: { missing жою. }.
+байқап-көру қолдану: ['lines:'] және: { missing жолдар: { :line Шығыс жазу: line, жаңа-жол. }. }.
+байқап-көру қолдану: ['delimiter:quote:lines:'] және: { missing бөлгіш: [','] тырнақша: ['"'] жолдар: { :row Шығыс жазу: row, жаңа-жол. }. }.
+байқап-көру қолдану: ['chmod:'] және: { missing chmod: 420. }.
+байқап-көру қолдану: ['stat'] және: { missing stat. }.
+байқап-көру қолдану: ['checksum'] және: { missing бақылау-қосындысы. }.
+>> f := Файл жаңа: ['/tmp/t0948.csv'].
+f жазу: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+байқап-көру қолдану: ['delimiter of two characters'] және: { f бөлгіш: [',,'] тырнақша: ['"'] жолдар: { :row Шығыс жазу: row, жаңа-жол. }. }.
+f бөлгіш: [','] тырнақша: ['"'] жолдар: { :row Шығыс жазу: (row орнында: 1), жаңа-жол. }.
+>> me := Бағдарлама жүйе: ['whoami'], қию.
+>> group := Бағдарлама жүйе: ['id -gn'], қию.
+байқап-көру қолдану: ['owner: unknown user'] және: { f owner: ['t0948-nobody-like-this'] group: group. }.
+байқап-көру қолдану: ['group: unknown group'] және: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+байқап-көру қолдану: ['owner: root'] және: { f owner: ['root'] group: group. }.
+f жою.

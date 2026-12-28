@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> cuba := { :nama :kod
+	{ kod mula. Keluaran tulis: nama + [': no error'], baris-baharu. }
+	tangkap: { :e Keluaran tulis: nama + [': '] + e, baris-baharu. }, mula.
+}.
+>> missing := Fail baharu: ['/tmp/t0948-missing-dir/file.txt'].
+cuba gunakan-pada: ['read'] dan: { missing baca. }.
+cuba gunakan-pada: ['write:'] dan: { missing tulis: ['x']. }.
+cuba gunakan-pada: ['append:'] dan: { missing tambah-di-hujung: ['x']. }.
+cuba gunakan-pada: ['delete'] dan: { missing padam. }.
+cuba gunakan-pada: ['lines:'] dan: { missing baris: { :line Keluaran tulis: line, baris-baharu. }. }.
+cuba gunakan-pada: ['delimiter:quote:lines:'] dan: { missing pembatas: [','] tanda-petik: ['"'] baris: { :row Keluaran tulis: row, baris-baharu. }. }.
+cuba gunakan-pada: ['chmod:'] dan: { missing chmod: 420. }.
+cuba gunakan-pada: ['stat'] dan: { missing stat. }.
+cuba gunakan-pada: ['checksum'] dan: { missing hasil-tambah-semak. }.
+>> f := Fail baharu: ['/tmp/t0948.csv'].
+f tulis: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+cuba gunakan-pada: ['delimiter of two characters'] dan: { f pembatas: [',,'] tanda-petik: ['"'] baris: { :row Keluaran tulis: row, baris-baharu. }. }.
+f pembatas: [','] tanda-petik: ['"'] baris: { :row Keluaran tulis: (row di: 1), baris-baharu. }.
+>> me := Atur-cara sistem: ['whoami'], pangkas.
+>> group := Atur-cara sistem: ['id -gn'], pangkas.
+cuba gunakan-pada: ['owner: unknown user'] dan: { f owner: ['t0948-nobody-like-this'] group: group. }.
+cuba gunakan-pada: ['group: unknown group'] dan: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+cuba gunakan-pada: ['owner: root'] dan: { f owner: ['root'] group: group. }.
+f padam.

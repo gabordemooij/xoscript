@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> próbál := { :név :kód
+	{ kód indít. Kimenet ír: név + [': no error'], újsor. }
+	elkap: { :e Kimenet ír: név + [': '] + e, újsor. }, indít.
+}.
+>> server-error := { :név :kód
+	{ kód indít. Kimenet ír: név + [': no error'], újsor. }
+	elkap: { :e Kimenet ír: név + [': error of the server'], újsor. }, indít.
+}.
+próbál alkalmaz: ['no username'] és: { Maria-DB új gazdagép: ['localhost'], csatlakozik. }.
+próbál alkalmaz: ['no password'] és: { Maria-DB új gazdagép: ['localhost'], felhasználónév: ['xo'], csatlakozik. }.
+próbál alkalmaz: ['no dbname'] és: { Maria-DB új gazdagép: ['localhost'], felhasználónév: ['xo'], jelszó: ['pass123'], csatlakozik. }.
+server-error alkalmaz: ['wrong password'] és: { Maria-DB új gazdagép: ['localhost'], felhasználónév: ['xo'], jelszó: ['wrong'], adatbázisnév: ['xobase'], csatlakozik. }.
+próbál alkalmaz: ['no query'] és: { Maria-Lekérdezés új végrehajt. }.
+>> db := Maria-DB új gazdagép: ['localhost'], felhasználónév: ['xo'], jelszó: ['pass123'], adatbázisnév: ['xobase'], csatlakozik.
+server-error alkalmaz: ['invalid SQL'] és: { (db lekérdezés: ['SELEKT nothing']) végrehajt. }.
+server-error alkalmaz: ['fetch: of an insert'] és: { (db lekérdezés: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) lekér: { :row Kimenet ír: row, újsor. }. }.
+server-error alkalmaz: ['the same key twice'] és: { (db lekérdezés: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) végrehajt. }.
+db visszavon.
+>> darabszám := db lekérdezés: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+darabszám lekér: { :row Kimenet ír: ['after rollback: '] + row num, újsor. }.
+(db lekérdezés: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) végrehajt.
+db véglegesít.
+>> other := Maria-DB új gazdagép: ['localhost'], felhasználónév: ['xo'], jelszó: ['pass123'], adatbázisnév: ['xobase'], csatlakozik.
+(other lekérdezés: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) lekér: { :row Kimenet ír: ['after commit, other connection: '] + row num, újsor. }.
+(db lekérdezés: ['DELETE FROM movies WHERE id = 9502']) végrehajt.
+db véglegesít.
+>> q := db lekérdezés: ['SELECT 1 AS one'].
+q végrehajt.
+Kimenet ír: q bezár, újsor.
+Kimenet ír: q bezár, újsor.
+>> late := db lekérdezés: ['SELECT 1'].
+db bezár.
+próbál alkalmaz: ['query after close'] és: { late végrehajt. }.
+other bezár.

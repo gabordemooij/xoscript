@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> ಪ್ರಯತ್ನಿಸು := { :ಹೆಸರು :ಕೋಡ್
+	{ ಕೋಡ್ ಚಲಾಯಿಸು. ಔಟ್-ಪುಟ್ ಬರೆ: ಹೆಸರು + [': no error'], ಹೊಸ-ಸಾಲು. }
+	ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: ಹೆಸರು + [': '] + e, ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+}.
+>> missing := ಕಡತ ಹೊಸ: ['/tmp/t0948-missing-dir/file.txt'].
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['read'] ಮತ್ತು: { missing ಓದು. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['write:'] ಮತ್ತು: { missing ಬರೆ: ['x']. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['append:'] ಮತ್ತು: { missing ಕೊನೆಗೆ-ಸೇರಿಸು: ['x']. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['delete'] ಮತ್ತು: { missing ಅಳಿಸು. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['lines:'] ಮತ್ತು: { missing ಸಾಲುಗಳು: { :line ಔಟ್-ಪುಟ್ ಬರೆ: line, ಹೊಸ-ಸಾಲು. }. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['delimiter:quote:lines:'] ಮತ್ತು: { missing ವಿಭಜಕ: [','] ಉದ್ಧರಣ: ['"'] ಸಾಲುಗಳು: { :row ಔಟ್-ಪುಟ್ ಬರೆ: row, ಹೊಸ-ಸಾಲು. }. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['chmod:'] ಮತ್ತು: { missing chmod: 420. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['stat'] ಮತ್ತು: { missing stat. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['checksum'] ಮತ್ತು: { missing ಚೆಕ್-ಸಮ್. }.
+>> f := ಕಡತ ಹೊಸ: ['/tmp/t0948.csv'].
+f ಬರೆ: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['delimiter of two characters'] ಮತ್ತು: { f ವಿಭಜಕ: [',,'] ಉದ್ಧರಣ: ['"'] ಸಾಲುಗಳು: { :row ಔಟ್-ಪುಟ್ ಬರೆ: row, ಹೊಸ-ಸಾಲು. }. }.
+f ವಿಭಜಕ: [','] ಉದ್ಧರಣ: ['"'] ಸಾಲುಗಳು: { :row ಔಟ್-ಪುಟ್ ಬರೆ: (row ಅಲ್ಲಿ: 1), ಹೊಸ-ಸಾಲು. }.
+>> me := ಪ್ರೋಗ್ರಾಂ ವ್ಯವಸ್ಥೆ: ['whoami'], ಕತ್ತರಿಸು.
+>> group := ಪ್ರೋಗ್ರಾಂ ವ್ಯವಸ್ಥೆ: ['id -gn'], ಕತ್ತರಿಸು.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['owner: unknown user'] ಮತ್ತು: { f owner: ['t0948-nobody-like-this'] group: group. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['group: unknown group'] ಮತ್ತು: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['owner: root'] ಮತ್ತು: { f owner: ['root'] group: group. }.
+f ಅಳಿಸು.

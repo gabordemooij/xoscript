@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> sim := { :npe :cim-khoos-phis-tawj
+	{ cim-khoos-phis-tawj pib. Tawm sau-ntawv: npe + [': no error'], kab-tshiab. }
+	txhom: { :e Tawm sau-ntawv: npe + [': '] + e, kab-tshiab. }, pib.
+}.
+>> missing := Ntaub-ntawv tshiab: ['/tmp/t0948-missing-dir/file.txt'].
+sim siv-rau: ['read'] thiab: { missing nyeem. }.
+sim siv-rau: ['write:'] thiab: { missing sau-ntawv: ['x']. }.
+sim siv-rau: ['append:'] thiab: { missing ntxiv-tom-kawg: ['x']. }.
+sim siv-rau: ['delete'] thiab: { missing rho-tawm. }.
+sim siv-rau: ['lines:'] thiab: { missing cov-kab: { :line Tawm sau-ntawv: line, kab-tshiab. }. }.
+sim siv-rau: ['delimiter:quote:lines:'] thiab: { missing tus-cais: [','] cim-hais-lus: ['"'] cov-kab: { :row Tawm sau-ntawv: row, kab-tshiab. }. }.
+sim siv-rau: ['chmod:'] thiab: { missing chmod: 420. }.
+sim siv-rau: ['stat'] thiab: { missing stat. }.
+sim siv-rau: ['checksum'] thiab: { missing lej-kuaj-xyuas. }.
+>> f := Ntaub-ntawv tshiab: ['/tmp/t0948.csv'].
+f sau-ntawv: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+sim siv-rau: ['delimiter of two characters'] thiab: { f tus-cais: [',,'] cim-hais-lus: ['"'] cov-kab: { :row Tawm sau-ntawv: row, kab-tshiab. }. }.
+f tus-cais: [','] cim-hais-lus: ['"'] cov-kab: { :row Tawm sau-ntawv: (row ntawm: 1), kab-tshiab. }.
+>> me := Kev-pab-cuam-khoos-phis-tawj txheej-txheem-tshuab: ['whoami'], txiav-qhov-khoob.
+>> group := Kev-pab-cuam-khoos-phis-tawj txheej-txheem-tshuab: ['id -gn'], txiav-qhov-khoob.
+sim siv-rau: ['owner: unknown user'] thiab: { f owner: ['t0948-nobody-like-this'] group: group. }.
+sim siv-rau: ['group: unknown group'] thiab: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+sim siv-rau: ['owner: root'] thiab: { f owner: ['root'] group: group. }.
+f rho-tawm.

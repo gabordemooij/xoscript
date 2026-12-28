@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> reyna := { :nafn :kóði
+	{ kóði ræsa. Úttak skrifa: nafn + [': no error'], ný-lína. }
+	grípa: { :e Úttak skrifa: nafn + [': '] + e, ný-lína. }, ræsa.
+}.
+>> server-error := { :nafn :kóði
+	{ kóði ræsa. Úttak skrifa: nafn + [': no error'], ný-lína. }
+	grípa: { :e Úttak skrifa: nafn + [': error of the server'], ný-lína. }, ræsa.
+}.
+reyna beita: ['no username'] og: { Maria-DB nýtt hýsill: ['localhost'], tengjast. }.
+reyna beita: ['no password'] og: { Maria-DB nýtt hýsill: ['localhost'], notandanafn: ['xo'], tengjast. }.
+reyna beita: ['no dbname'] og: { Maria-DB nýtt hýsill: ['localhost'], notandanafn: ['xo'], lykilorð: ['pass123'], tengjast. }.
+server-error beita: ['wrong password'] og: { Maria-DB nýtt hýsill: ['localhost'], notandanafn: ['xo'], lykilorð: ['wrong'], nafn-gagnagrunns: ['xobase'], tengjast. }.
+reyna beita: ['no query'] og: { Maria-Fyrirspurn nýtt keyra. }.
+>> db := Maria-DB nýtt hýsill: ['localhost'], notandanafn: ['xo'], lykilorð: ['pass123'], nafn-gagnagrunns: ['xobase'], tengjast.
+server-error beita: ['invalid SQL'] og: { (db fyrirspurn: ['SELEKT nothing']) keyra. }.
+server-error beita: ['fetch: of an insert'] og: { (db fyrirspurn: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) sækja: { :row Úttak skrifa: row, ný-lína. }. }.
+server-error beita: ['the same key twice'] og: { (db fyrirspurn: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) keyra. }.
+db afturkalla.
+>> fjöldi := db fyrirspurn: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+fjöldi sækja: { :row Úttak skrifa: ['after rollback: '] + row num, ný-lína. }.
+(db fyrirspurn: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) keyra.
+db staðfesta.
+>> other := Maria-DB nýtt hýsill: ['localhost'], notandanafn: ['xo'], lykilorð: ['pass123'], nafn-gagnagrunns: ['xobase'], tengjast.
+(other fyrirspurn: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) sækja: { :row Úttak skrifa: ['after commit, other connection: '] + row num, ný-lína. }.
+(db fyrirspurn: ['DELETE FROM movies WHERE id = 9502']) keyra.
+db staðfesta.
+>> q := db fyrirspurn: ['SELECT 1 AS one'].
+q keyra.
+Úttak skrifa: q loka, ný-lína.
+Úttak skrifa: q loka, ný-lína.
+>> late := db fyrirspurn: ['SELECT 1'].
+db loka.
+reyna beita: ['query after close'] og: { late keyra. }.
+other loka.

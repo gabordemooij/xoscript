@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> zama := { :igama :ikhowudi
+	{ ikhowudi qala. Imveliso bhala: igama + [': no error'], umgca-omtsha. }
+	bamba: { :e Imveliso bhala: igama + [': '] + e, umgca-omtsha. }, qala.
+}.
+>> server-error := { :igama :ikhowudi
+	{ ikhowudi qala. Imveliso bhala: igama + [': no error'], umgca-omtsha. }
+	bamba: { :e Imveliso bhala: igama + [': error of the server'], umgca-omtsha. }, qala.
+}.
+zama sebenzisa-ku: ['no username'] kwaye: { Maria-DB entsha umamkeli: ['localhost'], qhagamshelana. }.
+zama sebenzisa-ku: ['no password'] kwaye: { Maria-DB entsha umamkeli: ['localhost'], igama-lomsebenzisi: ['xo'], qhagamshelana. }.
+zama sebenzisa-ku: ['no dbname'] kwaye: { Maria-DB entsha umamkeli: ['localhost'], igama-lomsebenzisi: ['xo'], iphasiwedi: ['pass123'], qhagamshelana. }.
+server-error sebenzisa-ku: ['wrong password'] kwaye: { Maria-DB entsha umamkeli: ['localhost'], igama-lomsebenzisi: ['xo'], iphasiwedi: ['wrong'], igama-ledatabheyisi: ['xobase'], qhagamshelana. }.
+zama sebenzisa-ku: ['no query'] kwaye: { Umbuzo-Maria entsha phumeza. }.
+>> db := Maria-DB entsha umamkeli: ['localhost'], igama-lomsebenzisi: ['xo'], iphasiwedi: ['pass123'], igama-ledatabheyisi: ['xobase'], qhagamshelana.
+server-error sebenzisa-ku: ['invalid SQL'] kwaye: { (db umbuzo: ['SELEKT nothing']) phumeza. }.
+server-error sebenzisa-ku: ['fetch: of an insert'] kwaye: { (db umbuzo: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) landa: { :row Imveliso bhala: row, umgca-omtsha. }. }.
+server-error sebenzisa-ku: ['the same key twice'] kwaye: { (db umbuzo: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) phumeza. }.
+db buyisela-umva.
+>> inani-lezinto := db umbuzo: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+inani-lezinto landa: { :row Imveliso bhala: ['after rollback: '] + row num, umgca-omtsha. }.
+(db umbuzo: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) phumeza.
+db qinisekisa.
+>> other := Maria-DB entsha umamkeli: ['localhost'], igama-lomsebenzisi: ['xo'], iphasiwedi: ['pass123'], igama-ledatabheyisi: ['xobase'], qhagamshelana.
+(other umbuzo: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) landa: { :row Imveliso bhala: ['after commit, other connection: '] + row num, umgca-omtsha. }.
+(db umbuzo: ['DELETE FROM movies WHERE id = 9502']) phumeza.
+db qinisekisa.
+>> q := db umbuzo: ['SELECT 1 AS one'].
+q phumeza.
+Imveliso bhala: q vala, umgca-omtsha.
+Imveliso bhala: q vala, umgca-omtsha.
+>> late := db umbuzo: ['SELECT 1'].
+db vala.
+zama sebenzisa-ku: ['query after close'] kwaye: { late phumeza. }.
+other vala.

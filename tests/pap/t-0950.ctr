@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> purba := { :nòmber :kódigo
+	{ kódigo kuminsá. Salida skirbi: nòmber + [': no error'], liña-nobo. }
+	kapta: { :e Salida skirbi: nòmber + [': '] + e, liña-nobo. }, kuminsá.
+}.
+>> server-error := { :nòmber :kódigo
+	{ kódigo kuminsá. Salida skirbi: nòmber + [': no error'], liña-nobo. }
+	kapta: { :e Salida skirbi: nòmber + [': error of the server'], liña-nobo. }, kuminsá.
+}.
+purba apliká: ['no username'] i: { Maria-DB nobo anfitrion: ['localhost'], konektá. }.
+purba apliká: ['no password'] i: { Maria-DB nobo anfitrion: ['localhost'], nòmber-di-usuario: ['xo'], konektá. }.
+purba apliká: ['no dbname'] i: { Maria-DB nobo anfitrion: ['localhost'], nòmber-di-usuario: ['xo'], kontraseña: ['pass123'], konektá. }.
+server-error apliká: ['wrong password'] i: { Maria-DB nobo anfitrion: ['localhost'], nòmber-di-usuario: ['xo'], kontraseña: ['wrong'], nòmber-di-base: ['xobase'], konektá. }.
+purba apliká: ['no query'] i: { Maria-Konsulta nobo ehekutá. }.
+>> db := Maria-DB nobo anfitrion: ['localhost'], nòmber-di-usuario: ['xo'], kontraseña: ['pass123'], nòmber-di-base: ['xobase'], konektá.
+server-error apliká: ['invalid SQL'] i: { (db konsulta: ['SELEKT nothing']) ehekutá. }.
+server-error apliká: ['fetch: of an insert'] i: { (db konsulta: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) trese: { :row Salida skirbi: row, liña-nobo. }. }.
+server-error apliká: ['the same key twice'] i: { (db konsulta: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ehekutá. }.
+db bolbe-atras.
+>> konta := db konsulta: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+konta trese: { :row Salida skirbi: ['after rollback: '] + row num, liña-nobo. }.
+(db konsulta: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ehekutá.
+db konfirmá.
+>> other := Maria-DB nobo anfitrion: ['localhost'], nòmber-di-usuario: ['xo'], kontraseña: ['pass123'], nòmber-di-base: ['xobase'], konektá.
+(other konsulta: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) trese: { :row Salida skirbi: ['after commit, other connection: '] + row num, liña-nobo. }.
+(db konsulta: ['DELETE FROM movies WHERE id = 9502']) ehekutá.
+db konfirmá.
+>> q := db konsulta: ['SELECT 1 AS one'].
+q ehekutá.
+Salida skirbi: q sera, liña-nobo.
+Salida skirbi: q sera, liña-nobo.
+>> late := db konsulta: ['SELECT 1'].
+db sera.
+purba apliká: ['query after close'] i: { late ehekutá. }.
+other sera.

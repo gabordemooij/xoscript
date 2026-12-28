@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> prøv := { :navn :code
+	{ code start. Utdata skriv: navn + [': no error'], stop. }
+	fang: { :e Utdata skriv: navn + [': '] + e, stop. }, start.
+}.
+>> missing := Fil ny: ['/tmp/t0948-missing-dir/file.txt'].
+prøv bruk: ['read'] og: { missing les. }.
+prøv bruk: ['write:'] og: { missing skriv: ['x']. }.
+prøv bruk: ['append:'] og: { missing legg-til-sist: ['x']. }.
+prøv bruk: ['delete'] og: { missing slett. }.
+prøv bruk: ['lines:'] og: { missing linjer: { :line Utdata skriv: line, stop. }. }.
+prøv bruk: ['delimiter:quote:lines:'] og: { missing skilletegn: [','] anførselstegn: ['"'] linjer: { :row Utdata skriv: row, stop. }. }.
+prøv bruk: ['chmod:'] og: { missing chmod: 420. }.
+prøv bruk: ['stat'] og: { missing stat. }.
+prøv bruk: ['checksum'] og: { missing kontrollsum. }.
+>> f := Fil ny: ['/tmp/t0948.csv'].
+f skriv: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+prøv bruk: ['delimiter of two characters'] og: { f skilletegn: [',,'] anførselstegn: ['"'] linjer: { :row Utdata skriv: row, stop. }. }.
+f skilletegn: [','] anførselstegn: ['"'] linjer: { :row Utdata skriv: (row ved: 1), stop. }.
+>> me := Program system: ['whoami'], trim.
+>> group := Program system: ['id -gn'], trim.
+prøv bruk: ['owner: unknown user'] og: { f owner: ['t0948-nobody-like-this'] group: group. }.
+prøv bruk: ['group: unknown group'] og: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+prøv bruk: ['owner: root'] og: { f owner: ['root'] group: group. }.
+f slett.

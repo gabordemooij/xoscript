@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> ลอง := { :ชื่อ :โค้ด
+	{ โค้ด เริ่ม. แสดงผล เขียน: ชื่อ + [': no error'], ขึ้นบรรทัดใหม่. }
+	ดักจับ: { :e แสดงผล เขียน: ชื่อ + [': '] + e, ขึ้นบรรทัดใหม่. }, เริ่ม.
+}.
+>> server-error := { :ชื่อ :โค้ด
+	{ โค้ด เริ่ม. แสดงผล เขียน: ชื่อ + [': no error'], ขึ้นบรรทัดใหม่. }
+	ดักจับ: { :e แสดงผล เขียน: ชื่อ + [': error of the server'], ขึ้นบรรทัดใหม่. }, เริ่ม.
+}.
+ลอง ใช้กับ: ['no username'] และ: { Maria-DB สร้างใหม่ โฮสต์: ['localhost'], เชื่อมต่อ. }.
+ลอง ใช้กับ: ['no password'] และ: { Maria-DB สร้างใหม่ โฮสต์: ['localhost'], ชื่อผู้ใช้: ['xo'], เชื่อมต่อ. }.
+ลอง ใช้กับ: ['no dbname'] และ: { Maria-DB สร้างใหม่ โฮสต์: ['localhost'], ชื่อผู้ใช้: ['xo'], รหัสผ่าน: ['pass123'], เชื่อมต่อ. }.
+server-error ใช้กับ: ['wrong password'] และ: { Maria-DB สร้างใหม่ โฮสต์: ['localhost'], ชื่อผู้ใช้: ['xo'], รหัสผ่าน: ['wrong'], ชื่อฐานข้อมูล: ['xobase'], เชื่อมต่อ. }.
+ลอง ใช้กับ: ['no query'] และ: { Maria-คิวรี สร้างใหม่ ดำเนินการ. }.
+>> db := Maria-DB สร้างใหม่ โฮสต์: ['localhost'], ชื่อผู้ใช้: ['xo'], รหัสผ่าน: ['pass123'], ชื่อฐานข้อมูล: ['xobase'], เชื่อมต่อ.
+server-error ใช้กับ: ['invalid SQL'] และ: { (db คิวรี: ['SELEKT nothing']) ดำเนินการ. }.
+server-error ใช้กับ: ['fetch: of an insert'] และ: { (db คิวรี: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ดึงข้อมูล: { :row แสดงผล เขียน: row, ขึ้นบรรทัดใหม่. }. }.
+server-error ใช้กับ: ['the same key twice'] และ: { (db คิวรี: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ดำเนินการ. }.
+db ย้อนกลับ.
+>> จำนวน := db คิวรี: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+จำนวน ดึงข้อมูล: { :row แสดงผล เขียน: ['after rollback: '] + row num, ขึ้นบรรทัดใหม่. }.
+(db คิวรี: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ดำเนินการ.
+db คอมมิต.
+>> other := Maria-DB สร้างใหม่ โฮสต์: ['localhost'], ชื่อผู้ใช้: ['xo'], รหัสผ่าน: ['pass123'], ชื่อฐานข้อมูล: ['xobase'], เชื่อมต่อ.
+(other คิวรี: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ดึงข้อมูล: { :row แสดงผล เขียน: ['after commit, other connection: '] + row num, ขึ้นบรรทัดใหม่. }.
+(db คิวรี: ['DELETE FROM movies WHERE id = 9502']) ดำเนินการ.
+db คอมมิต.
+>> q := db คิวรี: ['SELECT 1 AS one'].
+q ดำเนินการ.
+แสดงผล เขียน: q ปิด, ขึ้นบรรทัดใหม่.
+แสดงผล เขียน: q ปิด, ขึ้นบรรทัดใหม่.
+>> late := db คิวรี: ['SELECT 1'].
+db ปิด.
+ลอง ใช้กับ: ['query after close'] และ: { late ดำเนินการ. }.
+other ปิด.

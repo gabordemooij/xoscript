@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> dene := { :ad :kod
+	{ kod başlat. Çıktı yaz: ad + [': no error'], yeni-satır. }
+	yakala: { :e Çıktı yaz: ad + [': '] + e, yeni-satır. }, başlat.
+}.
+Çıktı yaz: (Server html-kodla: ['Tom & Jerry say "hi" and \'bye\' <b>']), yeni-satır.
+Program mkdir: ['/tmp/t0951'] mode: 448.
+Program mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Sözlük yeni
+	koy: ['/9j/4AAAAAAAAAAA'] konum: ['a.jpg'],
+	koy: ['iVBORw0KGgoAAAAA'] konum: ['b.png'],
+	koy: ['//uQAAAAAAAAAAAA'] konum: ['c.mp3'],
+	koy: ['GkXfowAAAAAAAAAA'] konum: ['d.webm'],
+	koy: ['UEsDBAAAAAAAAAAA'] konum: ['e.zip'],
+	koy: ['H4sIAAAAAAAAAAAA'] konum: ['f.gz'].
+binary her: { :ad :data
+	>> blob := Blob base64-kod-çöz: data.
+	(Dosya yeni: ['/tmp/t0951/'] + ad) blob: blob.
+	blob serbest-bırak.
+}.
+(Dosya yeni: ['/tmp/t0951/g.gif']) yaz: ['GIF89a text of a gif'].
+(Dosya yeni: ['/tmp/t0951/h.svg']) yaz: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Dosya yeni: ['/tmp/t0951/i.pdf']) yaz: ['%PDF-1.4 text of a pdf'].
+(Dosya yeni: ['/tmp/t0951/j.webp']) yaz: ['RIFFabcdWEBP text of a webp'].
+(Dosya yeni: ['/tmp/t0951/k.mp4']) yaz: ['abcdftypisom text of an mp4'].
+(Dosya yeni: ['/tmp/t0951/l.txt']) yaz: ['plain text, no known type'].
+(Dosya yeni: ['/tmp/t0951/m.txt']) yaz: ['tiny'].
+(Liste yeni ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) her: { :i :ad
+	Çıktı yaz: ad + [': '] + (Server mimetype: ['/tmp/t0951/'] + ad), yeni-satır.
+}.
+dene uygula: ['mimetype: of a missing file'] ve: { Server mimetype: ['/tmp/t0951/missing']. }.
+dene uygula: ['passthru: of a directory'] ve: { Server aktar: ['sub'] önek: ['/tmp/t0951']. }.
+dene uygula: ['passthru: of a tiny file'] ve: { Server aktar: ['m.txt'] önek: ['/tmp/t0951']. }.
+dene uygula: ['passthru: of an unknown type'] ve: { Server aktar: ['l.txt'] önek: ['/tmp/t0951']. }.
+(Liste yeni ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) her: { :i :ad
+	Server aktar: ad önek: ['/tmp/t0951'].
+	Çıktı yeni-satır.
+}.
+(Dosya yeni: ['/tmp/t0951p.ctr']) yaz: ['Server init.\nServer aktar: (Program argüman: 2) önek: [\'/tmp/t0951\'].\n'].
+(Liste yeni ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) her: { :i :ad
+	Çıktı yaz: (Program sistem: (Program argüman: 0) + [' /tmp/t0951p.ctr '] + ad + [' | grep -a Content-']).
+}.
+(Dosya yeni: ['/tmp/t0951p.ctr']) sil.
+>> deep := [''].
+{ deep sona-ekle: ['{"a":']. } × 101.
+deep sona-ekle: ['1'].
+{ deep sona-ekle: ['}']. } × 101.
+dene uygula: ['JSON nesne: nested 101 deep'] ve: { JSON nesne: deep. }.
+(Liste yeni ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) her: { :i :ad
+	(Dosya yeni: ['/tmp/t0951/'] + ad) sil.
+}.
+Program sistem: ['rmdir /tmp/t0951/sub /tmp/t0951'].

@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> poskusi := { :ime :koda
+	{ koda zaženi. Izhod piši: ime + [': no error'], nova-vrstica. }
+	ujemi: { :e Izhod piši: ime + [': '] + e, nova-vrstica. }, zaženi.
+}.
+>> server-error := { :ime :koda
+	{ koda zaženi. Izhod piši: ime + [': no error'], nova-vrstica. }
+	ujemi: { :e Izhod piši: ime + [': error of the server'], nova-vrstica. }, zaženi.
+}.
+poskusi uporabi: ['no username'] in: { Maria-DB nov gostitelj: ['localhost'], poveži-se. }.
+poskusi uporabi: ['no password'] in: { Maria-DB nov gostitelj: ['localhost'], uporabnik: ['xo'], poveži-se. }.
+poskusi uporabi: ['no dbname'] in: { Maria-DB nov gostitelj: ['localhost'], uporabnik: ['xo'], geslo: ['pass123'], poveži-se. }.
+server-error uporabi: ['wrong password'] in: { Maria-DB nov gostitelj: ['localhost'], uporabnik: ['xo'], geslo: ['wrong'], ime-baze: ['xobase'], poveži-se. }.
+poskusi uporabi: ['no query'] in: { Maria-Poizvedba nov izvedi. }.
+>> db := Maria-DB nov gostitelj: ['localhost'], uporabnik: ['xo'], geslo: ['pass123'], ime-baze: ['xobase'], poveži-se.
+server-error uporabi: ['invalid SQL'] in: { (db poizvedba: ['SELEKT nothing']) izvedi. }.
+server-error uporabi: ['fetch: of an insert'] in: { (db poizvedba: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) pridobi: { :row Izhod piši: row, nova-vrstica. }. }.
+server-error uporabi: ['the same key twice'] in: { (db poizvedba: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) izvedi. }.
+db razveljavi.
+>> število-elementov := db poizvedba: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+število-elementov pridobi: { :row Izhod piši: ['after rollback: '] + row num, nova-vrstica. }.
+(db poizvedba: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) izvedi.
+db potrdi.
+>> other := Maria-DB nov gostitelj: ['localhost'], uporabnik: ['xo'], geslo: ['pass123'], ime-baze: ['xobase'], poveži-se.
+(other poizvedba: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) pridobi: { :row Izhod piši: ['after commit, other connection: '] + row num, nova-vrstica. }.
+(db poizvedba: ['DELETE FROM movies WHERE id = 9502']) izvedi.
+db potrdi.
+>> q := db poizvedba: ['SELECT 1 AS one'].
+q izvedi.
+Izhod piši: q zapri, nova-vrstica.
+Izhod piši: q zapri, nova-vrstica.
+>> late := db poizvedba: ['SELECT 1'].
+db zapri.
+poskusi uporabi: ['query after close'] in: { late izvedi. }.
+other zapri.

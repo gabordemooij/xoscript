@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inizializzare.
+Programma uso: ['../../../src/xo/it/webtools.xo'].
+Programma uso: ['../../../src/xo/it/template.xo'].
+Programma uso: ['../../../src/xo/it/mailtools.xo'].
+>> prova := { :nome :code
+	{ code correre. Uscita scrivi: nome + [': no error'], stop. }
+	catturare: { :e Uscita scrivi: nome + [': '] + e, stop. }, correre.
+}.
+>> web := Documento-Web nuovo.
+web intestazione: (Intestazione-HTTP nuovo chiave: ['X-First'] valore: ['1']).
+web svuotare-intestazioni.
+web intestazione: (Intestazione-HTTP nuovo chiave: ['X-Second'] valore: ['2']).
+web cookie-sessione-sicuro: Falso.
+web cookie-sessione-stesso-sito: ['Lax'].
+prova applica: ['same-site Wrong'] e: { web cookie-sessione-stesso-sito: ['Wrong']. }.
+web emettere: ['first body'].
+Uscita stop.
+web emettere: ['more output after the headers'].
+Uscita stop.
+prova applica: ['header: after the headers'] e: { web intestazione: (Intestazione-HTTP nuovo chiave: ['X-Late'] valore: ['3']). }.
+prova applica: ['secure-session-cookie: after the headers'] e: { web cookie-sessione-sicuro: Vero. }.
+>> web2 := Documento-Web nuovo.
+web2 terminare: ['héllo'].
+Uscita stop.
+>> web3 := Documento-Web nuovo.
+web3 intestazione: (Intestazione-HTTP nuovo chiave: ['X-Dropped'] valore: ['4']).
+web3 non-trovato: ['not here'].
+Uscita stop.
+Uscita scrivi: (Richiesta-HTTP nuovo HTTP-intestazione: ['HTTP_COOKIE']), stop.
+prova applica: ['Session save:'] e: { Sessione nuovo salvare: (Elenco nuovo). }.
+prova applica: ['Session load'] e: { Sessione nuovo caricare. }.
+prova applica: ['Session destroy'] e: { Sessione nuovo distruggere. }.
+>> manager := Sessione-file-temporaneo nuovo.
+manager prefisso-percorso: ['/tmp/test0953-'].
+>> data := manager per: ['abc'], caricare.
+data met: ['blue'] a: ['color'].
+manager salvare: data.
+Uscita scrivi: ((manager per: ['abc'], caricare) a: ['color']), stop.
+manager distruggere.
+>> tpl := Sagoma nuovo: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl valore: ['a'] html: ['<b>bold</b>'].
+tpl valore: ['b'] impostato: ['<b>escaped</b>'].
+Uscita scrivi: tpl, stop.
+Uscita scrivi: (Email nuovo intestazione: ['Subject: hi\r\nBcc: someone@example.com']), stop.

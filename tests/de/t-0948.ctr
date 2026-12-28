@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> versuchen := { :name :code
+	{ code starten. Ausgabe schreiben: name + [': no error'], stopp. }
+	abfangen: { :e Ausgabe schreiben: name + [': '] + e, stopp. }, starten.
+}.
+>> missing := Datei neu: ['/tmp/t0948-missing-dir/file.txt'].
+versuchen anwenden: ['read'] und: { missing lesen. }.
+versuchen anwenden: ['write:'] und: { missing schreiben: ['x']. }.
+versuchen anwenden: ['append:'] und: { missing anhängen: ['x']. }.
+versuchen anwenden: ['delete'] und: { missing löschen. }.
+versuchen anwenden: ['lines:'] und: { missing zeilen: { :line Ausgabe schreiben: line, stopp. }. }.
+versuchen anwenden: ['delimiter:quote:lines:'] und: { missing trennzeichen: [','] anführungszeichen: ['"'] zeilen: { :row Ausgabe schreiben: row, stopp. }. }.
+versuchen anwenden: ['chmod:'] und: { missing chmod: 420. }.
+versuchen anwenden: ['stat'] und: { missing stat. }.
+versuchen anwenden: ['checksum'] und: { missing checksum. }.
+>> f := Datei neu: ['/tmp/t0948.csv'].
+f schreiben: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+versuchen anwenden: ['delimiter of two characters'] und: { f trennzeichen: [',,'] anführungszeichen: ['"'] zeilen: { :row Ausgabe schreiben: row, stopp. }. }.
+f trennzeichen: [','] anführungszeichen: ['"'] zeilen: { :row Ausgabe schreiben: (row bei: 1), stopp. }.
+>> me := Programm system: ['whoami'], trimmen.
+>> group := Programm system: ['id -gn'], trimmen.
+versuchen anwenden: ['owner: unknown user'] und: { f owner: ['t0948-nobody-like-this'] group: group. }.
+versuchen anwenden: ['group: unknown group'] und: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+versuchen anwenden: ['owner: root'] und: { f owner: ['root'] group: group. }.
+f löschen.

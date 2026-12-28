@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> аракет := { :аталыш :код
+	{ код иштетүү. Чыгаруу жазуу: аталыш + [': no error'], жаңы-сап. }
+	кармоо: { :e Чыгаруу жазуу: аталыш + [': '] + e, жаңы-сап. }, иштетүү.
+}.
+>> missing := Файл жаңы: ['/tmp/t0948-missing-dir/file.txt'].
+аракет колдонуу: ['read'] жана: { missing окуу. }.
+аракет колдонуу: ['write:'] жана: { missing жазуу: ['x']. }.
+аракет колдонуу: ['append:'] жана: { missing аягына-кошуу: ['x']. }.
+аракет колдонуу: ['delete'] жана: { missing өчүрүү. }.
+аракет колдонуу: ['lines:'] жана: { missing саптар: { :line Чыгаруу жазуу: line, жаңы-сап. }. }.
+аракет колдонуу: ['delimiter:quote:lines:'] жана: { missing бөлгүч: [','] тырмакча: ['"'] саптар: { :row Чыгаруу жазуу: row, жаңы-сап. }. }.
+аракет колдонуу: ['chmod:'] жана: { missing chmod: 420. }.
+аракет колдонуу: ['stat'] жана: { missing stat. }.
+аракет колдонуу: ['checksum'] жана: { missing текшерүү-суммасы. }.
+>> f := Файл жаңы: ['/tmp/t0948.csv'].
+f жазуу: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+аракет колдонуу: ['delimiter of two characters'] жана: { f бөлгүч: [',,'] тырмакча: ['"'] саптар: { :row Чыгаруу жазуу: row, жаңы-сап. }. }.
+f бөлгүч: [','] тырмакча: ['"'] саптар: { :row Чыгаруу жазуу: (row ордунда: 1), жаңы-сап. }.
+>> me := Программа система: ['whoami'], кыркуу.
+>> group := Программа система: ['id -gn'], кыркуу.
+аракет колдонуу: ['owner: unknown user'] жана: { f owner: ['t0948-nobody-like-this'] group: group. }.
+аракет колдонуу: ['group: unknown group'] жана: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+аракет колдонуу: ['owner: root'] жана: { f owner: ['root'] group: group. }.
+f өчүрүү.

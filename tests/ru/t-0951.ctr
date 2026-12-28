@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> попробуй := { :имя :код
+	{ код запуск. Выход написать: имя + [': no error'], стоп. }
+	впоймать: { :e Выход написать: имя + [': '] + e, стоп. }, запуск.
+}.
+Выход написать: (Server html-кодировать: ['Tom & Jerry say "hi" and \'bye\' <b>']), стоп.
+Программа mkdir: ['/tmp/t0951'] mode: 448.
+Программа mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Карта новый
+	разместить: ['/9j/4AAAAAAAAAAA'] в: ['a.jpg'],
+	разместить: ['iVBORw0KGgoAAAAA'] в: ['b.png'],
+	разместить: ['//uQAAAAAAAAAAAA'] в: ['c.mp3'],
+	разместить: ['GkXfowAAAAAAAAAA'] в: ['d.webm'],
+	разместить: ['UEsDBAAAAAAAAAAA'] в: ['e.zip'],
+	разместить: ['H4sIAAAAAAAAAAAA'] в: ['f.gz'].
+binary каждый: { :имя :data
+	>> blob := Blob base64-декодировать: data.
+	(Файл новый: ['/tmp/t0951/'] + имя) blob: blob.
+	blob свободно.
+}.
+(Файл новый: ['/tmp/t0951/g.gif']) написать: ['GIF89a text of a gif'].
+(Файл новый: ['/tmp/t0951/h.svg']) написать: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Файл новый: ['/tmp/t0951/i.pdf']) написать: ['%PDF-1.4 text of a pdf'].
+(Файл новый: ['/tmp/t0951/j.webp']) написать: ['RIFFabcdWEBP text of a webp'].
+(Файл новый: ['/tmp/t0951/k.mp4']) написать: ['abcdftypisom text of an mp4'].
+(Файл новый: ['/tmp/t0951/l.txt']) написать: ['plain text, no known type'].
+(Файл новый: ['/tmp/t0951/m.txt']) написать: ['tiny'].
+(Список новый ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) каждый: { :i :имя
+	Выход написать: имя + [': '] + (Server mimetype: ['/tmp/t0951/'] + имя), стоп.
+}.
+попробуй применить: ['mimetype: of a missing file'] и: { Server mimetype: ['/tmp/t0951/missing']. }.
+попробуй применить: ['passthru: of a directory'] и: { Server передача: ['sub'] префикс: ['/tmp/t0951']. }.
+попробуй применить: ['passthru: of a tiny file'] и: { Server передача: ['m.txt'] префикс: ['/tmp/t0951']. }.
+попробуй применить: ['passthru: of an unknown type'] и: { Server передача: ['l.txt'] префикс: ['/tmp/t0951']. }.
+(Список новый ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) каждый: { :i :имя
+	Server передача: имя префикс: ['/tmp/t0951'].
+	Выход стоп.
+}.
+(Файл новый: ['/tmp/t0951p.ctr']) написать: ['Server init.\nServer передача: (Программа аргумент: 2) префикс: [\'/tmp/t0951\'].\n'].
+(Список новый ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) каждый: { :i :имя
+	Выход написать: (Программа Системная-команда: (Программа аргумент: 0) + [' /tmp/t0951p.ctr '] + имя + [' | grep -a Content-']).
+}.
+(Файл новый: ['/tmp/t0951p.ctr']) удалить.
+>> deep := [''].
+{ deep добавить-в-конец: ['{"a":']. } × 101.
+deep добавить-в-конец: ['1'].
+{ deep добавить-в-конец: ['}']. } × 101.
+попробуй применить: ['JSON объект: nested 101 deep'] и: { JSON объект: deep. }.
+(Список новый ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) каждый: { :i :имя
+	(Файл новый: ['/tmp/t0951/'] + имя) удалить.
+}.
+Программа Системная-команда: ['rmdir /tmp/t0951/sub /tmp/t0951'].

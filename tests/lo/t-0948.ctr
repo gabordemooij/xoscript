@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> ລອງ := { :ຊື່ :ໂຄດ
+	{ ໂຄດ ເລີ່ມ. ຜົນອອກ ຂຽນ: ຊື່ + [': no error'], ຂຶ້ນແຖວໃໝ່. }
+	ຈັບ: { :e ຜົນອອກ ຂຽນ: ຊື່ + [': '] + e, ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+}.
+>> missing := ໄຟລ໌ ໃໝ່: ['/tmp/t0948-missing-dir/file.txt'].
+ລອງ ນຳໃຊ້ກັບ: ['read'] ແລະ: { missing ອ່ານ. }.
+ລອງ ນຳໃຊ້ກັບ: ['write:'] ແລະ: { missing ຂຽນ: ['x']. }.
+ລອງ ນຳໃຊ້ກັບ: ['append:'] ແລະ: { missing ຕໍ່ທ້າຍ: ['x']. }.
+ລອງ ນຳໃຊ້ກັບ: ['delete'] ແລະ: { missing ລຶບ. }.
+ລອງ ນຳໃຊ້ກັບ: ['lines:'] ແລະ: { missing ແຕ່ລະແຖວ: { :line ຜົນອອກ ຂຽນ: line, ຂຶ້ນແຖວໃໝ່. }. }.
+ລອງ ນຳໃຊ້ກັບ: ['delimiter:quote:lines:'] ແລະ: { missing ຕົວຂັ້ນ: [','] ວົງຢືມ: ['"'] ແຕ່ລະແຖວ: { :row ຜົນອອກ ຂຽນ: row, ຂຶ້ນແຖວໃໝ່. }. }.
+ລອງ ນຳໃຊ້ກັບ: ['chmod:'] ແລະ: { missing chmod: 420. }.
+ລອງ ນຳໃຊ້ກັບ: ['stat'] ແລະ: { missing stat. }.
+ລອງ ນຳໃຊ້ກັບ: ['checksum'] ແລະ: { missing ເຊັກຊຳ. }.
+>> f := ໄຟລ໌ ໃໝ່: ['/tmp/t0948.csv'].
+f ຂຽນ: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+ລອງ ນຳໃຊ້ກັບ: ['delimiter of two characters'] ແລະ: { f ຕົວຂັ້ນ: [',,'] ວົງຢືມ: ['"'] ແຕ່ລະແຖວ: { :row ຜົນອອກ ຂຽນ: row, ຂຶ້ນແຖວໃໝ່. }. }.
+f ຕົວຂັ້ນ: [','] ວົງຢືມ: ['"'] ແຕ່ລະແຖວ: { :row ຜົນອອກ ຂຽນ: (row ທີ່: 1), ຂຶ້ນແຖວໃໝ່. }.
+>> me := ໂປຣແກຣມ ລະບົບ: ['whoami'], ຕັດຊ່ອງວ່າງ.
+>> group := ໂປຣແກຣມ ລະບົບ: ['id -gn'], ຕັດຊ່ອງວ່າງ.
+ລອງ ນຳໃຊ້ກັບ: ['owner: unknown user'] ແລະ: { f owner: ['t0948-nobody-like-this'] group: group. }.
+ລອງ ນຳໃຊ້ກັບ: ['group: unknown group'] ແລະ: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+ລອງ ນຳໃຊ້ກັບ: ['owner: root'] ແລະ: { f owner: ['root'] group: group. }.
+f ລຶບ.

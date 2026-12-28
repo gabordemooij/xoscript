@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> 시도 := { :이름 :코드
+	{ 코드 시작. 출력 쓰기: 이름 + [': no error'], 줄바꿈. }
+	예외시: { :e 출력 쓰기: 이름 + [': '] + e, 줄바꿈. }, 시작.
+}.
+>> missing := 파일 새로: ['/tmp/t0948-missing-dir/file.txt'].
+시도 적용: ['read'] 그리고: { missing 읽기. }.
+시도 적용: ['write:'] 그리고: { missing 쓰기: ['x']. }.
+시도 적용: ['append:'] 그리고: { missing 뒤에추가: ['x']. }.
+시도 적용: ['delete'] 그리고: { missing 삭제. }.
+시도 적용: ['lines:'] 그리고: { missing 줄마다: { :line 출력 쓰기: line, 줄바꿈. }. }.
+시도 적용: ['delimiter:quote:lines:'] 그리고: { missing 구분자: [','] 따옴표: ['"'] 줄마다: { :row 출력 쓰기: row, 줄바꿈. }. }.
+시도 적용: ['chmod:'] 그리고: { missing chmod: 420. }.
+시도 적용: ['stat'] 그리고: { missing stat. }.
+시도 적용: ['checksum'] 그리고: { missing 체크섬. }.
+>> f := 파일 새로: ['/tmp/t0948.csv'].
+f 쓰기: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+시도 적용: ['delimiter of two characters'] 그리고: { f 구분자: [',,'] 따옴표: ['"'] 줄마다: { :row 출력 쓰기: row, 줄바꿈. }. }.
+f 구분자: [','] 따옴표: ['"'] 줄마다: { :row 출력 쓰기: (row 위치에서: 1), 줄바꿈. }.
+>> me := 프로그램 시스템: ['whoami'], 공백제거.
+>> group := 프로그램 시스템: ['id -gn'], 공백제거.
+시도 적용: ['owner: unknown user'] 그리고: { f owner: ['t0948-nobody-like-this'] group: group. }.
+시도 적용: ['group: unknown group'] 그리고: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+시도 적용: ['owner: root'] 그리고: { f owner: ['root'] group: group. }.
+f 삭제.

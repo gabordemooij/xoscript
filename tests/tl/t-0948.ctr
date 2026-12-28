@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> subukan := { :pangalan :kodigo
+	{ kodigo patakbuhin. Labas isulat: pangalan + [': no error'], bagong-linya. }
+	saluhin: { :e Labas isulat: pangalan + [': '] + e, bagong-linya. }, patakbuhin.
+}.
+>> missing := Talaksan bago: ['/tmp/t0948-missing-dir/file.txt'].
+subukan ilapat: ['read'] at: { missing basahin. }.
+subukan ilapat: ['write:'] at: { missing isulat: ['x']. }.
+subukan ilapat: ['append:'] at: { missing idagdag-sa-dulo: ['x']. }.
+subukan ilapat: ['delete'] at: { missing tanggalin. }.
+subukan ilapat: ['lines:'] at: { missing mga-linya: { :line Labas isulat: line, bagong-linya. }. }.
+subukan ilapat: ['delimiter:quote:lines:'] at: { missing panghati: [','] panipi: ['"'] mga-linya: { :row Labas isulat: row, bagong-linya. }. }.
+subukan ilapat: ['chmod:'] at: { missing chmod: 420. }.
+subukan ilapat: ['stat'] at: { missing stat. }.
+subukan ilapat: ['checksum'] at: { missing checksum. }.
+>> f := Talaksan bago: ['/tmp/t0948.csv'].
+f isulat: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+subukan ilapat: ['delimiter of two characters'] at: { f panghati: [',,'] panipi: ['"'] mga-linya: { :row Labas isulat: row, bagong-linya. }. }.
+f panghati: [','] panipi: ['"'] mga-linya: { :row Labas isulat: (row sa: 1), bagong-linya. }.
+>> me := Programa sistema: ['whoami'], tabasin.
+>> group := Programa sistema: ['id -gn'], tabasin.
+subukan ilapat: ['owner: unknown user'] at: { f owner: ['t0948-nobody-like-this'] group: group. }.
+subukan ilapat: ['group: unknown group'] at: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+subukan ilapat: ['owner: root'] at: { f owner: ['root'] group: group. }.
+f tanggalin.

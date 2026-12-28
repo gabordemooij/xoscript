@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> jaribu := { :jina :msimbo
+	{ msimbo anza. Towe andika: jina + [': no error'], mstari-mpya. }
+	nasa: { :e Towe andika: jina + [': '] + e, mstari-mpya. }, anza.
+}.
+>> server-error := { :jina :msimbo
+	{ msimbo anza. Towe andika: jina + [': no error'], mstari-mpya. }
+	nasa: { :e Towe andika: jina + [': error of the server'], mstari-mpya. }, anza.
+}.
+jaribu tekeleza: ['no username'] na: { Maria-DB mpya mwenyeji: ['localhost'], unganika. }.
+jaribu tekeleza: ['no password'] na: { Maria-DB mpya mwenyeji: ['localhost'], jina-la-mtumiaji: ['xo'], unganika. }.
+jaribu tekeleza: ['no dbname'] na: { Maria-DB mpya mwenyeji: ['localhost'], jina-la-mtumiaji: ['xo'], nywila: ['pass123'], unganika. }.
+server-error tekeleza: ['wrong password'] na: { Maria-DB mpya mwenyeji: ['localhost'], jina-la-mtumiaji: ['xo'], nywila: ['wrong'], jina-la-hifadhidata: ['xobase'], unganika. }.
+jaribu tekeleza: ['no query'] na: { Hoja-ya-Maria mpya endesha. }.
+>> db := Maria-DB mpya mwenyeji: ['localhost'], jina-la-mtumiaji: ['xo'], nywila: ['pass123'], jina-la-hifadhidata: ['xobase'], unganika.
+server-error tekeleza: ['invalid SQL'] na: { (db ulizo: ['SELEKT nothing']) endesha. }.
+server-error tekeleza: ['fetch: of an insert'] na: { (db ulizo: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) leta: { :row Towe andika: row, mstari-mpya. }. }.
+server-error tekeleza: ['the same key twice'] na: { (db ulizo: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) endesha. }.
+db rudisha-nyuma.
+>> hesabu := db ulizo: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+hesabu leta: { :row Towe andika: ['after rollback: '] + row num, mstari-mpya. }.
+(db ulizo: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) endesha.
+db thibitisha.
+>> other := Maria-DB mpya mwenyeji: ['localhost'], jina-la-mtumiaji: ['xo'], nywila: ['pass123'], jina-la-hifadhidata: ['xobase'], unganika.
+(other ulizo: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) leta: { :row Towe andika: ['after commit, other connection: '] + row num, mstari-mpya. }.
+(db ulizo: ['DELETE FROM movies WHERE id = 9502']) endesha.
+db thibitisha.
+>> q := db ulizo: ['SELECT 1 AS one'].
+q endesha.
+Towe andika: q funga, mstari-mpya.
+Towe andika: q funga, mstari-mpya.
+>> late := db ulizo: ['SELECT 1'].
+db funga.
+jaribu tekeleza: ['query after close'] na: { late endesha. }.
+other funga.

@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inisialisasi.
+Program gunakan: ['../../../src/xo/id/webtools.xo'].
+Program gunakan: ['../../../src/xo/id/template.xo'].
+Program gunakan: ['../../../src/xo/id/mailtools.xo'].
+>> coba := { :nama :kode
+	{ kode mulai. Keluaran tulis: nama + [': no error'], baris-baru. }
+	tangkap: { :e Keluaran tulis: nama + [': '] + e, baris-baru. }, mulai.
+}.
+>> web := Dokumen-Web baru.
+web tajuk: (Tajuk-HTTP baru kunci-tajuk: ['X-First'] nilai: ['1']).
+web kosongkan-tajuk.
+web tajuk: (Tajuk-HTTP baru kunci-tajuk: ['X-Second'] nilai: ['2']).
+web kuki-sesi-aman: Salah.
+web kuki-sesi-situs-sama: ['Lax'].
+coba terapkan: ['same-site Wrong'] dan: { web kuki-sesi-situs-sama: ['Wrong']. }.
+web keluarkan: ['first body'].
+Keluaran baris-baru.
+web keluarkan: ['more output after the headers'].
+Keluaran baris-baru.
+coba terapkan: ['header: after the headers'] dan: { web tajuk: (Tajuk-HTTP baru kunci-tajuk: ['X-Late'] nilai: ['3']). }.
+coba terapkan: ['secure-session-cookie: after the headers'] dan: { web kuki-sesi-aman: Benar. }.
+>> web2 := Dokumen-Web baru.
+web2 selesaikan: ['héllo'].
+Keluaran baris-baru.
+>> web3 := Dokumen-Web baru.
+web3 tajuk: (Tajuk-HTTP baru kunci-tajuk: ['X-Dropped'] nilai: ['4']).
+web3 tidak-ditemukan: ['not here'].
+Keluaran baris-baru.
+Keluaran tulis: (Permintaan-HTTP baru HTTP-tajuk: ['HTTP_COOKIE']), baris-baru.
+coba terapkan: ['Session save:'] dan: { Sesi baru simpan: (Kamus baru). }.
+coba terapkan: ['Session load'] dan: { Sesi baru muat. }.
+coba terapkan: ['Session destroy'] dan: { Sesi baru hancurkan. }.
+>> manager := Sesi-berkas-sementara baru.
+manager awalan-jalur: ['/tmp/test0953-'].
+>> data := manager untuk: ['abc'], muat.
+data taruh: ['blue'] di: ['color'].
+manager simpan: data.
+Keluaran tulis: ((manager untuk: ['abc'], muat) di: ['color']), baris-baru.
+manager hancurkan.
+>> tpl := Templat baru: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl atur: ['a'] html: ['<b>bold</b>'].
+tpl atur: ['b'] nilai: ['<b>escaped</b>'].
+Keluaran tulis: tpl, baris-baru.
+Keluaran tulis: (Surel baru tajuk: ['Subject: hi\r\nBcc: someone@example.com']), baris-baru.

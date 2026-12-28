@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> 시도 := { :이름 :코드
+	{ 코드 시작. 출력 쓰기: 이름 + [': no error'], 줄바꿈. }
+	예외시: { :e 출력 쓰기: 이름 + [': '] + e, 줄바꿈. }, 시작.
+}.
+출력 쓰기: (Server html-인코딩: ['Tom & Jerry say "hi" and \'bye\' <b>']), 줄바꿈.
+프로그램 mkdir: ['/tmp/t0951'] mode: 448.
+프로그램 mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := 사전 새로
+	넣기: ['/9j/4AAAAAAAAAAA'] 위치: ['a.jpg'],
+	넣기: ['iVBORw0KGgoAAAAA'] 위치: ['b.png'],
+	넣기: ['//uQAAAAAAAAAAAA'] 위치: ['c.mp3'],
+	넣기: ['GkXfowAAAAAAAAAA'] 위치: ['d.webm'],
+	넣기: ['UEsDBAAAAAAAAAAA'] 위치: ['e.zip'],
+	넣기: ['H4sIAAAAAAAAAAAA'] 위치: ['f.gz'].
+binary 각각: { :이름 :data
+	>> blob := Blob base64-디코딩: data.
+	(파일 새로: ['/tmp/t0951/'] + 이름) blob: blob.
+	blob 해제.
+}.
+(파일 새로: ['/tmp/t0951/g.gif']) 쓰기: ['GIF89a text of a gif'].
+(파일 새로: ['/tmp/t0951/h.svg']) 쓰기: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(파일 새로: ['/tmp/t0951/i.pdf']) 쓰기: ['%PDF-1.4 text of a pdf'].
+(파일 새로: ['/tmp/t0951/j.webp']) 쓰기: ['RIFFabcdWEBP text of a webp'].
+(파일 새로: ['/tmp/t0951/k.mp4']) 쓰기: ['abcdftypisom text of an mp4'].
+(파일 새로: ['/tmp/t0951/l.txt']) 쓰기: ['plain text, no known type'].
+(파일 새로: ['/tmp/t0951/m.txt']) 쓰기: ['tiny'].
+(리스트 새로 ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) 각각: { :i :이름
+	출력 쓰기: 이름 + [': '] + (Server mimetype: ['/tmp/t0951/'] + 이름), 줄바꿈.
+}.
+시도 적용: ['mimetype: of a missing file'] 그리고: { Server mimetype: ['/tmp/t0951/missing']. }.
+시도 적용: ['passthru: of a directory'] 그리고: { Server 통과: ['sub'] 접두사: ['/tmp/t0951']. }.
+시도 적용: ['passthru: of a tiny file'] 그리고: { Server 통과: ['m.txt'] 접두사: ['/tmp/t0951']. }.
+시도 적용: ['passthru: of an unknown type'] 그리고: { Server 통과: ['l.txt'] 접두사: ['/tmp/t0951']. }.
+(리스트 새로 ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) 각각: { :i :이름
+	Server 통과: 이름 접두사: ['/tmp/t0951'].
+	출력 줄바꿈.
+}.
+(파일 새로: ['/tmp/t0951p.ctr']) 쓰기: ['Server init.\nServer 통과: (프로그램 인수: 2) 접두사: [\'/tmp/t0951\'].\n'].
+(리스트 새로 ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) 각각: { :i :이름
+	출력 쓰기: (프로그램 시스템: (프로그램 인수: 0) + [' /tmp/t0951p.ctr '] + 이름 + [' | grep -a Content-']).
+}.
+(파일 새로: ['/tmp/t0951p.ctr']) 삭제.
+>> deep := [''].
+{ deep 뒤에추가: ['{"a":']. } × 101.
+deep 뒤에추가: ['1'].
+{ deep 뒤에추가: ['}']. } × 101.
+시도 적용: ['JSON 객체: nested 101 deep'] 그리고: { JSON 객체: deep. }.
+(리스트 새로 ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) 각각: { :i :이름
+	(파일 새로: ['/tmp/t0951/'] + 이름) 삭제.
+}.
+프로그램 시스템: ['rmdir /tmp/t0951/sub /tmp/t0951'].

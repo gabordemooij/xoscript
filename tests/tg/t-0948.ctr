@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> кӯшиш := { :ном :код
+	{ код оғоз. Баромад навис: ном + [': no error'], сатри-нав. }
+	дошта-гир: { :e Баромад навис: ном + [': '] + e, сатри-нав. }, оғоз.
+}.
+>> missing := Файл нав: ['/tmp/t0948-missing-dir/file.txt'].
+кӯшиш татбиқ: ['read'] ва: { missing хон. }.
+кӯшиш татбиқ: ['write:'] ва: { missing навис: ['x']. }.
+кӯшиш татбиқ: ['append:'] ва: { missing ба-охир-илова: ['x']. }.
+кӯшиш татбиқ: ['delete'] ва: { missing ҳазф. }.
+кӯшиш татбиқ: ['lines:'] ва: { missing сатрҳо: { :line Баромад навис: line, сатри-нав. }. }.
+кӯшиш татбиқ: ['delimiter:quote:lines:'] ва: { missing ҷудокунанда: [','] нохунак: ['"'] сатрҳо: { :row Баромад навис: row, сатри-нав. }. }.
+кӯшиш татбиқ: ['chmod:'] ва: { missing chmod: 420. }.
+кӯшиш татбиқ: ['stat'] ва: { missing stat. }.
+кӯшиш татбиқ: ['checksum'] ва: { missing маҷмӯи-назоратӣ. }.
+>> f := Файл нав: ['/tmp/t0948.csv'].
+f навис: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+кӯшиш татбиқ: ['delimiter of two characters'] ва: { f ҷудокунанда: [',,'] нохунак: ['"'] сатрҳо: { :row Баромад навис: row, сатри-нав. }. }.
+f ҷудокунанда: [','] нохунак: ['"'] сатрҳо: { :row Баромад навис: (row дар: 1), сатри-нав. }.
+>> me := Барнома система: ['whoami'], буриши-фосила.
+>> group := Барнома система: ['id -gn'], буриши-фосила.
+кӯшиш татбиқ: ['owner: unknown user'] ва: { f owner: ['t0948-nobody-like-this'] group: group. }.
+кӯшиш татбиқ: ['group: unknown group'] ва: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+кӯшиш татбиқ: ['owner: root'] ва: { f owner: ['root'] group: group. }.
+f ҳазф.

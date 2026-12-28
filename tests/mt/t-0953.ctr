@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inizjalizza.
+Programm uża: ['../../../src/xo/mt/webtools.xo'].
+Programm uża: ['../../../src/xo/mt/template.xo'].
+Programm uża: ['../../../src/xo/mt/mailtools.xo'].
+>> ipprova := { :isem :kodiċi
+	{ kodiċi ibda. Ħruġ ikteb: isem + [': no error'], linja-ġdida. }
+	aqbad: { :e Ħruġ ikteb: isem + [': '] + e, linja-ġdida. }, ibda.
+}.
+>> web := Dokument-Web ġdid.
+web intestatura: (Intestatura-HTTP ġdid ċavetta: ['X-First'] valur: ['1']).
+web ħassar-intestaturi.
+web intestatura: (Intestatura-HTTP ġdid ċavetta: ['X-Second'] valur: ['2']).
+web cookie-sessjoni-sigur: Falz.
+web cookie-sessjoni-l-istess-sit: ['Lax'].
+ipprova applika: ['same-site Wrong'] u: { web cookie-sessjoni-l-istess-sit: ['Wrong']. }.
+web oħroġ: ['first body'].
+Ħruġ linja-ġdida.
+web oħroġ: ['more output after the headers'].
+Ħruġ linja-ġdida.
+ipprova applika: ['header: after the headers'] u: { web intestatura: (Intestatura-HTTP ġdid ċavetta: ['X-Late'] valur: ['3']). }.
+ipprova applika: ['secure-session-cookie: after the headers'] u: { web cookie-sessjoni-sigur: Veru. }.
+>> web2 := Dokument-Web ġdid.
+web2 lesti: ['héllo'].
+Ħruġ linja-ġdida.
+>> web3 := Dokument-Web ġdid.
+web3 intestatura: (Intestatura-HTTP ġdid ċavetta: ['X-Dropped'] valur: ['4']).
+web3 ma-nstabx: ['not here'].
+Ħruġ linja-ġdida.
+Ħruġ ikteb: (HTTP-Talba ġdid HTTP-intestatura: ['HTTP_COOKIE']), linja-ġdida.
+ipprova applika: ['Session save:'] u: { Sessjoni ġdid issejvja: (Dizzjunarju ġdid). }.
+ipprova applika: ['Session load'] u: { Sessjoni ġdid tella. }.
+ipprova applika: ['Session destroy'] u: { Sessjoni ġdid eqred. }.
+>> manager := Sessjoni-fajl-temporanju ġdid.
+manager prefiss-tal-mogħdija: ['/tmp/test0953-'].
+>> data := manager għal: ['abc'], tella.
+data poġġi: ['blue'] fi: ['color'].
+manager issejvja: data.
+Ħruġ ikteb: ((manager għal: ['abc'], tella) fi: ['color']), linja-ġdida.
+manager eqred.
+>> tpl := Forma ġdid: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl issettja: ['a'] html: ['<b>bold</b>'].
+tpl issettja: ['b'] valur: ['<b>escaped</b>'].
+Ħruġ ikteb: tpl, linja-ġdida.
+Ħruġ ikteb: (Email ġdid intestatura: ['Subject: hi\r\nBcc: someone@example.com']), linja-ġdida.

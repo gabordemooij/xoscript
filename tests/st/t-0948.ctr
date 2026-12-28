@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> leka := { :lebitso :khoutu
+	{ khoutu qala. Sephetho ngola: lebitso + [': no error'], mola-o-mocha. }
+	tšoasa: { :e Sephetho ngola: lebitso + [': '] + e, mola-o-mocha. }, qala.
+}.
+>> missing := Faele ncha: ['/tmp/t0948-missing-dir/file.txt'].
+leka sebelisa-ho: ['read'] le: { missing bala. }.
+leka sebelisa-ho: ['write:'] le: { missing ngola: ['x']. }.
+leka sebelisa-ho: ['append:'] le: { missing eketsa-qetellong: ['x']. }.
+leka sebelisa-ho: ['delete'] le: { missing hlakola. }.
+leka sebelisa-ho: ['lines:'] le: { missing mela: { :line Sephetho ngola: line, mola-o-mocha. }. }.
+leka sebelisa-ho: ['delimiter:quote:lines:'] le: { missing searoli: [','] letšoao-la-qotso: ['"'] mela: { :row Sephetho ngola: row, mola-o-mocha. }. }.
+leka sebelisa-ho: ['chmod:'] le: { missing chmod: 420. }.
+leka sebelisa-ho: ['stat'] le: { missing stat. }.
+leka sebelisa-ho: ['checksum'] le: { missing kakaretso-ea-tlhahlobo. }.
+>> f := Faele ncha: ['/tmp/t0948.csv'].
+f ngola: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+leka sebelisa-ho: ['delimiter of two characters'] le: { f searoli: [',,'] letšoao-la-qotso: ['"'] mela: { :row Sephetho ngola: row, mola-o-mocha. }. }.
+f searoli: [','] letšoao-la-qotso: ['"'] mela: { :row Sephetho ngola: (row sebakeng: 1), mola-o-mocha. }.
+>> me := Lenaneo sistimi: ['whoami'], khaola-likheo.
+>> group := Lenaneo sistimi: ['id -gn'], khaola-likheo.
+leka sebelisa-ho: ['owner: unknown user'] le: { f owner: ['t0948-nobody-like-this'] group: group. }.
+leka sebelisa-ho: ['group: unknown group'] le: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+leka sebelisa-ho: ['owner: root'] le: { f owner: ['root'] group: group. }.
+f hlakola.

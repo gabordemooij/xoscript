@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> δοκίμασε := { :όνομα :κώδικας
+	{ κώδικας εκκίνηση. Έξοδος γράψε: όνομα + [': no error'], νέα-γραμμή. }
+	σύλληψη: { :e Έξοδος γράψε: όνομα + [': '] + e, νέα-γραμμή. }, εκκίνηση.
+}.
+>> server-error := { :όνομα :κώδικας
+	{ κώδικας εκκίνηση. Έξοδος γράψε: όνομα + [': no error'], νέα-γραμμή. }
+	σύλληψη: { :e Έξοδος γράψε: όνομα + [': error of the server'], νέα-γραμμή. }, εκκίνηση.
+}.
+δοκίμασε εφαρμογή: ['no username'] και: { Maria-DB νέο κόμβος: ['localhost'], συνδέσου. }.
+δοκίμασε εφαρμογή: ['no password'] και: { Maria-DB νέο κόμβος: ['localhost'], χρήστης: ['xo'], συνδέσου. }.
+δοκίμασε εφαρμογή: ['no dbname'] και: { Maria-DB νέο κόμβος: ['localhost'], χρήστης: ['xo'], κωδικός: ['pass123'], συνδέσου. }.
+server-error εφαρμογή: ['wrong password'] και: { Maria-DB νέο κόμβος: ['localhost'], χρήστης: ['xo'], κωδικός: ['wrong'], όνομα-βάσης: ['xobase'], συνδέσου. }.
+δοκίμασε εφαρμογή: ['no query'] και: { Maria-Ερώτημα νέο εκτέλεση. }.
+>> db := Maria-DB νέο κόμβος: ['localhost'], χρήστης: ['xo'], κωδικός: ['pass123'], όνομα-βάσης: ['xobase'], συνδέσου.
+server-error εφαρμογή: ['invalid SQL'] και: { (db ερώτημα: ['SELEKT nothing']) εκτέλεση. }.
+server-error εφαρμογή: ['fetch: of an insert'] και: { (db ερώτημα: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ανάκτηση: { :row Έξοδος γράψε: row, νέα-γραμμή. }. }.
+server-error εφαρμογή: ['the same key twice'] και: { (db ερώτημα: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) εκτέλεση. }.
+db αναίρεση.
+>> πλήθος := db ερώτημα: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+πλήθος ανάκτηση: { :row Έξοδος γράψε: ['after rollback: '] + row num, νέα-γραμμή. }.
+(db ερώτημα: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) εκτέλεση.
+db επικύρωση.
+>> other := Maria-DB νέο κόμβος: ['localhost'], χρήστης: ['xo'], κωδικός: ['pass123'], όνομα-βάσης: ['xobase'], συνδέσου.
+(other ερώτημα: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ανάκτηση: { :row Έξοδος γράψε: ['after commit, other connection: '] + row num, νέα-γραμμή. }.
+(db ερώτημα: ['DELETE FROM movies WHERE id = 9502']) εκτέλεση.
+db επικύρωση.
+>> q := db ερώτημα: ['SELECT 1 AS one'].
+q εκτέλεση.
+Έξοδος γράψε: q κλείσιμο, νέα-γραμμή.
+Έξοδος γράψε: q κλείσιμο, νέα-γραμμή.
+>> late := db ερώτημα: ['SELECT 1'].
+db κλείσιμο.
+δοκίμασε εφαρμογή: ['query after close'] και: { late εκτέλεση. }.
+other κλείσιμο.

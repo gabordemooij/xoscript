@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> gwada := { :suna :lamba-tsari
+	{ lamba-tsari fara. Fitarwa rubuta: suna + [': no error'], sabon-layi. }
+	kama: { :e Fitarwa rubuta: suna + [': '] + e, sabon-layi. }, fara.
+}.
+>> missing := Fayil sabo: ['/tmp/t0948-missing-dir/file.txt'].
+gwada aiwatar: ['read'] da: { missing karanta. }.
+gwada aiwatar: ['write:'] da: { missing rubuta: ['x']. }.
+gwada aiwatar: ['append:'] da: { missing ƙara-a-ƙarshe: ['x']. }.
+gwada aiwatar: ['delete'] da: { missing goge. }.
+gwada aiwatar: ['lines:'] da: { missing layuka: { :line Fitarwa rubuta: line, sabon-layi. }. }.
+gwada aiwatar: ['delimiter:quote:lines:'] da: { missing mai-rabawa: [','] alamar-zance: ['"'] layuka: { :row Fitarwa rubuta: row, sabon-layi. }. }.
+gwada aiwatar: ['chmod:'] da: { missing chmod: 420. }.
+gwada aiwatar: ['stat'] da: { missing stat. }.
+gwada aiwatar: ['checksum'] da: { missing jimlar-bincike. }.
+>> f := Fayil sabo: ['/tmp/t0948.csv'].
+f rubuta: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+gwada aiwatar: ['delimiter of two characters'] da: { f mai-rabawa: [',,'] alamar-zance: ['"'] layuka: { :row Fitarwa rubuta: row, sabon-layi. }. }.
+f mai-rabawa: [','] alamar-zance: ['"'] layuka: { :row Fitarwa rubuta: (row a: 1), sabon-layi. }.
+>> me := Shiri tsarin-aiki: ['whoami'], datse.
+>> group := Shiri tsarin-aiki: ['id -gn'], datse.
+gwada aiwatar: ['owner: unknown user'] da: { f owner: ['t0948-nobody-like-this'] group: group. }.
+gwada aiwatar: ['group: unknown group'] da: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+gwada aiwatar: ['owner: root'] da: { f owner: ['root'] group: group. }.
+f goge.

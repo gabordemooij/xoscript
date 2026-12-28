@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> ลอง := { :ชื่อ :โค้ด
+	{ โค้ด เริ่ม. แสดงผล เขียน: ชื่อ + [': no error'], ขึ้นบรรทัดใหม่. }
+	ดักจับ: { :e แสดงผล เขียน: ชื่อ + [': '] + e, ขึ้นบรรทัดใหม่. }, เริ่ม.
+}.
+>> missing := ไฟล์ สร้างใหม่: ['/tmp/t0948-missing-dir/file.txt'].
+ลอง ใช้กับ: ['read'] และ: { missing อ่าน. }.
+ลอง ใช้กับ: ['write:'] และ: { missing เขียน: ['x']. }.
+ลอง ใช้กับ: ['append:'] และ: { missing ต่อท้าย: ['x']. }.
+ลอง ใช้กับ: ['delete'] และ: { missing ลบ. }.
+ลอง ใช้กับ: ['lines:'] และ: { missing ทีละบรรทัด: { :line แสดงผล เขียน: line, ขึ้นบรรทัดใหม่. }. }.
+ลอง ใช้กับ: ['delimiter:quote:lines:'] และ: { missing ตัวคั่น: [','] อัญประกาศ: ['"'] ทีละบรรทัด: { :row แสดงผล เขียน: row, ขึ้นบรรทัดใหม่. }. }.
+ลอง ใช้กับ: ['chmod:'] และ: { missing chmod: 420. }.
+ลอง ใช้กับ: ['stat'] และ: { missing stat. }.
+ลอง ใช้กับ: ['checksum'] และ: { missing เช็กซัม. }.
+>> f := ไฟล์ สร้างใหม่: ['/tmp/t0948.csv'].
+f เขียน: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+ลอง ใช้กับ: ['delimiter of two characters'] และ: { f ตัวคั่น: [',,'] อัญประกาศ: ['"'] ทีละบรรทัด: { :row แสดงผล เขียน: row, ขึ้นบรรทัดใหม่. }. }.
+f ตัวคั่น: [','] อัญประกาศ: ['"'] ทีละบรรทัด: { :row แสดงผล เขียน: (row ที่: 1), ขึ้นบรรทัดใหม่. }.
+>> me := โปรแกรม ระบบ: ['whoami'], ตัดช่องว่าง.
+>> group := โปรแกรม ระบบ: ['id -gn'], ตัดช่องว่าง.
+ลอง ใช้กับ: ['owner: unknown user'] และ: { f owner: ['t0948-nobody-like-this'] group: group. }.
+ลอง ใช้กับ: ['group: unknown group'] และ: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+ลอง ใช้กับ: ['owner: root'] และ: { f owner: ['root'] group: group. }.
+f ลบ.

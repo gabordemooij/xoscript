@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> փորձել := { :անուն :կոդ
+	{ կոդ գործարկել. Ելք գրել: անուն + [': no error'], նոր-տող. }
+	որսալ: { :e Ելք գրել: անուն + [': '] + e, նոր-տող. }, գործարկել.
+}.
+Ելք գրել: (Server html-կոդավորել: ['Tom & Jerry say "hi" and \'bye\' <b>']), նոր-տող.
+Ծրագիր mkdir: ['/tmp/t0951'] mode: 448.
+Ծրագիր mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Բառարան նոր
+	դնել: ['/9j/4AAAAAAAAAAA'] բանալի: ['a.jpg'],
+	դնել: ['iVBORw0KGgoAAAAA'] բանալի: ['b.png'],
+	դնել: ['//uQAAAAAAAAAAAA'] բանալի: ['c.mp3'],
+	դնել: ['GkXfowAAAAAAAAAA'] բանալի: ['d.webm'],
+	դնել: ['UEsDBAAAAAAAAAAA'] բանալի: ['e.zip'],
+	դնել: ['H4sIAAAAAAAAAAAA'] բանալի: ['f.gz'].
+binary յուրաքանչյուր: { :անուն :data
+	>> blob := Blob base64-ապակոդավորել: data.
+	(Ֆայլ նոր: ['/tmp/t0951/'] + անուն) blob: blob.
+	blob ազատել.
+}.
+(Ֆայլ նոր: ['/tmp/t0951/g.gif']) գրել: ['GIF89a text of a gif'].
+(Ֆայլ նոր: ['/tmp/t0951/h.svg']) գրել: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Ֆայլ նոր: ['/tmp/t0951/i.pdf']) գրել: ['%PDF-1.4 text of a pdf'].
+(Ֆայլ նոր: ['/tmp/t0951/j.webp']) գրել: ['RIFFabcdWEBP text of a webp'].
+(Ֆայլ նոր: ['/tmp/t0951/k.mp4']) գրել: ['abcdftypisom text of an mp4'].
+(Ֆայլ նոր: ['/tmp/t0951/l.txt']) գրել: ['plain text, no known type'].
+(Ֆայլ նոր: ['/tmp/t0951/m.txt']) գրել: ['tiny'].
+(Ցուցակ նոր ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) յուրաքանչյուր: { :i :անուն
+	Ելք գրել: անուն + [': '] + (Server mimetype: ['/tmp/t0951/'] + անուն), նոր-տող.
+}.
+փորձել կիրառել: ['mimetype: of a missing file'] և: { Server mimetype: ['/tmp/t0951/missing']. }.
+փորձել կիրառել: ['passthru: of a directory'] և: { Server փոխանցել: ['sub'] նախածանց: ['/tmp/t0951']. }.
+փորձել կիրառել: ['passthru: of a tiny file'] և: { Server փոխանցել: ['m.txt'] նախածանց: ['/tmp/t0951']. }.
+փորձել կիրառել: ['passthru: of an unknown type'] և: { Server փոխանցել: ['l.txt'] նախածանց: ['/tmp/t0951']. }.
+(Ցուցակ նոր ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) յուրաքանչյուր: { :i :անուն
+	Server փոխանցել: անուն նախածանց: ['/tmp/t0951'].
+	Ելք նոր-տող.
+}.
+(Ֆայլ նոր: ['/tmp/t0951p.ctr']) գրել: ['Server init.\nServer փոխանցել: (Ծրագիր արգումենտ: 2) նախածանց: [\'/tmp/t0951\'].\n'].
+(Ցուցակ նոր ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) յուրաքանչյուր: { :i :անուն
+	Ելք գրել: (Ծրագիր համակարգ: (Ծրագիր արգումենտ: 0) + [' /tmp/t0951p.ctr '] + անուն + [' | grep -a Content-']).
+}.
+(Ֆայլ նոր: ['/tmp/t0951p.ctr']) ջնջել.
+>> deep := [''].
+{ deep ավելացնել-վերջում: ['{"a":']. } × 101.
+deep ավելացնել-վերջում: ['1'].
+{ deep ավելացնել-վերջում: ['}']. } × 101.
+փորձել կիրառել: ['JSON օբյեկտ: nested 101 deep'] և: { JSON օբյեկտ: deep. }.
+(Ցուցակ նոր ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) յուրաքանչյուր: { :i :անուն
+	(Ֆայլ նոր: ['/tmp/t0951/'] + անուն) ջնջել.
+}.
+Ծրագիր համակարգ: ['rmdir /tmp/t0951/sub /tmp/t0951'].

@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> სცადე := { :სახელი :კოდი
+	{ კოდი გაშვება. გამოტანა დაწერე: სახელი + [': no error'], ახალი-ხაზი. }
+	დაჭერა: { :e გამოტანა დაწერე: სახელი + [': '] + e, ახალი-ხაზი. }, გაშვება.
+}.
+>> missing := ფაილი ახალი: ['/tmp/t0948-missing-dir/file.txt'].
+სცადე გამოყენება-ზე: ['read'] და: { missing წაკითხვა. }.
+სცადე გამოყენება-ზე: ['write:'] და: { missing დაწერე: ['x']. }.
+სცადე გამოყენება-ზე: ['append:'] და: { missing ბოლოში-დამატება: ['x']. }.
+სცადე გამოყენება-ზე: ['delete'] და: { missing წაშლა. }.
+სცადე გამოყენება-ზე: ['lines:'] და: { missing ხაზები: { :line გამოტანა დაწერე: line, ახალი-ხაზი. }. }.
+სცადე გამოყენება-ზე: ['delimiter:quote:lines:'] და: { missing გამყოფი: [','] ბრჭყალი: ['"'] ხაზები: { :row გამოტანა დაწერე: row, ახალი-ხაზი. }. }.
+სცადე გამოყენება-ზე: ['chmod:'] და: { missing chmod: 420. }.
+სცადე გამოყენება-ზე: ['stat'] და: { missing stat. }.
+სცადე გამოყენება-ზე: ['checksum'] და: { missing საკონტროლო-ჯამი. }.
+>> f := ფაილი ახალი: ['/tmp/t0948.csv'].
+f დაწერე: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+სცადე გამოყენება-ზე: ['delimiter of two characters'] და: { f გამყოფი: [',,'] ბრჭყალი: ['"'] ხაზები: { :row გამოტანა დაწერე: row, ახალი-ხაზი. }. }.
+f გამყოფი: [','] ბრჭყალი: ['"'] ხაზები: { :row გამოტანა დაწერე: (row ადგილზე: 1), ახალი-ხაზი. }.
+>> me := პროგრამა სისტემა: ['whoami'], მოკვეცა.
+>> group := პროგრამა სისტემა: ['id -gn'], მოკვეცა.
+სცადე გამოყენება-ზე: ['owner: unknown user'] და: { f owner: ['t0948-nobody-like-this'] group: group. }.
+სცადე გამოყენება-ზე: ['group: unknown group'] და: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+სცადე გამოყენება-ზე: ['owner: root'] და: { f owner: ['root'] group: group. }.
+f წაშლა.

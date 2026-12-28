@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> ព្យាយាម := { :ឈ្មោះ :កូដ
+	{ កូដ ដំណើរការ. លទ្ធផល សរសេរ: ឈ្មោះ + [': no error'], បន្ទាត់ថ្មី. }
+	ចាប់: { :e លទ្ធផល សរសេរ: ឈ្មោះ + [': '] + e, បន្ទាត់ថ្មី. }, ដំណើរការ.
+}.
+>> missing := ឯកសារ ថ្មី: ['/tmp/t0948-missing-dir/file.txt'].
+ព្យាយាម អនុវត្ត: ['read'] និង: { missing អាន. }.
+ព្យាយាម អនុវត្ត: ['write:'] និង: { missing សរសេរ: ['x']. }.
+ព្យាយាម អនុវត្ត: ['append:'] និង: { missing បន្ថែមខាងចុង: ['x']. }.
+ព្យាយាម អនុវត្ត: ['delete'] និង: { missing លុប. }.
+ព្យាយាម អនុវត្ត: ['lines:'] និង: { missing បន្ទាត់: { :line លទ្ធផល សរសេរ: line, បន្ទាត់ថ្មី. }. }.
+ព្យាយាម អនុវត្ត: ['delimiter:quote:lines:'] និង: { missing សញ្ញាខណ្ឌ: [','] សញ្ញាសម្រង់: ['"'] បន្ទាត់: { :row លទ្ធផល សរសេរ: row, បន្ទាត់ថ្មី. }. }.
+ព្យាយាម អនុវត្ត: ['chmod:'] និង: { missing chmod: 420. }.
+ព្យាយាម អនុវត្ត: ['stat'] និង: { missing stat. }.
+ព្យាយាម អនុវត្ត: ['checksum'] និង: { missing ផលបូកត្រួតពិនិត្យ. }.
+>> f := ឯកសារ ថ្មី: ['/tmp/t0948.csv'].
+f សរសេរ: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+ព្យាយាម អនុវត្ត: ['delimiter of two characters'] និង: { f សញ្ញាខណ្ឌ: [',,'] សញ្ញាសម្រង់: ['"'] បន្ទាត់: { :row លទ្ធផល សរសេរ: row, បន្ទាត់ថ្មី. }. }.
+f សញ្ញាខណ្ឌ: [','] សញ្ញាសម្រង់: ['"'] បន្ទាត់: { :row លទ្ធផល សរសេរ: (row នៅ: 1), បន្ទាត់ថ្មី. }.
+>> me := កម្មវិធី ប្រព័ន្ធ: ['whoami'], កាត់ចន្លោះ.
+>> group := កម្មវិធី ប្រព័ន្ធ: ['id -gn'], កាត់ចន្លោះ.
+ព្យាយាម អនុវត្ត: ['owner: unknown user'] និង: { f owner: ['t0948-nobody-like-this'] group: group. }.
+ព្យាយាម អនុវត្ត: ['group: unknown group'] និង: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+ព្យាយាម អនុវត្ត: ['owner: root'] និង: { f owner: ['root'] group: group. }.
+f លុប.

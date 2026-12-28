@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inicjuj.
+Program użyj: ['../../../src/xo/pl/webtools.xo'].
+Program użyj: ['../../../src/xo/pl/template.xo'].
+Program użyj: ['../../../src/xo/pl/mailtools.xo'].
+>> spróbuj := { :nazwa :code
+	{ code uruchom. Wyjście pisz: nazwa + [': no error'], nowa-linia. }
+	przechwyć: { :e Wyjście pisz: nazwa + [': '] + e, nowa-linia. }, uruchom.
+}.
+>> web := Dokument-Web nowy.
+web nagłówek: (Nagłówek-HTTP nowy klucz: ['X-First'] wartość: ['1']).
+web usuń-nagłówki.
+web nagłówek: (Nagłówek-HTTP nowy klucz: ['X-Second'] wartość: ['2']).
+web bezpieczne-ciasteczko-sesji: Fałsz.
+web ciasteczko-sesji-ta-sama-witryna: ['Lax'].
+spróbuj zastosuj: ['same-site Wrong'] i: { web ciasteczko-sesji-ta-sama-witryna: ['Wrong']. }.
+web wypisz: ['first body'].
+Wyjście nowa-linia.
+web wypisz: ['more output after the headers'].
+Wyjście nowa-linia.
+spróbuj zastosuj: ['header: after the headers'] i: { web nagłówek: (Nagłówek-HTTP nowy klucz: ['X-Late'] wartość: ['3']). }.
+spróbuj zastosuj: ['secure-session-cookie: after the headers'] i: { web bezpieczne-ciasteczko-sesji: Prawda. }.
+>> web2 := Dokument-Web nowy.
+web2 zakończ: ['héllo'].
+Wyjście nowa-linia.
+>> web3 := Dokument-Web nowy.
+web3 nagłówek: (Nagłówek-HTTP nowy klucz: ['X-Dropped'] wartość: ['4']).
+web3 nie-znaleziono: ['not here'].
+Wyjście nowa-linia.
+Wyjście pisz: (Żądanie-HTTP nowy HTTP-nagłówek: ['HTTP_COOKIE']), nowa-linia.
+spróbuj zastosuj: ['Session save:'] i: { Sesja nowy zapisz: (Słownik nowy). }.
+spróbuj zastosuj: ['Session load'] i: { Sesja nowy wczytaj. }.
+spróbuj zastosuj: ['Session destroy'] i: { Sesja nowy zniszcz. }.
+>> manager := Sesja-plik-tymczasowy nowy.
+manager prefiks-ścieżki: ['/tmp/test0953-'].
+>> data := manager dla: ['abc'], wczytaj.
+data umieść: ['blue'] w: ['color'].
+manager zapisz: data.
+Wyjście pisz: ((manager dla: ['abc'], wczytaj) w: ['color']), nowa-linia.
+manager zniszcz.
+>> tpl := Szablon nowy: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl ustaw: ['a'] html: ['<b>bold</b>'].
+tpl ustaw: ['b'] wartość: ['<b>escaped</b>'].
+Wyjście pisz: tpl, nowa-linia.
+Wyjście pisz: (Email nowy nagłówek: ['Subject: hi\r\nBcc: someone@example.com']), nowa-linia.

@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> prova := { :nome :code
+	{ code correre. Uscita scrivi: nome + [': no error'], stop. }
+	catturare: { :e Uscita scrivi: nome + [': '] + e, stop. }, correre.
+}.
+>> missing := File nuovo: ['/tmp/t0948-missing-dir/file.txt'].
+prova applica: ['read'] e: { missing leggere. }.
+prova applica: ['write:'] e: { missing scrivi: ['x']. }.
+prova applica: ['append:'] e: { missing aggiungere: ['x']. }.
+prova applica: ['delete'] e: { missing elimina. }.
+prova applica: ['lines:'] e: { missing linee: { :line Uscita scrivi: line, stop. }. }.
+prova applica: ['delimiter:quote:lines:'] e: { missing separatore: [','] virgolette: ['"'] linee: { :row Uscita scrivi: row, stop. }. }.
+prova applica: ['chmod:'] e: { missing chmod: 420. }.
+prova applica: ['stat'] e: { missing stat. }.
+prova applica: ['checksum'] e: { missing checksum. }.
+>> f := File nuovo: ['/tmp/t0948.csv'].
+f scrivi: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+prova applica: ['delimiter of two characters'] e: { f separatore: [',,'] virgolette: ['"'] linee: { :row Uscita scrivi: row, stop. }. }.
+f separatore: [','] virgolette: ['"'] linee: { :row Uscita scrivi: (row a: 1), stop. }.
+>> me := Programma sistema: ['whoami'], trim.
+>> group := Programma sistema: ['id -gn'], trim.
+prova applica: ['owner: unknown user'] e: { f owner: ['t0948-nobody-like-this'] group: group. }.
+prova applica: ['group: unknown group'] e: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+prova applica: ['owner: root'] e: { f owner: ['root'] group: group. }.
+f elimina.

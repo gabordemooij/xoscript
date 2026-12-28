@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> purba := { :nòmber :kódigo
+	{ kódigo kuminsá. Salida skirbi: nòmber + [': no error'], liña-nobo. }
+	kapta: { :e Salida skirbi: nòmber + [': '] + e, liña-nobo. }, kuminsá.
+}.
+>> missing := Archivo nobo: ['/tmp/t0948-missing-dir/file.txt'].
+purba apliká: ['read'] i: { missing lesa. }.
+purba apliká: ['write:'] i: { missing skirbi: ['x']. }.
+purba apliká: ['append:'] i: { missing agregá-na-fin: ['x']. }.
+purba apliká: ['delete'] i: { missing kita-for-di-disko. }.
+purba apliká: ['lines:'] i: { missing liñanan: { :line Salida skirbi: line, liña-nobo. }. }.
+purba apliká: ['delimiter:quote:lines:'] i: { missing separadó: [','] komia: ['"'] liñanan: { :row Salida skirbi: row, liña-nobo. }. }.
+purba apliká: ['chmod:'] i: { missing chmod: 420. }.
+purba apliká: ['stat'] i: { missing stat. }.
+purba apliká: ['checksum'] i: { missing suma-di-kontrol. }.
+>> f := Archivo nobo: ['/tmp/t0948.csv'].
+f skirbi: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+purba apliká: ['delimiter of two characters'] i: { f separadó: [',,'] komia: ['"'] liñanan: { :row Salida skirbi: row, liña-nobo. }. }.
+f separadó: [','] komia: ['"'] liñanan: { :row Salida skirbi: (row na: 1), liña-nobo. }.
+>> me := Programa sistema: ['whoami'], kita-espasio.
+>> group := Programa sistema: ['id -gn'], kita-espasio.
+purba apliká: ['owner: unknown user'] i: { f owner: ['t0948-nobody-like-this'] group: group. }.
+purba apliká: ['group: unknown group'] i: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+purba apliká: ['owner: root'] i: { f owner: ['root'] group: group. }.
+f kita-for-di-disko.

@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> pruvà := { :nome :codice
+	{ codice lancià. Esciuta scrive: nome + [': no error'], linea-nova. }
+	catturà: { :e Esciuta scrive: nome + [': '] + e, linea-nova. }, lancià.
+}.
+>> missing := Schedariu novu: ['/tmp/t0948-missing-dir/file.txt'].
+pruvà applicà: ['read'] è: { missing leghje. }.
+pruvà applicà: ['write:'] è: { missing scrive: ['x']. }.
+pruvà applicà: ['append:'] è: { missing aghjunghje-à-a-fine: ['x']. }.
+pruvà applicà: ['delete'] è: { missing eliminà. }.
+pruvà applicà: ['lines:'] è: { missing linee: { :line Esciuta scrive: line, linea-nova. }. }.
+pruvà applicà: ['delimiter:quote:lines:'] è: { missing separatore: [','] virgulette: ['"'] linee: { :row Esciuta scrive: row, linea-nova. }. }.
+pruvà applicà: ['chmod:'] è: { missing chmod: 420. }.
+pruvà applicà: ['stat'] è: { missing stat. }.
+pruvà applicà: ['checksum'] è: { missing somma-di-cuntrollu. }.
+>> f := Schedariu novu: ['/tmp/t0948.csv'].
+f scrive: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+pruvà applicà: ['delimiter of two characters'] è: { f separatore: [',,'] virgulette: ['"'] linee: { :row Esciuta scrive: row, linea-nova. }. }.
+f separatore: [','] virgulette: ['"'] linee: { :row Esciuta scrive: (row à: 1), linea-nova. }.
+>> me := Prugramma sistema: ['whoami'], taglià-spazii.
+>> group := Prugramma sistema: ['id -gn'], taglià-spazii.
+pruvà applicà: ['owner: unknown user'] è: { f owner: ['t0948-nobody-like-this'] group: group. }.
+pruvà applicà: ['group: unknown group'] è: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+pruvà applicà: ['owner: root'] è: { f owner: ['root'] group: group. }.
+f eliminà.

@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inicializar.
+Programa usar: ['../../../src/xo/gl/webtools.xo'].
+Programa usar: ['../../../src/xo/gl/template.xo'].
+Programa usar: ['../../../src/xo/gl/mailtools.xo'].
+>> intentar := { :nome :código
+	{ código iniciar. Saída escribir: nome + [': no error'], salto-de-liña. }
+	capturar: { :e Saída escribir: nome + [': '] + e, salto-de-liña. }, iniciar.
+}.
+>> web := Documento-Web novo.
+web cabeceira: (Cabeceira-HTTP novo chave: ['X-First'] valor: ['1']).
+web baleirar-cabeceiras.
+web cabeceira: (Cabeceira-HTTP novo chave: ['X-Second'] valor: ['2']).
+web cookie-sesión-segura: Falso.
+web cookie-sesión-mesmo-sitio: ['Lax'].
+intentar aplicar: ['same-site Wrong'] e: { web cookie-sesión-mesmo-sitio: ['Wrong']. }.
+web emitir: ['first body'].
+Saída salto-de-liña.
+web emitir: ['more output after the headers'].
+Saída salto-de-liña.
+intentar aplicar: ['header: after the headers'] e: { web cabeceira: (Cabeceira-HTTP novo chave: ['X-Late'] valor: ['3']). }.
+intentar aplicar: ['secure-session-cookie: after the headers'] e: { web cookie-sesión-segura: Certo. }.
+>> web2 := Documento-Web novo.
+web2 rematar: ['héllo'].
+Saída salto-de-liña.
+>> web3 := Documento-Web novo.
+web3 cabeceira: (Cabeceira-HTTP novo chave: ['X-Dropped'] valor: ['4']).
+web3 non-atopado: ['not here'].
+Saída salto-de-liña.
+Saída escribir: (Petición-HTTP novo HTTP-cabeceira: ['HTTP_COOKIE']), salto-de-liña.
+intentar aplicar: ['Session save:'] e: { Sesión novo gardar: (Dicionario novo). }.
+intentar aplicar: ['Session load'] e: { Sesión novo cargar. }.
+intentar aplicar: ['Session destroy'] e: { Sesión novo destruír. }.
+>> manager := Sesión-ficheiro-temporal novo.
+manager prefixo-ruta: ['/tmp/test0953-'].
+>> data := manager para: ['abc'], cargar.
+data poñer: ['blue'] en: ['color'].
+manager gardar: data.
+Saída escribir: ((manager para: ['abc'], cargar) en: ['color']), salto-de-liña.
+manager destruír.
+>> tpl := Modelo novo: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl establecer: ['a'] html: ['<b>bold</b>'].
+tpl establecer: ['b'] valor: ['<b>escaped</b>'].
+Saída escribir: tpl, salto-de-liña.
+Saída escribir: (Correo novo cabeceira: ['Subject: hi\r\nBcc: someone@example.com']), salto-de-liña.

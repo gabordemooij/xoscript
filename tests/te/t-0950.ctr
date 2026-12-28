@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> ప్రయత్నించు := { :పేరు :కోడ్
+	{ కోడ్ నడుపు. అవుట్-పుట్ రాయి: పేరు + [': no error'], కొత్త-పంక్తి. }
+	పట్టుకో: { :e అవుట్-పుట్ రాయి: పేరు + [': '] + e, కొత్త-పంక్తి. }, నడుపు.
+}.
+>> server-error := { :పేరు :కోడ్
+	{ కోడ్ నడుపు. అవుట్-పుట్ రాయి: పేరు + [': no error'], కొత్త-పంక్తి. }
+	పట్టుకో: { :e అవుట్-పుట్ రాయి: పేరు + [': error of the server'], కొత్త-పంక్తి. }, నడుపు.
+}.
+ప్రయత్నించు వర్తింపజేయి: ['no username'] మరియు: { Maria-DB కొత్త హోస్ట్: ['localhost'], అనుసంధానించు. }.
+ప్రయత్నించు వర్తింపజేయి: ['no password'] మరియు: { Maria-DB కొత్త హోస్ట్: ['localhost'], వాడుకరి-పేరు: ['xo'], అనుసంధానించు. }.
+ప్రయత్నించు వర్తింపజేయి: ['no dbname'] మరియు: { Maria-DB కొత్త హోస్ట్: ['localhost'], వాడుకరి-పేరు: ['xo'], పాస్-వర్డ్: ['pass123'], అనుసంధానించు. }.
+server-error వర్తింపజేయి: ['wrong password'] మరియు: { Maria-DB కొత్త హోస్ట్: ['localhost'], వాడుకరి-పేరు: ['xo'], పాస్-వర్డ్: ['wrong'], డేటాబేస్-పేరు: ['xobase'], అనుసంధానించు. }.
+ప్రయత్నించు వర్తింపజేయి: ['no query'] మరియు: { Maria-క్వెరీ కొత్త అమలు. }.
+>> db := Maria-DB కొత్త హోస్ట్: ['localhost'], వాడుకరి-పేరు: ['xo'], పాస్-వర్డ్: ['pass123'], డేటాబేస్-పేరు: ['xobase'], అనుసంధానించు.
+server-error వర్తింపజేయి: ['invalid SQL'] మరియు: { (db క్వెరీ: ['SELEKT nothing']) అమలు. }.
+server-error వర్తింపజేయి: ['fetch: of an insert'] మరియు: { (db క్వెరీ: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) తెచ్చు: { :row అవుట్-పుట్ రాయి: row, కొత్త-పంక్తి. }. }.
+server-error వర్తింపజేయి: ['the same key twice'] మరియు: { (db క్వెరీ: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) అమలు. }.
+db వెనక్కి-తీసుకో.
+>> లెక్క := db క్వెరీ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+లెక్క తెచ్చు: { :row అవుట్-పుట్ రాయి: ['after rollback: '] + row num, కొత్త-పంక్తి. }.
+(db క్వెరీ: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) అమలు.
+db నిర్ధారించు.
+>> other := Maria-DB కొత్త హోస్ట్: ['localhost'], వాడుకరి-పేరు: ['xo'], పాస్-వర్డ్: ['pass123'], డేటాబేస్-పేరు: ['xobase'], అనుసంధానించు.
+(other క్వెరీ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) తెచ్చు: { :row అవుట్-పుట్ రాయి: ['after commit, other connection: '] + row num, కొత్త-పంక్తి. }.
+(db క్వెరీ: ['DELETE FROM movies WHERE id = 9502']) అమలు.
+db నిర్ధారించు.
+>> q := db క్వెరీ: ['SELECT 1 AS one'].
+q అమలు.
+అవుట్-పుట్ రాయి: q మూసివేయి, కొత్త-పంక్తి.
+అవుట్-పుట్ రాయి: q మూసివేయి, కొత్త-పంక్తి.
+>> late := db క్వెరీ: ['SELECT 1'].
+db మూసివేయి.
+ప్రయత్నించు వర్తింపజేయి: ['query after close'] మరియు: { late అమలు. }.
+other మూసివేయి.

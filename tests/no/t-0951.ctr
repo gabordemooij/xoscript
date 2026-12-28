@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> prøv := { :navn :code
+	{ code start. Utdata skriv: navn + [': no error'], stop. }
+	fang: { :e Utdata skriv: navn + [': '] + e, stop. }, start.
+}.
+Utdata skriv: (Server html-kode: ['Tom & Jerry say "hi" and \'bye\' <b>']), stop.
+Program mkdir: ['/tmp/t0951'] mode: 448.
+Program mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Ordbok ny
+	sett: ['/9j/4AAAAAAAAAAA'] ved: ['a.jpg'],
+	sett: ['iVBORw0KGgoAAAAA'] ved: ['b.png'],
+	sett: ['//uQAAAAAAAAAAAA'] ved: ['c.mp3'],
+	sett: ['GkXfowAAAAAAAAAA'] ved: ['d.webm'],
+	sett: ['UEsDBAAAAAAAAAAA'] ved: ['e.zip'],
+	sett: ['H4sIAAAAAAAAAAAA'] ved: ['f.gz'].
+binary hver: { :navn :data
+	>> blob := Blob base64-dekode: data.
+	(Fil ny: ['/tmp/t0951/'] + navn) blob: blob.
+	blob frigjør.
+}.
+(Fil ny: ['/tmp/t0951/g.gif']) skriv: ['GIF89a text of a gif'].
+(Fil ny: ['/tmp/t0951/h.svg']) skriv: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Fil ny: ['/tmp/t0951/i.pdf']) skriv: ['%PDF-1.4 text of a pdf'].
+(Fil ny: ['/tmp/t0951/j.webp']) skriv: ['RIFFabcdWEBP text of a webp'].
+(Fil ny: ['/tmp/t0951/k.mp4']) skriv: ['abcdftypisom text of an mp4'].
+(Fil ny: ['/tmp/t0951/l.txt']) skriv: ['plain text, no known type'].
+(Fil ny: ['/tmp/t0951/m.txt']) skriv: ['tiny'].
+(Liste ny ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) hver: { :i :navn
+	Utdata skriv: navn + [': '] + (Server mimetype: ['/tmp/t0951/'] + navn), stop.
+}.
+prøv bruk: ['mimetype: of a missing file'] og: { Server mimetype: ['/tmp/t0951/missing']. }.
+prøv bruk: ['passthru: of a directory'] og: { Server videresend: ['sub'] prefiks: ['/tmp/t0951']. }.
+prøv bruk: ['passthru: of a tiny file'] og: { Server videresend: ['m.txt'] prefiks: ['/tmp/t0951']. }.
+prøv bruk: ['passthru: of an unknown type'] og: { Server videresend: ['l.txt'] prefiks: ['/tmp/t0951']. }.
+(Liste ny ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) hver: { :i :navn
+	Server videresend: navn prefiks: ['/tmp/t0951'].
+	Utdata stop.
+}.
+(Fil ny: ['/tmp/t0951p.ctr']) skriv: ['Server init.\nServer videresend: (Program argument: 2) prefiks: [\'/tmp/t0951\'].\n'].
+(Liste ny ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) hver: { :i :navn
+	Utdata skriv: (Program system: (Program argument: 0) + [' /tmp/t0951p.ctr '] + navn + [' | grep -a Content-']).
+}.
+(Fil ny: ['/tmp/t0951p.ctr']) slett.
+>> deep := [''].
+{ deep legg-til-sist: ['{"a":']. } × 101.
+deep legg-til-sist: ['1'].
+{ deep legg-til-sist: ['}']. } × 101.
+prøv bruk: ['JSON objekt: nested 101 deep'] og: { JSON objekt: deep. }.
+(Liste ny ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) hver: { :i :navn
+	(Fil ny: ['/tmp/t0951/'] + navn) slett.
+}.
+Program system: ['rmdir /tmp/t0951/sub /tmp/t0951'].

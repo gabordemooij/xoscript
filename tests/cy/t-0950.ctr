@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> ceisio := { :enw :cod
+	{ cod cychwyn. Allbwn ysgrifennu: enw + [': no error'], llinell-newydd. }
+	dal: { :e Allbwn ysgrifennu: enw + [': '] + e, llinell-newydd. }, cychwyn.
+}.
+>> server-error := { :enw :cod
+	{ cod cychwyn. Allbwn ysgrifennu: enw + [': no error'], llinell-newydd. }
+	dal: { :e Allbwn ysgrifennu: enw + [': error of the server'], llinell-newydd. }, cychwyn.
+}.
+ceisio cymhwyso: ['no username'] a: { Maria-DB newydd gwesteiwr: ['localhost'], cysylltu. }.
+ceisio cymhwyso: ['no password'] a: { Maria-DB newydd gwesteiwr: ['localhost'], enw-defnyddiwr: ['xo'], cysylltu. }.
+ceisio cymhwyso: ['no dbname'] a: { Maria-DB newydd gwesteiwr: ['localhost'], enw-defnyddiwr: ['xo'], cyfrinair: ['pass123'], cysylltu. }.
+server-error cymhwyso: ['wrong password'] a: { Maria-DB newydd gwesteiwr: ['localhost'], enw-defnyddiwr: ['xo'], cyfrinair: ['wrong'], enw-cronfa: ['xobase'], cysylltu. }.
+ceisio cymhwyso: ['no query'] a: { Maria-Ymholiad newydd gweithredu. }.
+>> db := Maria-DB newydd gwesteiwr: ['localhost'], enw-defnyddiwr: ['xo'], cyfrinair: ['pass123'], enw-cronfa: ['xobase'], cysylltu.
+server-error cymhwyso: ['invalid SQL'] a: { (db ymholiad: ['SELEKT nothing']) gweithredu. }.
+server-error cymhwyso: ['fetch: of an insert'] a: { (db ymholiad: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) nôl: { :row Allbwn ysgrifennu: row, llinell-newydd. }. }.
+server-error cymhwyso: ['the same key twice'] a: { (db ymholiad: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) gweithredu. }.
+db dadwneud.
+>> cyfrif := db ymholiad: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+cyfrif nôl: { :row Allbwn ysgrifennu: ['after rollback: '] + row num, llinell-newydd. }.
+(db ymholiad: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) gweithredu.
+db cadarnhau.
+>> other := Maria-DB newydd gwesteiwr: ['localhost'], enw-defnyddiwr: ['xo'], cyfrinair: ['pass123'], enw-cronfa: ['xobase'], cysylltu.
+(other ymholiad: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) nôl: { :row Allbwn ysgrifennu: ['after commit, other connection: '] + row num, llinell-newydd. }.
+(db ymholiad: ['DELETE FROM movies WHERE id = 9502']) gweithredu.
+db cadarnhau.
+>> q := db ymholiad: ['SELECT 1 AS one'].
+q gweithredu.
+Allbwn ysgrifennu: q cau, llinell-newydd.
+Allbwn ysgrifennu: q cau, llinell-newydd.
+>> late := db ymholiad: ['SELECT 1'].
+db cau.
+ceisio cymhwyso: ['query after close'] a: { late gweithredu. }.
+other cau.

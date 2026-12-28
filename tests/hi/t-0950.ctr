@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> प्रयास := { :नाम :कोड
+	{ कोड चलाओ. निर्गम लिखो: नाम + [': no error'], नई-पंक्ति. }
+	पकड़ो: { :e निर्गम लिखो: नाम + [': '] + e, नई-पंक्ति. }, चलाओ.
+}.
+>> server-error := { :नाम :कोड
+	{ कोड चलाओ. निर्गम लिखो: नाम + [': no error'], नई-पंक्ति. }
+	पकड़ो: { :e निर्गम लिखो: नाम + [': error of the server'], नई-पंक्ति. }, चलाओ.
+}.
+प्रयास लागू: ['no username'] और: { Maria-DB नया होस्ट: ['localhost'], जुड़ो. }.
+प्रयास लागू: ['no password'] और: { Maria-DB नया होस्ट: ['localhost'], उपयोगकर्ता-नाम: ['xo'], जुड़ो. }.
+प्रयास लागू: ['no dbname'] और: { Maria-DB नया होस्ट: ['localhost'], उपयोगकर्ता-नाम: ['xo'], पासवर्ड: ['pass123'], जुड़ो. }.
+server-error लागू: ['wrong password'] और: { Maria-DB नया होस्ट: ['localhost'], उपयोगकर्ता-नाम: ['xo'], पासवर्ड: ['wrong'], डेटाबेस-नाम: ['xobase'], जुड़ो. }.
+प्रयास लागू: ['no query'] और: { Maria-क्वेरी नया निष्पादन. }.
+>> db := Maria-DB नया होस्ट: ['localhost'], उपयोगकर्ता-नाम: ['xo'], पासवर्ड: ['pass123'], डेटाबेस-नाम: ['xobase'], जुड़ो.
+server-error लागू: ['invalid SQL'] और: { (db क्वेरी: ['SELEKT nothing']) निष्पादन. }.
+server-error लागू: ['fetch: of an insert'] और: { (db क्वेरी: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) लाओ: { :row निर्गम लिखो: row, नई-पंक्ति. }. }.
+server-error लागू: ['the same key twice'] और: { (db क्वेरी: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) निष्पादन. }.
+db वापस-लो.
+>> गिनती := db क्वेरी: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+गिनती लाओ: { :row निर्गम लिखो: ['after rollback: '] + row num, नई-पंक्ति. }.
+(db क्वेरी: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) निष्पादन.
+db पुष्टि.
+>> other := Maria-DB नया होस्ट: ['localhost'], उपयोगकर्ता-नाम: ['xo'], पासवर्ड: ['pass123'], डेटाबेस-नाम: ['xobase'], जुड़ो.
+(other क्वेरी: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) लाओ: { :row निर्गम लिखो: ['after commit, other connection: '] + row num, नई-पंक्ति. }.
+(db क्वेरी: ['DELETE FROM movies WHERE id = 9502']) निष्पादन.
+db पुष्टि.
+>> q := db क्वेरी: ['SELECT 1 AS one'].
+q निष्पादन.
+निर्गम लिखो: q बंद, नई-पंक्ति.
+निर्गम लिखो: q बंद, नई-पंक्ति.
+>> late := db क्वेरी: ['SELECT 1'].
+db बंद.
+प्रयास लागू: ['query after close'] और: { late निष्पादन. }.
+other बंद.

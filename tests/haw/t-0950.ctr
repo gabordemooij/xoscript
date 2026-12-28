@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> hoʻāʻo-hana := { :inoa :pāʻālua
+	{ pāʻālua hoʻomaka. Huapuka kākau: inoa + [': no error'], laina-hou. }
+	hopu: { :e Huapuka kākau: inoa + [': '] + e, laina-hou. }, hoʻomaka.
+}.
+>> server-error := { :inoa :pāʻālua
+	{ pāʻālua hoʻomaka. Huapuka kākau: inoa + [': no error'], laina-hou. }
+	hopu: { :e Huapuka kākau: inoa + [': error of the server'], laina-hou. }, hoʻomaka.
+}.
+hoʻāʻo-hana hoʻopili: ['no username'] a: { Maria-DB hou hoʻokipa: ['localhost'], hoʻohui-pū. }.
+hoʻāʻo-hana hoʻopili: ['no password'] a: { Maria-DB hou hoʻokipa: ['localhost'], inoa-mea-hoʻohana: ['xo'], hoʻohui-pū. }.
+hoʻāʻo-hana hoʻopili: ['no dbname'] a: { Maria-DB hou hoʻokipa: ['localhost'], inoa-mea-hoʻohana: ['xo'], ʻōlelo-huna: ['pass123'], hoʻohui-pū. }.
+server-error hoʻopili: ['wrong password'] a: { Maria-DB hou hoʻokipa: ['localhost'], inoa-mea-hoʻohana: ['xo'], ʻōlelo-huna: ['wrong'], inoa-waihona-ʻikepili: ['xobase'], hoʻohui-pū. }.
+hoʻāʻo-hana hoʻopili: ['no query'] a: { Nīnau-Maria hou hoʻokō. }.
+>> db := Maria-DB hou hoʻokipa: ['localhost'], inoa-mea-hoʻohana: ['xo'], ʻōlelo-huna: ['pass123'], inoa-waihona-ʻikepili: ['xobase'], hoʻohui-pū.
+server-error hoʻopili: ['invalid SQL'] a: { (db nīnau: ['SELEKT nothing']) hoʻokō. }.
+server-error hoʻopili: ['fetch: of an insert'] a: { (db nīnau: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) kiʻi: { :row Huapuka kākau: row, laina-hou. }. }.
+server-error hoʻopili: ['the same key twice'] a: { (db nīnau: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) hoʻokō. }.
+db hoʻihoʻi-hope.
+>> heluna := db nīnau: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+heluna kiʻi: { :row Huapuka kākau: ['after rollback: '] + row num, laina-hou. }.
+(db nīnau: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) hoʻokō.
+db hoʻopaʻa.
+>> other := Maria-DB hou hoʻokipa: ['localhost'], inoa-mea-hoʻohana: ['xo'], ʻōlelo-huna: ['pass123'], inoa-waihona-ʻikepili: ['xobase'], hoʻohui-pū.
+(other nīnau: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) kiʻi: { :row Huapuka kākau: ['after commit, other connection: '] + row num, laina-hou. }.
+(db nīnau: ['DELETE FROM movies WHERE id = 9502']) hoʻokō.
+db hoʻopaʻa.
+>> q := db nīnau: ['SELECT 1 AS one'].
+q hoʻokō.
+Huapuka kākau: q pani-puka, laina-hou.
+Huapuka kākau: q pani-puka, laina-hou.
+>> late := db nīnau: ['SELECT 1'].
+db pani-puka.
+hoʻāʻo-hana hoʻopili: ['query after close'] a: { late hoʻokō. }.
+other pani-puka.

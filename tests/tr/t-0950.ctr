@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> dene := { :ad :kod
+	{ kod başlat. Çıktı yaz: ad + [': no error'], yeni-satır. }
+	yakala: { :e Çıktı yaz: ad + [': '] + e, yeni-satır. }, başlat.
+}.
+>> server-error := { :ad :kod
+	{ kod başlat. Çıktı yaz: ad + [': no error'], yeni-satır. }
+	yakala: { :e Çıktı yaz: ad + [': error of the server'], yeni-satır. }, başlat.
+}.
+dene uygula: ['no username'] ve: { Maria-DB yeni sunucu-adı: ['localhost'], bağlan. }.
+dene uygula: ['no password'] ve: { Maria-DB yeni sunucu-adı: ['localhost'], kullanıcı: ['xo'], bağlan. }.
+dene uygula: ['no dbname'] ve: { Maria-DB yeni sunucu-adı: ['localhost'], kullanıcı: ['xo'], parola: ['pass123'], bağlan. }.
+server-error uygula: ['wrong password'] ve: { Maria-DB yeni sunucu-adı: ['localhost'], kullanıcı: ['xo'], parola: ['wrong'], veritabanı-adı: ['xobase'], bağlan. }.
+dene uygula: ['no query'] ve: { Maria-Sorgu yeni yürüt. }.
+>> db := Maria-DB yeni sunucu-adı: ['localhost'], kullanıcı: ['xo'], parola: ['pass123'], veritabanı-adı: ['xobase'], bağlan.
+server-error uygula: ['invalid SQL'] ve: { (db sorgu: ['SELEKT nothing']) yürüt. }.
+server-error uygula: ['fetch: of an insert'] ve: { (db sorgu: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) getir: { :row Çıktı yaz: row, yeni-satır. }. }.
+server-error uygula: ['the same key twice'] ve: { (db sorgu: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) yürüt. }.
+db geri-al.
+>> adet := db sorgu: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+adet getir: { :row Çıktı yaz: ['after rollback: '] + row num, yeni-satır. }.
+(db sorgu: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) yürüt.
+db onayla.
+>> other := Maria-DB yeni sunucu-adı: ['localhost'], kullanıcı: ['xo'], parola: ['pass123'], veritabanı-adı: ['xobase'], bağlan.
+(other sorgu: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) getir: { :row Çıktı yaz: ['after commit, other connection: '] + row num, yeni-satır. }.
+(db sorgu: ['DELETE FROM movies WHERE id = 9502']) yürüt.
+db onayla.
+>> q := db sorgu: ['SELECT 1 AS one'].
+q yürüt.
+Çıktı yaz: q kapat, yeni-satır.
+Çıktı yaz: q kapat, yeni-satır.
+>> late := db sorgu: ['SELECT 1'].
+db kapat.
+dene uygula: ['query after close'] ve: { late yürüt. }.
+other kapat.

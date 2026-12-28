@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> სცადე := { :სახელი :კოდი
+	{ კოდი გაშვება. გამოტანა დაწერე: სახელი + [': no error'], ახალი-ხაზი. }
+	დაჭერა: { :e გამოტანა დაწერე: სახელი + [': '] + e, ახალი-ხაზი. }, გაშვება.
+}.
+გამოტანა დაწერე: (Server html-კოდირება: ['Tom & Jerry say "hi" and \'bye\' <b>']), ახალი-ხაზი.
+პროგრამა mkdir: ['/tmp/t0951'] mode: 448.
+პროგრამა mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := ლექსიკონი ახალი
+	ჩასმა: ['/9j/4AAAAAAAAAAA'] ადგილზე: ['a.jpg'],
+	ჩასმა: ['iVBORw0KGgoAAAAA'] ადგილზე: ['b.png'],
+	ჩასმა: ['//uQAAAAAAAAAAAA'] ადგილზე: ['c.mp3'],
+	ჩასმა: ['GkXfowAAAAAAAAAA'] ადგილზე: ['d.webm'],
+	ჩასმა: ['UEsDBAAAAAAAAAAA'] ადგილზე: ['e.zip'],
+	ჩასმა: ['H4sIAAAAAAAAAAAA'] ადგილზე: ['f.gz'].
+binary თითოეული: { :სახელი :data
+	>> blob := Blob base64-დეკოდირება: data.
+	(ფაილი ახალი: ['/tmp/t0951/'] + სახელი) blob: blob.
+	blob გათავისუფლება.
+}.
+(ფაილი ახალი: ['/tmp/t0951/g.gif']) დაწერე: ['GIF89a text of a gif'].
+(ფაილი ახალი: ['/tmp/t0951/h.svg']) დაწერე: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(ფაილი ახალი: ['/tmp/t0951/i.pdf']) დაწერე: ['%PDF-1.4 text of a pdf'].
+(ფაილი ახალი: ['/tmp/t0951/j.webp']) დაწერე: ['RIFFabcdWEBP text of a webp'].
+(ფაილი ახალი: ['/tmp/t0951/k.mp4']) დაწერე: ['abcdftypisom text of an mp4'].
+(ფაილი ახალი: ['/tmp/t0951/l.txt']) დაწერე: ['plain text, no known type'].
+(ფაილი ახალი: ['/tmp/t0951/m.txt']) დაწერე: ['tiny'].
+(სია ახალი ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) თითოეული: { :i :სახელი
+	გამოტანა დაწერე: სახელი + [': '] + (Server mimetype: ['/tmp/t0951/'] + სახელი), ახალი-ხაზი.
+}.
+სცადე გამოყენება-ზე: ['mimetype: of a missing file'] და: { Server mimetype: ['/tmp/t0951/missing']. }.
+სცადე გამოყენება-ზე: ['passthru: of a directory'] და: { Server გადაცემა: ['sub'] პრეფიქსი: ['/tmp/t0951']. }.
+სცადე გამოყენება-ზე: ['passthru: of a tiny file'] და: { Server გადაცემა: ['m.txt'] პრეფიქსი: ['/tmp/t0951']. }.
+სცადე გამოყენება-ზე: ['passthru: of an unknown type'] და: { Server გადაცემა: ['l.txt'] პრეფიქსი: ['/tmp/t0951']. }.
+(სია ახალი ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) თითოეული: { :i :სახელი
+	Server გადაცემა: სახელი პრეფიქსი: ['/tmp/t0951'].
+	გამოტანა ახალი-ხაზი.
+}.
+(ფაილი ახალი: ['/tmp/t0951p.ctr']) დაწერე: ['Server init.\nServer გადაცემა: (პროგრამა არგუმენტი: 2) პრეფიქსი: [\'/tmp/t0951\'].\n'].
+(სია ახალი ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) თითოეული: { :i :სახელი
+	გამოტანა დაწერე: (პროგრამა სისტემა: (პროგრამა არგუმენტი: 0) + [' /tmp/t0951p.ctr '] + სახელი + [' | grep -a Content-']).
+}.
+(ფაილი ახალი: ['/tmp/t0951p.ctr']) წაშლა.
+>> deep := [''].
+{ deep ბოლოში-დამატება: ['{"a":']. } × 101.
+deep ბოლოში-დამატება: ['1'].
+{ deep ბოლოში-დამატება: ['}']. } × 101.
+სცადე გამოყენება-ზე: ['JSON ობიექტი: nested 101 deep'] და: { JSON ობიექტი: deep. }.
+(სია ახალი ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) თითოეული: { :i :სახელი
+	(ფაილი ახალი: ['/tmp/t0951/'] + სახელი) წაშლა.
+}.
+პროგრამა სისტემა: ['rmdir /tmp/t0951/sub /tmp/t0951'].

@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> versuchen := { :name :code
+	{ code starten. Ausgabe schreiben: name + [': no error'], stopp. }
+	abfangen: { :e Ausgabe schreiben: name + [': '] + e, stopp. }, starten.
+}.
+Ausgabe schreiben: (Server html-kodieren: ['Tom & Jerry say "hi" and \'bye\' <b>']), stopp.
+Programm mkdir: ['/tmp/t0951'] mode: 448.
+Programm mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Wörterbuch neu
+	setzen: ['/9j/4AAAAAAAAAAA'] auf: ['a.jpg'],
+	setzen: ['iVBORw0KGgoAAAAA'] auf: ['b.png'],
+	setzen: ['//uQAAAAAAAAAAAA'] auf: ['c.mp3'],
+	setzen: ['GkXfowAAAAAAAAAA'] auf: ['d.webm'],
+	setzen: ['UEsDBAAAAAAAAAAA'] auf: ['e.zip'],
+	setzen: ['H4sIAAAAAAAAAAAA'] auf: ['f.gz'].
+binary jedes: { :name :data
+	>> blob := Blob base64-dekodieren: data.
+	(Datei neu: ['/tmp/t0951/'] + name) blob: blob.
+	blob freigeben.
+}.
+(Datei neu: ['/tmp/t0951/g.gif']) schreiben: ['GIF89a text of a gif'].
+(Datei neu: ['/tmp/t0951/h.svg']) schreiben: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Datei neu: ['/tmp/t0951/i.pdf']) schreiben: ['%PDF-1.4 text of a pdf'].
+(Datei neu: ['/tmp/t0951/j.webp']) schreiben: ['RIFFabcdWEBP text of a webp'].
+(Datei neu: ['/tmp/t0951/k.mp4']) schreiben: ['abcdftypisom text of an mp4'].
+(Datei neu: ['/tmp/t0951/l.txt']) schreiben: ['plain text, no known type'].
+(Datei neu: ['/tmp/t0951/m.txt']) schreiben: ['tiny'].
+(Liste neu ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) jedes: { :i :name
+	Ausgabe schreiben: name + [': '] + (Server mimetype: ['/tmp/t0951/'] + name), stopp.
+}.
+versuchen anwenden: ['mimetype: of a missing file'] und: { Server mimetype: ['/tmp/t0951/missing']. }.
+versuchen anwenden: ['passthru: of a directory'] und: { Server durchreichen: ['sub'] präfix: ['/tmp/t0951']. }.
+versuchen anwenden: ['passthru: of a tiny file'] und: { Server durchreichen: ['m.txt'] präfix: ['/tmp/t0951']. }.
+versuchen anwenden: ['passthru: of an unknown type'] und: { Server durchreichen: ['l.txt'] präfix: ['/tmp/t0951']. }.
+(Liste neu ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) jedes: { :i :name
+	Server durchreichen: name präfix: ['/tmp/t0951'].
+	Ausgabe stopp.
+}.
+(Datei neu: ['/tmp/t0951p.ctr']) schreiben: ['Server init.\nServer durchreichen: (Programm argument: 2) präfix: [\'/tmp/t0951\'].\n'].
+(Liste neu ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) jedes: { :i :name
+	Ausgabe schreiben: (Programm system: (Programm argument: 0) + [' /tmp/t0951p.ctr '] + name + [' | grep -a Content-']).
+}.
+(Datei neu: ['/tmp/t0951p.ctr']) löschen.
+>> deep := [''].
+{ deep anhängen: ['{"a":']. } × 101.
+deep anhängen: ['1'].
+{ deep anhängen: ['}']. } × 101.
+versuchen anwenden: ['JSON objekt: nested 101 deep'] und: { JSON objekt: deep. }.
+(Liste neu ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) jedes: { :i :name
+	(Datei neu: ['/tmp/t0951/'] + name) löschen.
+}.
+Programm system: ['rmdir /tmp/t0951/sub /tmp/t0951'].

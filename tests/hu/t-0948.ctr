@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> próbál := { :név :kód
+	{ kód indít. Kimenet ír: név + [': no error'], újsor. }
+	elkap: { :e Kimenet ír: név + [': '] + e, újsor. }, indít.
+}.
+>> missing := Fájl új: ['/tmp/t0948-missing-dir/file.txt'].
+próbál alkalmaz: ['read'] és: { missing olvas. }.
+próbál alkalmaz: ['write:'] és: { missing ír: ['x']. }.
+próbál alkalmaz: ['append:'] és: { missing hozzáfűz: ['x']. }.
+próbál alkalmaz: ['delete'] és: { missing töröl. }.
+próbál alkalmaz: ['lines:'] és: { missing sorok: { :line Kimenet ír: line, újsor. }. }.
+próbál alkalmaz: ['delimiter:quote:lines:'] és: { missing elválasztó: [','] idézőjel: ['"'] sorok: { :row Kimenet ír: row, újsor. }. }.
+próbál alkalmaz: ['chmod:'] és: { missing chmod: 420. }.
+próbál alkalmaz: ['stat'] és: { missing stat. }.
+próbál alkalmaz: ['checksum'] és: { missing ellenőrzőösszeg. }.
+>> f := Fájl új: ['/tmp/t0948.csv'].
+f ír: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+próbál alkalmaz: ['delimiter of two characters'] és: { f elválasztó: [',,'] idézőjel: ['"'] sorok: { :row Kimenet ír: row, újsor. }. }.
+f elválasztó: [','] idézőjel: ['"'] sorok: { :row Kimenet ír: (row itt: 1), újsor. }.
+>> me := Program rendszer: ['whoami'], levág.
+>> group := Program rendszer: ['id -gn'], levág.
+próbál alkalmaz: ['owner: unknown user'] és: { f owner: ['t0948-nobody-like-this'] group: group. }.
+próbál alkalmaz: ['group: unknown group'] és: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+próbál alkalmaz: ['owner: root'] és: { f owner: ['root'] group: group. }.
+f töröl.

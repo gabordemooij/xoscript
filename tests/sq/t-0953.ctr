@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inicializo.
+Program përdor: ['../../../src/xo/sq/webtools.xo'].
+Program përdor: ['../../../src/xo/sq/template.xo'].
+Program përdor: ['../../../src/xo/sq/mailtools.xo'].
+>> provo := { :emër :kod
+	{ kod nis. Dalje shkruaj: emër + [': no error'], rresht-ri. }
+	kap: { :e Dalje shkruaj: emër + [': '] + e, rresht-ri. }, nis.
+}.
+>> web := Dokument-Web ri.
+web kokë: (Kokë-HTTP ri çelës: ['X-First'] vlerë: ['1']).
+web zbraz-kokat.
+web kokë: (Kokë-HTTP ri çelës: ['X-Second'] vlerë: ['2']).
+web cookie-seance-e-sigurt: Rreme.
+web cookie-seance-e-njëjta-faqe: ['Lax'].
+provo zbato: ['same-site Wrong'] dhe: { web cookie-seance-e-njëjta-faqe: ['Wrong']. }.
+web nxirr: ['first body'].
+Dalje rresht-ri.
+web nxirr: ['more output after the headers'].
+Dalje rresht-ri.
+provo zbato: ['header: after the headers'] dhe: { web kokë: (Kokë-HTTP ri çelës: ['X-Late'] vlerë: ['3']). }.
+provo zbato: ['secure-session-cookie: after the headers'] dhe: { web cookie-seance-e-sigurt: Vërtetë. }.
+>> web2 := Dokument-Web ri.
+web2 përfundo: ['héllo'].
+Dalje rresht-ri.
+>> web3 := Dokument-Web ri.
+web3 kokë: (Kokë-HTTP ri çelës: ['X-Dropped'] vlerë: ['4']).
+web3 nuk-u-gjet: ['not here'].
+Dalje rresht-ri.
+Dalje shkruaj: (HTTP-Kërkesë ri HTTP-kokë: ['HTTP_COOKIE']), rresht-ri.
+provo zbato: ['Session save:'] dhe: { Seancë ri ruaj: (Fjalor ri). }.
+provo zbato: ['Session load'] dhe: { Seancë ri ngarko. }.
+provo zbato: ['Session destroy'] dhe: { Seancë ri shkatërro. }.
+>> manager := Seancë-skedar-i-përkohshëm ri.
+manager parashtesë-shtegu: ['/tmp/test0953-'].
+>> data := manager për: ['abc'], ngarko.
+data vendos: ['blue'] në: ['color'].
+manager ruaj: data.
+Dalje shkruaj: ((manager për: ['abc'], ngarko) në: ['color']), rresht-ri.
+manager shkatërro.
+>> tpl := Shabllon ri: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl cakto: ['a'] html: ['<b>bold</b>'].
+tpl cakto: ['b'] vlerë: ['<b>escaped</b>'].
+Dalje shkruaj: tpl, rresht-ri.
+Dalje shkruaj: (Email ri kokë: ['Subject: hi\r\nBcc: someone@example.com']), rresht-ri.

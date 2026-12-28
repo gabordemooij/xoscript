@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inicijuoti.
+Programa naudoti: ['../../../src/xo/lt/webtools.xo'].
+Programa naudoti: ['../../../src/xo/lt/template.xo'].
+Programa naudoti: ['../../../src/xo/lt/mailtools.xo'].
+>> bandyti := { :pavadinimas :kodas
+	{ kodas paleisti. Išvestis rašyti: pavadinimas + [': no error'], nauja-eilutė. }
+	pagauti: { :e Išvestis rašyti: pavadinimas + [': '] + e, nauja-eilutė. }, paleisti.
+}.
+>> web := Žiniatinklio-dokumentas naujas.
+web antraštė: (HTTP-Antraštė naujas raktas: ['X-First'] reikšmė: ['1']).
+web išvalyti-antraštes.
+web antraštė: (HTTP-Antraštė naujas raktas: ['X-Second'] reikšmė: ['2']).
+web saugus-seanso-slapukas: Netiesa.
+web seanso-slapukas-ta-pati-svetainė: ['Lax'].
+bandyti taikyti: ['same-site Wrong'] ir: { web seanso-slapukas-ta-pati-svetainė: ['Wrong']. }.
+web išvesti: ['first body'].
+Išvestis nauja-eilutė.
+web išvesti: ['more output after the headers'].
+Išvestis nauja-eilutė.
+bandyti taikyti: ['header: after the headers'] ir: { web antraštė: (HTTP-Antraštė naujas raktas: ['X-Late'] reikšmė: ['3']). }.
+bandyti taikyti: ['secure-session-cookie: after the headers'] ir: { web saugus-seanso-slapukas: Tiesa. }.
+>> web2 := Žiniatinklio-dokumentas naujas.
+web2 užbaigti: ['héllo'].
+Išvestis nauja-eilutė.
+>> web3 := Žiniatinklio-dokumentas naujas.
+web3 antraštė: (HTTP-Antraštė naujas raktas: ['X-Dropped'] reikšmė: ['4']).
+web3 nerasta: ['not here'].
+Išvestis nauja-eilutė.
+Išvestis rašyti: (HTTP-Užklausa naujas HTTP-antraštė: ['HTTP_COOKIE']), nauja-eilutė.
+bandyti taikyti: ['Session save:'] ir: { Seansas naujas išsaugoti: (Žodynas naujas). }.
+bandyti taikyti: ['Session load'] ir: { Seansas naujas įkelti. }.
+bandyti taikyti: ['Session destroy'] ir: { Seansas naujas sunaikinti. }.
+>> manager := Laikinojo-failo-seansas naujas.
+manager kelio-priešdėlis: ['/tmp/test0953-'].
+>> data := manager skirta: ['abc'], įkelti.
+data įdėti: ['blue'] į: ['color'].
+manager išsaugoti: data.
+Išvestis rašyti: ((manager skirta: ['abc'], įkelti) vietoje: ['color']), nauja-eilutė.
+manager sunaikinti.
+>> tpl := Maketas naujas: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl nustatyti: ['a'] html: ['<b>bold</b>'].
+tpl nustatyti: ['b'] reikšmė: ['<b>escaped</b>'].
+Išvestis rašyti: tpl, nauja-eilutė.
+Išvestis rašyti: (El-laiškas naujas antraštė: ['Subject: hi\r\nBcc: someone@example.com']), nauja-eilutė.

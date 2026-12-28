@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> முயல் := { :பெயர் :குறிமுறை
+	{ குறிமுறை இயக்கு. வெளியீடு எழுது: பெயர் + [': no error'], புதிய-வரி. }
+	பிடி: { :e வெளியீடு எழுது: பெயர் + [': '] + e, புதிய-வரி. }, இயக்கு.
+}.
+>> missing := கோப்பு புதிய: ['/tmp/t0948-missing-dir/file.txt'].
+முயல் பயன்படுத்து: ['read'] மற்றும்: { missing படி. }.
+முயல் பயன்படுத்து: ['write:'] மற்றும்: { missing எழுது: ['x']. }.
+முயல் பயன்படுத்து: ['append:'] மற்றும்: { missing இறுதியில்-சேர்: ['x']. }.
+முயல் பயன்படுத்து: ['delete'] மற்றும்: { missing நீக்கு. }.
+முயல் பயன்படுத்து: ['lines:'] மற்றும்: { missing வரிகள்: { :line வெளியீடு எழுது: line, புதிய-வரி. }. }.
+முயல் பயன்படுத்து: ['delimiter:quote:lines:'] மற்றும்: { missing பிரிப்பான்: [','] மேற்கோள்: ['"'] வரிகள்: { :row வெளியீடு எழுது: row, புதிய-வரி. }. }.
+முயல் பயன்படுத்து: ['chmod:'] மற்றும்: { missing chmod: 420. }.
+முயல் பயன்படுத்து: ['stat'] மற்றும்: { missing stat. }.
+முயல் பயன்படுத்து: ['checksum'] மற்றும்: { missing சரிபார்ப்புத்தொகை. }.
+>> f := கோப்பு புதிய: ['/tmp/t0948.csv'].
+f எழுது: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+முயல் பயன்படுத்து: ['delimiter of two characters'] மற்றும்: { f பிரிப்பான்: [',,'] மேற்கோள்: ['"'] வரிகள்: { :row வெளியீடு எழுது: row, புதிய-வரி. }. }.
+f பிரிப்பான்: [','] மேற்கோள்: ['"'] வரிகள்: { :row வெளியீடு எழுது: (row இடத்தில்: 1), புதிய-வரி. }.
+>> me := நிரல் அமைப்பு: ['whoami'], ஓரம்-நீக்கு.
+>> group := நிரல் அமைப்பு: ['id -gn'], ஓரம்-நீக்கு.
+முயல் பயன்படுத்து: ['owner: unknown user'] மற்றும்: { f owner: ['t0948-nobody-like-this'] group: group. }.
+முயல் பயன்படுத்து: ['group: unknown group'] மற்றும்: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+முயல் பயன்படுத்து: ['owner: root'] மற்றும்: { f owner: ['root'] group: group. }.
+f நீக்கு.

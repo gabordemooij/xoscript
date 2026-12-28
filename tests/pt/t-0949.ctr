@@ -1,0 +1,24 @@
+# error paths of Vault that no test reached: empty input, base64 that is invalid, a wrong length or a wrong password for decrypt:key:, an empty password for password-hash:, a hash of an unknown type or that is not base64, an unsupported hash type, a token that is too short; and Vault name
+Server init.
+>> tentar := { :nome :code
+	{ code iniciar. Saída escrever: nome + [': no error'], stop. }
+	pegar: { :e Saída escrever: nome + [': '] + e, stop. }, iniciar.
+}.
+Saída escrever: (Cofre novo: ['shop']) nome, stop.
+Saída escrever: Cofre novo nome, stop.
+>> secret := Cofre encriptar: ['the message'] chave: ['key one'].
+Saída escrever: (Cofre desencriptar: secret chave: ['key one']), stop.
+tentar aplicar: ['decrypt with another key'] e: { Cofre desencriptar: secret chave: ['key two']. }.
+tentar aplicar: ['decrypt an empty message'] e: { Cofre desencriptar: [''] chave: ['key one']. }.
+tentar aplicar: ['decrypt with an empty key'] e: { Cofre desencriptar: secret chave: ['']. }.
+>> stars := [''].
+{ stars acrescentar: ['*']. } × 88.
+tentar aplicar: ['decrypt invalid base64'] e: { Cofre desencriptar: stars chave: ['key one']. }.
+# 64 zero bytes: long enough, but the length field (0) does not fit the rest
+tentar aplicar: ['decrypt a wrong length'] e: { Cofre desencriptar: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='] chave: ['key one']. }.
+tentar aplicar: ['password-hash: empty'] e: { Cofre hash-senha: ['']. }.
+tentar aplicar: ['verify an unknown type'] e: { Cofre hash-senha: ['X99999$abcdefgh'] verificar: ['pass']. }.
+tentar aplicar: ['verify a hash that is not base64'] e: { Cofre hash-senha: ['C20262$********'] verificar: ['pass']. }.
+tentar aplicar: ['hash:type: unknown'] e: { Cofre hash: ['text'] tipo: ['md5']. }.
+tentar aplicar: ['token: 10'] e: { Cofre token: 10. }.
+tentar aplicar: ['token: 500'] e: { Cofre token: 500. }.

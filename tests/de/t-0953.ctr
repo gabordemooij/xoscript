@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server initialisieren.
+Programm verwenden: ['../../../src/xo/de/webtools.xo'].
+Programm verwenden: ['../../../src/xo/de/template.xo'].
+Programm verwenden: ['../../../src/xo/de/mailtools.xo'].
+>> versuchen := { :name :code
+	{ code starten. Ausgabe schreiben: name + [': no error'], stopp. }
+	abfangen: { :e Ausgabe schreiben: name + [': '] + e, stopp. }, starten.
+}.
+>> web := Web-Dokument neu.
+web kopfzeile: (HTTP-Kopfzeile neu schlüssel: ['X-First'] wert: ['1']).
+web kopfzeilen-leeren.
+web kopfzeile: (HTTP-Kopfzeile neu schlüssel: ['X-Second'] wert: ['2']).
+web sicheres-sitzungscookie: Nein.
+web same-site-sitzungscookie: ['Lax'].
+versuchen anwenden: ['same-site Wrong'] und: { web same-site-sitzungscookie: ['Wrong']. }.
+web ausgeben: ['first body'].
+Ausgabe stopp.
+web ausgeben: ['more output after the headers'].
+Ausgabe stopp.
+versuchen anwenden: ['header: after the headers'] und: { web kopfzeile: (HTTP-Kopfzeile neu schlüssel: ['X-Late'] wert: ['3']). }.
+versuchen anwenden: ['secure-session-cookie: after the headers'] und: { web sicheres-sitzungscookie: Ja. }.
+>> web2 := Web-Dokument neu.
+web2 abschließen: ['héllo'].
+Ausgabe stopp.
+>> web3 := Web-Dokument neu.
+web3 kopfzeile: (HTTP-Kopfzeile neu schlüssel: ['X-Dropped'] wert: ['4']).
+web3 nicht-gefunden: ['not here'].
+Ausgabe stopp.
+Ausgabe schreiben: (HTTP-Anfrage neu HTTP-kopfzeile: ['HTTP_COOKIE']), stopp.
+versuchen anwenden: ['Session save:'] und: { Sitzung neu speichern: (Wörterbuch neu). }.
+versuchen anwenden: ['Session load'] und: { Sitzung neu laden. }.
+versuchen anwenden: ['Session destroy'] und: { Sitzung neu vernichten. }.
+>> manager := Tempdatei-Sitzung neu.
+manager pfad-präfix: ['/tmp/test0953-'].
+>> data := manager für: ['abc'], laden.
+data setzen: ['blue'] auf: ['color'].
+manager speichern: data.
+Ausgabe schreiben: ((manager für: ['abc'], laden) bei: ['color']), stopp.
+manager vernichten.
+>> tpl := Vorlage neu: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl setzen: ['a'] html: ['<b>bold</b>'].
+tpl setzen: ['b'] wert: ['<b>escaped</b>'].
+Ausgabe schreiben: tpl, stopp.
+Ausgabe schreiben: (E-Mail neu kopfzeile: ['Subject: hi\r\nBcc: someone@example.com']), stopp.

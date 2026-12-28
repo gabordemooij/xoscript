@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> 尝试 := { :名称 :代码
+	{ 代码 运行. 输出 写入: 名称 + [': no error'], 停止. }
+	捕获: { :e 输出 写入: 名称 + [': '] + e, 停止. }, 运行.
+}.
+>> missing := 文件 新建: ['/tmp/t0948-missing-dir/file.txt'].
+尝试 应用: ['read'] 和: { missing 读取. }.
+尝试 应用: ['write:'] 和: { missing 写入: ['x']. }.
+尝试 应用: ['append:'] 和: { missing 追加: ['x']. }.
+尝试 应用: ['delete'] 和: { missing 删除. }.
+尝试 应用: ['lines:'] 和: { missing 行: { :line 输出 写入: line, 停止. }. }.
+尝试 应用: ['delimiter:quote:lines:'] 和: { missing 分隔: [','] 引号: ['"'] 行: { :row 输出 写入: row, 停止. }. }.
+尝试 应用: ['chmod:'] 和: { missing 权限: 420. }.
+尝试 应用: ['stat'] 和: { missing 更多信息. }.
+尝试 应用: ['checksum'] 和: { missing 校验和. }.
+>> f := 文件 新建: ['/tmp/t0948.csv'].
+f 写入: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+尝试 应用: ['delimiter of two characters'] 和: { f 分隔: [',,'] 引号: ['"'] 行: { :row 输出 写入: row, 停止. }. }.
+f 分隔: [','] 引号: ['"'] 行: { :row 输出 写入: (row 在: 1), 停止. }.
+>> me := 程序 系统命令: ['whoami'], 修剪.
+>> group := 程序 系统命令: ['id -gn'], 修剪.
+尝试 应用: ['owner: unknown user'] 和: { f 所有者: ['t0948-nobody-like-this'] 组: group. }.
+尝试 应用: ['group: unknown group'] 和: { f 所有者: me 组: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+尝试 应用: ['owner: root'] 和: { f 所有者: ['root'] 组: group. }.
+f 删除.

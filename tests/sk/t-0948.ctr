@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> skúsiť := { :názov :kód
+	{ kód spustiť. Výstup písať: názov + [': no error'], nový-riadok. }
+	zachytiť: { :e Výstup písať: názov + [': '] + e, nový-riadok. }, spustiť.
+}.
+>> missing := Súbor nový: ['/tmp/t0948-missing-dir/file.txt'].
+skúsiť aplikovať: ['read'] a: { missing čítať. }.
+skúsiť aplikovať: ['write:'] a: { missing písať: ['x']. }.
+skúsiť aplikovať: ['append:'] a: { missing pripojiť: ['x']. }.
+skúsiť aplikovať: ['delete'] a: { missing vymazať. }.
+skúsiť aplikovať: ['lines:'] a: { missing riadky: { :line Výstup písať: line, nový-riadok. }. }.
+skúsiť aplikovať: ['delimiter:quote:lines:'] a: { missing oddeľovač: [','] úvodzovka: ['"'] riadky: { :row Výstup písať: row, nový-riadok. }. }.
+skúsiť aplikovať: ['chmod:'] a: { missing chmod: 420. }.
+skúsiť aplikovať: ['stat'] a: { missing stat. }.
+skúsiť aplikovať: ['checksum'] a: { missing kontrolný-súčet. }.
+>> f := Súbor nový: ['/tmp/t0948.csv'].
+f písať: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+skúsiť aplikovať: ['delimiter of two characters'] a: { f oddeľovač: [',,'] úvodzovka: ['"'] riadky: { :row Výstup písať: row, nový-riadok. }. }.
+f oddeľovač: [','] úvodzovka: ['"'] riadky: { :row Výstup písať: (row na: 1), nový-riadok. }.
+>> me := Program systém: ['whoami'], orezať.
+>> group := Program systém: ['id -gn'], orezať.
+skúsiť aplikovať: ['owner: unknown user'] a: { f owner: ['t0948-nobody-like-this'] group: group. }.
+skúsiť aplikovať: ['group: unknown group'] a: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+skúsiť aplikovať: ['owner: root'] a: { f owner: ['root'] group: group. }.
+f vymazať.

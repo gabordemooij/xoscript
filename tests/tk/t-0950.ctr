@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> synanyş := { :at :kod
+	{ kod işlet. Çykyş ýaz: at + [': no error'], täze-setir. }
+	tut: { :e Çykyş ýaz: at + [': '] + e, täze-setir. }, işlet.
+}.
+>> server-error := { :at :kod
+	{ kod işlet. Çykyş ýaz: at + [': no error'], täze-setir. }
+	tut: { :e Çykyş ýaz: at + [': error of the server'], täze-setir. }, işlet.
+}.
+synanyş ulan: ['no username'] we: { Maria-DB täze host: ['localhost'], birikdir. }.
+synanyş ulan: ['no password'] we: { Maria-DB täze host: ['localhost'], ulanyjy-ady: ['xo'], birikdir. }.
+synanyş ulan: ['no dbname'] we: { Maria-DB täze host: ['localhost'], ulanyjy-ady: ['xo'], parol: ['pass123'], birikdir. }.
+server-error ulan: ['wrong password'] we: { Maria-DB täze host: ['localhost'], ulanyjy-ady: ['xo'], parol: ['wrong'], binýat-ady: ['xobase'], birikdir. }.
+synanyş ulan: ['no query'] we: { Maria-Sorag täze ýerine-ýetir. }.
+>> db := Maria-DB täze host: ['localhost'], ulanyjy-ady: ['xo'], parol: ['pass123'], binýat-ady: ['xobase'], birikdir.
+server-error ulan: ['invalid SQL'] we: { (db sorag: ['SELEKT nothing']) ýerine-ýetir. }.
+server-error ulan: ['fetch: of an insert'] we: { (db sorag: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) getir: { :row Çykyş ýaz: row, täze-setir. }. }.
+server-error ulan: ['the same key twice'] we: { (db sorag: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ýerine-ýetir. }.
+db yzyna-gaýtar.
+>> sany := db sorag: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+sany getir: { :row Çykyş ýaz: ['after rollback: '] + row num, täze-setir. }.
+(db sorag: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ýerine-ýetir.
+db tassykla.
+>> other := Maria-DB täze host: ['localhost'], ulanyjy-ady: ['xo'], parol: ['pass123'], binýat-ady: ['xobase'], birikdir.
+(other sorag: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) getir: { :row Çykyş ýaz: ['after commit, other connection: '] + row num, täze-setir. }.
+(db sorag: ['DELETE FROM movies WHERE id = 9502']) ýerine-ýetir.
+db tassykla.
+>> q := db sorag: ['SELECT 1 AS one'].
+q ýerine-ýetir.
+Çykyş ýaz: q ýap, täze-setir.
+Çykyş ýaz: q ýap, täze-setir.
+>> late := db sorag: ['SELECT 1'].
+db ýap.
+synanyş ulan: ['query after close'] we: { late ýerine-ýetir. }.
+other ýap.

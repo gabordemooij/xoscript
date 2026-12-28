@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inicialitzar.
+Programa utilitza: ['../../../src/xo/ca/webtools.xo'].
+Programa utilitza: ['../../../src/xo/ca/template.xo'].
+Programa utilitza: ['../../../src/xo/ca/mailtools.xo'].
+>> intenta := { :nom :codi
+	{ codi inicia. Sortida escriu: nom + [': no error'], salt-de-línia. }
+	captura: { :e Sortida escriu: nom + [': '] + e, salt-de-línia. }, inicia.
+}.
+>> web := Document-Web nou.
+web capçalera: (Capçalera-HTTP nou clau: ['X-First'] valor: ['1']).
+web buidar-capçaleres.
+web capçalera: (Capçalera-HTTP nou clau: ['X-Second'] valor: ['2']).
+web galeta-sessió-segura: Fals.
+web galeta-sessió-mateix-lloc: ['Lax'].
+intenta aplica: ['same-site Wrong'] i: { web galeta-sessió-mateix-lloc: ['Wrong']. }.
+web emetre: ['first body'].
+Sortida salt-de-línia.
+web emetre: ['more output after the headers'].
+Sortida salt-de-línia.
+intenta aplica: ['header: after the headers'] i: { web capçalera: (Capçalera-HTTP nou clau: ['X-Late'] valor: ['3']). }.
+intenta aplica: ['secure-session-cookie: after the headers'] i: { web galeta-sessió-segura: Cert. }.
+>> web2 := Document-Web nou.
+web2 finalitzar: ['héllo'].
+Sortida salt-de-línia.
+>> web3 := Document-Web nou.
+web3 capçalera: (Capçalera-HTTP nou clau: ['X-Dropped'] valor: ['4']).
+web3 no-trobat: ['not here'].
+Sortida salt-de-línia.
+Sortida escriu: (Petició-HTTP nou HTTP-capçalera: ['HTTP_COOKIE']), salt-de-línia.
+intenta aplica: ['Session save:'] i: { Sessió nou desar: (Diccionari nou). }.
+intenta aplica: ['Session load'] i: { Sessió nou carregar. }.
+intenta aplica: ['Session destroy'] i: { Sessió nou destruir. }.
+>> manager := Sessió-fitxer-temporal nou.
+manager prefix-camí: ['/tmp/test0953-'].
+>> data := manager per-a: ['abc'], carregar.
+data posa: ['blue'] a: ['color'].
+manager desar: data.
+Sortida escriu: ((manager per-a: ['abc'], carregar) a: ['color']), salt-de-línia.
+manager destruir.
+>> tpl := Plantilla nou: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl estableix: ['a'] html: ['<b>bold</b>'].
+tpl estableix: ['b'] valor: ['<b>escaped</b>'].
+Sortida escriu: tpl, salt-de-línia.
+Sortida escriu: (Correu nou capçalera: ['Subject: hi\r\nBcc: someone@example.com']), salt-de-línia.

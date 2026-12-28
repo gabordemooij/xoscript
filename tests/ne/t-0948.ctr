@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> प्रयास := { :नाम :कोड
+	{ कोड चलाऊ. आउटपुट लेख: नाम + [': no error'], नयाँ-पङ्क्ति. }
+	समात: { :e आउटपुट लेख: नाम + [': '] + e, नयाँ-पङ्क्ति. }, चलाऊ.
+}.
+>> missing := फाइल नयाँ: ['/tmp/t0948-missing-dir/file.txt'].
+प्रयास लागू: ['read'] र: { missing पढ. }.
+प्रयास लागू: ['write:'] र: { missing लेख: ['x']. }.
+प्रयास लागू: ['append:'] र: { missing अन्त्यमा-थप: ['x']. }.
+प्रयास लागू: ['delete'] र: { missing मेट. }.
+प्रयास लागू: ['lines:'] र: { missing पङ्क्तिहरू: { :line आउटपुट लेख: line, नयाँ-पङ्क्ति. }. }.
+प्रयास लागू: ['delimiter:quote:lines:'] र: { missing विभाजक: [','] उद्धरण: ['"'] पङ्क्तिहरू: { :row आउटपुट लेख: row, नयाँ-पङ्क्ति. }. }.
+प्रयास लागू: ['chmod:'] र: { missing chmod: 420. }.
+प्रयास लागू: ['stat'] र: { missing stat. }.
+प्रयास लागू: ['checksum'] र: { missing चेकसम. }.
+>> f := फाइल नयाँ: ['/tmp/t0948.csv'].
+f लेख: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+प्रयास लागू: ['delimiter of two characters'] र: { f विभाजक: [',,'] उद्धरण: ['"'] पङ्क्तिहरू: { :row आउटपुट लेख: row, नयाँ-पङ्क्ति. }. }.
+f विभाजक: [','] उद्धरण: ['"'] पङ्क्तिहरू: { :row आउटपुट लेख: (row मा: 1), नयाँ-पङ्क्ति. }.
+>> me := प्रोग्राम प्रणाली: ['whoami'], छाँट.
+>> group := प्रोग्राम प्रणाली: ['id -gn'], छाँट.
+प्रयास लागू: ['owner: unknown user'] र: { f owner: ['t0948-nobody-like-this'] group: group. }.
+प्रयास लागू: ['group: unknown group'] र: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+प्रयास लागू: ['owner: root'] र: { f owner: ['root'] group: group. }.
+f मेट.

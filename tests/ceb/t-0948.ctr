@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> sulayi := { :ngalan :kodigo
+	{ kodigo padagana. Gawas isulat: ngalan + [': no error'], bag-ong-linya. }
+	dakpon: { :e Gawas isulat: ngalan + [': '] + e, bag-ong-linya. }, padagana.
+}.
+>> missing := Payl bag-o: ['/tmp/t0948-missing-dir/file.txt'].
+sulayi ipadapat: ['read'] ug: { missing basaha. }.
+sulayi ipadapat: ['write:'] ug: { missing isulat: ['x']. }.
+sulayi ipadapat: ['append:'] ug: { missing idugang-sa-tumoy: ['x']. }.
+sulayi ipadapat: ['delete'] ug: { missing papasa. }.
+sulayi ipadapat: ['lines:'] ug: { missing mga-linya: { :line Gawas isulat: line, bag-ong-linya. }. }.
+sulayi ipadapat: ['delimiter:quote:lines:'] ug: { missing tigbulag: [','] kutlo: ['"'] mga-linya: { :row Gawas isulat: row, bag-ong-linya. }. }.
+sulayi ipadapat: ['chmod:'] ug: { missing chmod: 420. }.
+sulayi ipadapat: ['stat'] ug: { missing stat. }.
+sulayi ipadapat: ['checksum'] ug: { missing checksum. }.
+>> f := Payl bag-o: ['/tmp/t0948.csv'].
+f isulat: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+sulayi ipadapat: ['delimiter of two characters'] ug: { f tigbulag: [',,'] kutlo: ['"'] mga-linya: { :row Gawas isulat: row, bag-ong-linya. }. }.
+f tigbulag: [','] kutlo: ['"'] mga-linya: { :row Gawas isulat: (row sa: 1), bag-ong-linya. }.
+>> me := Programa sistema: ['whoami'], putli.
+>> group := Programa sistema: ['id -gn'], putli.
+sulayi ipadapat: ['owner: unknown user'] ug: { f owner: ['t0948-nobody-like-this'] group: group. }.
+sulayi ipadapat: ['group: unknown group'] ug: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+sulayi ipadapat: ['owner: root'] ug: { f owner: ['root'] group: group. }.
+f papasa.

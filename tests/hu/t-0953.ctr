@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inicializál.
+Program használ: ['../../../src/xo/hu/webtools.xo'].
+Program használ: ['../../../src/xo/hu/template.xo'].
+Program használ: ['../../../src/xo/hu/mailtools.xo'].
+>> próbál := { :név :kód
+	{ kód indít. Kimenet ír: név + [': no error'], újsor. }
+	elkap: { :e Kimenet ír: név + [': '] + e, újsor. }, indít.
+}.
+>> web := Webdokumentum új.
+web fejléc: (HTTP-Fejléc új kulcs: ['X-First'] érték: ['1']).
+web fejlécek-törlése.
+web fejléc: (HTTP-Fejléc új kulcs: ['X-Second'] érték: ['2']).
+web biztonságos-munkamenet-süti: Hamis.
+web azonos-webhely-munkamenet-süti: ['Lax'].
+próbál alkalmaz: ['same-site Wrong'] és: { web azonos-webhely-munkamenet-süti: ['Wrong']. }.
+web kiír: ['first body'].
+Kimenet újsor.
+web kiír: ['more output after the headers'].
+Kimenet újsor.
+próbál alkalmaz: ['header: after the headers'] és: { web fejléc: (HTTP-Fejléc új kulcs: ['X-Late'] érték: ['3']). }.
+próbál alkalmaz: ['secure-session-cookie: after the headers'] és: { web biztonságos-munkamenet-süti: Igaz. }.
+>> web2 := Webdokumentum új.
+web2 befejez: ['héllo'].
+Kimenet újsor.
+>> web3 := Webdokumentum új.
+web3 fejléc: (HTTP-Fejléc új kulcs: ['X-Dropped'] érték: ['4']).
+web3 nem-található: ['not here'].
+Kimenet újsor.
+Kimenet ír: (HTTP-Kérés új HTTP-fejléc: ['HTTP_COOKIE']), újsor.
+próbál alkalmaz: ['Session save:'] és: { Munkamenet új ment: (Szótár új). }.
+próbál alkalmaz: ['Session load'] és: { Munkamenet új betölt. }.
+próbál alkalmaz: ['Session destroy'] és: { Munkamenet új megsemmisít. }.
+>> manager := Ideiglenes-fájl-munkamenet új.
+manager útvonal-előtag: ['/tmp/test0953-'].
+>> data := manager számára: ['abc'], betölt.
+data tesz: ['blue'] ide: ['color'].
+manager ment: data.
+Kimenet ír: ((manager számára: ['abc'], betölt) itt: ['color']), újsor.
+manager megsemmisít.
+>> tpl := Sablon új: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl beállít: ['a'] html: ['<b>bold</b>'].
+tpl beállít: ['b'] érték: ['<b>escaped</b>'].
+Kimenet ír: tpl, újsor.
+Kimenet ír: (Email új fejléc: ['Subject: hi\r\nBcc: someone@example.com']), újsor.

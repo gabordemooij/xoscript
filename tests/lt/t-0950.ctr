@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> bandyti := { :pavadinimas :kodas
+	{ kodas paleisti. Išvestis rašyti: pavadinimas + [': no error'], nauja-eilutė. }
+	pagauti: { :e Išvestis rašyti: pavadinimas + [': '] + e, nauja-eilutė. }, paleisti.
+}.
+>> server-error := { :pavadinimas :kodas
+	{ kodas paleisti. Išvestis rašyti: pavadinimas + [': no error'], nauja-eilutė. }
+	pagauti: { :e Išvestis rašyti: pavadinimas + [': error of the server'], nauja-eilutė. }, paleisti.
+}.
+bandyti taikyti: ['no username'] ir: { Maria-DB naujas mazgas: ['localhost'], prisijungti. }.
+bandyti taikyti: ['no password'] ir: { Maria-DB naujas mazgas: ['localhost'], naudotojas: ['xo'], prisijungti. }.
+bandyti taikyti: ['no dbname'] ir: { Maria-DB naujas mazgas: ['localhost'], naudotojas: ['xo'], slaptažodis: ['pass123'], prisijungti. }.
+server-error taikyti: ['wrong password'] ir: { Maria-DB naujas mazgas: ['localhost'], naudotojas: ['xo'], slaptažodis: ['wrong'], duomenų-bazės-vardas: ['xobase'], prisijungti. }.
+bandyti taikyti: ['no query'] ir: { Maria-Užklausa naujas vykdyti. }.
+>> db := Maria-DB naujas mazgas: ['localhost'], naudotojas: ['xo'], slaptažodis: ['pass123'], duomenų-bazės-vardas: ['xobase'], prisijungti.
+server-error taikyti: ['invalid SQL'] ir: { (db užklausa: ['SELEKT nothing']) vykdyti. }.
+server-error taikyti: ['fetch: of an insert'] ir: { (db užklausa: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) gauti: { :row Išvestis rašyti: row, nauja-eilutė. }. }.
+server-error taikyti: ['the same key twice'] ir: { (db užklausa: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) vykdyti. }.
+db atšaukti.
+>> kiekis := db užklausa: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+kiekis gauti: { :row Išvestis rašyti: ['after rollback: '] + row num, nauja-eilutė. }.
+(db užklausa: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) vykdyti.
+db patvirtinti.
+>> other := Maria-DB naujas mazgas: ['localhost'], naudotojas: ['xo'], slaptažodis: ['pass123'], duomenų-bazės-vardas: ['xobase'], prisijungti.
+(other užklausa: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) gauti: { :row Išvestis rašyti: ['after commit, other connection: '] + row num, nauja-eilutė. }.
+(db užklausa: ['DELETE FROM movies WHERE id = 9502']) vykdyti.
+db patvirtinti.
+>> q := db užklausa: ['SELECT 1 AS one'].
+q vykdyti.
+Išvestis rašyti: q uždaryti, nauja-eilutė.
+Išvestis rašyti: q uždaryti, nauja-eilutė.
+>> late := db užklausa: ['SELECT 1'].
+db uždaryti.
+bandyti taikyti: ['query after close'] ir: { late vykdyti. }.
+other uždaryti.

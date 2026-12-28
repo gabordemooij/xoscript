@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> synanyş := { :at :kod
+	{ kod işlet. Çykyş ýaz: at + [': no error'], täze-setir. }
+	tut: { :e Çykyş ýaz: at + [': '] + e, täze-setir. }, işlet.
+}.
+>> missing := Faýl täze: ['/tmp/t0948-missing-dir/file.txt'].
+synanyş ulan: ['read'] we: { missing oka. }.
+synanyş ulan: ['write:'] we: { missing ýaz: ['x']. }.
+synanyş ulan: ['append:'] we: { missing soňuna-goş: ['x']. }.
+synanyş ulan: ['delete'] we: { missing poz. }.
+synanyş ulan: ['lines:'] we: { missing setirler: { :line Çykyş ýaz: line, täze-setir. }. }.
+synanyş ulan: ['delimiter:quote:lines:'] we: { missing bölüji: [','] goşa-dyrnak: ['"'] setirler: { :row Çykyş ýaz: row, täze-setir. }. }.
+synanyş ulan: ['chmod:'] we: { missing chmod: 420. }.
+synanyş ulan: ['stat'] we: { missing stat. }.
+synanyş ulan: ['checksum'] we: { missing barlag-jemi. }.
+>> f := Faýl täze: ['/tmp/t0948.csv'].
+f ýaz: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+synanyş ulan: ['delimiter of two characters'] we: { f bölüji: [',,'] goşa-dyrnak: ['"'] setirler: { :row Çykyş ýaz: row, täze-setir. }. }.
+f bölüji: [','] goşa-dyrnak: ['"'] setirler: { :row Çykyş ýaz: (row ýerinde: 1), täze-setir. }.
+>> me := Programma ulgam: ['whoami'], gyrk.
+>> group := Programma ulgam: ['id -gn'], gyrk.
+synanyş ulan: ['owner: unknown user'] we: { f owner: ['t0948-nobody-like-this'] group: group. }.
+synanyş ulan: ['group: unknown group'] we: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+synanyş ulan: ['owner: root'] we: { f owner: ['root'] group: group. }.
+f poz.

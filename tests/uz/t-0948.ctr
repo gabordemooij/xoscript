@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> urinish := { :nom :kod
+	{ kod ishga-tushirish. Chiqish yozish: nom + [': no error'], yangi-qator. }
+	ushlash: { :e Chiqish yozish: nom + [': '] + e, yangi-qator. }, ishga-tushirish.
+}.
+>> missing := Fayl yangi: ['/tmp/t0948-missing-dir/file.txt'].
+urinish qoʻllash: ['read'] va: { missing oʻqish. }.
+urinish qoʻllash: ['write:'] va: { missing yozish: ['x']. }.
+urinish qoʻllash: ['append:'] va: { missing oxiriga-qoʻshish: ['x']. }.
+urinish qoʻllash: ['delete'] va: { missing oʻchirish. }.
+urinish qoʻllash: ['lines:'] va: { missing qatorlar: { :line Chiqish yozish: line, yangi-qator. }. }.
+urinish qoʻllash: ['delimiter:quote:lines:'] va: { missing ajratuvchi: [','] qoʻshtirnoq: ['"'] qatorlar: { :row Chiqish yozish: row, yangi-qator. }. }.
+urinish qoʻllash: ['chmod:'] va: { missing chmod: 420. }.
+urinish qoʻllash: ['stat'] va: { missing stat. }.
+urinish qoʻllash: ['checksum'] va: { missing nazorat-yigʻindisi. }.
+>> f := Fayl yangi: ['/tmp/t0948.csv'].
+f yozish: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+urinish qoʻllash: ['delimiter of two characters'] va: { f ajratuvchi: [',,'] qoʻshtirnoq: ['"'] qatorlar: { :row Chiqish yozish: row, yangi-qator. }. }.
+f ajratuvchi: [','] qoʻshtirnoq: ['"'] qatorlar: { :row Chiqish yozish: (row oʻrnida: 1), yangi-qator. }.
+>> me := Dastur tizim: ['whoami'], qirqish.
+>> group := Dastur tizim: ['id -gn'], qirqish.
+urinish qoʻllash: ['owner: unknown user'] va: { f owner: ['t0948-nobody-like-this'] group: group. }.
+urinish qoʻllash: ['group: unknown group'] va: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+urinish qoʻllash: ['owner: root'] va: { f owner: ['root'] group: group. }.
+f oʻchirish.

@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> besykje := { :namme :koade
+	{ koade begjinne. Utfier skriuwe: namme + [': no error'], nije-rigel. }
+	fange: { :e Utfier skriuwe: namme + [': '] + e, nije-rigel. }, begjinne.
+}.
+Utfier skriuwe: (Server html-kodearje: ['Tom & Jerry say "hi" and \'bye\' <b>']), nije-rigel.
+Programma mkdir: ['/tmp/t0951'] mode: 448.
+Programma mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := List nĳ
+	set: ['/9j/4AAAAAAAAAAA'] by: ['a.jpg'],
+	set: ['iVBORw0KGgoAAAAA'] by: ['b.png'],
+	set: ['//uQAAAAAAAAAAAA'] by: ['c.mp3'],
+	set: ['GkXfowAAAAAAAAAA'] by: ['d.webm'],
+	set: ['UEsDBAAAAAAAAAAA'] by: ['e.zip'],
+	set: ['H4sIAAAAAAAAAAAA'] by: ['f.gz'].
+binary elk: { :namme :data
+	>> blob := Blob base64-dekodearje: data.
+	(Bestand nĳ: ['/tmp/t0951/'] + namme) blob: blob.
+	blob frijjaan.
+}.
+(Bestand nĳ: ['/tmp/t0951/g.gif']) skriuwe: ['GIF89a text of a gif'].
+(Bestand nĳ: ['/tmp/t0951/h.svg']) skriuwe: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Bestand nĳ: ['/tmp/t0951/i.pdf']) skriuwe: ['%PDF-1.4 text of a pdf'].
+(Bestand nĳ: ['/tmp/t0951/j.webp']) skriuwe: ['RIFFabcdWEBP text of a webp'].
+(Bestand nĳ: ['/tmp/t0951/k.mp4']) skriuwe: ['abcdftypisom text of an mp4'].
+(Bestand nĳ: ['/tmp/t0951/l.txt']) skriuwe: ['plain text, no known type'].
+(Bestand nĳ: ['/tmp/t0951/m.txt']) skriuwe: ['tiny'].
+(Rige nĳ ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) elk: { :i :namme
+	Utfier skriuwe: namme + [': '] + (Server mimetype: ['/tmp/t0951/'] + namme), nije-rigel.
+}.
+besykje tapasse: ['mimetype: of a missing file'] en: { Server mimetype: ['/tmp/t0951/missing']. }.
+besykje tapasse: ['passthru: of a directory'] en: { Server trochjaan: ['sub'] foarheaksel: ['/tmp/t0951']. }.
+besykje tapasse: ['passthru: of a tiny file'] en: { Server trochjaan: ['m.txt'] foarheaksel: ['/tmp/t0951']. }.
+besykje tapasse: ['passthru: of an unknown type'] en: { Server trochjaan: ['l.txt'] foarheaksel: ['/tmp/t0951']. }.
+(Rige nĳ ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) elk: { :i :namme
+	Server trochjaan: namme foarheaksel: ['/tmp/t0951'].
+	Utfier nije-rigel.
+}.
+(Bestand nĳ: ['/tmp/t0951p.ctr']) skriuwe: ['Server init.\nServer trochjaan: (Programma argumint: 2) foarheaksel: [\'/tmp/t0951\'].\n'].
+(Rige nĳ ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) elk: { :i :namme
+	Utfier skriuwe: (Programma systeem: (Programma argumint: 0) + [' /tmp/t0951p.ctr '] + namme + [' | grep -a Content-']).
+}.
+(Bestand nĳ: ['/tmp/t0951p.ctr']) wiskje.
+>> deep := [''].
+{ deep tafoegje: ['{"a":']. } × 101.
+deep tafoegje: ['1'].
+{ deep tafoegje: ['}']. } × 101.
+besykje tapasse: ['JSON objekt: nested 101 deep'] en: { JSON objekt: deep. }.
+(Rige nĳ ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) elk: { :i :namme
+	(Bestand nĳ: ['/tmp/t0951/'] + namme) wiskje.
+}.
+Programma systeem: ['rmdir /tmp/t0951/sub /tmp/t0951'].

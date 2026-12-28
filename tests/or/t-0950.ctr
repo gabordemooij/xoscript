@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> ଚେଷ୍ଟା := { :ନାମ :କୋଡ୍
+	{ କୋଡ୍ ଚଲାଅ. ଆଉଟପୁଟ୍ ଲେଖ: ନାମ + [': no error'], ନୂଆ-ଧାଡ଼ି. }
+	ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: ନାମ + [': '] + e, ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+}.
+>> server-error := { :ନାମ :କୋଡ୍
+	{ କୋଡ୍ ଚଲାଅ. ଆଉଟପୁଟ୍ ଲେଖ: ନାମ + [': no error'], ନୂଆ-ଧାଡ଼ି. }
+	ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: ନାମ + [': error of the server'], ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+}.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['no username'] ଏବଂ: { Maria-DB ନୂତନ ହୋଷ୍ଟ: ['localhost'], ସଂଯୋଗ. }.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['no password'] ଏବଂ: { Maria-DB ନୂତନ ହୋଷ୍ଟ: ['localhost'], ଉପଯୋଗକର୍ତ୍ତା-ନାମ: ['xo'], ସଂଯୋଗ. }.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['no dbname'] ଏବଂ: { Maria-DB ନୂତନ ହୋଷ୍ଟ: ['localhost'], ଉପଯୋଗକର୍ତ୍ତା-ନାମ: ['xo'], ପାସୱାର୍ଡ: ['pass123'], ସଂଯୋଗ. }.
+server-error ପ୍ରୟୋଗ: ['wrong password'] ଏବଂ: { Maria-DB ନୂତନ ହୋଷ୍ଟ: ['localhost'], ଉପଯୋଗକର୍ତ୍ତା-ନାମ: ['xo'], ପାସୱାର୍ଡ: ['wrong'], ଡାଟାବେସ୍-ନାମ: ['xobase'], ସଂଯୋଗ. }.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['no query'] ଏବଂ: { Maria-କ୍ୱେରୀ ନୂତନ ନିର୍ବାହ. }.
+>> db := Maria-DB ନୂତନ ହୋଷ୍ଟ: ['localhost'], ଉପଯୋଗକର୍ତ୍ତା-ନାମ: ['xo'], ପାସୱାର୍ଡ: ['pass123'], ଡାଟାବେସ୍-ନାମ: ['xobase'], ସଂଯୋଗ.
+server-error ପ୍ରୟୋଗ: ['invalid SQL'] ଏବଂ: { (db କ୍ୱେରୀ: ['SELEKT nothing']) ନିର୍ବାହ. }.
+server-error ପ୍ରୟୋଗ: ['fetch: of an insert'] ଏବଂ: { (db କ୍ୱେରୀ: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ଆଣ: { :row ଆଉଟପୁଟ୍ ଲେଖ: row, ନୂଆ-ଧାଡ଼ି. }. }.
+server-error ପ୍ରୟୋଗ: ['the same key twice'] ଏବଂ: { (db କ୍ୱେରୀ: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ନିର୍ବାହ. }.
+db ଫେରାଇ-ନିଅ.
+>> ଗଣନା := db କ୍ୱେରୀ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+ଗଣନା ଆଣ: { :row ଆଉଟପୁଟ୍ ଲେଖ: ['after rollback: '] + row num, ନୂଆ-ଧାଡ଼ି. }.
+(db କ୍ୱେରୀ: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ନିର୍ବାହ.
+db ନିଶ୍ଚିତ.
+>> other := Maria-DB ନୂତନ ହୋଷ୍ଟ: ['localhost'], ଉପଯୋଗକର୍ତ୍ତା-ନାମ: ['xo'], ପାସୱାର୍ଡ: ['pass123'], ଡାଟାବେସ୍-ନାମ: ['xobase'], ସଂଯୋଗ.
+(other କ୍ୱେରୀ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ଆଣ: { :row ଆଉଟପୁଟ୍ ଲେଖ: ['after commit, other connection: '] + row num, ନୂଆ-ଧାଡ଼ି. }.
+(db କ୍ୱେରୀ: ['DELETE FROM movies WHERE id = 9502']) ନିର୍ବାହ.
+db ନିଶ୍ଚିତ.
+>> q := db କ୍ୱେରୀ: ['SELECT 1 AS one'].
+q ନିର୍ବାହ.
+ଆଉଟପୁଟ୍ ଲେଖ: q ବନ୍ଦ, ନୂଆ-ଧାଡ଼ି.
+ଆଉଟପୁଟ୍ ଲେଖ: q ବନ୍ଦ, ନୂଆ-ଧାଡ଼ି.
+>> late := db କ୍ୱେରୀ: ['SELECT 1'].
+db ବନ୍ଦ.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['query after close'] ଏବଂ: { late ନିର୍ବାହ. }.
+other ବନ୍ଦ.

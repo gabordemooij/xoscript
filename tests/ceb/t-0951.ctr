@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> sulayi := { :ngalan :kodigo
+	{ kodigo padagana. Gawas isulat: ngalan + [': no error'], bag-ong-linya. }
+	dakpon: { :e Gawas isulat: ngalan + [': '] + e, bag-ong-linya. }, padagana.
+}.
+Gawas isulat: (Server html-i-encode: ['Tom & Jerry say "hi" and \'bye\' <b>']), bag-ong-linya.
+Programa mkdir: ['/tmp/t0951'] mode: 448.
+Programa mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Diksyonaryo bag-o
+	ibutang: ['/9j/4AAAAAAAAAAA'] sa: ['a.jpg'],
+	ibutang: ['iVBORw0KGgoAAAAA'] sa: ['b.png'],
+	ibutang: ['//uQAAAAAAAAAAAA'] sa: ['c.mp3'],
+	ibutang: ['GkXfowAAAAAAAAAA'] sa: ['d.webm'],
+	ibutang: ['UEsDBAAAAAAAAAAA'] sa: ['e.zip'],
+	ibutang: ['H4sIAAAAAAAAAAAA'] sa: ['f.gz'].
+binary matag: { :ngalan :data
+	>> blob := Blob base64-i-decode: data.
+	(Payl bag-o: ['/tmp/t0951/'] + ngalan) blob: blob.
+	blob buhii.
+}.
+(Payl bag-o: ['/tmp/t0951/g.gif']) isulat: ['GIF89a text of a gif'].
+(Payl bag-o: ['/tmp/t0951/h.svg']) isulat: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Payl bag-o: ['/tmp/t0951/i.pdf']) isulat: ['%PDF-1.4 text of a pdf'].
+(Payl bag-o: ['/tmp/t0951/j.webp']) isulat: ['RIFFabcdWEBP text of a webp'].
+(Payl bag-o: ['/tmp/t0951/k.mp4']) isulat: ['abcdftypisom text of an mp4'].
+(Payl bag-o: ['/tmp/t0951/l.txt']) isulat: ['plain text, no known type'].
+(Payl bag-o: ['/tmp/t0951/m.txt']) isulat: ['tiny'].
+(Lista bag-o ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) matag: { :i :ngalan
+	Gawas isulat: ngalan + [': '] + (Server mimetype: ['/tmp/t0951/'] + ngalan), bag-ong-linya.
+}.
+sulayi ipadapat: ['mimetype: of a missing file'] ug: { Server mimetype: ['/tmp/t0951/missing']. }.
+sulayi ipadapat: ['passthru: of a directory'] ug: { Server ipasa: ['sub'] unlapi: ['/tmp/t0951']. }.
+sulayi ipadapat: ['passthru: of a tiny file'] ug: { Server ipasa: ['m.txt'] unlapi: ['/tmp/t0951']. }.
+sulayi ipadapat: ['passthru: of an unknown type'] ug: { Server ipasa: ['l.txt'] unlapi: ['/tmp/t0951']. }.
+(Lista bag-o ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) matag: { :i :ngalan
+	Server ipasa: ngalan unlapi: ['/tmp/t0951'].
+	Gawas bag-ong-linya.
+}.
+(Payl bag-o: ['/tmp/t0951p.ctr']) isulat: ['Server init.\nServer ipasa: (Programa argumento: 2) unlapi: [\'/tmp/t0951\'].\n'].
+(Lista bag-o ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) matag: { :i :ngalan
+	Gawas isulat: (Programa sistema: (Programa argumento: 0) + [' /tmp/t0951p.ctr '] + ngalan + [' | grep -a Content-']).
+}.
+(Payl bag-o: ['/tmp/t0951p.ctr']) papasa.
+>> deep := [''].
+{ deep idugang-sa-tumoy: ['{"a":']. } × 101.
+deep idugang-sa-tumoy: ['1'].
+{ deep idugang-sa-tumoy: ['}']. } × 101.
+sulayi ipadapat: ['JSON butang: nested 101 deep'] ug: { JSON butang: deep. }.
+(Lista bag-o ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) matag: { :i :ngalan
+	(Payl bag-o: ['/tmp/t0951/'] + ngalan) papasa.
+}.
+Programa sistema: ['rmdir /tmp/t0951/sub /tmp/t0951'].

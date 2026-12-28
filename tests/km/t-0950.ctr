@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> ព្យាយាម := { :ឈ្មោះ :កូដ
+	{ កូដ ដំណើរការ. លទ្ធផល សរសេរ: ឈ្មោះ + [': no error'], បន្ទាត់ថ្មី. }
+	ចាប់: { :e លទ្ធផល សរសេរ: ឈ្មោះ + [': '] + e, បន្ទាត់ថ្មី. }, ដំណើរការ.
+}.
+>> server-error := { :ឈ្មោះ :កូដ
+	{ កូដ ដំណើរការ. លទ្ធផល សរសេរ: ឈ្មោះ + [': no error'], បន្ទាត់ថ្មី. }
+	ចាប់: { :e លទ្ធផល សរសេរ: ឈ្មោះ + [': error of the server'], បន្ទាត់ថ្មី. }, ដំណើរការ.
+}.
+ព្យាយាម អនុវត្ត: ['no username'] និង: { Maria-DB ថ្មី ម៉ាស៊ីនបង្ហោះ: ['localhost'], ភ្ជាប់ទៅ. }.
+ព្យាយាម អនុវត្ត: ['no password'] និង: { Maria-DB ថ្មី ម៉ាស៊ីនបង្ហោះ: ['localhost'], ឈ្មោះអ្នកប្រើ: ['xo'], ភ្ជាប់ទៅ. }.
+ព្យាយាម អនុវត្ត: ['no dbname'] និង: { Maria-DB ថ្មី ម៉ាស៊ីនបង្ហោះ: ['localhost'], ឈ្មោះអ្នកប្រើ: ['xo'], ពាក្យសម្ងាត់: ['pass123'], ភ្ជាប់ទៅ. }.
+server-error អនុវត្ត: ['wrong password'] និង: { Maria-DB ថ្មី ម៉ាស៊ីនបង្ហោះ: ['localhost'], ឈ្មោះអ្នកប្រើ: ['xo'], ពាក្យសម្ងាត់: ['wrong'], ឈ្មោះមូលដ្ឋានទិន្នន័យ: ['xobase'], ភ្ជាប់ទៅ. }.
+ព្យាយាម អនុវត្ត: ['no query'] និង: { Maria-សំណួរ ថ្មី ប្រតិបត្តិ. }.
+>> db := Maria-DB ថ្មី ម៉ាស៊ីនបង្ហោះ: ['localhost'], ឈ្មោះអ្នកប្រើ: ['xo'], ពាក្យសម្ងាត់: ['pass123'], ឈ្មោះមូលដ្ឋានទិន្នន័យ: ['xobase'], ភ្ជាប់ទៅ.
+server-error អនុវត្ត: ['invalid SQL'] និង: { (db សំណួរ: ['SELEKT nothing']) ប្រតិបត្តិ. }.
+server-error អនុវត្ត: ['fetch: of an insert'] និង: { (db សំណួរ: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ទាញយក: { :row លទ្ធផល សរសេរ: row, បន្ទាត់ថ្មី. }. }.
+server-error អនុវត្ត: ['the same key twice'] និង: { (db សំណួរ: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ប្រតិបត្តិ. }.
+db ត្រឡប់ក្រោយ.
+>> ចំនួនធាតុ := db សំណួរ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+ចំនួនធាតុ ទាញយក: { :row លទ្ធផល សរសេរ: ['after rollback: '] + row num, បន្ទាត់ថ្មី. }.
+(db សំណួរ: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ប្រតិបត្តិ.
+db បញ្ជាក់.
+>> other := Maria-DB ថ្មី ម៉ាស៊ីនបង្ហោះ: ['localhost'], ឈ្មោះអ្នកប្រើ: ['xo'], ពាក្យសម្ងាត់: ['pass123'], ឈ្មោះមូលដ្ឋានទិន្នន័យ: ['xobase'], ភ្ជាប់ទៅ.
+(other សំណួរ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ទាញយក: { :row លទ្ធផល សរសេរ: ['after commit, other connection: '] + row num, បន្ទាត់ថ្មី. }.
+(db សំណួរ: ['DELETE FROM movies WHERE id = 9502']) ប្រតិបត្តិ.
+db បញ្ជាក់.
+>> q := db សំណួរ: ['SELECT 1 AS one'].
+q ប្រតិបត្តិ.
+លទ្ធផល សរសេរ: q បិទ, បន្ទាត់ថ្មី.
+លទ្ធផល សរសេរ: q បិទ, បន្ទាត់ថ្មី.
+>> late := db សំណួរ: ['SELECT 1'].
+db បិទ.
+ព្យាយាម អនុវត្ត: ['query after close'] និង: { late ប្រតិបត្តិ. }.
+other បិទ.

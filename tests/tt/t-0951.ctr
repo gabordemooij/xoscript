@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> тырышу := { :исем :код
+	{ код җибәр. Чыгыш яз: исем + [': no error'], яңа-юл. }
+	тот: { :e Чыгыш яз: исем + [': '] + e, яңа-юл. }, җибәр.
+}.
+Чыгыш яз: (Server html-кодлау: ['Tom & Jerry say "hi" and \'bye\' <b>']), яңа-юл.
+Программа mkdir: ['/tmp/t0951'] mode: 448.
+Программа mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Сүзлек яңа
+	куй: ['/9j/4AAAAAAAAAAA'] ачкыч: ['a.jpg'],
+	куй: ['iVBORw0KGgoAAAAA'] ачкыч: ['b.png'],
+	куй: ['//uQAAAAAAAAAAAA'] ачкыч: ['c.mp3'],
+	куй: ['GkXfowAAAAAAAAAA'] ачкыч: ['d.webm'],
+	куй: ['UEsDBAAAAAAAAAAA'] ачкыч: ['e.zip'],
+	куй: ['H4sIAAAAAAAAAAAA'] ачкыч: ['f.gz'].
+binary һәрбер: { :исем :data
+	>> blob := Blob base64-декодлау: data.
+	(Файл яңа: ['/tmp/t0951/'] + исем) blob: blob.
+	blob бушат.
+}.
+(Файл яңа: ['/tmp/t0951/g.gif']) яз: ['GIF89a text of a gif'].
+(Файл яңа: ['/tmp/t0951/h.svg']) яз: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Файл яңа: ['/tmp/t0951/i.pdf']) яз: ['%PDF-1.4 text of a pdf'].
+(Файл яңа: ['/tmp/t0951/j.webp']) яз: ['RIFFabcdWEBP text of a webp'].
+(Файл яңа: ['/tmp/t0951/k.mp4']) яз: ['abcdftypisom text of an mp4'].
+(Файл яңа: ['/tmp/t0951/l.txt']) яз: ['plain text, no known type'].
+(Файл яңа: ['/tmp/t0951/m.txt']) яз: ['tiny'].
+(Тезмә яңа ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) һәрбер: { :i :исем
+	Чыгыш яз: исем + [': '] + (Server mimetype: ['/tmp/t0951/'] + исем), яңа-юл.
+}.
+тырышу куллан: ['mimetype: of a missing file'] һәм: { Server mimetype: ['/tmp/t0951/missing']. }.
+тырышу куллан: ['passthru: of a directory'] һәм: { Server үткәр: ['sub'] префикс: ['/tmp/t0951']. }.
+тырышу куллан: ['passthru: of a tiny file'] һәм: { Server үткәр: ['m.txt'] префикс: ['/tmp/t0951']. }.
+тырышу куллан: ['passthru: of an unknown type'] һәм: { Server үткәр: ['l.txt'] префикс: ['/tmp/t0951']. }.
+(Тезмә яңа ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) һәрбер: { :i :исем
+	Server үткәр: исем префикс: ['/tmp/t0951'].
+	Чыгыш яңа-юл.
+}.
+(Файл яңа: ['/tmp/t0951p.ctr']) яз: ['Server init.\nServer үткәр: (Программа аргумент: 2) префикс: [\'/tmp/t0951\'].\n'].
+(Тезмә яңа ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) һәрбер: { :i :исем
+	Чыгыш яз: (Программа система: (Программа аргумент: 0) + [' /tmp/t0951p.ctr '] + исем + [' | grep -a Content-']).
+}.
+(Файл яңа: ['/tmp/t0951p.ctr']) бетер.
+>> deep := [''].
+{ deep ахырга-өстә: ['{"a":']. } × 101.
+deep ахырга-өстә: ['1'].
+{ deep ахырга-өстә: ['}']. } × 101.
+тырышу куллан: ['JSON объект: nested 101 deep'] һәм: { JSON объект: deep. }.
+(Тезмә яңа ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) һәрбер: { :i :исем
+	(Файл яңа: ['/tmp/t0951/'] + исем) бетер.
+}.
+Программа система: ['rmdir /tmp/t0951/sub /tmp/t0951'].

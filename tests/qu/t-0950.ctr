@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> llamiy := { :suti :codigo
+	{ codigo kallpay. Lluqsiy qillqay: suti + [': no error'], sayay. }
+	hapiy: { :e Lluqsiy qillqay: suti + [': '] + e, sayay. }, kallpay.
+}.
+>> server-error := { :suti :codigo
+	{ codigo kallpay. Lluqsiy qillqay: suti + [': no error'], sayay. }
+	hapiy: { :e Lluqsiy qillqay: suti + [': error of the server'], sayay. }, kallpay.
+}.
+llamiy rurachiy: ['no username'] wan: { Maria-DB musuq samachiq: ['localhost'], tinkiy. }.
+llamiy rurachiy: ['no password'] wan: { Maria-DB musuq samachiq: ['localhost'], ruraqpa-sutin: ['xo'], tinkiy. }.
+llamiy rurachiy: ['no dbname'] wan: { Maria-DB musuq samachiq: ['localhost'], ruraqpa-sutin: ['xo'], pakasqa-simi: ['pass123'], tinkiy. }.
+server-error rurachiy: ['wrong password'] wan: { Maria-DB musuq samachiq: ['localhost'], ruraqpa-sutin: ['xo'], pakasqa-simi: ['wrong'], willay-waqaychanap-sutin: ['xobase'], tinkiy. }.
+llamiy rurachiy: ['no query'] wan: { Tapuy-Maria musuq huntʼachiy. }.
+>> db := Maria-DB musuq samachiq: ['localhost'], ruraqpa-sutin: ['xo'], pakasqa-simi: ['pass123'], willay-waqaychanap-sutin: ['xobase'], tinkiy.
+server-error rurachiy: ['invalid SQL'] wan: { (db tapuy: ['SELEKT nothing']) huntʼachiy. }.
+server-error rurachiy: ['fetch: of an insert'] wan: { (db tapuy: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) apamuy: { :row Lluqsiy qillqay: row, sayay. }. }.
+server-error rurachiy: ['the same key twice'] wan: { (db tapuy: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) huntʼachiy. }.
+db kutichipuy.
+>> hayka? := db tapuy: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+hayka? apamuy: { :row Lluqsiy qillqay: ['after rollback: '] + row num, sayay. }.
+(db tapuy: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) huntʼachiy.
+db takyachiy.
+>> other := Maria-DB musuq samachiq: ['localhost'], ruraqpa-sutin: ['xo'], pakasqa-simi: ['pass123'], willay-waqaychanap-sutin: ['xobase'], tinkiy.
+(other tapuy: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) apamuy: { :row Lluqsiy qillqay: ['after commit, other connection: '] + row num, sayay. }.
+(db tapuy: ['DELETE FROM movies WHERE id = 9502']) huntʼachiy.
+db takyachiy.
+>> q := db tapuy: ['SELECT 1 AS one'].
+q huntʼachiy.
+Lluqsiy qillqay: q wichqaykuy, sayay.
+Lluqsiy qillqay: q wichqaykuy, sayay.
+>> late := db tapuy: ['SELECT 1'].
+db wichqaykuy.
+llamiy rurachiy: ['query after close'] wan: { late huntʼachiy. }.
+other wichqaykuy.

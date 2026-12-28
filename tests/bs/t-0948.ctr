@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> pokušaj := { :naziv :kod
+	{ kod pokreni. Izlaz piši: naziv + [': no error'], novi-red. }
+	uhvati: { :e Izlaz piši: naziv + [': '] + e, novi-red. }, pokreni.
+}.
+>> missing := Datoteka novi: ['/tmp/t0948-missing-dir/file.txt'].
+pokušaj primijeni: ['read'] i: { missing čitaj. }.
+pokušaj primijeni: ['write:'] i: { missing piši: ['x']. }.
+pokušaj primijeni: ['append:'] i: { missing dodaj-na-kraj: ['x']. }.
+pokušaj primijeni: ['delete'] i: { missing izbriši. }.
+pokušaj primijeni: ['lines:'] i: { missing redovi: { :line Izlaz piši: line, novi-red. }. }.
+pokušaj primijeni: ['delimiter:quote:lines:'] i: { missing razdjelnik: [','] navodnik: ['"'] redovi: { :row Izlaz piši: row, novi-red. }. }.
+pokušaj primijeni: ['chmod:'] i: { missing chmod: 420. }.
+pokušaj primijeni: ['stat'] i: { missing stat. }.
+pokušaj primijeni: ['checksum'] i: { missing kontrolni-zbir. }.
+>> f := Datoteka novi: ['/tmp/t0948.csv'].
+f piši: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+pokušaj primijeni: ['delimiter of two characters'] i: { f razdjelnik: [',,'] navodnik: ['"'] redovi: { :row Izlaz piši: row, novi-red. }. }.
+f razdjelnik: [','] navodnik: ['"'] redovi: { :row Izlaz piši: (row na: 1), novi-red. }.
+>> me := Program sistem: ['whoami'], skrati.
+>> group := Program sistem: ['id -gn'], skrati.
+pokušaj primijeni: ['owner: unknown user'] i: { f owner: ['t0948-nobody-like-this'] group: group. }.
+pokušaj primijeni: ['group: unknown group'] i: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+pokušaj primijeni: ['owner: root'] i: { f owner: ['root'] group: group. }.
+f izbriši.

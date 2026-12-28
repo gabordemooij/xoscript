@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server lähtesta.
+Programm kasuta: ['../../../src/xo/et/webtools.xo'].
+Programm kasuta: ['../../../src/xo/et/template.xo'].
+Programm kasuta: ['../../../src/xo/et/mailtools.xo'].
+>> proovi := { :nimi :kood
+	{ kood käivita. Väljund kirjuta: nimi + [': no error'], reavahetus. }
+	püüa: { :e Väljund kirjuta: nimi + [': '] + e, reavahetus. }, käivita.
+}.
+>> web := Veebidokument uus.
+web päis: (HTTP-Päis uus võti: ['X-First'] väärtus: ['1']).
+web tühjenda-päised.
+web päis: (HTTP-Päis uus võti: ['X-Second'] väärtus: ['2']).
+web turvaline-seansiküpsis: Vale.
+web sama-saidi-seansiküpsis: ['Lax'].
+proovi rakenda: ['same-site Wrong'] ja: { web sama-saidi-seansiküpsis: ['Wrong']. }.
+web väljasta: ['first body'].
+Väljund reavahetus.
+web väljasta: ['more output after the headers'].
+Väljund reavahetus.
+proovi rakenda: ['header: after the headers'] ja: { web päis: (HTTP-Päis uus võti: ['X-Late'] väärtus: ['3']). }.
+proovi rakenda: ['secure-session-cookie: after the headers'] ja: { web turvaline-seansiküpsis: Tõsi. }.
+>> web2 := Veebidokument uus.
+web2 lõpeta: ['héllo'].
+Väljund reavahetus.
+>> web3 := Veebidokument uus.
+web3 päis: (HTTP-Päis uus võti: ['X-Dropped'] väärtus: ['4']).
+web3 ei-leitud: ['not here'].
+Väljund reavahetus.
+Väljund kirjuta: (HTTP-Päring uus HTTP-päis: ['HTTP_COOKIE']), reavahetus.
+proovi rakenda: ['Session save:'] ja: { Seanss uus salvesta: (Sõnastik uus). }.
+proovi rakenda: ['Session load'] ja: { Seanss uus laadi. }.
+proovi rakenda: ['Session destroy'] ja: { Seanss uus hävita. }.
+>> manager := Ajutise-faili-seanss uus.
+manager tee-eesliide: ['/tmp/test0953-'].
+>> data := manager jaoks: ['abc'], laadi.
+data pane: ['blue'] kohale: ['color'].
+manager salvesta: data.
+Väljund kirjuta: ((manager jaoks: ['abc'], laadi) kohal: ['color']), reavahetus.
+manager hävita.
+>> tpl := Mall uus: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl sea: ['a'] html: ['<b>bold</b>'].
+tpl sea: ['b'] väärtus: ['<b>escaped</b>'].
+Väljund kirjuta: tpl, reavahetus.
+Väljund kirjuta: (E-kiri uus päis: ['Subject: hi\r\nBcc: someone@example.com']), reavahetus.

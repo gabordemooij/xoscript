@@ -1,0 +1,24 @@
+# error paths of Vault that no test reached: empty input, base64 that is invalid, a wrong length or a wrong password for decrypt:key:, an empty password for password-hash:, a hash of an unknown type or that is not base64, an unsupported hash type, a token that is too short; and Vault name
+Server init.
+>> essayer := { :nom :code
+	{ code démarrer. Sortie écrire: nom + [': no error'], stop. }
+	intercepter: { :e Sortie écrire: nom + [': '] + e, stop. }, démarrer.
+}.
+Sortie écrire: (Coffre nouveau: ['shop']) nom, stop.
+Sortie écrire: Coffre nouveau nom, stop.
+>> secret := Coffre chiffrer: ['the message'] clé: ['key one'].
+Sortie écrire: (Coffre déchiffrer: secret clé: ['key one']), stop.
+essayer appliquer: ['decrypt with another key'] et: { Coffre déchiffrer: secret clé: ['key two']. }.
+essayer appliquer: ['decrypt an empty message'] et: { Coffre déchiffrer: [''] clé: ['key one']. }.
+essayer appliquer: ['decrypt with an empty key'] et: { Coffre déchiffrer: secret clé: ['']. }.
+>> stars := [''].
+{ stars ajouter: ['*']. } × 88.
+essayer appliquer: ['decrypt invalid base64'] et: { Coffre déchiffrer: stars clé: ['key one']. }.
+# 64 zero bytes: long enough, but the length field (0) does not fit the rest
+essayer appliquer: ['decrypt a wrong length'] et: { Coffre déchiffrer: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='] clé: ['key one']. }.
+essayer appliquer: ['password-hash: empty'] et: { Coffre hachage-mot-de-passe: ['']. }.
+essayer appliquer: ['verify an unknown type'] et: { Coffre hachage-mot-de-passe: ['X99999$abcdefgh'] vérifier: ['pass']. }.
+essayer appliquer: ['verify a hash that is not base64'] et: { Coffre hachage-mot-de-passe: ['C20262$********'] vérifier: ['pass']. }.
+essayer appliquer: ['hash:type: unknown'] et: { Coffre hachage: ['text'] type: ['md5']. }.
+essayer appliquer: ['token: 10'] et: { Coffre jeton: 10. }.
+essayer appliquer: ['token: 500'] et: { Coffre jeton: 500. }.

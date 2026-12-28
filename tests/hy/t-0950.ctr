@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> փորձել := { :անուն :կոդ
+	{ կոդ գործարկել. Ելք գրել: անուն + [': no error'], նոր-տող. }
+	որսալ: { :e Ելք գրել: անուն + [': '] + e, նոր-տող. }, գործարկել.
+}.
+>> server-error := { :անուն :կոդ
+	{ կոդ գործարկել. Ելք գրել: անուն + [': no error'], նոր-տող. }
+	որսալ: { :e Ելք գրել: անուն + [': error of the server'], նոր-տող. }, գործարկել.
+}.
+փորձել կիրառել: ['no username'] և: { Maria-DB նոր հոսթ: ['localhost'], միանալ. }.
+փորձել կիրառել: ['no password'] և: { Maria-DB նոր հոսթ: ['localhost'], օգտանուն: ['xo'], միանալ. }.
+փորձել կիրառել: ['no dbname'] և: { Maria-DB նոր հոսթ: ['localhost'], օգտանուն: ['xo'], գաղտնաբառ: ['pass123'], միանալ. }.
+server-error կիրառել: ['wrong password'] և: { Maria-DB նոր հոսթ: ['localhost'], օգտանուն: ['xo'], գաղտնաբառ: ['wrong'], բազայի-անուն: ['xobase'], միանալ. }.
+փորձել կիրառել: ['no query'] և: { Maria-Հարցում նոր կատարել. }.
+>> db := Maria-DB նոր հոսթ: ['localhost'], օգտանուն: ['xo'], գաղտնաբառ: ['pass123'], բազայի-անուն: ['xobase'], միանալ.
+server-error կիրառել: ['invalid SQL'] և: { (db հարցում: ['SELEKT nothing']) կատարել. }.
+server-error կիրառել: ['fetch: of an insert'] և: { (db հարցում: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ստանալ: { :row Ելք գրել: row, նոր-տող. }. }.
+server-error կիրառել: ['the same key twice'] և: { (db հարցում: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) կատարել. }.
+db հետարկել.
+>> քանակ := db հարցում: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+քանակ ստանալ: { :row Ելք գրել: ['after rollback: '] + row num, նոր-տող. }.
+(db հարցում: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) կատարել.
+db հաստատել.
+>> other := Maria-DB նոր հոսթ: ['localhost'], օգտանուն: ['xo'], գաղտնաբառ: ['pass123'], բազայի-անուն: ['xobase'], միանալ.
+(other հարցում: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ստանալ: { :row Ելք գրել: ['after commit, other connection: '] + row num, նոր-տող. }.
+(db հարցում: ['DELETE FROM movies WHERE id = 9502']) կատարել.
+db հաստատել.
+>> q := db հարցում: ['SELECT 1 AS one'].
+q կատարել.
+Ելք գրել: q փակել, նոր-տող.
+Ելք գրել: q փակել, նոր-տող.
+>> late := db հարցում: ['SELECT 1'].
+db փակել.
+փորձել կիրառել: ['query after close'] և: { late կատարել. }.
+other փակել.

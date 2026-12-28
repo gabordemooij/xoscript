@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> reyna := { :nafn :kóði
+	{ kóði ræsa. Úttak skrifa: nafn + [': no error'], ný-lína. }
+	grípa: { :e Úttak skrifa: nafn + [': '] + e, ný-lína. }, ræsa.
+}.
+>> missing := Skrá nýtt: ['/tmp/t0948-missing-dir/file.txt'].
+reyna beita: ['read'] og: { missing lesa. }.
+reyna beita: ['write:'] og: { missing skrifa: ['x']. }.
+reyna beita: ['append:'] og: { missing bæta-aftast: ['x']. }.
+reyna beita: ['delete'] og: { missing eyða. }.
+reyna beita: ['lines:'] og: { missing línur: { :line Úttak skrifa: line, ný-lína. }. }.
+reyna beita: ['delimiter:quote:lines:'] og: { missing afmarkari: [','] gæsalöpp: ['"'] línur: { :row Úttak skrifa: row, ný-lína. }. }.
+reyna beita: ['chmod:'] og: { missing chmod: 420. }.
+reyna beita: ['stat'] og: { missing stat. }.
+reyna beita: ['checksum'] og: { missing gátsumma. }.
+>> f := Skrá nýtt: ['/tmp/t0948.csv'].
+f skrifa: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+reyna beita: ['delimiter of two characters'] og: { f afmarkari: [',,'] gæsalöpp: ['"'] línur: { :row Úttak skrifa: row, ný-lína. }. }.
+f afmarkari: [','] gæsalöpp: ['"'] línur: { :row Úttak skrifa: (row við: 1), ný-lína. }.
+>> me := Forrit kerfi: ['whoami'], snyrta.
+>> group := Forrit kerfi: ['id -gn'], snyrta.
+reyna beita: ['owner: unknown user'] og: { f owner: ['t0948-nobody-like-this'] group: group. }.
+reyna beita: ['group: unknown group'] og: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+reyna beita: ['owner: root'] og: { f owner: ['root'] group: group. }.
+f eyða.

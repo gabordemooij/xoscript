@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> sim := { :npe :cim-khoos-phis-tawj
+	{ cim-khoos-phis-tawj pib. Tawm sau-ntawv: npe + [': no error'], kab-tshiab. }
+	txhom: { :e Tawm sau-ntawv: npe + [': '] + e, kab-tshiab. }, pib.
+}.
+>> server-error := { :npe :cim-khoos-phis-tawj
+	{ cim-khoos-phis-tawj pib. Tawm sau-ntawv: npe + [': no error'], kab-tshiab. }
+	txhom: { :e Tawm sau-ntawv: npe + [': error of the server'], kab-tshiab. }, pib.
+}.
+sim siv-rau: ['no username'] thiab: { Maria-DB tshiab tus-tswv-tsev: ['localhost'], txuas-mus. }.
+sim siv-rau: ['no password'] thiab: { Maria-DB tshiab tus-tswv-tsev: ['localhost'], npe-neeg-siv: ['xo'], txuas-mus. }.
+sim siv-rau: ['no dbname'] thiab: { Maria-DB tshiab tus-tswv-tsev: ['localhost'], npe-neeg-siv: ['xo'], lo-lus-zais: ['pass123'], txuas-mus. }.
+server-error siv-rau: ['wrong password'] thiab: { Maria-DB tshiab tus-tswv-tsev: ['localhost'], npe-neeg-siv: ['xo'], lo-lus-zais: ['wrong'], npe-chaw-khaws-ntaub-ntawv: ['xobase'], txuas-mus. }.
+sim siv-rau: ['no query'] thiab: { Lus-nug-Maria tshiab ua-raws-lus-txib. }.
+>> db := Maria-DB tshiab tus-tswv-tsev: ['localhost'], npe-neeg-siv: ['xo'], lo-lus-zais: ['pass123'], npe-chaw-khaws-ntaub-ntawv: ['xobase'], txuas-mus.
+server-error siv-rau: ['invalid SQL'] thiab: { (db lus-nug: ['SELEKT nothing']) ua-raws-lus-txib. }.
+server-error siv-rau: ['fetch: of an insert'] thiab: { (db lus-nug: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) mus-nqa: { :row Tawm sau-ntawv: row, kab-tshiab. }. }.
+server-error siv-rau: ['the same key twice'] thiab: { (db lus-nug: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ua-raws-lus-txib. }.
+db thim-rov-qab.
+>> tus-lej-suav := db lus-nug: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+tus-lej-suav mus-nqa: { :row Tawm sau-ntawv: ['after rollback: '] + row num, kab-tshiab. }.
+(db lus-nug: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ua-raws-lus-txib.
+db lees-paub.
+>> other := Maria-DB tshiab tus-tswv-tsev: ['localhost'], npe-neeg-siv: ['xo'], lo-lus-zais: ['pass123'], npe-chaw-khaws-ntaub-ntawv: ['xobase'], txuas-mus.
+(other lus-nug: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) mus-nqa: { :row Tawm sau-ntawv: ['after commit, other connection: '] + row num, kab-tshiab. }.
+(db lus-nug: ['DELETE FROM movies WHERE id = 9502']) ua-raws-lus-txib.
+db lees-paub.
+>> q := db lus-nug: ['SELECT 1 AS one'].
+q ua-raws-lus-txib.
+Tawm sau-ntawv: q kaw, kab-tshiab.
+Tawm sau-ntawv: q kaw, kab-tshiab.
+>> late := db lus-nug: ['SELECT 1'].
+db kaw.
+sim siv-rau: ['query after close'] thiab: { late ua-raws-lus-txib. }.
+other kaw.

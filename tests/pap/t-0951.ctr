@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> purba := { :nòmber :kódigo
+	{ kódigo kuminsá. Salida skirbi: nòmber + [': no error'], liña-nobo. }
+	kapta: { :e Salida skirbi: nòmber + [': '] + e, liña-nobo. }, kuminsá.
+}.
+Salida skirbi: (Server html-kodifiká: ['Tom & Jerry say "hi" and \'bye\' <b>']), liña-nobo.
+Programa mkdir: ['/tmp/t0951'] mode: 448.
+Programa mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Dikshonario nobo
+	pone: ['/9j/4AAAAAAAAAAA'] na: ['a.jpg'],
+	pone: ['iVBORw0KGgoAAAAA'] na: ['b.png'],
+	pone: ['//uQAAAAAAAAAAAA'] na: ['c.mp3'],
+	pone: ['GkXfowAAAAAAAAAA'] na: ['d.webm'],
+	pone: ['UEsDBAAAAAAAAAAA'] na: ['e.zip'],
+	pone: ['H4sIAAAAAAAAAAAA'] na: ['f.gz'].
+binary kada: { :nòmber :data
+	>> blob := Blob base64-dekodifiká: data.
+	(Archivo nobo: ['/tmp/t0951/'] + nòmber) blob: blob.
+	blob libra.
+}.
+(Archivo nobo: ['/tmp/t0951/g.gif']) skirbi: ['GIF89a text of a gif'].
+(Archivo nobo: ['/tmp/t0951/h.svg']) skirbi: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Archivo nobo: ['/tmp/t0951/i.pdf']) skirbi: ['%PDF-1.4 text of a pdf'].
+(Archivo nobo: ['/tmp/t0951/j.webp']) skirbi: ['RIFFabcdWEBP text of a webp'].
+(Archivo nobo: ['/tmp/t0951/k.mp4']) skirbi: ['abcdftypisom text of an mp4'].
+(Archivo nobo: ['/tmp/t0951/l.txt']) skirbi: ['plain text, no known type'].
+(Archivo nobo: ['/tmp/t0951/m.txt']) skirbi: ['tiny'].
+(Lista nobo ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) kada: { :i :nòmber
+	Salida skirbi: nòmber + [': '] + (Server mimetype: ['/tmp/t0951/'] + nòmber), liña-nobo.
+}.
+purba apliká: ['mimetype: of a missing file'] i: { Server mimetype: ['/tmp/t0951/missing']. }.
+purba apliká: ['passthru: of a directory'] i: { Server pasa: ['sub'] prefiho: ['/tmp/t0951']. }.
+purba apliká: ['passthru: of a tiny file'] i: { Server pasa: ['m.txt'] prefiho: ['/tmp/t0951']. }.
+purba apliká: ['passthru: of an unknown type'] i: { Server pasa: ['l.txt'] prefiho: ['/tmp/t0951']. }.
+(Lista nobo ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) kada: { :i :nòmber
+	Server pasa: nòmber prefiho: ['/tmp/t0951'].
+	Salida liña-nobo.
+}.
+(Archivo nobo: ['/tmp/t0951p.ctr']) skirbi: ['Server init.\nServer pasa: (Programa argumento: 2) prefiho: [\'/tmp/t0951\'].\n'].
+(Lista nobo ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) kada: { :i :nòmber
+	Salida skirbi: (Programa sistema: (Programa argumento: 0) + [' /tmp/t0951p.ctr '] + nòmber + [' | grep -a Content-']).
+}.
+(Archivo nobo: ['/tmp/t0951p.ctr']) kita-for-di-disko.
+>> deep := [''].
+{ deep agregá-na-fin: ['{"a":']. } × 101.
+deep agregá-na-fin: ['1'].
+{ deep agregá-na-fin: ['}']. } × 101.
+purba apliká: ['JSON opheto: nested 101 deep'] i: { JSON opheto: deep. }.
+(Lista nobo ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) kada: { :i :nòmber
+	(Archivo nobo: ['/tmp/t0951/'] + nòmber) kita-for-di-disko.
+}.
+Programa sistema: ['rmdir /tmp/t0951/sub /tmp/t0951'].

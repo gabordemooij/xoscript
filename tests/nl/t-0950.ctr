@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> probeer := { :naam :code
+	{ code start. Uit schrijf: naam + [': no error'], stop. }
+	afhandelen: { :e Uit schrijf: naam + [': '] + e, stop. }, start.
+}.
+>> server-error := { :naam :code
+	{ code start. Uit schrijf: naam + [': no error'], stop. }
+	afhandelen: { :e Uit schrijf: naam + [': error of the server'], stop. }, start.
+}.
+probeer toepassen: ['no username'] en: { Maria-DB nieuw host: ['localhost'], verbinden. }.
+probeer toepassen: ['no password'] en: { Maria-DB nieuw host: ['localhost'], gebruikersnaam: ['xo'], verbinden. }.
+probeer toepassen: ['no dbname'] en: { Maria-DB nieuw host: ['localhost'], gebruikersnaam: ['xo'], wachtwoord: ['pass123'], verbinden. }.
+server-error toepassen: ['wrong password'] en: { Maria-DB nieuw host: ['localhost'], gebruikersnaam: ['xo'], wachtwoord: ['wrong'], databanknaam: ['xobase'], verbinden. }.
+probeer toepassen: ['no query'] en: { Maria-Query nieuw uitvoeren. }.
+>> db := Maria-DB nieuw host: ['localhost'], gebruikersnaam: ['xo'], wachtwoord: ['pass123'], databanknaam: ['xobase'], verbinden.
+server-error toepassen: ['invalid SQL'] en: { (db query: ['SELEKT nothing']) uitvoeren. }.
+server-error toepassen: ['fetch: of an insert'] en: { (db query: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ophalen: { :row Uit schrijf: row, stop. }. }.
+server-error toepassen: ['the same key twice'] en: { (db query: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) uitvoeren. }.
+db terugdraaien.
+>> aantal := db query: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+aantal ophalen: { :row Uit schrijf: ['after rollback: '] + row num, stop. }.
+(db query: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) uitvoeren.
+db bevestigen.
+>> other := Maria-DB nieuw host: ['localhost'], gebruikersnaam: ['xo'], wachtwoord: ['pass123'], databanknaam: ['xobase'], verbinden.
+(other query: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ophalen: { :row Uit schrijf: ['after commit, other connection: '] + row num, stop. }.
+(db query: ['DELETE FROM movies WHERE id = 9502']) uitvoeren.
+db bevestigen.
+>> q := db query: ['SELECT 1 AS one'].
+q uitvoeren.
+Uit schrijf: q sluit, stop.
+Uit schrijf: q sluit, stop.
+>> late := db query: ['SELECT 1'].
+db sluit.
+probeer toepassen: ['query after close'] en: { late uitvoeren. }.
+other sluit.

@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> prøv := { :navn :code
+	{ code start. Utdata skriv: navn + [': no error'], stop. }
+	fang: { :e Utdata skriv: navn + [': '] + e, stop. }, start.
+}.
+>> server-error := { :navn :code
+	{ code start. Utdata skriv: navn + [': no error'], stop. }
+	fang: { :e Utdata skriv: navn + [': error of the server'], stop. }, start.
+}.
+prøv bruk: ['no username'] og: { Maria-DB ny vert: ['localhost'], koble-til. }.
+prøv bruk: ['no password'] og: { Maria-DB ny vert: ['localhost'], brukernavn: ['xo'], koble-til. }.
+prøv bruk: ['no dbname'] og: { Maria-DB ny vert: ['localhost'], brukernavn: ['xo'], passord: ['pass123'], koble-til. }.
+server-error bruk: ['wrong password'] og: { Maria-DB ny vert: ['localhost'], brukernavn: ['xo'], passord: ['wrong'], databasenavn: ['xobase'], koble-til. }.
+prøv bruk: ['no query'] og: { Maria-Spørring ny utfør. }.
+>> db := Maria-DB ny vert: ['localhost'], brukernavn: ['xo'], passord: ['pass123'], databasenavn: ['xobase'], koble-til.
+server-error bruk: ['invalid SQL'] og: { (db spørring: ['SELEKT nothing']) utfør. }.
+server-error bruk: ['fetch: of an insert'] og: { (db spørring: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) hent: { :row Utdata skriv: row, stop. }. }.
+server-error bruk: ['the same key twice'] og: { (db spørring: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) utfør. }.
+db rull-tilbake.
+>> antall := db spørring: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+antall hent: { :row Utdata skriv: ['after rollback: '] + row num, stop. }.
+(db spørring: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) utfør.
+db bekreft.
+>> other := Maria-DB ny vert: ['localhost'], brukernavn: ['xo'], passord: ['pass123'], databasenavn: ['xobase'], koble-til.
+(other spørring: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) hent: { :row Utdata skriv: ['after commit, other connection: '] + row num, stop. }.
+(db spørring: ['DELETE FROM movies WHERE id = 9502']) utfør.
+db bekreft.
+>> q := db spørring: ['SELECT 1 AS one'].
+q utfør.
+Utdata skriv: q lukk, stop.
+Utdata skriv: q lukk, stop.
+>> late := db spørring: ['SELECT 1'].
+db lukk.
+prøv bruk: ['query after close'] og: { late utfør. }.
+other lukk.

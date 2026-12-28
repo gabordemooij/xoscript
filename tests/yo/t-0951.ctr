@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> gbiyanju := { :orukọ :koodu
+	{ koodu bẹrẹ. Ijade kọ: orukọ + [': no error'], ila-tuntun. }
+	mu: { :e Ijade kọ: orukọ + [': '] + e, ila-tuntun. }, bẹrẹ.
+}.
+Ijade kọ: (Server html-ṣe-koodu: ['Tom & Jerry say "hi" and \'bye\' <b>']), ila-tuntun.
+Eto mkdir: ['/tmp/t0951'] mode: 448.
+Eto mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Atumọ-ede tuntun
+	fi: ['/9j/4AAAAAAAAAAA'] si: ['a.jpg'],
+	fi: ['iVBORw0KGgoAAAAA'] si: ['b.png'],
+	fi: ['//uQAAAAAAAAAAAA'] si: ['c.mp3'],
+	fi: ['GkXfowAAAAAAAAAA'] si: ['d.webm'],
+	fi: ['UEsDBAAAAAAAAAAA'] si: ['e.zip'],
+	fi: ['H4sIAAAAAAAAAAAA'] si: ['f.gz'].
+binary kọọkan: { :orukọ :data
+	>> blob := Blob base64-tu-koodu: data.
+	(Faili tuntun: ['/tmp/t0951/'] + orukọ) blob: blob.
+	blob tu-silẹ.
+}.
+(Faili tuntun: ['/tmp/t0951/g.gif']) kọ: ['GIF89a text of a gif'].
+(Faili tuntun: ['/tmp/t0951/h.svg']) kọ: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Faili tuntun: ['/tmp/t0951/i.pdf']) kọ: ['%PDF-1.4 text of a pdf'].
+(Faili tuntun: ['/tmp/t0951/j.webp']) kọ: ['RIFFabcdWEBP text of a webp'].
+(Faili tuntun: ['/tmp/t0951/k.mp4']) kọ: ['abcdftypisom text of an mp4'].
+(Faili tuntun: ['/tmp/t0951/l.txt']) kọ: ['plain text, no known type'].
+(Faili tuntun: ['/tmp/t0951/m.txt']) kọ: ['tiny'].
+(Akojọ tuntun ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) kọọkan: { :i :orukọ
+	Ijade kọ: orukọ + [': '] + (Server mimetype: ['/tmp/t0951/'] + orukọ), ila-tuntun.
+}.
+gbiyanju mulo: ['mimetype: of a missing file'] ati: { Server mimetype: ['/tmp/t0951/missing']. }.
+gbiyanju mulo: ['passthru: of a directory'] ati: { Server kọja: ['sub'] asomọ-iwaju: ['/tmp/t0951']. }.
+gbiyanju mulo: ['passthru: of a tiny file'] ati: { Server kọja: ['m.txt'] asomọ-iwaju: ['/tmp/t0951']. }.
+gbiyanju mulo: ['passthru: of an unknown type'] ati: { Server kọja: ['l.txt'] asomọ-iwaju: ['/tmp/t0951']. }.
+(Akojọ tuntun ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) kọọkan: { :i :orukọ
+	Server kọja: orukọ asomọ-iwaju: ['/tmp/t0951'].
+	Ijade ila-tuntun.
+}.
+(Faili tuntun: ['/tmp/t0951p.ctr']) kọ: ['Server init.\nServer kọja: (Eto apa: 2) asomọ-iwaju: [\'/tmp/t0951\'].\n'].
+(Akojọ tuntun ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) kọọkan: { :i :orukọ
+	Ijade kọ: (Eto eto-iṣẹ: (Eto apa: 0) + [' /tmp/t0951p.ctr '] + orukọ + [' | grep -a Content-']).
+}.
+(Faili tuntun: ['/tmp/t0951p.ctr']) paarẹ.
+>> deep := [''].
+{ deep fi-kun-opin: ['{"a":']. } × 101.
+deep fi-kun-opin: ['1'].
+{ deep fi-kun-opin: ['}']. } × 101.
+gbiyanju mulo: ['JSON nkan: nested 101 deep'] ati: { JSON nkan: deep. }.
+(Akojọ tuntun ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) kọọkan: { :i :orukọ
+	(Faili tuntun: ['/tmp/t0951/'] + orukọ) paarẹ.
+}.
+Eto eto-iṣẹ: ['rmdir /tmp/t0951/sub /tmp/t0951'].

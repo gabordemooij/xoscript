@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> ప్రయత్నించు := { :పేరు :కోడ్
+	{ కోడ్ నడుపు. అవుట్-పుట్ రాయి: పేరు + [': no error'], కొత్త-పంక్తి. }
+	పట్టుకో: { :e అవుట్-పుట్ రాయి: పేరు + [': '] + e, కొత్త-పంక్తి. }, నడుపు.
+}.
+>> missing := ఫైల్ కొత్త: ['/tmp/t0948-missing-dir/file.txt'].
+ప్రయత్నించు వర్తింపజేయి: ['read'] మరియు: { missing చదువు. }.
+ప్రయత్నించు వర్తింపజేయి: ['write:'] మరియు: { missing రాయి: ['x']. }.
+ప్రయత్నించు వర్తింపజేయి: ['append:'] మరియు: { missing చివర-చేర్చు: ['x']. }.
+ప్రయత్నించు వర్తింపజేయి: ['delete'] మరియు: { missing తొలగించు. }.
+ప్రయత్నించు వర్తింపజేయి: ['lines:'] మరియు: { missing పంక్తులు: { :line అవుట్-పుట్ రాయి: line, కొత్త-పంక్తి. }. }.
+ప్రయత్నించు వర్తింపజేయి: ['delimiter:quote:lines:'] మరియు: { missing విభాజకం: [','] ఉల్లేఖనం: ['"'] పంక్తులు: { :row అవుట్-పుట్ రాయి: row, కొత్త-పంక్తి. }. }.
+ప్రయత్నించు వర్తింపజేయి: ['chmod:'] మరియు: { missing chmod: 420. }.
+ప్రయత్నించు వర్తింపజేయి: ['stat'] మరియు: { missing stat. }.
+ప్రయత్నించు వర్తింపజేయి: ['checksum'] మరియు: { missing చెక్-సమ్. }.
+>> f := ఫైల్ కొత్త: ['/tmp/t0948.csv'].
+f రాయి: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+ప్రయత్నించు వర్తింపజేయి: ['delimiter of two characters'] మరియు: { f విభాజకం: [',,'] ఉల్లేఖనం: ['"'] పంక్తులు: { :row అవుట్-పుట్ రాయి: row, కొత్త-పంక్తి. }. }.
+f విభాజకం: [','] ఉల్లేఖనం: ['"'] పంక్తులు: { :row అవుట్-పుట్ రాయి: (row వద్ద: 1), కొత్త-పంక్తి. }.
+>> me := ప్రోగ్రామ్ వ్యవస్థ: ['whoami'], కత్తిరించు.
+>> group := ప్రోగ్రామ్ వ్యవస్థ: ['id -gn'], కత్తిరించు.
+ప్రయత్నించు వర్తింపజేయి: ['owner: unknown user'] మరియు: { f owner: ['t0948-nobody-like-this'] group: group. }.
+ప్రయత్నించు వర్తింపజేయి: ['group: unknown group'] మరియు: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+ప్రయత్నించు వర్తింపజేయి: ['owner: root'] మరియు: { f owner: ['root'] group: group. }.
+f తొలగించు.

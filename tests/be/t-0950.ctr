@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> паспрабаваць := { :імя :код
+	{ код запусціць. Вывад пісаць: імя + [': no error'], новы-радок. }
+	перахапіць: { :e Вывад пісаць: імя + [': '] + e, новы-радок. }, запусціць.
+}.
+>> server-error := { :імя :код
+	{ код запусціць. Вывад пісаць: імя + [': no error'], новы-радок. }
+	перахапіць: { :e Вывад пісаць: імя + [': error of the server'], новы-радок. }, запусціць.
+}.
+паспрабаваць прымяніць: ['no username'] і: { Maria-DB новы хост: ['localhost'], падключыць. }.
+паспрабаваць прымяніць: ['no password'] і: { Maria-DB новы хост: ['localhost'], карыстальнік: ['xo'], падключыць. }.
+паспрабаваць прымяніць: ['no dbname'] і: { Maria-DB новы хост: ['localhost'], карыстальнік: ['xo'], пароль: ['pass123'], падключыць. }.
+server-error прымяніць: ['wrong password'] і: { Maria-DB новы хост: ['localhost'], карыстальнік: ['xo'], пароль: ['wrong'], назва-базы: ['xobase'], падключыць. }.
+паспрабаваць прымяніць: ['no query'] і: { Maria-Запыт новы выканаць. }.
+>> db := Maria-DB новы хост: ['localhost'], карыстальнік: ['xo'], пароль: ['pass123'], назва-базы: ['xobase'], падключыць.
+server-error прымяніць: ['invalid SQL'] і: { (db запыт: ['SELEKT nothing']) выканаць. }.
+server-error прымяніць: ['fetch: of an insert'] і: { (db запыт: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) атрымаць: { :row Вывад пісаць: row, новы-радок. }. }.
+server-error прымяніць: ['the same key twice'] і: { (db запыт: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) выканаць. }.
+db адкаціць.
+>> колькасць := db запыт: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+колькасць атрымаць: { :row Вывад пісаць: ['after rollback: '] + row num, новы-радок. }.
+(db запыт: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) выканаць.
+db пацвердзіць.
+>> other := Maria-DB новы хост: ['localhost'], карыстальнік: ['xo'], пароль: ['pass123'], назва-базы: ['xobase'], падключыць.
+(other запыт: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) атрымаць: { :row Вывад пісаць: ['after commit, other connection: '] + row num, новы-радок. }.
+(db запыт: ['DELETE FROM movies WHERE id = 9502']) выканаць.
+db пацвердзіць.
+>> q := db запыт: ['SELECT 1 AS one'].
+q выканаць.
+Вывад пісаць: q закрыць, новы-радок.
+Вывад пісаць: q закрыць, новы-радок.
+>> late := db запыт: ['SELECT 1'].
+db закрыць.
+паспрабаваць прымяніць: ['query after close'] і: { late выканаць. }.
+other закрыць.

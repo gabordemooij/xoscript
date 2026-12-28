@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> taumafai := { :igoa :faʻailoga
+	{ faʻailoga amata. Tuuina-atu tusi: igoa + [': no error'], laina-fou. }
+	puʻe: { :e Tuuina-atu tusi: igoa + [': '] + e, laina-fou. }, amata.
+}.
+>> missing := Faila fou: ['/tmp/t0948-missing-dir/file.txt'].
+taumafai faʻaaoga: ['read'] ma: { missing faitau. }.
+taumafai faʻaaoga: ['write:'] ma: { missing tusi: ['x']. }.
+taumafai faʻaaoga: ['append:'] ma: { missing faaopoopo-i-le-iuga: ['x']. }.
+taumafai faʻaaoga: ['delete'] ma: { missing tape. }.
+taumafai faʻaaoga: ['lines:'] ma: { missing laina-uma: { :line Tuuina-atu tusi: line, laina-fou. }. }.
+taumafai faʻaaoga: ['delimiter:quote:lines:'] ma: { missing vaeluaga: [','] faailoga-upusii: ['"'] laina-uma: { :row Tuuina-atu tusi: row, laina-fou. }. }.
+taumafai faʻaaoga: ['chmod:'] ma: { missing chmod: 420. }.
+taumafai faʻaaoga: ['stat'] ma: { missing stat. }.
+taumafai faʻaaoga: ['checksum'] ma: { missing aofaiga-siaki. }.
+>> f := Faila fou: ['/tmp/t0948.csv'].
+f tusi: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+taumafai faʻaaoga: ['delimiter of two characters'] ma: { f vaeluaga: [',,'] faailoga-upusii: ['"'] laina-uma: { :row Tuuina-atu tusi: row, laina-fou. }. }.
+f vaeluaga: [','] faailoga-upusii: ['"'] laina-uma: { :row Tuuina-atu tusi: (row i: 1), laina-fou. }.
+>> me := Polokalama faiga-masini: ['whoami'], tipi-avanoa.
+>> group := Polokalama faiga-masini: ['id -gn'], tipi-avanoa.
+taumafai faʻaaoga: ['owner: unknown user'] ma: { f owner: ['t0948-nobody-like-this'] group: group. }.
+taumafai faʻaaoga: ['group: unknown group'] ma: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+taumafai faʻaaoga: ['owner: root'] ma: { f owner: ['root'] group: group. }.
+f tape.

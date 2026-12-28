@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> முயல் := { :பெயர் :குறிமுறை
+	{ குறிமுறை இயக்கு. வெளியீடு எழுது: பெயர் + [': no error'], புதிய-வரி. }
+	பிடி: { :e வெளியீடு எழுது: பெயர் + [': '] + e, புதிய-வரி. }, இயக்கு.
+}.
+வெளியீடு எழுது: (Server html-குறியாக்கு: ['Tom & Jerry say "hi" and \'bye\' <b>']), புதிய-வரி.
+நிரல் mkdir: ['/tmp/t0951'] mode: 448.
+நிரல் mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := அகராதி புதிய
+	வை: ['/9j/4AAAAAAAAAAA'] திறவுகோல்: ['a.jpg'],
+	வை: ['iVBORw0KGgoAAAAA'] திறவுகோல்: ['b.png'],
+	வை: ['//uQAAAAAAAAAAAA'] திறவுகோல்: ['c.mp3'],
+	வை: ['GkXfowAAAAAAAAAA'] திறவுகோல்: ['d.webm'],
+	வை: ['UEsDBAAAAAAAAAAA'] திறவுகோல்: ['e.zip'],
+	வை: ['H4sIAAAAAAAAAAAA'] திறவுகோல்: ['f.gz'].
+binary ஒவ்வொன்றும்: { :பெயர் :data
+	>> blob := Blob base64-குறிநீக்கு: data.
+	(கோப்பு புதிய: ['/tmp/t0951/'] + பெயர்) blob: blob.
+	blob விடுவி.
+}.
+(கோப்பு புதிய: ['/tmp/t0951/g.gif']) எழுது: ['GIF89a text of a gif'].
+(கோப்பு புதிய: ['/tmp/t0951/h.svg']) எழுது: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(கோப்பு புதிய: ['/tmp/t0951/i.pdf']) எழுது: ['%PDF-1.4 text of a pdf'].
+(கோப்பு புதிய: ['/tmp/t0951/j.webp']) எழுது: ['RIFFabcdWEBP text of a webp'].
+(கோப்பு புதிய: ['/tmp/t0951/k.mp4']) எழுது: ['abcdftypisom text of an mp4'].
+(கோப்பு புதிய: ['/tmp/t0951/l.txt']) எழுது: ['plain text, no known type'].
+(கோப்பு புதிய: ['/tmp/t0951/m.txt']) எழுது: ['tiny'].
+(வரிசை புதிய ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) ஒவ்வொன்றும்: { :i :பெயர்
+	வெளியீடு எழுது: பெயர் + [': '] + (Server mimetype: ['/tmp/t0951/'] + பெயர்), புதிய-வரி.
+}.
+முயல் பயன்படுத்து: ['mimetype: of a missing file'] மற்றும்: { Server mimetype: ['/tmp/t0951/missing']. }.
+முயல் பயன்படுத்து: ['passthru: of a directory'] மற்றும்: { Server கடத்து: ['sub'] முன்னொட்டு: ['/tmp/t0951']. }.
+முயல் பயன்படுத்து: ['passthru: of a tiny file'] மற்றும்: { Server கடத்து: ['m.txt'] முன்னொட்டு: ['/tmp/t0951']. }.
+முயல் பயன்படுத்து: ['passthru: of an unknown type'] மற்றும்: { Server கடத்து: ['l.txt'] முன்னொட்டு: ['/tmp/t0951']. }.
+(வரிசை புதிய ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) ஒவ்வொன்றும்: { :i :பெயர்
+	Server கடத்து: பெயர் முன்னொட்டு: ['/tmp/t0951'].
+	வெளியீடு புதிய-வரி.
+}.
+(கோப்பு புதிய: ['/tmp/t0951p.ctr']) எழுது: ['Server init.\nServer கடத்து: (நிரல் அளவுரு: 2) முன்னொட்டு: [\'/tmp/t0951\'].\n'].
+(வரிசை புதிய ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) ஒவ்வொன்றும்: { :i :பெயர்
+	வெளியீடு எழுது: (நிரல் அமைப்பு: (நிரல் அளவுரு: 0) + [' /tmp/t0951p.ctr '] + பெயர் + [' | grep -a Content-']).
+}.
+(கோப்பு புதிய: ['/tmp/t0951p.ctr']) நீக்கு.
+>> deep := [''].
+{ deep இறுதியில்-சேர்: ['{"a":']. } × 101.
+deep இறுதியில்-சேர்: ['1'].
+{ deep இறுதியில்-சேர்: ['}']. } × 101.
+முயல் பயன்படுத்து: ['JSON பொருள்: nested 101 deep'] மற்றும்: { JSON பொருள்: deep. }.
+(வரிசை புதிய ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) ஒவ்வொன்றும்: { :i :பெயர்
+	(கோப்பு புதிய: ['/tmp/t0951/'] + பெயர்) நீக்கு.
+}.
+நிரல் அமைப்பு: ['rmdir /tmp/t0951/sub /tmp/t0951'].

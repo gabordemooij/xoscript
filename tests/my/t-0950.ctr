@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> ကြိုးစား := { :အမည် :ကုဒ်
+	{ ကုဒ် စတင်. အထွက် ရေး: အမည် + [': no error'], စာကြောင်းသစ်. }
+	ဖမ်း: { :e အထွက် ရေး: အမည် + [': '] + e, စာကြောင်းသစ်. }, စတင်.
+}.
+>> server-error := { :အမည် :ကုဒ်
+	{ ကုဒ် စတင်. အထွက် ရေး: အမည် + [': no error'], စာကြောင်းသစ်. }
+	ဖမ်း: { :e အထွက် ရေး: အမည် + [': error of the server'], စာကြောင်းသစ်. }, စတင်.
+}.
+ကြိုးစား အသုံးချ: ['no username'] နှင့်: { Maria-DB အသစ် ဟို့စ်: ['localhost'], ဆက်သွယ်. }.
+ကြိုးစား အသုံးချ: ['no password'] နှင့်: { Maria-DB အသစ် ဟို့စ်: ['localhost'], အသုံးပြုသူအမည်: ['xo'], ဆက်သွယ်. }.
+ကြိုးစား အသုံးချ: ['no dbname'] နှင့်: { Maria-DB အသစ် ဟို့စ်: ['localhost'], အသုံးပြုသူအမည်: ['xo'], စကားဝှက်: ['pass123'], ဆက်သွယ်. }.
+server-error အသုံးချ: ['wrong password'] နှင့်: { Maria-DB အသစ် ဟို့စ်: ['localhost'], အသုံးပြုသူအမည်: ['xo'], စကားဝှက်: ['wrong'], ဒေတာဘေ့စ်အမည်: ['xobase'], ဆက်သွယ်. }.
+ကြိုးစား အသုံးချ: ['no query'] နှင့်: { Maria-မေးမြန်းချက် အသစ် ဆောင်ရွက်. }.
+>> db := Maria-DB အသစ် ဟို့စ်: ['localhost'], အသုံးပြုသူအမည်: ['xo'], စကားဝှက်: ['pass123'], ဒေတာဘေ့စ်အမည်: ['xobase'], ဆက်သွယ်.
+server-error အသုံးချ: ['invalid SQL'] နှင့်: { (db မေးမြန်းချက်: ['SELEKT nothing']) ဆောင်ရွက်. }.
+server-error အသုံးချ: ['fetch: of an insert'] နှင့်: { (db မေးမြန်းချက်: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ယူဆောင်: { :row အထွက် ရေး: row, စာကြောင်းသစ်. }. }.
+server-error အသုံးချ: ['the same key twice'] နှင့်: { (db မေးမြန်းချက်: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ဆောင်ရွက်. }.
+db နောက်ပြန်ဆုတ်.
+>> အရေအတွက် := db မေးမြန်းချက်: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+အရေအတွက် ယူဆောင်: { :row အထွက် ရေး: ['after rollback: '] + row num, စာကြောင်းသစ်. }.
+(db မေးမြန်းချက်: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ဆောင်ရွက်.
+db အတည်ပြု.
+>> other := Maria-DB အသစ် ဟို့စ်: ['localhost'], အသုံးပြုသူအမည်: ['xo'], စကားဝှက်: ['pass123'], ဒေတာဘေ့စ်အမည်: ['xobase'], ဆက်သွယ်.
+(other မေးမြန်းချက်: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ယူဆောင်: { :row အထွက် ရေး: ['after commit, other connection: '] + row num, စာကြောင်းသစ်. }.
+(db မေးမြန်းချက်: ['DELETE FROM movies WHERE id = 9502']) ဆောင်ရွက်.
+db အတည်ပြု.
+>> q := db မေးမြန်းချက်: ['SELECT 1 AS one'].
+q ဆောင်ရွက်.
+အထွက် ရေး: q ပိတ်, စာကြောင်းသစ်.
+အထွက် ရေး: q ပိတ်, စာကြောင်းသစ်.
+>> late := db မေးမြန်းချက်: ['SELECT 1'].
+db ပိတ်.
+ကြိုးစား အသုံးချ: ['query after close'] နှင့်: { late ဆောင်ရွက်. }.
+other ပိတ်.

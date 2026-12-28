@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server mulakan-awal.
+Atur-cara guna: ['../../../src/xo/ms/webtools.xo'].
+Atur-cara guna: ['../../../src/xo/ms/template.xo'].
+Atur-cara guna: ['../../../src/xo/ms/mailtools.xo'].
+>> cuba := { :nama :kod
+	{ kod mula. Keluaran tulis: nama + [': no error'], baris-baharu. }
+	tangkap: { :e Keluaran tulis: nama + [': '] + e, baris-baharu. }, mula.
+}.
+>> web := Dokumen-Web baharu.
+web pengepala: (Pengepala-HTTP baharu kunci-pengepala: ['X-First'] nilai: ['1']).
+web kosongkan-pengepala.
+web pengepala: (Pengepala-HTTP baharu kunci-pengepala: ['X-Second'] nilai: ['2']).
+web kuki-sesi-selamat: Palsu.
+web kuki-sesi-tapak-sama: ['Lax'].
+cuba gunakan-pada: ['same-site Wrong'] dan: { web kuki-sesi-tapak-sama: ['Wrong']. }.
+web keluarkan: ['first body'].
+Keluaran baris-baharu.
+web keluarkan: ['more output after the headers'].
+Keluaran baris-baharu.
+cuba gunakan-pada: ['header: after the headers'] dan: { web pengepala: (Pengepala-HTTP baharu kunci-pengepala: ['X-Late'] nilai: ['3']). }.
+cuba gunakan-pada: ['secure-session-cookie: after the headers'] dan: { web kuki-sesi-selamat: Benar. }.
+>> web2 := Dokumen-Web baharu.
+web2 selesaikan: ['héllo'].
+Keluaran baris-baharu.
+>> web3 := Dokumen-Web baharu.
+web3 pengepala: (Pengepala-HTTP baharu kunci-pengepala: ['X-Dropped'] nilai: ['4']).
+web3 tidak-dijumpai: ['not here'].
+Keluaran baris-baharu.
+Keluaran tulis: (Permintaan-HTTP baharu HTTP-pengepala: ['HTTP_COOKIE']), baris-baharu.
+cuba gunakan-pada: ['Session save:'] dan: { Sesi baharu simpan: (Kamus baharu). }.
+cuba gunakan-pada: ['Session load'] dan: { Sesi baharu muatkan. }.
+cuba gunakan-pada: ['Session destroy'] dan: { Sesi baharu musnahkan. }.
+>> manager := Sesi-fail-sementara baharu.
+manager awalan-laluan: ['/tmp/test0953-'].
+>> data := manager untuk: ['abc'], muatkan.
+data letak: ['blue'] di: ['color'].
+manager simpan: data.
+Keluaran tulis: ((manager untuk: ['abc'], muatkan) di: ['color']), baris-baharu.
+manager musnahkan.
+>> tpl := Templat baharu: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl tetapkan: ['a'] html: ['<b>bold</b>'].
+tpl tetapkan: ['b'] nilai: ['<b>escaped</b>'].
+Keluaran tulis: tpl, baris-baharu.
+Keluaran tulis: (E-mel baharu pengepala: ['Subject: hi\r\nBcc: someone@example.com']), baris-baharu.

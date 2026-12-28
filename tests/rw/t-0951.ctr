@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> gerageza := { :izina :kode
+	{ kode tangira. Ibisohoka andika: izina + [': no error'], umurongo-mushya. }
+	fata-ikosa: { :e Ibisohoka andika: izina + [': '] + e, umurongo-mushya. }, tangira.
+}.
+Ibisohoka andika: (Server html-shyira-kode: ['Tom & Jerry say "hi" and \'bye\' <b>']), umurongo-mushya.
+Gahunda mkdir: ['/tmp/t0951'] mode: 448.
+Gahunda mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Inkoranyamagambo gishya
+	shyira: ['/9j/4AAAAAAAAAAA'] kuri: ['a.jpg'],
+	shyira: ['iVBORw0KGgoAAAAA'] kuri: ['b.png'],
+	shyira: ['//uQAAAAAAAAAAAA'] kuri: ['c.mp3'],
+	shyira: ['GkXfowAAAAAAAAAA'] kuri: ['d.webm'],
+	shyira: ['UEsDBAAAAAAAAAAA'] kuri: ['e.zip'],
+	shyira: ['H4sIAAAAAAAAAAAA'] kuri: ['f.gz'].
+binary buri: { :izina :data
+	>> blob := Blob base64-kuramo-kode: data.
+	(Dosiye gishya: ['/tmp/t0951/'] + izina) blob: blob.
+	blob rekura.
+}.
+(Dosiye gishya: ['/tmp/t0951/g.gif']) andika: ['GIF89a text of a gif'].
+(Dosiye gishya: ['/tmp/t0951/h.svg']) andika: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Dosiye gishya: ['/tmp/t0951/i.pdf']) andika: ['%PDF-1.4 text of a pdf'].
+(Dosiye gishya: ['/tmp/t0951/j.webp']) andika: ['RIFFabcdWEBP text of a webp'].
+(Dosiye gishya: ['/tmp/t0951/k.mp4']) andika: ['abcdftypisom text of an mp4'].
+(Dosiye gishya: ['/tmp/t0951/l.txt']) andika: ['plain text, no known type'].
+(Dosiye gishya: ['/tmp/t0951/m.txt']) andika: ['tiny'].
+(Urutonde gishya ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) buri: { :i :izina
+	Ibisohoka andika: izina + [': '] + (Server mimetype: ['/tmp/t0951/'] + izina), umurongo-mushya.
+}.
+gerageza shyira-kuri: ['mimetype: of a missing file'] na: { Server mimetype: ['/tmp/t0951/missing']. }.
+gerageza shyira-kuri: ['passthru: of a directory'] na: { Server hererekanya: ['sub'] imbanziriza: ['/tmp/t0951']. }.
+gerageza shyira-kuri: ['passthru: of a tiny file'] na: { Server hererekanya: ['m.txt'] imbanziriza: ['/tmp/t0951']. }.
+gerageza shyira-kuri: ['passthru: of an unknown type'] na: { Server hererekanya: ['l.txt'] imbanziriza: ['/tmp/t0951']. }.
+(Urutonde gishya ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) buri: { :i :izina
+	Server hererekanya: izina imbanziriza: ['/tmp/t0951'].
+	Ibisohoka umurongo-mushya.
+}.
+(Dosiye gishya: ['/tmp/t0951p.ctr']) andika: ['Server init.\nServer hererekanya: (Gahunda icyinjizwa: 2) imbanziriza: [\'/tmp/t0951\'].\n'].
+(Urutonde gishya ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) buri: { :i :izina
+	Ibisohoka andika: (Gahunda sisitemu: (Gahunda icyinjizwa: 0) + [' /tmp/t0951p.ctr '] + izina + [' | grep -a Content-']).
+}.
+(Dosiye gishya: ['/tmp/t0951p.ctr']) siba.
+>> deep := [''].
+{ deep ongera-ku-mpera: ['{"a":']. } × 101.
+deep ongera-ku-mpera: ['1'].
+{ deep ongera-ku-mpera: ['}']. } × 101.
+gerageza shyira-kuri: ['JSON ikintu: nested 101 deep'] na: { JSON ikintu: deep. }.
+(Urutonde gishya ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) buri: { :i :izina
+	(Dosiye gishya: ['/tmp/t0951/'] + izina) siba.
+}.
+Gahunda sisitemu: ['rmdir /tmp/t0951/sub /tmp/t0951'].

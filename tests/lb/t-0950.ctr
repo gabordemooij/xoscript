@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> probéieren := { :numm :code
+	{ code starten. Ausgab schreiwen: numm + [': no error'], nei-zeil. }
+	offänken: { :e Ausgab schreiwen: numm + [': '] + e, nei-zeil. }, starten.
+}.
+>> server-error := { :numm :code
+	{ code starten. Ausgab schreiwen: numm + [': no error'], nei-zeil. }
+	offänken: { :e Ausgab schreiwen: numm + [': error of the server'], nei-zeil. }, starten.
+}.
+probéieren uwenden: ['no username'] an: { Maria-DB nei host: ['localhost'], verbannen. }.
+probéieren uwenden: ['no password'] an: { Maria-DB nei host: ['localhost'], benotzernumm: ['xo'], verbannen. }.
+probéieren uwenden: ['no dbname'] an: { Maria-DB nei host: ['localhost'], benotzernumm: ['xo'], passwuert: ['pass123'], verbannen. }.
+server-error uwenden: ['wrong password'] an: { Maria-DB nei host: ['localhost'], benotzernumm: ['xo'], passwuert: ['wrong'], datebanknumm: ['xobase'], verbannen. }.
+probéieren uwenden: ['no query'] an: { Maria-Ufro nei ausféieren. }.
+>> db := Maria-DB nei host: ['localhost'], benotzernumm: ['xo'], passwuert: ['pass123'], datebanknumm: ['xobase'], verbannen.
+server-error uwenden: ['invalid SQL'] an: { (db ufro: ['SELEKT nothing']) ausféieren. }.
+server-error uwenden: ['fetch: of an insert'] an: { (db ufro: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ofruffen: { :row Ausgab schreiwen: row, nei-zeil. }. }.
+server-error uwenden: ['the same key twice'] an: { (db ufro: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ausféieren. }.
+db zréckrullen.
+>> zielen := db ufro: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+zielen ofruffen: { :row Ausgab schreiwen: ['after rollback: '] + row num, nei-zeil. }.
+(db ufro: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ausféieren.
+db bestätegen.
+>> other := Maria-DB nei host: ['localhost'], benotzernumm: ['xo'], passwuert: ['pass123'], datebanknumm: ['xobase'], verbannen.
+(other ufro: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ofruffen: { :row Ausgab schreiwen: ['after commit, other connection: '] + row num, nei-zeil. }.
+(db ufro: ['DELETE FROM movies WHERE id = 9502']) ausféieren.
+db bestätegen.
+>> q := db ufro: ['SELECT 1 AS one'].
+q ausféieren.
+Ausgab schreiwen: q zoumaachen, nei-zeil.
+Ausgab schreiwen: q zoumaachen, nei-zeil.
+>> late := db ufro: ['SELECT 1'].
+db zoumaachen.
+probéieren uwenden: ['query after close'] an: { late ausféieren. }.
+other zoumaachen.

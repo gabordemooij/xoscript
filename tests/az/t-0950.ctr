@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> cəhd-et := { :ad :kod
+	{ kod başlat. Çıxış yaz: ad + [': no error'], yeni-sətir. }
+	tut: { :e Çıxış yaz: ad + [': '] + e, yeni-sətir. }, başlat.
+}.
+>> server-error := { :ad :kod
+	{ kod başlat. Çıxış yaz: ad + [': no error'], yeni-sətir. }
+	tut: { :e Çıxış yaz: ad + [': error of the server'], yeni-sətir. }, başlat.
+}.
+cəhd-et tətbiq-et: ['no username'] və: { Maria-DB yeni host: ['localhost'], qoşul. }.
+cəhd-et tətbiq-et: ['no password'] və: { Maria-DB yeni host: ['localhost'], istifadəçi: ['xo'], qoşul. }.
+cəhd-et tətbiq-et: ['no dbname'] və: { Maria-DB yeni host: ['localhost'], istifadəçi: ['xo'], parol: ['pass123'], qoşul. }.
+server-error tətbiq-et: ['wrong password'] və: { Maria-DB yeni host: ['localhost'], istifadəçi: ['xo'], parol: ['wrong'], baza-adı: ['xobase'], qoşul. }.
+cəhd-et tətbiq-et: ['no query'] və: { Maria-Sorğu yeni icra-et. }.
+>> db := Maria-DB yeni host: ['localhost'], istifadəçi: ['xo'], parol: ['pass123'], baza-adı: ['xobase'], qoşul.
+server-error tətbiq-et: ['invalid SQL'] və: { (db sorğu: ['SELEKT nothing']) icra-et. }.
+server-error tətbiq-et: ['fetch: of an insert'] və: { (db sorğu: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) gətir: { :row Çıxış yaz: row, yeni-sətir. }. }.
+server-error tətbiq-et: ['the same key twice'] və: { (db sorğu: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) icra-et. }.
+db geri-qaytar.
+>> say := db sorğu: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+say gətir: { :row Çıxış yaz: ['after rollback: '] + row num, yeni-sətir. }.
+(db sorğu: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) icra-et.
+db təsdiqlə.
+>> other := Maria-DB yeni host: ['localhost'], istifadəçi: ['xo'], parol: ['pass123'], baza-adı: ['xobase'], qoşul.
+(other sorğu: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) gətir: { :row Çıxış yaz: ['after commit, other connection: '] + row num, yeni-sətir. }.
+(db sorğu: ['DELETE FROM movies WHERE id = 9502']) icra-et.
+db təsdiqlə.
+>> q := db sorğu: ['SELECT 1 AS one'].
+q icra-et.
+Çıxış yaz: q bağla-əlaqəni, yeni-sətir.
+Çıxış yaz: q bağla-əlaqəni, yeni-sətir.
+>> late := db sorğu: ['SELECT 1'].
+db bağla-əlaqəni.
+cəhd-et tətbiq-et: ['query after close'] və: { late icra-et. }.
+other bağla-əlaqəni.

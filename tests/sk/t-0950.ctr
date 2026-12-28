@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> skúsiť := { :názov :kód
+	{ kód spustiť. Výstup písať: názov + [': no error'], nový-riadok. }
+	zachytiť: { :e Výstup písať: názov + [': '] + e, nový-riadok. }, spustiť.
+}.
+>> server-error := { :názov :kód
+	{ kód spustiť. Výstup písať: názov + [': no error'], nový-riadok. }
+	zachytiť: { :e Výstup písať: názov + [': error of the server'], nový-riadok. }, spustiť.
+}.
+skúsiť aplikovať: ['no username'] a: { Maria-DB nový hostiteľ: ['localhost'], pripojiť-sa. }.
+skúsiť aplikovať: ['no password'] a: { Maria-DB nový hostiteľ: ['localhost'], používateľ: ['xo'], pripojiť-sa. }.
+skúsiť aplikovať: ['no dbname'] a: { Maria-DB nový hostiteľ: ['localhost'], používateľ: ['xo'], heslo: ['pass123'], pripojiť-sa. }.
+server-error aplikovať: ['wrong password'] a: { Maria-DB nový hostiteľ: ['localhost'], používateľ: ['xo'], heslo: ['wrong'], názov-databázy: ['xobase'], pripojiť-sa. }.
+skúsiť aplikovať: ['no query'] a: { Maria-Dopyt nový vykonať. }.
+>> db := Maria-DB nový hostiteľ: ['localhost'], používateľ: ['xo'], heslo: ['pass123'], názov-databázy: ['xobase'], pripojiť-sa.
+server-error aplikovať: ['invalid SQL'] a: { (db dopyt: ['SELEKT nothing']) vykonať. }.
+server-error aplikovať: ['fetch: of an insert'] a: { (db dopyt: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) načítať: { :row Výstup písať: row, nový-riadok. }. }.
+server-error aplikovať: ['the same key twice'] a: { (db dopyt: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) vykonať. }.
+db vrátiť-späť.
+>> počet := db dopyt: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+počet načítať: { :row Výstup písať: ['after rollback: '] + row num, nový-riadok. }.
+(db dopyt: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) vykonať.
+db potvrdiť.
+>> other := Maria-DB nový hostiteľ: ['localhost'], používateľ: ['xo'], heslo: ['pass123'], názov-databázy: ['xobase'], pripojiť-sa.
+(other dopyt: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) načítať: { :row Výstup písať: ['after commit, other connection: '] + row num, nový-riadok. }.
+(db dopyt: ['DELETE FROM movies WHERE id = 9502']) vykonať.
+db potvrdiť.
+>> q := db dopyt: ['SELECT 1 AS one'].
+q vykonať.
+Výstup písať: q zavrieť, nový-riadok.
+Výstup písať: q zavrieť, nový-riadok.
+>> late := db dopyt: ['SELECT 1'].
+db zavrieť.
+skúsiť aplikovať: ['query after close'] a: { late vykonať. }.
+other zavrieť.

@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> هڅه := ⎬ :نوم :کوډ
+	⎬ کوډ چلول. وتنه ولیکه: نوم + ⌝': no error'⌜, نوې-کرښه. ⎨
+	ونیسه: ⎬ :e وتنه ولیکه: نوم + ⌝': '⌜ + e, نوې-کرښه. ⎨, چلول.
+⎨.
+>> server-error := ⎬ :نوم :کوډ
+	⎬ کوډ چلول. وتنه ولیکه: نوم + ⌝': no error'⌜, نوې-کرښه. ⎨
+	ونیسه: ⎬ :e وتنه ولیکه: نوم + ⌝': error of the server'⌜, نوې-کرښه. ⎨, چلول.
+⎨.
+هڅه پلي-کړه: ⌝'no username'⌜ او: ⎬ Maria-DB نوی کوربه: ⌝'localhost'⌜, ونښله. ⎨.
+هڅه پلي-کړه: ⌝'no password'⌜ او: ⎬ Maria-DB نوی کوربه: ⌝'localhost'⌜, کارن-نوم: ⌝'xo'⌜, ونښله. ⎨.
+هڅه پلي-کړه: ⌝'no dbname'⌜ او: ⎬ Maria-DB نوی کوربه: ⌝'localhost'⌜, کارن-نوم: ⌝'xo'⌜, پټنوم: ⌝'pass123'⌜, ونښله. ⎨.
+server-error پلي-کړه: ⌝'wrong password'⌜ او: ⎬ Maria-DB نوی کوربه: ⌝'localhost'⌜, کارن-نوم: ⌝'xo'⌜, پټنوم: ⌝'wrong'⌜, د-ډیټابیس-نوم: ⌝'xobase'⌜, ونښله. ⎨.
+هڅه پلي-کړه: ⌝'no query'⌜ او: ⎬ پوښتنه-Maria نوی اجرا-کړه. ⎨.
+>> db := Maria-DB نوی کوربه: ⌝'localhost'⌜, کارن-نوم: ⌝'xo'⌜, پټنوم: ⌝'pass123'⌜, د-ډیټابیس-نوم: ⌝'xobase'⌜, ونښله.
+server-error پلي-کړه: ⌝'invalid SQL'⌜ او: ⎬ ﴿db پوښتنه: ⌝'SELEKT nothing'⌜﴾ اجرا-کړه. ⎨.
+server-error پلي-کړه: ⌝'fetch: of an insert'⌜ او: ⎬ ﴿db پوښتنه: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'a\')'⌜﴾ راوړه: ⎬ :row وتنه ولیکه: row, نوې-کرښه. ⎨. ⎨.
+server-error پلي-کړه: ⌝'the same key twice'⌜ او: ⎬ ﴿db پوښتنه: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'b\')'⌜﴾ اجرا-کړه. ⎨.
+db بېرته-واړوه.
+>> شمېر := db پوښتنه: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9501'⌜.
+شمېر راوړه: ⎬ :row وتنه ولیکه: ⌝'after rollback: '⌜ + row num, نوې-کرښه. ⎨.
+﴿db پوښتنه: ⌝'INSERT INTO movies (id, title) VALUES (9502, \'c\')'⌜﴾ اجرا-کړه.
+db تایید-کړه.
+>> other := Maria-DB نوی کوربه: ⌝'localhost'⌜, کارن-نوم: ⌝'xo'⌜, پټنوم: ⌝'pass123'⌜, د-ډیټابیس-نوم: ⌝'xobase'⌜, ونښله.
+﴿other پوښتنه: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9502'⌜﴾ راوړه: ⎬ :row وتنه ولیکه: ⌝'after commit, other connection: '⌜ + row num, نوې-کرښه. ⎨.
+﴿db پوښتنه: ⌝'DELETE FROM movies WHERE id = 9502'⌜﴾ اجرا-کړه.
+db تایید-کړه.
+>> q := db پوښتنه: ⌝'SELECT 1 AS one'⌜.
+q اجرا-کړه.
+وتنه ولیکه: q بند-کړه, نوې-کرښه.
+وتنه ولیکه: q بند-کړه, نوې-کرښه.
+>> late := db پوښتنه: ⌝'SELECT 1'⌜.
+db بند-کړه.
+هڅه پلي-کړه: ⌝'query after close'⌜ او: ⎬ late اجرا-کړه. ⎨.
+other بند-کړه.

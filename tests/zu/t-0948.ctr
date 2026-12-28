@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> zama := { :igama :ikhodi
+	{ ikhodi qala. Okuphumayo bhala: igama + [': no error'], umugqa-omusha. }
+	bamba: { :e Okuphumayo bhala: igama + [': '] + e, umugqa-omusha. }, qala.
+}.
+>> missing := Ifayela okusha: ['/tmp/t0948-missing-dir/file.txt'].
+zama sebenzisa-ku: ['read'] futhi: { missing funda. }.
+zama sebenzisa-ku: ['write:'] futhi: { missing bhala: ['x']. }.
+zama sebenzisa-ku: ['append:'] futhi: { missing engeza-ekugcineni: ['x']. }.
+zama sebenzisa-ku: ['delete'] futhi: { missing susa. }.
+zama sebenzisa-ku: ['lines:'] futhi: { missing imigqa: { :line Okuphumayo bhala: line, umugqa-omusha. }. }.
+zama sebenzisa-ku: ['delimiter:quote:lines:'] futhi: { missing isihlukanisi: [','] isicaphuni: ['"'] imigqa: { :row Okuphumayo bhala: row, umugqa-omusha. }. }.
+zama sebenzisa-ku: ['chmod:'] futhi: { missing chmod: 420. }.
+zama sebenzisa-ku: ['stat'] futhi: { missing stat. }.
+zama sebenzisa-ku: ['checksum'] futhi: { missing isamba-sokuhlola. }.
+>> f := Ifayela okusha: ['/tmp/t0948.csv'].
+f bhala: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+zama sebenzisa-ku: ['delimiter of two characters'] futhi: { f isihlukanisi: [',,'] isicaphuni: ['"'] imigqa: { :row Okuphumayo bhala: row, umugqa-omusha. }. }.
+f isihlukanisi: [','] isicaphuni: ['"'] imigqa: { :row Okuphumayo bhala: (row endaweni: 1), umugqa-omusha. }.
+>> me := Uhlelo isistimu: ['whoami'], sika-izikhala.
+>> group := Uhlelo isistimu: ['id -gn'], sika-izikhala.
+zama sebenzisa-ku: ['owner: unknown user'] futhi: { f owner: ['t0948-nobody-like-this'] group: group. }.
+zama sebenzisa-ku: ['group: unknown group'] futhi: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+zama sebenzisa-ku: ['owner: root'] futhi: { f owner: ['root'] group: group. }.
+f susa.

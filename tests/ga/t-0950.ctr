@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> triail := { :ainm :cód
+	{ cód tosaigh. Aschur scríobh: ainm + [': no error'], líne-nua. }
+	gabh: { :e Aschur scríobh: ainm + [': '] + e, líne-nua. }, tosaigh.
+}.
+>> server-error := { :ainm :cód
+	{ cód tosaigh. Aschur scríobh: ainm + [': no error'], líne-nua. }
+	gabh: { :e Aschur scríobh: ainm + [': error of the server'], líne-nua. }, tosaigh.
+}.
+triail feidhmigh: ['no username'] agus: { Maria-DB nua óstach: ['localhost'], ceangail. }.
+triail feidhmigh: ['no password'] agus: { Maria-DB nua óstach: ['localhost'], ainm-úsáideora: ['xo'], ceangail. }.
+triail feidhmigh: ['no dbname'] agus: { Maria-DB nua óstach: ['localhost'], ainm-úsáideora: ['xo'], pasfhocal: ['pass123'], ceangail. }.
+server-error feidhmigh: ['wrong password'] agus: { Maria-DB nua óstach: ['localhost'], ainm-úsáideora: ['xo'], pasfhocal: ['wrong'], ainm-bunachair: ['xobase'], ceangail. }.
+triail feidhmigh: ['no query'] agus: { Maria-Iarratas nua rith-ordú. }.
+>> db := Maria-DB nua óstach: ['localhost'], ainm-úsáideora: ['xo'], pasfhocal: ['pass123'], ainm-bunachair: ['xobase'], ceangail.
+server-error feidhmigh: ['invalid SQL'] agus: { (db iarratas: ['SELEKT nothing']) rith-ordú. }.
+server-error feidhmigh: ['fetch: of an insert'] agus: { (db iarratas: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) faigh-sonraí: { :row Aschur scríobh: row, líne-nua. }. }.
+server-error feidhmigh: ['the same key twice'] agus: { (db iarratas: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) rith-ordú. }.
+db cealaigh.
+>> comhair := db iarratas: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+comhair faigh-sonraí: { :row Aschur scríobh: ['after rollback: '] + row num, líne-nua. }.
+(db iarratas: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) rith-ordú.
+db deimhnigh.
+>> other := Maria-DB nua óstach: ['localhost'], ainm-úsáideora: ['xo'], pasfhocal: ['pass123'], ainm-bunachair: ['xobase'], ceangail.
+(other iarratas: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) faigh-sonraí: { :row Aschur scríobh: ['after commit, other connection: '] + row num, líne-nua. }.
+(db iarratas: ['DELETE FROM movies WHERE id = 9502']) rith-ordú.
+db deimhnigh.
+>> q := db iarratas: ['SELECT 1 AS one'].
+q rith-ordú.
+Aschur scríobh: q dún, líne-nua.
+Aschur scríobh: q dún, líne-nua.
+>> late := db iarratas: ['SELECT 1'].
+db dún.
+triail feidhmigh: ['query after close'] agus: { late rith-ordú. }.
+other dún.

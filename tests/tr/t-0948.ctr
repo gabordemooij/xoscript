@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> dene := { :ad :kod
+	{ kod başlat. Çıktı yaz: ad + [': no error'], yeni-satır. }
+	yakala: { :e Çıktı yaz: ad + [': '] + e, yeni-satır. }, başlat.
+}.
+>> missing := Dosya yeni: ['/tmp/t0948-missing-dir/file.txt'].
+dene uygula: ['read'] ve: { missing oku. }.
+dene uygula: ['write:'] ve: { missing yaz: ['x']. }.
+dene uygula: ['append:'] ve: { missing sona-ekle: ['x']. }.
+dene uygula: ['delete'] ve: { missing sil. }.
+dene uygula: ['lines:'] ve: { missing satırlar: { :line Çıktı yaz: line, yeni-satır. }. }.
+dene uygula: ['delimiter:quote:lines:'] ve: { missing ayırıcı: [','] tırnak: ['"'] satırlar: { :row Çıktı yaz: row, yeni-satır. }. }.
+dene uygula: ['chmod:'] ve: { missing chmod: 420. }.
+dene uygula: ['stat'] ve: { missing stat. }.
+dene uygula: ['checksum'] ve: { missing sağlama-toplamı. }.
+>> f := Dosya yeni: ['/tmp/t0948.csv'].
+f yaz: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+dene uygula: ['delimiter of two characters'] ve: { f ayırıcı: [',,'] tırnak: ['"'] satırlar: { :row Çıktı yaz: row, yeni-satır. }. }.
+f ayırıcı: [','] tırnak: ['"'] satırlar: { :row Çıktı yaz: (row konum: 1), yeni-satır. }.
+>> me := Program sistem: ['whoami'], kırp.
+>> group := Program sistem: ['id -gn'], kırp.
+dene uygula: ['owner: unknown user'] ve: { f owner: ['t0948-nobody-like-this'] group: group. }.
+dene uygula: ['group: unknown group'] ve: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+dene uygula: ['owner: root'] ve: { f owner: ['root'] group: group. }.
+f sil.

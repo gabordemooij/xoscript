@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> სცადე := { :სახელი :კოდი
+	{ კოდი გაშვება. გამოტანა დაწერე: სახელი + [': no error'], ახალი-ხაზი. }
+	დაჭერა: { :e გამოტანა დაწერე: სახელი + [': '] + e, ახალი-ხაზი. }, გაშვება.
+}.
+>> server-error := { :სახელი :კოდი
+	{ კოდი გაშვება. გამოტანა დაწერე: სახელი + [': no error'], ახალი-ხაზი. }
+	დაჭერა: { :e გამოტანა დაწერე: სახელი + [': error of the server'], ახალი-ხაზი. }, გაშვება.
+}.
+სცადე გამოყენება-ზე: ['no username'] და: { Maria-DB ახალი ჰოსტი: ['localhost'], მიერთება. }.
+სცადე გამოყენება-ზე: ['no password'] და: { Maria-DB ახალი ჰოსტი: ['localhost'], მომხმარებელი: ['xo'], მიერთება. }.
+სცადე გამოყენება-ზე: ['no dbname'] და: { Maria-DB ახალი ჰოსტი: ['localhost'], მომხმარებელი: ['xo'], პაროლი: ['pass123'], მიერთება. }.
+server-error გამოყენება-ზე: ['wrong password'] და: { Maria-DB ახალი ჰოსტი: ['localhost'], მომხმარებელი: ['xo'], პაროლი: ['wrong'], ბაზის-სახელი: ['xobase'], მიერთება. }.
+სცადე გამოყენება-ზე: ['no query'] და: { Maria-მოთხოვნა ახალი შესრულება. }.
+>> db := Maria-DB ახალი ჰოსტი: ['localhost'], მომხმარებელი: ['xo'], პაროლი: ['pass123'], ბაზის-სახელი: ['xobase'], მიერთება.
+server-error გამოყენება-ზე: ['invalid SQL'] და: { (db მოთხოვნა: ['SELEKT nothing']) შესრულება. }.
+server-error გამოყენება-ზე: ['fetch: of an insert'] და: { (db მოთხოვნა: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) მიღება: { :row გამოტანა დაწერე: row, ახალი-ხაზი. }. }.
+server-error გამოყენება-ზე: ['the same key twice'] და: { (db მოთხოვნა: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) შესრულება. }.
+db გაუქმება.
+>> რაოდენობა := db მოთხოვნა: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+რაოდენობა მიღება: { :row გამოტანა დაწერე: ['after rollback: '] + row num, ახალი-ხაზი. }.
+(db მოთხოვნა: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) შესრულება.
+db დადასტურება.
+>> other := Maria-DB ახალი ჰოსტი: ['localhost'], მომხმარებელი: ['xo'], პაროლი: ['pass123'], ბაზის-სახელი: ['xobase'], მიერთება.
+(other მოთხოვნა: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) მიღება: { :row გამოტანა დაწერე: ['after commit, other connection: '] + row num, ახალი-ხაზი. }.
+(db მოთხოვნა: ['DELETE FROM movies WHERE id = 9502']) შესრულება.
+db დადასტურება.
+>> q := db მოთხოვნა: ['SELECT 1 AS one'].
+q შესრულება.
+გამოტანა დაწერე: q დახურვა, ახალი-ხაზი.
+გამოტანა დაწერე: q დახურვა, ახალი-ხაზი.
+>> late := db მოთხოვნა: ['SELECT 1'].
+db დახურვა.
+სცადე გამოყენება-ზე: ['query after close'] და: { late შესრულება. }.
+other დახურვა.

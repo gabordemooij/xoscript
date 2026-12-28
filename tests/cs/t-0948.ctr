@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> zkusit := { :název :kód
+	{ kód spustit. Výstup psát: název + [': no error'], nový-řádek. }
+	chytit: { :e Výstup psát: název + [': '] + e, nový-řádek. }, spustit.
+}.
+>> missing := Soubor nový: ['/tmp/t0948-missing-dir/file.txt'].
+zkusit aplikovat: ['read'] a: { missing číst. }.
+zkusit aplikovat: ['write:'] a: { missing psát: ['x']. }.
+zkusit aplikovat: ['append:'] a: { missing připojit: ['x']. }.
+zkusit aplikovat: ['delete'] a: { missing smazat. }.
+zkusit aplikovat: ['lines:'] a: { missing řádky: { :line Výstup psát: line, nový-řádek. }. }.
+zkusit aplikovat: ['delimiter:quote:lines:'] a: { missing oddělovač: [','] uvozovka: ['"'] řádky: { :row Výstup psát: row, nový-řádek. }. }.
+zkusit aplikovat: ['chmod:'] a: { missing chmod: 420. }.
+zkusit aplikovat: ['stat'] a: { missing stat. }.
+zkusit aplikovat: ['checksum'] a: { missing kontrolní-součet. }.
+>> f := Soubor nový: ['/tmp/t0948.csv'].
+f psát: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+zkusit aplikovat: ['delimiter of two characters'] a: { f oddělovač: [',,'] uvozovka: ['"'] řádky: { :row Výstup psát: row, nový-řádek. }. }.
+f oddělovač: [','] uvozovka: ['"'] řádky: { :row Výstup psát: (row na: 1), nový-řádek. }.
+>> me := Program systém: ['whoami'], odstranit-okolní-mezery.
+>> group := Program systém: ['id -gn'], odstranit-okolní-mezery.
+zkusit aplikovat: ['owner: unknown user'] a: { f owner: ['t0948-nobody-like-this'] group: group. }.
+zkusit aplikovat: ['group: unknown group'] a: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+zkusit aplikovat: ['owner: root'] a: { f owner: ['root'] group: group. }.
+f smazat.

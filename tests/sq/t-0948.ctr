@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> provo := { :emër :kod
+	{ kod nis. Dalje shkruaj: emër + [': no error'], rresht-ri. }
+	kap: { :e Dalje shkruaj: emër + [': '] + e, rresht-ri. }, nis.
+}.
+>> missing := Skedar ri: ['/tmp/t0948-missing-dir/file.txt'].
+provo zbato: ['read'] dhe: { missing lexo. }.
+provo zbato: ['write:'] dhe: { missing shkruaj: ['x']. }.
+provo zbato: ['append:'] dhe: { missing shto-në-fund: ['x']. }.
+provo zbato: ['delete'] dhe: { missing fshi. }.
+provo zbato: ['lines:'] dhe: { missing rreshta: { :line Dalje shkruaj: line, rresht-ri. }. }.
+provo zbato: ['delimiter:quote:lines:'] dhe: { missing ndarës: [','] thonjëz: ['"'] rreshta: { :row Dalje shkruaj: row, rresht-ri. }. }.
+provo zbato: ['chmod:'] dhe: { missing chmod: 420. }.
+provo zbato: ['stat'] dhe: { missing stat. }.
+provo zbato: ['checksum'] dhe: { missing shumë-kontrolli. }.
+>> f := Skedar ri: ['/tmp/t0948.csv'].
+f shkruaj: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+provo zbato: ['delimiter of two characters'] dhe: { f ndarës: [',,'] thonjëz: ['"'] rreshta: { :row Dalje shkruaj: row, rresht-ri. }. }.
+f ndarës: [','] thonjëz: ['"'] rreshta: { :row Dalje shkruaj: (row në: 1), rresht-ri. }.
+>> me := Program sistem: ['whoami'], shkurto.
+>> group := Program sistem: ['id -gn'], shkurto.
+provo zbato: ['owner: unknown user'] dhe: { f owner: ['t0948-nobody-like-this'] group: group. }.
+provo zbato: ['group: unknown group'] dhe: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+provo zbato: ['owner: root'] dhe: { f owner: ['root'] group: group. }.
+f fshi.

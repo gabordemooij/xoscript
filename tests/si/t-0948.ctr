@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> උත්සාහය := { :නම :කේතය
+	{ කේතය ධාවනය. නිමැවුම ලියන්න: නම + [': no error'], නව-පේළිය. }
+	අල්ලන්න: { :e නිමැවුම ලියන්න: නම + [': '] + e, නව-පේළිය. }, ධාවනය.
+}.
+>> missing := ගොනුව නව: ['/tmp/t0948-missing-dir/file.txt'].
+උත්සාහය යොදන්න: ['read'] සහ: { missing කියවන්න. }.
+උත්සාහය යොදන්න: ['write:'] සහ: { missing ලියන්න: ['x']. }.
+උත්සාහය යොදන්න: ['append:'] සහ: { missing අගට-එක්කරන්න: ['x']. }.
+උත්සාහය යොදන්න: ['delete'] සහ: { missing මකන්න. }.
+උත්සාහය යොදන්න: ['lines:'] සහ: { missing පේළි: { :line නිමැවුම ලියන්න: line, නව-පේළිය. }. }.
+උත්සාහය යොදන්න: ['delimiter:quote:lines:'] සහ: { missing බෙදුම්කරු: [','] උද්ධෘතය: ['"'] පේළි: { :row නිමැවුම ලියන්න: row, නව-පේළිය. }. }.
+උත්සාහය යොදන්න: ['chmod:'] සහ: { missing chmod: 420. }.
+උත්සාහය යොදන්න: ['stat'] සහ: { missing stat. }.
+උත්සාහය යොදන්න: ['checksum'] සහ: { missing චෙක්සම්. }.
+>> f := ගොනුව නව: ['/tmp/t0948.csv'].
+f ලියන්න: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+උත්සාහය යොදන්න: ['delimiter of two characters'] සහ: { f බෙදුම්කරු: [',,'] උද්ධෘතය: ['"'] පේළි: { :row නිමැවුම ලියන්න: row, නව-පේළිය. }. }.
+f බෙදුම්කරු: [','] උද්ධෘතය: ['"'] පේළි: { :row නිමැවුම ලියන්න: (row හිදී: 1), නව-පේළිය. }.
+>> me := වැඩසටහන පද්ධතිය: ['whoami'], කපා-හරින්න.
+>> group := වැඩසටහන පද්ධතිය: ['id -gn'], කපා-හරින්න.
+උත්සාහය යොදන්න: ['owner: unknown user'] සහ: { f owner: ['t0948-nobody-like-this'] group: group. }.
+උත්සාහය යොදන්න: ['group: unknown group'] සහ: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+උත්සාහය යොදන්න: ['owner: root'] සහ: { f owner: ['root'] group: group. }.
+f මකන්න.

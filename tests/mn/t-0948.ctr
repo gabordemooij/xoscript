@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> оролдох := { :нэр :код
+	{ код ажиллуулах. Гаралт бичих: нэр + [': no error'], шинэ-мөр. }
+	барих: { :e Гаралт бичих: нэр + [': '] + e, шинэ-мөр. }, ажиллуулах.
+}.
+>> missing := Файл шинэ: ['/tmp/t0948-missing-dir/file.txt'].
+оролдох хэрэглэх: ['read'] ба: { missing унших. }.
+оролдох хэрэглэх: ['write:'] ба: { missing бичих: ['x']. }.
+оролдох хэрэглэх: ['append:'] ба: { missing төгсгөлд-нэмэх: ['x']. }.
+оролдох хэрэглэх: ['delete'] ба: { missing устгах. }.
+оролдох хэрэглэх: ['lines:'] ба: { missing мөрүүд: { :line Гаралт бичих: line, шинэ-мөр. }. }.
+оролдох хэрэглэх: ['delimiter:quote:lines:'] ба: { missing тусгаарлагч: [','] хашилт: ['"'] мөрүүд: { :row Гаралт бичих: row, шинэ-мөр. }. }.
+оролдох хэрэглэх: ['chmod:'] ба: { missing chmod: 420. }.
+оролдох хэрэглэх: ['stat'] ба: { missing stat. }.
+оролдох хэрэглэх: ['checksum'] ба: { missing хяналтын-нийлбэр. }.
+>> f := Файл шинэ: ['/tmp/t0948.csv'].
+f бичих: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+оролдох хэрэглэх: ['delimiter of two characters'] ба: { f тусгаарлагч: [',,'] хашилт: ['"'] мөрүүд: { :row Гаралт бичих: row, шинэ-мөр. }. }.
+f тусгаарлагч: [','] хашилт: ['"'] мөрүүд: { :row Гаралт бичих: (row байрлалд: 1), шинэ-мөр. }.
+>> me := Програм систем: ['whoami'], тайрах.
+>> group := Програм систем: ['id -gn'], тайрах.
+оролдох хэрэглэх: ['owner: unknown user'] ба: { f owner: ['t0948-nobody-like-this'] group: group. }.
+оролдох хэрэглэх: ['group: unknown group'] ба: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+оролдох хэрэглэх: ['owner: root'] ба: { f owner: ['root'] group: group. }.
+f устгах.

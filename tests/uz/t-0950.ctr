@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> urinish := { :nom :kod
+	{ kod ishga-tushirish. Chiqish yozish: nom + [': no error'], yangi-qator. }
+	ushlash: { :e Chiqish yozish: nom + [': '] + e, yangi-qator. }, ishga-tushirish.
+}.
+>> server-error := { :nom :kod
+	{ kod ishga-tushirish. Chiqish yozish: nom + [': no error'], yangi-qator. }
+	ushlash: { :e Chiqish yozish: nom + [': error of the server'], yangi-qator. }, ishga-tushirish.
+}.
+urinish qoʻllash: ['no username'] va: { Maria-DB yangi xost: ['localhost'], ulanish. }.
+urinish qoʻllash: ['no password'] va: { Maria-DB yangi xost: ['localhost'], foydalanuvchi-nomi: ['xo'], ulanish. }.
+urinish qoʻllash: ['no dbname'] va: { Maria-DB yangi xost: ['localhost'], foydalanuvchi-nomi: ['xo'], parol: ['pass123'], ulanish. }.
+server-error qoʻllash: ['wrong password'] va: { Maria-DB yangi xost: ['localhost'], foydalanuvchi-nomi: ['xo'], parol: ['wrong'], baza-nomi: ['xobase'], ulanish. }.
+urinish qoʻllash: ['no query'] va: { Maria-Soʻrov yangi bajarish. }.
+>> db := Maria-DB yangi xost: ['localhost'], foydalanuvchi-nomi: ['xo'], parol: ['pass123'], baza-nomi: ['xobase'], ulanish.
+server-error qoʻllash: ['invalid SQL'] va: { (db soʻrov: ['SELEKT nothing']) bajarish. }.
+server-error qoʻllash: ['fetch: of an insert'] va: { (db soʻrov: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) olish: { :row Chiqish yozish: row, yangi-qator. }. }.
+server-error qoʻllash: ['the same key twice'] va: { (db soʻrov: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) bajarish. }.
+db ortga-qaytarish.
+>> soni := db soʻrov: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+soni olish: { :row Chiqish yozish: ['after rollback: '] + row num, yangi-qator. }.
+(db soʻrov: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) bajarish.
+db tasdiqlash.
+>> other := Maria-DB yangi xost: ['localhost'], foydalanuvchi-nomi: ['xo'], parol: ['pass123'], baza-nomi: ['xobase'], ulanish.
+(other soʻrov: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) olish: { :row Chiqish yozish: ['after commit, other connection: '] + row num, yangi-qator. }.
+(db soʻrov: ['DELETE FROM movies WHERE id = 9502']) bajarish.
+db tasdiqlash.
+>> q := db soʻrov: ['SELECT 1 AS one'].
+q bajarish.
+Chiqish yozish: q yopish, yangi-qator.
+Chiqish yozish: q yopish, yangi-qator.
+>> late := db soʻrov: ['SELECT 1'].
+db yopish.
+urinish qoʻllash: ['query after close'] va: { late bajarish. }.
+other yopish.

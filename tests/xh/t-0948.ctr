@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> zama := { :igama :ikhowudi
+	{ ikhowudi qala. Imveliso bhala: igama + [': no error'], umgca-omtsha. }
+	bamba: { :e Imveliso bhala: igama + [': '] + e, umgca-omtsha. }, qala.
+}.
+>> missing := Ifayile entsha: ['/tmp/t0948-missing-dir/file.txt'].
+zama sebenzisa-ku: ['read'] kwaye: { missing funda. }.
+zama sebenzisa-ku: ['write:'] kwaye: { missing bhala: ['x']. }.
+zama sebenzisa-ku: ['append:'] kwaye: { missing yongeza-ekugqibeleni: ['x']. }.
+zama sebenzisa-ku: ['delete'] kwaye: { missing cima. }.
+zama sebenzisa-ku: ['lines:'] kwaye: { missing imigca: { :line Imveliso bhala: line, umgca-omtsha. }. }.
+zama sebenzisa-ku: ['delimiter:quote:lines:'] kwaye: { missing isahluli: [','] isicatshulwa: ['"'] imigca: { :row Imveliso bhala: row, umgca-omtsha. }. }.
+zama sebenzisa-ku: ['chmod:'] kwaye: { missing chmod: 420. }.
+zama sebenzisa-ku: ['stat'] kwaye: { missing stat. }.
+zama sebenzisa-ku: ['checksum'] kwaye: { missing isimbuku-sokuhlola. }.
+>> f := Ifayile entsha: ['/tmp/t0948.csv'].
+f bhala: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+zama sebenzisa-ku: ['delimiter of two characters'] kwaye: { f isahluli: [',,'] isicatshulwa: ['"'] imigca: { :row Imveliso bhala: row, umgca-omtsha. }. }.
+f isahluli: [','] isicatshulwa: ['"'] imigca: { :row Imveliso bhala: (row kwindawo: 1), umgca-omtsha. }.
+>> me := Inkqubo isixokelelwano: ['whoami'], sika-izithuba.
+>> group := Inkqubo isixokelelwano: ['id -gn'], sika-izithuba.
+zama sebenzisa-ku: ['owner: unknown user'] kwaye: { f owner: ['t0948-nobody-like-this'] group: group. }.
+zama sebenzisa-ku: ['group: unknown group'] kwaye: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+zama sebenzisa-ku: ['owner: root'] kwaye: { f owner: ['root'] group: group. }.
+f cima.

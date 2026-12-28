@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> ಪ್ರಯತ್ನಿಸು := { :ಹೆಸರು :ಕೋಡ್
+	{ ಕೋಡ್ ಚಲಾಯಿಸು. ಔಟ್-ಪುಟ್ ಬರೆ: ಹೆಸರು + [': no error'], ಹೊಸ-ಸಾಲು. }
+	ಹಿಡಿ: { :e ಔಟ್-ಪುಟ್ ಬರೆ: ಹೆಸರು + [': '] + e, ಹೊಸ-ಸಾಲು. }, ಚಲಾಯಿಸು.
+}.
+ಔಟ್-ಪುಟ್ ಬರೆ: (Server html-ಎನ್-ಕೋಡ್: ['Tom & Jerry say "hi" and \'bye\' <b>']), ಹೊಸ-ಸಾಲು.
+ಪ್ರೋಗ್ರಾಂ mkdir: ['/tmp/t0951'] mode: 448.
+ಪ್ರೋಗ್ರಾಂ mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := ನಿಘಂಟು ಹೊಸ
+	ಇಡು: ['/9j/4AAAAAAAAAAA'] ಕೀಲಿ: ['a.jpg'],
+	ಇಡು: ['iVBORw0KGgoAAAAA'] ಕೀಲಿ: ['b.png'],
+	ಇಡು: ['//uQAAAAAAAAAAAA'] ಕೀಲಿ: ['c.mp3'],
+	ಇಡು: ['GkXfowAAAAAAAAAA'] ಕೀಲಿ: ['d.webm'],
+	ಇಡು: ['UEsDBAAAAAAAAAAA'] ಕೀಲಿ: ['e.zip'],
+	ಇಡು: ['H4sIAAAAAAAAAAAA'] ಕೀಲಿ: ['f.gz'].
+binary ಪ್ರತಿಯೊಂದು: { :ಹೆಸರು :data
+	>> blob := Blob base64-ಡಿಕೋಡ್: data.
+	(ಕಡತ ಹೊಸ: ['/tmp/t0951/'] + ಹೆಸರು) blob: blob.
+	blob ಬಿಡುಗಡೆ.
+}.
+(ಕಡತ ಹೊಸ: ['/tmp/t0951/g.gif']) ಬರೆ: ['GIF89a text of a gif'].
+(ಕಡತ ಹೊಸ: ['/tmp/t0951/h.svg']) ಬರೆ: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(ಕಡತ ಹೊಸ: ['/tmp/t0951/i.pdf']) ಬರೆ: ['%PDF-1.4 text of a pdf'].
+(ಕಡತ ಹೊಸ: ['/tmp/t0951/j.webp']) ಬರೆ: ['RIFFabcdWEBP text of a webp'].
+(ಕಡತ ಹೊಸ: ['/tmp/t0951/k.mp4']) ಬರೆ: ['abcdftypisom text of an mp4'].
+(ಕಡತ ಹೊಸ: ['/tmp/t0951/l.txt']) ಬರೆ: ['plain text, no known type'].
+(ಕಡತ ಹೊಸ: ['/tmp/t0951/m.txt']) ಬರೆ: ['tiny'].
+(ಸರಣಿ ಹೊಸ ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) ಪ್ರತಿಯೊಂದು: { :i :ಹೆಸರು
+	ಔಟ್-ಪುಟ್ ಬರೆ: ಹೆಸರು + [': '] + (Server mimetype: ['/tmp/t0951/'] + ಹೆಸರು), ಹೊಸ-ಸಾಲು.
+}.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['mimetype: of a missing file'] ಮತ್ತು: { Server mimetype: ['/tmp/t0951/missing']. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['passthru: of a directory'] ಮತ್ತು: { Server ಮುಂದೆ-ಕಳಿಸು: ['sub'] ಪೂರ್ವಪ್ರತ್ಯಯ: ['/tmp/t0951']. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['passthru: of a tiny file'] ಮತ್ತು: { Server ಮುಂದೆ-ಕಳಿಸು: ['m.txt'] ಪೂರ್ವಪ್ರತ್ಯಯ: ['/tmp/t0951']. }.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['passthru: of an unknown type'] ಮತ್ತು: { Server ಮುಂದೆ-ಕಳಿಸು: ['l.txt'] ಪೂರ್ವಪ್ರತ್ಯಯ: ['/tmp/t0951']. }.
+(ಸರಣಿ ಹೊಸ ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) ಪ್ರತಿಯೊಂದು: { :i :ಹೆಸರು
+	Server ಮುಂದೆ-ಕಳಿಸು: ಹೆಸರು ಪೂರ್ವಪ್ರತ್ಯಯ: ['/tmp/t0951'].
+	ಔಟ್-ಪುಟ್ ಹೊಸ-ಸಾಲು.
+}.
+(ಕಡತ ಹೊಸ: ['/tmp/t0951p.ctr']) ಬರೆ: ['Server init.\nServer ಮುಂದೆ-ಕಳಿಸು: (ಪ್ರೋಗ್ರಾಂ ವಾದ: 2) ಪೂರ್ವಪ್ರತ್ಯಯ: [\'/tmp/t0951\'].\n'].
+(ಸರಣಿ ಹೊಸ ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) ಪ್ರತಿಯೊಂದು: { :i :ಹೆಸರು
+	ಔಟ್-ಪುಟ್ ಬರೆ: (ಪ್ರೋಗ್ರಾಂ ವ್ಯವಸ್ಥೆ: (ಪ್ರೋಗ್ರಾಂ ವಾದ: 0) + [' /tmp/t0951p.ctr '] + ಹೆಸರು + [' | grep -a Content-']).
+}.
+(ಕಡತ ಹೊಸ: ['/tmp/t0951p.ctr']) ಅಳಿಸು.
+>> deep := [''].
+{ deep ಕೊನೆಗೆ-ಸೇರಿಸು: ['{"a":']. } × 101.
+deep ಕೊನೆಗೆ-ಸೇರಿಸು: ['1'].
+{ deep ಕೊನೆಗೆ-ಸೇರಿಸು: ['}']. } × 101.
+ಪ್ರಯತ್ನಿಸು ಅನ್ವಯಿಸು: ['JSON ವಸ್ತು: nested 101 deep'] ಮತ್ತು: { JSON ವಸ್ತು: deep. }.
+(ಸರಣಿ ಹೊಸ ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) ಪ್ರತಿಯೊಂದು: { :i :ಹೆಸರು
+	(ಕಡತ ಹೊಸ: ['/tmp/t0951/'] + ಹೆಸರು) ಅಳಿಸು.
+}.
+ಪ್ರೋಗ್ರಾಂ ವ್ಯವಸ್ಥೆ: ['rmdir /tmp/t0951/sub /tmp/t0951'].

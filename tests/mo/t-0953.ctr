@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server inițializează.
+Program folosește: ['../../../src/xo/mo/webtools.xo'].
+Program folosește: ['../../../src/xo/mo/template.xo'].
+Program folosește: ['../../../src/xo/mo/mailtools.xo'].
+>> încearcă := { :nume :cod
+	{ cod pornește. Ieșire scrie: nume + [': no error'], rând-nou. }
+	prinde: { :e Ieșire scrie: nume + [': '] + e, rând-nou. }, pornește.
+}.
+>> web := Document-Web nou.
+web antet: (Antet-HTTP nou cheie: ['X-First'] valoare: ['1']).
+web golește-antete.
+web antet: (Antet-HTTP nou cheie: ['X-Second'] valoare: ['2']).
+web cookie-sesiune-securizat: Fals.
+web cookie-sesiune-același-site: ['Lax'].
+încearcă aplică: ['same-site Wrong'] și: { web cookie-sesiune-același-site: ['Wrong']. }.
+web scrie-ieșire: ['first body'].
+Ieșire rând-nou.
+web scrie-ieșire: ['more output after the headers'].
+Ieșire rând-nou.
+încearcă aplică: ['header: after the headers'] și: { web antet: (Antet-HTTP nou cheie: ['X-Late'] valoare: ['3']). }.
+încearcă aplică: ['secure-session-cookie: after the headers'] și: { web cookie-sesiune-securizat: Adevărat. }.
+>> web2 := Document-Web nou.
+web2 finalizează: ['héllo'].
+Ieșire rând-nou.
+>> web3 := Document-Web nou.
+web3 antet: (Antet-HTTP nou cheie: ['X-Dropped'] valoare: ['4']).
+web3 negăsit: ['not here'].
+Ieșire rând-nou.
+Ieșire scrie: (Cerere-HTTP nou HTTP-antet: ['HTTP_COOKIE']), rând-nou.
+încearcă aplică: ['Session save:'] și: { Sesiune nou salvează: (Dicționar nou). }.
+încearcă aplică: ['Session load'] și: { Sesiune nou încarcă. }.
+încearcă aplică: ['Session destroy'] și: { Sesiune nou distruge. }.
+>> manager := Sesiune-fișier-temporar nou.
+manager prefix-cale: ['/tmp/test0953-'].
+>> data := manager pentru: ['abc'], încarcă.
+data pune: ['blue'] la: ['color'].
+manager salvează: data.
+Ieșire scrie: ((manager pentru: ['abc'], încarcă) la: ['color']), rând-nou.
+manager distruge.
+>> tpl := Model nou: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl setează: ['a'] html: ['<b>bold</b>'].
+tpl setează: ['b'] valoare: ['<b>escaped</b>'].
+Ieșire scrie: tpl, rând-nou.
+Ieșire scrie: (Email nou antet: ['Subject: hi\r\nBcc: someone@example.com']), rând-nou.

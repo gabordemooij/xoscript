@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> poskusi := { :ime :koda
+	{ koda zaženi. Izhod piši: ime + [': no error'], nova-vrstica. }
+	ujemi: { :e Izhod piši: ime + [': '] + e, nova-vrstica. }, zaženi.
+}.
+>> missing := Datoteka nov: ['/tmp/t0948-missing-dir/file.txt'].
+poskusi uporabi: ['read'] in: { missing beri. }.
+poskusi uporabi: ['write:'] in: { missing piši: ['x']. }.
+poskusi uporabi: ['append:'] in: { missing dodaj-na-konec: ['x']. }.
+poskusi uporabi: ['delete'] in: { missing izbriši. }.
+poskusi uporabi: ['lines:'] in: { missing vrstice: { :line Izhod piši: line, nova-vrstica. }. }.
+poskusi uporabi: ['delimiter:quote:lines:'] in: { missing ločilo: [','] narekovaj: ['"'] vrstice: { :row Izhod piši: row, nova-vrstica. }. }.
+poskusi uporabi: ['chmod:'] in: { missing chmod: 420. }.
+poskusi uporabi: ['stat'] in: { missing stat. }.
+poskusi uporabi: ['checksum'] in: { missing kontrolna-vsota. }.
+>> f := Datoteka nov: ['/tmp/t0948.csv'].
+f piši: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+poskusi uporabi: ['delimiter of two characters'] in: { f ločilo: [',,'] narekovaj: ['"'] vrstice: { :row Izhod piši: row, nova-vrstica. }. }.
+f ločilo: [','] narekovaj: ['"'] vrstice: { :row Izhod piši: (row na: 1), nova-vrstica. }.
+>> me := Program sistem: ['whoami'], obreži.
+>> group := Program sistem: ['id -gn'], obreži.
+poskusi uporabi: ['owner: unknown user'] in: { f owner: ['t0948-nobody-like-this'] group: group. }.
+poskusi uporabi: ['group: unknown group'] in: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+poskusi uporabi: ['owner: root'] in: { f owner: ['root'] group: group. }.
+f izbriši.

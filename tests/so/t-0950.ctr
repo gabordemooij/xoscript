@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> isku-day := { :magac :koodh
+	{ koodh bilow. Soo-saar qor: magac + [': no error'], sadar-cusub. }
+	qabo: { :e Soo-saar qor: magac + [': '] + e, sadar-cusub. }, bilow.
+}.
+>> server-error := { :magac :koodh
+	{ koodh bilow. Soo-saar qor: magac + [': no error'], sadar-cusub. }
+	qabo: { :e Soo-saar qor: magac + [': error of the server'], sadar-cusub. }, bilow.
+}.
+isku-day ku-dabaq: ['no username'] iyo: { Maria-DB cusub martigeliye: ['localhost'], ku-xirmo. }.
+isku-day ku-dabaq: ['no password'] iyo: { Maria-DB cusub martigeliye: ['localhost'], magaca-isticmaalaha: ['xo'], ku-xirmo. }.
+isku-day ku-dabaq: ['no dbname'] iyo: { Maria-DB cusub martigeliye: ['localhost'], magaca-isticmaalaha: ['xo'], furaha-sirta: ['pass123'], ku-xirmo. }.
+server-error ku-dabaq: ['wrong password'] iyo: { Maria-DB cusub martigeliye: ['localhost'], magaca-isticmaalaha: ['xo'], furaha-sirta: ['wrong'], magaca-xogta: ['xobase'], ku-xirmo. }.
+isku-day ku-dabaq: ['no query'] iyo: { Weydiin-Maria cusub fuli. }.
+>> db := Maria-DB cusub martigeliye: ['localhost'], magaca-isticmaalaha: ['xo'], furaha-sirta: ['pass123'], magaca-xogta: ['xobase'], ku-xirmo.
+server-error ku-dabaq: ['invalid SQL'] iyo: { (db weydiin: ['SELEKT nothing']) fuli. }.
+server-error ku-dabaq: ['fetch: of an insert'] iyo: { (db weydiin: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) soo-qaad: { :row Soo-saar qor: row, sadar-cusub. }. }.
+server-error ku-dabaq: ['the same key twice'] iyo: { (db weydiin: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) fuli. }.
+db dib-u-celi.
+>> tirada-guud := db weydiin: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+tirada-guud soo-qaad: { :row Soo-saar qor: ['after rollback: '] + row num, sadar-cusub. }.
+(db weydiin: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) fuli.
+db xaqiiji.
+>> other := Maria-DB cusub martigeliye: ['localhost'], magaca-isticmaalaha: ['xo'], furaha-sirta: ['pass123'], magaca-xogta: ['xobase'], ku-xirmo.
+(other weydiin: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) soo-qaad: { :row Soo-saar qor: ['after commit, other connection: '] + row num, sadar-cusub. }.
+(db weydiin: ['DELETE FROM movies WHERE id = 9502']) fuli.
+db xaqiiji.
+>> q := db weydiin: ['SELECT 1 AS one'].
+q fuli.
+Soo-saar qor: q xir, sadar-cusub.
+Soo-saar qor: q xir, sadar-cusub.
+>> late := db weydiin: ['SELECT 1'].
+db xir.
+isku-day ku-dabaq: ['query after close'] iyo: { late fuli. }.
+other xir.

@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server initialiser.
+Program benytt: ['../../../src/xo/no/webtools.xo'].
+Program benytt: ['../../../src/xo/no/template.xo'].
+Program benytt: ['../../../src/xo/no/mailtools.xo'].
+>> prøv := { :navn :code
+	{ code start. Utdata skriv: navn + [': no error'], stop. }
+	fang: { :e Utdata skriv: navn + [': '] + e, stop. }, start.
+}.
+>> web := Webdokument ny.
+web hode: (HTTP-Hode ny nøkkel: ['X-First'] verdi: ['1']).
+web tøm-hoder.
+web hode: (HTTP-Hode ny nøkkel: ['X-Second'] verdi: ['2']).
+web sikker-øktkake: Falsk.
+web samme-nettsted-øktkake: ['Lax'].
+prøv bruk: ['same-site Wrong'] og: { web samme-nettsted-øktkake: ['Wrong']. }.
+web skriv-ut: ['first body'].
+Utdata stop.
+web skriv-ut: ['more output after the headers'].
+Utdata stop.
+prøv bruk: ['header: after the headers'] og: { web hode: (HTTP-Hode ny nøkkel: ['X-Late'] verdi: ['3']). }.
+prøv bruk: ['secure-session-cookie: after the headers'] og: { web sikker-øktkake: Sann. }.
+>> web2 := Webdokument ny.
+web2 avslutt: ['héllo'].
+Utdata stop.
+>> web3 := Webdokument ny.
+web3 hode: (HTTP-Hode ny nøkkel: ['X-Dropped'] verdi: ['4']).
+web3 ikke-funnet: ['not here'].
+Utdata stop.
+Utdata skriv: (HTTP-Forespørsel ny HTTP-hode: ['HTTP_COOKIE']), stop.
+prøv bruk: ['Session save:'] og: { Økt ny lagre: (Ordbok ny). }.
+prøv bruk: ['Session load'] og: { Økt ny last-inn. }.
+prøv bruk: ['Session destroy'] og: { Økt ny ødelegg. }.
+>> manager := Midlertidig-fil-økt ny.
+manager stiprefiks: ['/tmp/test0953-'].
+>> data := manager for: ['abc'], last-inn.
+data sett: ['blue'] ved: ['color'].
+manager lagre: data.
+Utdata skriv: ((manager for: ['abc'], last-inn) ved: ['color']), stop.
+manager ødelegg.
+>> tpl := Mal ny: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl sett: ['a'] html: ['<b>bold</b>'].
+tpl sett: ['b'] verdi: ['<b>escaped</b>'].
+Utdata skriv: tpl, stop.
+Utdata skriv: (E-post ny hode: ['Subject: hi\r\nBcc: someone@example.com']), stop.

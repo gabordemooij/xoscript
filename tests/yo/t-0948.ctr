@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> gbiyanju := { :orukọ :koodu
+	{ koodu bẹrẹ. Ijade kọ: orukọ + [': no error'], ila-tuntun. }
+	mu: { :e Ijade kọ: orukọ + [': '] + e, ila-tuntun. }, bẹrẹ.
+}.
+>> missing := Faili tuntun: ['/tmp/t0948-missing-dir/file.txt'].
+gbiyanju mulo: ['read'] ati: { missing ka. }.
+gbiyanju mulo: ['write:'] ati: { missing kọ: ['x']. }.
+gbiyanju mulo: ['append:'] ati: { missing fi-kun-opin: ['x']. }.
+gbiyanju mulo: ['delete'] ati: { missing paarẹ. }.
+gbiyanju mulo: ['lines:'] ati: { missing awọn-ila: { :line Ijade kọ: line, ila-tuntun. }. }.
+gbiyanju mulo: ['delimiter:quote:lines:'] ati: { missing olupin: [','] ami-ọrọ: ['"'] awọn-ila: { :row Ijade kọ: row, ila-tuntun. }. }.
+gbiyanju mulo: ['chmod:'] ati: { missing chmod: 420. }.
+gbiyanju mulo: ['stat'] ati: { missing stat. }.
+gbiyanju mulo: ['checksum'] ati: { missing aropọ-ayẹwo. }.
+>> f := Faili tuntun: ['/tmp/t0948.csv'].
+f kọ: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+gbiyanju mulo: ['delimiter of two characters'] ati: { f olupin: [',,'] ami-ọrọ: ['"'] awọn-ila: { :row Ijade kọ: row, ila-tuntun. }. }.
+f olupin: [','] ami-ọrọ: ['"'] awọn-ila: { :row Ijade kọ: (row ni: 1), ila-tuntun. }.
+>> me := Eto eto-iṣẹ: ['whoami'], ge-alafo.
+>> group := Eto eto-iṣẹ: ['id -gn'], ge-alafo.
+gbiyanju mulo: ['owner: unknown user'] ati: { f owner: ['t0948-nobody-like-this'] group: group. }.
+gbiyanju mulo: ['group: unknown group'] ati: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+gbiyanju mulo: ['owner: root'] ati: { f owner: ['root'] group: group. }.
+f paarẹ.

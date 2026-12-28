@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> પ્રયાસ := { :નામ :કોડ
+	{ કોડ ચલાવો. આઉટપુટ લખો: નામ + [': no error'], નવી-લીટી. }
+	પકડો: { :e આઉટપુટ લખો: નામ + [': '] + e, નવી-લીટી. }, ચલાવો.
+}.
+>> missing := ફાઇલ નવું: ['/tmp/t0948-missing-dir/file.txt'].
+પ્રયાસ લાગુ: ['read'] અને: { missing વાંચો. }.
+પ્રયાસ લાગુ: ['write:'] અને: { missing લખો: ['x']. }.
+પ્રયાસ લાગુ: ['append:'] અને: { missing અંતે-ઉમેરો: ['x']. }.
+પ્રયાસ લાગુ: ['delete'] અને: { missing કાઢી-નાખો. }.
+પ્રયાસ લાગુ: ['lines:'] અને: { missing લીટીઓ: { :line આઉટપુટ લખો: line, નવી-લીટી. }. }.
+પ્રયાસ લાગુ: ['delimiter:quote:lines:'] અને: { missing વિભાજક: [','] અવતરણ: ['"'] લીટીઓ: { :row આઉટપુટ લખો: row, નવી-લીટી. }. }.
+પ્રયાસ લાગુ: ['chmod:'] અને: { missing chmod: 420. }.
+પ્રયાસ લાગુ: ['stat'] અને: { missing stat. }.
+પ્રયાસ લાગુ: ['checksum'] અને: { missing ચેકસમ. }.
+>> f := ફાઇલ નવું: ['/tmp/t0948.csv'].
+f લખો: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+પ્રયાસ લાગુ: ['delimiter of two characters'] અને: { f વિભાજક: [',,'] અવતરણ: ['"'] લીટીઓ: { :row આઉટપુટ લખો: row, નવી-લીટી. }. }.
+f વિભાજક: [','] અવતરણ: ['"'] લીટીઓ: { :row આઉટપુટ લખો: (row પર: 1), નવી-લીટી. }.
+>> me := પ્રોગ્રામ સિસ્ટમ: ['whoami'], કાપો.
+>> group := પ્રોગ્રામ સિસ્ટમ: ['id -gn'], કાપો.
+પ્રયાસ લાગુ: ['owner: unknown user'] અને: { f owner: ['t0948-nobody-like-this'] group: group. }.
+પ્રયાસ લાગુ: ['group: unknown group'] અને: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+પ્રયાસ લાગુ: ['owner: root'] અને: { f owner: ['root'] group: group. }.
+f કાઢી-નાખો.

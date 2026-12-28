@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> ଚେଷ୍ଟା := { :ନାମ :କୋଡ୍
+	{ କୋଡ୍ ଚଲାଅ. ଆଉଟପୁଟ୍ ଲେଖ: ନାମ + [': no error'], ନୂଆ-ଧାଡ଼ି. }
+	ଧର: { :e ଆଉଟପୁଟ୍ ଲେଖ: ନାମ + [': '] + e, ନୂଆ-ଧାଡ଼ି. }, ଚଲାଅ.
+}.
+>> missing := ଫାଇଲ୍ ନୂତନ: ['/tmp/t0948-missing-dir/file.txt'].
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['read'] ଏବଂ: { missing ପଢ଼. }.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['write:'] ଏବଂ: { missing ଲେଖ: ['x']. }.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['append:'] ଏବଂ: { missing ଶେଷରେ-ଯୋଡ଼: ['x']. }.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['delete'] ଏବଂ: { missing ଲିଭାଅ. }.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['lines:'] ଏବଂ: { missing ଧାଡ଼ିଗୁଡ଼ିକ: { :line ଆଉଟପୁଟ୍ ଲେଖ: line, ନୂଆ-ଧାଡ଼ି. }. }.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['delimiter:quote:lines:'] ଏବଂ: { missing ବିଭାଜକ: [','] ଉଦ୍ଧୃତି: ['"'] ଧାଡ଼ିଗୁଡ଼ିକ: { :row ଆଉଟପୁଟ୍ ଲେଖ: row, ନୂଆ-ଧାଡ଼ି. }. }.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['chmod:'] ଏବଂ: { missing chmod: 420. }.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['stat'] ଏବଂ: { missing stat. }.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['checksum'] ଏବଂ: { missing ଚେକସମ୍. }.
+>> f := ଫାଇଲ୍ ନୂତନ: ['/tmp/t0948.csv'].
+f ଲେଖ: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['delimiter of two characters'] ଏବଂ: { f ବିଭାଜକ: [',,'] ଉଦ୍ଧୃତି: ['"'] ଧାଡ଼ିଗୁଡ଼ିକ: { :row ଆଉଟପୁଟ୍ ଲେଖ: row, ନୂଆ-ଧାଡ଼ି. }. }.
+f ବିଭାଜକ: [','] ଉଦ୍ଧୃତି: ['"'] ଧାଡ଼ିଗୁଡ଼ିକ: { :row ଆଉଟପୁଟ୍ ଲେଖ: (row ଠାରେ: 1), ନୂଆ-ଧାଡ଼ି. }.
+>> me := ପ୍ରୋଗ୍ରାମ୍ ସିଷ୍ଟମ୍: ['whoami'], ଛାଣ.
+>> group := ପ୍ରୋଗ୍ରାମ୍ ସିଷ୍ଟମ୍: ['id -gn'], ଛାଣ.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['owner: unknown user'] ଏବଂ: { f owner: ['t0948-nobody-like-this'] group: group. }.
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['group: unknown group'] ଏବଂ: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+ଚେଷ୍ଟା ପ୍ରୟୋଗ: ['owner: root'] ଏବଂ: { f owner: ['root'] group: group. }.
+f ଲିଭାଅ.

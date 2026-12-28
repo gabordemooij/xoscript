@@ -1,0 +1,24 @@
+# error paths of Vault that no test reached: empty input, base64 that is invalid, a wrong length or a wrong password for decrypt:key:, an empty password for password-hash:, a hash of an unknown type or that is not base64, an unsupported hash type, a token that is too short; and Vault name
+Server init.
+>> försök := { :namn :code
+	{ code starta. Utdata skriv: namn + [': no error'], stop. }
+	fånga: { :e Utdata skriv: namn + [': '] + e, stop. }, starta.
+}.
+Utdata skriv: (Valv ny: ['shop']) namn, stop.
+Utdata skriv: Valv ny namn, stop.
+>> secret := Valv kryptera: ['the message'] nyckel: ['key one'].
+Utdata skriv: (Valv dekryptera: secret nyckel: ['key one']), stop.
+försök tillämpa: ['decrypt with another key'] och: { Valv dekryptera: secret nyckel: ['key two']. }.
+försök tillämpa: ['decrypt an empty message'] och: { Valv dekryptera: [''] nyckel: ['key one']. }.
+försök tillämpa: ['decrypt with an empty key'] och: { Valv dekryptera: secret nyckel: ['']. }.
+>> stars := [''].
+{ stars lägg-till-sist: ['*']. } × 88.
+försök tillämpa: ['decrypt invalid base64'] och: { Valv dekryptera: stars nyckel: ['key one']. }.
+# 64 zero bytes: long enough, but the length field (0) does not fit the rest
+försök tillämpa: ['decrypt a wrong length'] och: { Valv dekryptera: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='] nyckel: ['key one']. }.
+försök tillämpa: ['password-hash: empty'] och: { Valv lösenordshash: ['']. }.
+försök tillämpa: ['verify an unknown type'] och: { Valv lösenordshash: ['X99999$abcdefgh'] verifiera: ['pass']. }.
+försök tillämpa: ['verify a hash that is not base64'] och: { Valv lösenordshash: ['C20262$********'] verifiera: ['pass']. }.
+försök tillämpa: ['hash:type: unknown'] och: { Valv hash: ['text'] typ: ['md5']. }.
+försök tillämpa: ['token: 10'] och: { Valv token: 10. }.
+försök tillämpa: ['token: 500'] och: { Valv token: 500. }.

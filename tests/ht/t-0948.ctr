@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> eseye := { :non :kòd
+	{ kòd lanse. Sòti ekri: non + [': no error'], nouvo-liy. }
+	trape: { :e Sòti ekri: non + [': '] + e, nouvo-liy. }, lanse.
+}.
+>> missing := Fichye nouvo: ['/tmp/t0948-missing-dir/file.txt'].
+eseye aplike: ['read'] ak: { missing li-done. }.
+eseye aplike: ['write:'] ak: { missing ekri: ['x']. }.
+eseye aplike: ['append:'] ak: { missing ajoute-nan-fen: ['x']. }.
+eseye aplike: ['delete'] ak: { missing efase. }.
+eseye aplike: ['lines:'] ak: { missing liy-yo: { :line Sòti ekri: line, nouvo-liy. }. }.
+eseye aplike: ['delimiter:quote:lines:'] ak: { missing separatè: [','] gimè: ['"'] liy-yo: { :row Sòti ekri: row, nouvo-liy. }. }.
+eseye aplike: ['chmod:'] ak: { missing chmod: 420. }.
+eseye aplike: ['stat'] ak: { missing stat. }.
+eseye aplike: ['checksum'] ak: { missing sòm-kontwòl. }.
+>> f := Fichye nouvo: ['/tmp/t0948.csv'].
+f ekri: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+eseye aplike: ['delimiter of two characters'] ak: { f separatè: [',,'] gimè: ['"'] liy-yo: { :row Sòti ekri: row, nouvo-liy. }. }.
+f separatè: [','] gimè: ['"'] liy-yo: { :row Sòti ekri: (row nan: 1), nouvo-liy. }.
+>> me := Pwogram sistèm: ['whoami'], taye-espas.
+>> group := Pwogram sistèm: ['id -gn'], taye-espas.
+eseye aplike: ['owner: unknown user'] ak: { f owner: ['t0948-nobody-like-this'] group: group. }.
+eseye aplike: ['group: unknown group'] ak: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+eseye aplike: ['owner: root'] ak: { f owner: ['root'] group: group. }.
+f efase.

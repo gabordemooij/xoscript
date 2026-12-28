@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> gbiyanju := { :orukọ :koodu
+	{ koodu bẹrẹ. Ijade kọ: orukọ + [': no error'], ila-tuntun. }
+	mu: { :e Ijade kọ: orukọ + [': '] + e, ila-tuntun. }, bẹrẹ.
+}.
+>> server-error := { :orukọ :koodu
+	{ koodu bẹrẹ. Ijade kọ: orukọ + [': no error'], ila-tuntun. }
+	mu: { :e Ijade kọ: orukọ + [': error of the server'], ila-tuntun. }, bẹrẹ.
+}.
+gbiyanju mulo: ['no username'] ati: { Maria-DB tuntun agbalejo: ['localhost'], sopọ-mọ. }.
+gbiyanju mulo: ['no password'] ati: { Maria-DB tuntun agbalejo: ['localhost'], orukọ-olumulo: ['xo'], sopọ-mọ. }.
+gbiyanju mulo: ['no dbname'] ati: { Maria-DB tuntun agbalejo: ['localhost'], orukọ-olumulo: ['xo'], ọrọ-igbaniwọle: ['pass123'], sopọ-mọ. }.
+server-error mulo: ['wrong password'] ati: { Maria-DB tuntun agbalejo: ['localhost'], orukọ-olumulo: ['xo'], ọrọ-igbaniwọle: ['wrong'], orukọ-ibi-ipamọ: ['xobase'], sopọ-mọ. }.
+gbiyanju mulo: ['no query'] ati: { Ibeere-Maria tuntun ṣiṣẹ. }.
+>> db := Maria-DB tuntun agbalejo: ['localhost'], orukọ-olumulo: ['xo'], ọrọ-igbaniwọle: ['pass123'], orukọ-ibi-ipamọ: ['xobase'], sopọ-mọ.
+server-error mulo: ['invalid SQL'] ati: { (db ibeere: ['SELEKT nothing']) ṣiṣẹ. }.
+server-error mulo: ['fetch: of an insert'] ati: { (db ibeere: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) mu-wa: { :row Ijade kọ: row, ila-tuntun. }. }.
+server-error mulo: ['the same key twice'] ati: { (db ibeere: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ṣiṣẹ. }.
+db yi-pada-sẹhin.
+>> iye-nọmba := db ibeere: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+iye-nọmba mu-wa: { :row Ijade kọ: ['after rollback: '] + row num, ila-tuntun. }.
+(db ibeere: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ṣiṣẹ.
+db fidi-mulẹ.
+>> other := Maria-DB tuntun agbalejo: ['localhost'], orukọ-olumulo: ['xo'], ọrọ-igbaniwọle: ['pass123'], orukọ-ibi-ipamọ: ['xobase'], sopọ-mọ.
+(other ibeere: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) mu-wa: { :row Ijade kọ: ['after commit, other connection: '] + row num, ila-tuntun. }.
+(db ibeere: ['DELETE FROM movies WHERE id = 9502']) ṣiṣẹ.
+db fidi-mulẹ.
+>> q := db ibeere: ['SELECT 1 AS one'].
+q ṣiṣẹ.
+Ijade kọ: q ti, ila-tuntun.
+Ijade kọ: q ti, ila-tuntun.
+>> late := db ibeere: ['SELECT 1'].
+db ti.
+gbiyanju mulo: ['query after close'] ati: { late ṣiṣẹ. }.
+other ti.

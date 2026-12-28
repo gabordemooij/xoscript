@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> ሞክር := { :ስም :ኮድ
+	{ ኮድ ጀምር. ውጤት ፃፍ: ስም + [': no error'], አዲስ-መስመር. }
+	ያዝ: { :e ውጤት ፃፍ: ስም + [': '] + e, አዲስ-መስመር. }, ጀምር.
+}.
+>> missing := ፋይል አዲስ: ['/tmp/t0948-missing-dir/file.txt'].
+ሞክር ተግብር: ['read'] እና: { missing አንብብ. }.
+ሞክር ተግብር: ['write:'] እና: { missing ፃፍ: ['x']. }.
+ሞክር ተግብር: ['append:'] እና: { missing መጨረሻ-ላይ-ጨምር: ['x']. }.
+ሞክር ተግብር: ['delete'] እና: { missing ሰርዝ. }.
+ሞክር ተግብር: ['lines:'] እና: { missing መስመሮች: { :line ውጤት ፃፍ: line, አዲስ-መስመር. }. }.
+ሞክር ተግብር: ['delimiter:quote:lines:'] እና: { missing መለያ: [','] ትእምርተ-ጥቅስ: ['"'] መስመሮች: { :row ውጤት ፃፍ: row, አዲስ-መስመር. }. }.
+ሞክር ተግብር: ['chmod:'] እና: { missing chmod: 420. }.
+ሞክር ተግብር: ['stat'] እና: { missing stat. }.
+ሞክር ተግብር: ['checksum'] እና: { missing የማረጋገጫ-ድምር. }.
+>> f := ፋይል አዲስ: ['/tmp/t0948.csv'].
+f ፃፍ: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+ሞክር ተግብር: ['delimiter of two characters'] እና: { f መለያ: [',,'] ትእምርተ-ጥቅስ: ['"'] መስመሮች: { :row ውጤት ፃፍ: row, አዲስ-መስመር. }. }.
+f መለያ: [','] ትእምርተ-ጥቅስ: ['"'] መስመሮች: { :row ውጤት ፃፍ: (row በቦታ: 1), አዲስ-መስመር. }.
+>> me := ፕሮግራም ሥርዓት: ['whoami'], ክፍተት-አስወግድ.
+>> group := ፕሮግራም ሥርዓት: ['id -gn'], ክፍተት-አስወግድ.
+ሞክር ተግብር: ['owner: unknown user'] እና: { f owner: ['t0948-nobody-like-this'] group: group. }.
+ሞክር ተግብር: ['group: unknown group'] እና: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+ሞክር ተግብር: ['owner: root'] እና: { f owner: ['root'] group: group. }.
+f ሰርዝ.

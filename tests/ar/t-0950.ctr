@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> جرب := ⎬ :اسم :شفرة
+	⎬ شفرة شغل. مخرج اكتب: اسم + ⌝': no error'⌜, سطر-جديد. ⎨
+	التقط: ⎬ :e مخرج اكتب: اسم + ⌝': '⌜ + e, سطر-جديد. ⎨, شغل.
+⎨.
+>> server-error := ⎬ :اسم :شفرة
+	⎬ شفرة شغل. مخرج اكتب: اسم + ⌝': no error'⌜, سطر-جديد. ⎨
+	التقط: ⎬ :e مخرج اكتب: اسم + ⌝': error of the server'⌜, سطر-جديد. ⎨, شغل.
+⎨.
+جرب طبق: ⌝'no username'⌜ و: ⎬ Maria-DB جديد مضيف: ⌝'localhost'⌜, اتصل. ⎨.
+جرب طبق: ⌝'no password'⌜ و: ⎬ Maria-DB جديد مضيف: ⌝'localhost'⌜, اسم-المستخدم: ⌝'xo'⌜, اتصل. ⎨.
+جرب طبق: ⌝'no dbname'⌜ و: ⎬ Maria-DB جديد مضيف: ⌝'localhost'⌜, اسم-المستخدم: ⌝'xo'⌜, كلمة-السر: ⌝'pass123'⌜, اتصل. ⎨.
+server-error طبق: ⌝'wrong password'⌜ و: ⎬ Maria-DB جديد مضيف: ⌝'localhost'⌜, اسم-المستخدم: ⌝'xo'⌜, كلمة-السر: ⌝'wrong'⌜, اسم-القاعدة: ⌝'xobase'⌜, اتصل. ⎨.
+جرب طبق: ⌝'no query'⌜ و: ⎬ استعلام-Maria جديد نفذ. ⎨.
+>> db := Maria-DB جديد مضيف: ⌝'localhost'⌜, اسم-المستخدم: ⌝'xo'⌜, كلمة-السر: ⌝'pass123'⌜, اسم-القاعدة: ⌝'xobase'⌜, اتصل.
+server-error طبق: ⌝'invalid SQL'⌜ و: ⎬ ﴿db استعلام: ⌝'SELEKT nothing'⌜﴾ نفذ. ⎨.
+server-error طبق: ⌝'fetch: of an insert'⌜ و: ⎬ ﴿db استعلام: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'a\')'⌜﴾ اجلب: ⎬ :row مخرج اكتب: row, سطر-جديد. ⎨. ⎨.
+server-error طبق: ⌝'the same key twice'⌜ و: ⎬ ﴿db استعلام: ⌝'INSERT INTO movies (id, title) VALUES (9501, \'b\')'⌜﴾ نفذ. ⎨.
+db تراجع.
+>> عدد-العناصر := db استعلام: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9501'⌜.
+عدد-العناصر اجلب: ⎬ :row مخرج اكتب: ⌝'after rollback: '⌜ + row num, سطر-جديد. ⎨.
+﴿db استعلام: ⌝'INSERT INTO movies (id, title) VALUES (9502, \'c\')'⌜﴾ نفذ.
+db ثبت.
+>> other := Maria-DB جديد مضيف: ⌝'localhost'⌜, اسم-المستخدم: ⌝'xo'⌜, كلمة-السر: ⌝'pass123'⌜, اسم-القاعدة: ⌝'xobase'⌜, اتصل.
+﴿other استعلام: ⌝'SELECT COUNT(*) AS num FROM movies WHERE id = 9502'⌜﴾ اجلب: ⎬ :row مخرج اكتب: ⌝'after commit, other connection: '⌜ + row num, سطر-جديد. ⎨.
+﴿db استعلام: ⌝'DELETE FROM movies WHERE id = 9502'⌜﴾ نفذ.
+db ثبت.
+>> q := db استعلام: ⌝'SELECT 1 AS one'⌜.
+q نفذ.
+مخرج اكتب: q أغلق, سطر-جديد.
+مخرج اكتب: q أغلق, سطر-جديد.
+>> late := db استعلام: ⌝'SELECT 1'⌜.
+db أغلق.
+جرب طبق: ⌝'query after close'⌜ و: ⎬ late نفذ. ⎨.
+other أغلق.

@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server инициализирай.
+Програма използвай: ['../../../src/xo/bg/webtools.xo'].
+Програма използвай: ['../../../src/xo/bg/template.xo'].
+Програма използвай: ['../../../src/xo/bg/mailtools.xo'].
+>> опитай := { :име :код
+	{ код стартирай. Изход пиши: име + [': no error'], нов-ред. }
+	прихвани: { :e Изход пиши: име + [': '] + e, нов-ред. }, стартирай.
+}.
+>> web := Уеб-документ нов.
+web заглавка: (HTTP-Заглавка нов ключ: ['X-First'] стойност: ['1']).
+web изпразни-заглавки.
+web заглавка: (HTTP-Заглавка нов ключ: ['X-Second'] стойност: ['2']).
+web сигурна-бисквитка-сесия: Невярно.
+web бисквитка-сесия-същия-сайт: ['Lax'].
+опитай приложи: ['same-site Wrong'] и: { web бисквитка-сесия-същия-сайт: ['Wrong']. }.
+web изведи: ['first body'].
+Изход нов-ред.
+web изведи: ['more output after the headers'].
+Изход нов-ред.
+опитай приложи: ['header: after the headers'] и: { web заглавка: (HTTP-Заглавка нов ключ: ['X-Late'] стойност: ['3']). }.
+опитай приложи: ['secure-session-cookie: after the headers'] и: { web сигурна-бисквитка-сесия: Вярно. }.
+>> web2 := Уеб-документ нов.
+web2 завърши: ['héllo'].
+Изход нов-ред.
+>> web3 := Уеб-документ нов.
+web3 заглавка: (HTTP-Заглавка нов ключ: ['X-Dropped'] стойност: ['4']).
+web3 не-е-намерено: ['not here'].
+Изход нов-ред.
+Изход пиши: (HTTP-Заявка нов HTTP-заглавка: ['HTTP_COOKIE']), нов-ред.
+опитай приложи: ['Session save:'] и: { Сесия нов запази: (Речник нов). }.
+опитай приложи: ['Session load'] и: { Сесия нов зареди. }.
+опитай приложи: ['Session destroy'] и: { Сесия нов унищожи. }.
+>> manager := Сесия-временен-файл нов.
+manager префикс-път: ['/tmp/test0953-'].
+>> data := manager за: ['abc'], зареди.
+data постави: ['blue'] на: ['color'].
+manager запази: data.
+Изход пиши: ((manager за: ['abc'], зареди) на: ['color']), нов-ред.
+manager унищожи.
+>> tpl := Образец нов: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl задай: ['a'] html: ['<b>bold</b>'].
+tpl задай: ['b'] стойност: ['<b>escaped</b>'].
+Изход пиши: tpl, нов-ред.
+Изход пиши: (Имейл нов заглавка: ['Subject: hi\r\nBcc: someone@example.com']), нов-ред.

@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> jaribu := { :jina :msimbo
+	{ msimbo anza. Towe andika: jina + [': no error'], mstari-mpya. }
+	nasa: { :e Towe andika: jina + [': '] + e, mstari-mpya. }, anza.
+}.
+>> missing := Faili mpya: ['/tmp/t0948-missing-dir/file.txt'].
+jaribu tekeleza: ['read'] na: { missing soma. }.
+jaribu tekeleza: ['write:'] na: { missing andika: ['x']. }.
+jaribu tekeleza: ['append:'] na: { missing ongeza-mwishoni: ['x']. }.
+jaribu tekeleza: ['delete'] na: { missing futa. }.
+jaribu tekeleza: ['lines:'] na: { missing mistari: { :line Towe andika: line, mstari-mpya. }. }.
+jaribu tekeleza: ['delimiter:quote:lines:'] na: { missing kitenganishi: [','] nukuu: ['"'] mistari: { :row Towe andika: row, mstari-mpya. }. }.
+jaribu tekeleza: ['chmod:'] na: { missing chmod: 420. }.
+jaribu tekeleza: ['stat'] na: { missing stat. }.
+jaribu tekeleza: ['checksum'] na: { missing jumla-ya-ukaguzi. }.
+>> f := Faili mpya: ['/tmp/t0948.csv'].
+f andika: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+jaribu tekeleza: ['delimiter of two characters'] na: { f kitenganishi: [',,'] nukuu: ['"'] mistari: { :row Towe andika: row, mstari-mpya. }. }.
+f kitenganishi: [','] nukuu: ['"'] mistari: { :row Towe andika: (row katika: 1), mstari-mpya. }.
+>> me := Programu mfumo: ['whoami'], punguza-nafasi.
+>> group := Programu mfumo: ['id -gn'], punguza-nafasi.
+jaribu tekeleza: ['owner: unknown user'] na: { f owner: ['t0948-nobody-like-this'] group: group. }.
+jaribu tekeleza: ['group: unknown group'] na: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+jaribu tekeleza: ['owner: root'] na: { f owner: ['root'] group: group. }.
+f futa.

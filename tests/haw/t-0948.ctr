@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> hoʻāʻo-hana := { :inoa :pāʻālua
+	{ pāʻālua hoʻomaka. Huapuka kākau: inoa + [': no error'], laina-hou. }
+	hopu: { :e Huapuka kākau: inoa + [': '] + e, laina-hou. }, hoʻomaka.
+}.
+>> missing := Waihona hou: ['/tmp/t0948-missing-dir/file.txt'].
+hoʻāʻo-hana hoʻopili: ['read'] a: { missing heluhelu. }.
+hoʻāʻo-hana hoʻopili: ['write:'] a: { missing kākau: ['x']. }.
+hoʻāʻo-hana hoʻopili: ['append:'] a: { missing pākuʻi-hope: ['x']. }.
+hoʻāʻo-hana hoʻopili: ['delete'] a: { missing hoʻopau. }.
+hoʻāʻo-hana hoʻopili: ['lines:'] a: { missing nā-laina: { :line Huapuka kākau: line, laina-hou. }. }.
+hoʻāʻo-hana hoʻopili: ['delimiter:quote:lines:'] a: { missing hoʻokaʻawale: [','] kaha-puanaʻī: ['"'] nā-laina: { :row Huapuka kākau: row, laina-hou. }. }.
+hoʻāʻo-hana hoʻopili: ['chmod:'] a: { missing chmod: 420. }.
+hoʻāʻo-hana hoʻopili: ['stat'] a: { missing stat. }.
+hoʻāʻo-hana hoʻopili: ['checksum'] a: { missing huina-hōʻoia. }.
+>> f := Waihona hou: ['/tmp/t0948.csv'].
+f kākau: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+hoʻāʻo-hana hoʻopili: ['delimiter of two characters'] a: { f hoʻokaʻawale: [',,'] kaha-puanaʻī: ['"'] nā-laina: { :row Huapuka kākau: row, laina-hou. }. }.
+f hoʻokaʻawale: [','] kaha-puanaʻī: ['"'] nā-laina: { :row Huapuka kākau: (row i: 1), laina-hou. }.
+>> me := Polokalamu ʻōnaehana: ['whoami'], ʻoki-hakahaka.
+>> group := Polokalamu ʻōnaehana: ['id -gn'], ʻoki-hakahaka.
+hoʻāʻo-hana hoʻopili: ['owner: unknown user'] a: { f owner: ['t0948-nobody-like-this'] group: group. }.
+hoʻāʻo-hana hoʻopili: ['group: unknown group'] a: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+hoʻāʻo-hana hoʻopili: ['owner: root'] a: { f owner: ['root'] group: group. }.
+f hoʻopau.

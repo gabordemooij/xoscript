@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> yritä := { :nimi :koodi
+	{ koodi käynnistä. Tuloste kirjoita: nimi + [': no error'], rivinvaihto. }
+	sieppaa: { :e Tuloste kirjoita: nimi + [': '] + e, rivinvaihto. }, käynnistä.
+}.
+>> server-error := { :nimi :koodi
+	{ koodi käynnistä. Tuloste kirjoita: nimi + [': no error'], rivinvaihto. }
+	sieppaa: { :e Tuloste kirjoita: nimi + [': error of the server'], rivinvaihto. }, käynnistä.
+}.
+yritä sovella: ['no username'] ja: { Maria-DB uusi isäntä: ['localhost'], yhdistä. }.
+yritä sovella: ['no password'] ja: { Maria-DB uusi isäntä: ['localhost'], käyttäjänimi: ['xo'], yhdistä. }.
+yritä sovella: ['no dbname'] ja: { Maria-DB uusi isäntä: ['localhost'], käyttäjänimi: ['xo'], salasana: ['pass123'], yhdistä. }.
+server-error sovella: ['wrong password'] ja: { Maria-DB uusi isäntä: ['localhost'], käyttäjänimi: ['xo'], salasana: ['wrong'], tietokannan-nimi: ['xobase'], yhdistä. }.
+yritä sovella: ['no query'] ja: { Maria-Kysely uusi suorita. }.
+>> db := Maria-DB uusi isäntä: ['localhost'], käyttäjänimi: ['xo'], salasana: ['pass123'], tietokannan-nimi: ['xobase'], yhdistä.
+server-error sovella: ['invalid SQL'] ja: { (db kysely: ['SELEKT nothing']) suorita. }.
+server-error sovella: ['fetch: of an insert'] ja: { (db kysely: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) hae: { :row Tuloste kirjoita: row, rivinvaihto. }. }.
+server-error sovella: ['the same key twice'] ja: { (db kysely: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) suorita. }.
+db peru.
+>> lukumäärä := db kysely: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+lukumäärä hae: { :row Tuloste kirjoita: ['after rollback: '] + row num, rivinvaihto. }.
+(db kysely: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) suorita.
+db vahvista.
+>> other := Maria-DB uusi isäntä: ['localhost'], käyttäjänimi: ['xo'], salasana: ['pass123'], tietokannan-nimi: ['xobase'], yhdistä.
+(other kysely: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) hae: { :row Tuloste kirjoita: ['after commit, other connection: '] + row num, rivinvaihto. }.
+(db kysely: ['DELETE FROM movies WHERE id = 9502']) suorita.
+db vahvista.
+>> q := db kysely: ['SELECT 1 AS one'].
+q suorita.
+Tuloste kirjoita: q sulje, rivinvaihto.
+Tuloste kirjoita: q sulje, rivinvaihto.
+>> late := db kysely: ['SELECT 1'].
+db sulje.
+yritä sovella: ['query after close'] ja: { late suorita. }.
+other sulje.

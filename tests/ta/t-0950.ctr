@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> முயல் := { :பெயர் :குறிமுறை
+	{ குறிமுறை இயக்கு. வெளியீடு எழுது: பெயர் + [': no error'], புதிய-வரி. }
+	பிடி: { :e வெளியீடு எழுது: பெயர் + [': '] + e, புதிய-வரி. }, இயக்கு.
+}.
+>> server-error := { :பெயர் :குறிமுறை
+	{ குறிமுறை இயக்கு. வெளியீடு எழுது: பெயர் + [': no error'], புதிய-வரி. }
+	பிடி: { :e வெளியீடு எழுது: பெயர் + [': error of the server'], புதிய-வரி. }, இயக்கு.
+}.
+முயல் பயன்படுத்து: ['no username'] மற்றும்: { Maria-DB புதிய புரவலன்: ['localhost'], இணைந்திடு. }.
+முயல் பயன்படுத்து: ['no password'] மற்றும்: { Maria-DB புதிய புரவலன்: ['localhost'], பயனர்-பெயர்: ['xo'], இணைந்திடு. }.
+முயல் பயன்படுத்து: ['no dbname'] மற்றும்: { Maria-DB புதிய புரவலன்: ['localhost'], பயனர்-பெயர்: ['xo'], கடவுச்சொல்: ['pass123'], இணைந்திடு. }.
+server-error பயன்படுத்து: ['wrong password'] மற்றும்: { Maria-DB புதிய புரவலன்: ['localhost'], பயனர்-பெயர்: ['xo'], கடவுச்சொல்: ['wrong'], தரவுத்தள-பெயர்: ['xobase'], இணைந்திடு. }.
+முயல் பயன்படுத்து: ['no query'] மற்றும்: { Maria-வினவல் புதிய செயல்படுத்து. }.
+>> db := Maria-DB புதிய புரவலன்: ['localhost'], பயனர்-பெயர்: ['xo'], கடவுச்சொல்: ['pass123'], தரவுத்தள-பெயர்: ['xobase'], இணைந்திடு.
+server-error பயன்படுத்து: ['invalid SQL'] மற்றும்: { (db வினவல்: ['SELEKT nothing']) செயல்படுத்து. }.
+server-error பயன்படுத்து: ['fetch: of an insert'] மற்றும்: { (db வினவல்: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) கொணர்: { :row வெளியீடு எழுது: row, புதிய-வரி. }. }.
+server-error பயன்படுத்து: ['the same key twice'] மற்றும்: { (db வினவல்: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) செயல்படுத்து. }.
+db பின்வாங்கு.
+>> எண்ணிக்கை := db வினவல்: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+எண்ணிக்கை கொணர்: { :row வெளியீடு எழுது: ['after rollback: '] + row num, புதிய-வரி. }.
+(db வினவல்: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) செயல்படுத்து.
+db உறுதிசெய்.
+>> other := Maria-DB புதிய புரவலன்: ['localhost'], பயனர்-பெயர்: ['xo'], கடவுச்சொல்: ['pass123'], தரவுத்தள-பெயர்: ['xobase'], இணைந்திடு.
+(other வினவல்: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) கொணர்: { :row வெளியீடு எழுது: ['after commit, other connection: '] + row num, புதிய-வரி. }.
+(db வினவல்: ['DELETE FROM movies WHERE id = 9502']) செயல்படுத்து.
+db உறுதிசெய்.
+>> q := db வினவல்: ['SELECT 1 AS one'].
+q செயல்படுத்து.
+வெளியீடு எழுது: q மூடு, புதிய-வரி.
+வெளியீடு எழுது: q மூடு, புதிய-வரி.
+>> late := db வினவல்: ['SELECT 1'].
+db மூடு.
+முயல் பயன்படுத்து: ['query after close'] மற்றும்: { late செயல்படுத்து. }.
+other மூடு.

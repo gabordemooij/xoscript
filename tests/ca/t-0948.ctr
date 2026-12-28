@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> intenta := { :nom :codi
+	{ codi inicia. Sortida escriu: nom + [': no error'], salt-de-línia. }
+	captura: { :e Sortida escriu: nom + [': '] + e, salt-de-línia. }, inicia.
+}.
+>> missing := Fitxer nou: ['/tmp/t0948-missing-dir/file.txt'].
+intenta aplica: ['read'] i: { missing llegeix. }.
+intenta aplica: ['write:'] i: { missing escriu: ['x']. }.
+intenta aplica: ['append:'] i: { missing afegeix-al-final: ['x']. }.
+intenta aplica: ['delete'] i: { missing suprimeix. }.
+intenta aplica: ['lines:'] i: { missing línies: { :line Sortida escriu: line, salt-de-línia. }. }.
+intenta aplica: ['delimiter:quote:lines:'] i: { missing delimitador: [','] cometa: ['"'] línies: { :row Sortida escriu: row, salt-de-línia. }. }.
+intenta aplica: ['chmod:'] i: { missing chmod: 420. }.
+intenta aplica: ['stat'] i: { missing stat. }.
+intenta aplica: ['checksum'] i: { missing suma-de-verificació. }.
+>> f := Fitxer nou: ['/tmp/t0948.csv'].
+f escriu: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+intenta aplica: ['delimiter of two characters'] i: { f delimitador: [',,'] cometa: ['"'] línies: { :row Sortida escriu: row, salt-de-línia. }. }.
+f delimitador: [','] cometa: ['"'] línies: { :row Sortida escriu: (row a: 1), salt-de-línia. }.
+>> me := Programa sistema: ['whoami'], retalla.
+>> group := Programa sistema: ['id -gn'], retalla.
+intenta aplica: ['owner: unknown user'] i: { f owner: ['t0948-nobody-like-this'] group: group. }.
+intenta aplica: ['group: unknown group'] i: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+intenta aplica: ['owner: root'] i: { f owner: ['root'] group: group. }.
+f suprimeix.

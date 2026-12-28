@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> паспрабаваць := { :імя :код
+	{ код запусціць. Вывад пісаць: імя + [': no error'], новы-радок. }
+	перахапіць: { :e Вывад пісаць: імя + [': '] + e, новы-радок. }, запусціць.
+}.
+>> missing := Файл новы: ['/tmp/t0948-missing-dir/file.txt'].
+паспрабаваць прымяніць: ['read'] і: { missing чытаць. }.
+паспрабаваць прымяніць: ['write:'] і: { missing пісаць: ['x']. }.
+паспрабаваць прымяніць: ['append:'] і: { missing дадаць-у-канец: ['x']. }.
+паспрабаваць прымяніць: ['delete'] і: { missing выдаліць. }.
+паспрабаваць прымяніць: ['lines:'] і: { missing радкі: { :line Вывад пісаць: line, новы-радок. }. }.
+паспрабаваць прымяніць: ['delimiter:quote:lines:'] і: { missing раздзяляльнік: [','] двукоссе: ['"'] радкі: { :row Вывад пісаць: row, новы-радок. }. }.
+паспрабаваць прымяніць: ['chmod:'] і: { missing chmod: 420. }.
+паспрабаваць прымяніць: ['stat'] і: { missing stat. }.
+паспрабаваць прымяніць: ['checksum'] і: { missing кантрольная-сума. }.
+>> f := Файл новы: ['/tmp/t0948.csv'].
+f пісаць: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+паспрабаваць прымяніць: ['delimiter of two characters'] і: { f раздзяляльнік: [',,'] двукоссе: ['"'] радкі: { :row Вывад пісаць: row, новы-радок. }. }.
+f раздзяляльнік: [','] двукоссе: ['"'] радкі: { :row Вывад пісаць: (row на: 1), новы-радок. }.
+>> me := Праграма сістэма: ['whoami'], абрэзаць.
+>> group := Праграма сістэма: ['id -gn'], абрэзаць.
+паспрабаваць прымяніць: ['owner: unknown user'] і: { f owner: ['t0948-nobody-like-this'] group: group. }.
+паспрабаваць прымяніць: ['group: unknown group'] і: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+паспрабаваць прымяніць: ['owner: root'] і: { f owner: ['root'] group: group. }.
+f выдаліць.

@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> probeer := { :naam :kode
+	{ kode begin. Uitvoer skryf: naam + [': no error'], nuwe-reël. }
+	vang: { :e Uitvoer skryf: naam + [': '] + e, nuwe-reël. }, begin.
+}.
+>> missing := Lêer nuut: ['/tmp/t0948-missing-dir/file.txt'].
+probeer pas-toe: ['read'] en: { missing lees. }.
+probeer pas-toe: ['write:'] en: { missing skryf: ['x']. }.
+probeer pas-toe: ['append:'] en: { missing voeg-agter: ['x']. }.
+probeer pas-toe: ['delete'] en: { missing verwyder. }.
+probeer pas-toe: ['lines:'] en: { missing reëls: { :line Uitvoer skryf: line, nuwe-reël. }. }.
+probeer pas-toe: ['delimiter:quote:lines:'] en: { missing skeidingsteken: [','] aanhalingsteken: ['"'] reëls: { :row Uitvoer skryf: row, nuwe-reël. }. }.
+probeer pas-toe: ['chmod:'] en: { missing chmod: 420. }.
+probeer pas-toe: ['stat'] en: { missing stat. }.
+probeer pas-toe: ['checksum'] en: { missing kontrolesom. }.
+>> f := Lêer nuut: ['/tmp/t0948.csv'].
+f skryf: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+probeer pas-toe: ['delimiter of two characters'] en: { f skeidingsteken: [',,'] aanhalingsteken: ['"'] reëls: { :row Uitvoer skryf: row, nuwe-reël. }. }.
+f skeidingsteken: [','] aanhalingsteken: ['"'] reëls: { :row Uitvoer skryf: (row by: 1), nuwe-reël. }.
+>> me := Program stelsel: ['whoami'], snoei.
+>> group := Program stelsel: ['id -gn'], snoei.
+probeer pas-toe: ['owner: unknown user'] en: { f owner: ['t0948-nobody-like-this'] group: group. }.
+probeer pas-toe: ['group: unknown group'] en: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+probeer pas-toe: ['owner: root'] en: { f owner: ['root'] group: group. }.
+f verwyder.

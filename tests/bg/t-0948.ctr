@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> опитай := { :име :код
+	{ код стартирай. Изход пиши: име + [': no error'], нов-ред. }
+	прихвани: { :e Изход пиши: име + [': '] + e, нов-ред. }, стартирай.
+}.
+>> missing := Файл нов: ['/tmp/t0948-missing-dir/file.txt'].
+опитай приложи: ['read'] и: { missing чети. }.
+опитай приложи: ['write:'] и: { missing пиши: ['x']. }.
+опитай приложи: ['append:'] и: { missing добави-в-края: ['x']. }.
+опитай приложи: ['delete'] и: { missing изтрий. }.
+опитай приложи: ['lines:'] и: { missing редове: { :line Изход пиши: line, нов-ред. }. }.
+опитай приложи: ['delimiter:quote:lines:'] и: { missing разделител: [','] кавичка: ['"'] редове: { :row Изход пиши: row, нов-ред. }. }.
+опитай приложи: ['chmod:'] и: { missing chmod: 420. }.
+опитай приложи: ['stat'] и: { missing stat. }.
+опитай приложи: ['checksum'] и: { missing контролна-сума. }.
+>> f := Файл нов: ['/tmp/t0948.csv'].
+f пиши: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+опитай приложи: ['delimiter of two characters'] и: { f разделител: [',,'] кавичка: ['"'] редове: { :row Изход пиши: row, нов-ред. }. }.
+f разделител: [','] кавичка: ['"'] редове: { :row Изход пиши: (row на: 1), нов-ред. }.
+>> me := Програма система: ['whoami'], изрежи.
+>> group := Програма система: ['id -gn'], изрежи.
+опитай приложи: ['owner: unknown user'] и: { f owner: ['t0948-nobody-like-this'] group: group. }.
+опитай приложи: ['group: unknown group'] и: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+опитай приложи: ['owner: root'] и: { f owner: ['root'] group: group. }.
+f изтрий.

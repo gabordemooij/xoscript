@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> кӯшиш := { :ном :код
+	{ код оғоз. Баромад навис: ном + [': no error'], сатри-нав. }
+	дошта-гир: { :e Баромад навис: ном + [': '] + e, сатри-нав. }, оғоз.
+}.
+Баромад навис: (Server html-рамзгузорӣ: ['Tom & Jerry say "hi" and \'bye\' <b>']), сатри-нав.
+Барнома mkdir: ['/tmp/t0951'] mode: 448.
+Барнома mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := Луғат нав
+	гузор: ['/9j/4AAAAAAAAAAA'] калид: ['a.jpg'],
+	гузор: ['iVBORw0KGgoAAAAA'] калид: ['b.png'],
+	гузор: ['//uQAAAAAAAAAAAA'] калид: ['c.mp3'],
+	гузор: ['GkXfowAAAAAAAAAA'] калид: ['d.webm'],
+	гузор: ['UEsDBAAAAAAAAAAA'] калид: ['e.zip'],
+	гузор: ['H4sIAAAAAAAAAAAA'] калид: ['f.gz'].
+binary ҳар-як: { :ном :data
+	>> blob := Blob base64-рамзкушоӣ: data.
+	(Файл нав: ['/tmp/t0951/'] + ном) blob: blob.
+	blob озод.
+}.
+(Файл нав: ['/tmp/t0951/g.gif']) навис: ['GIF89a text of a gif'].
+(Файл нав: ['/tmp/t0951/h.svg']) навис: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(Файл нав: ['/tmp/t0951/i.pdf']) навис: ['%PDF-1.4 text of a pdf'].
+(Файл нав: ['/tmp/t0951/j.webp']) навис: ['RIFFabcdWEBP text of a webp'].
+(Файл нав: ['/tmp/t0951/k.mp4']) навис: ['abcdftypisom text of an mp4'].
+(Файл нав: ['/tmp/t0951/l.txt']) навис: ['plain text, no known type'].
+(Файл нав: ['/tmp/t0951/m.txt']) навис: ['tiny'].
+(Феҳрист нав ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) ҳар-як: { :i :ном
+	Баромад навис: ном + [': '] + (Server mimetype: ['/tmp/t0951/'] + ном), сатри-нав.
+}.
+кӯшиш татбиқ: ['mimetype: of a missing file'] ва: { Server mimetype: ['/tmp/t0951/missing']. }.
+кӯшиш татбиқ: ['passthru: of a directory'] ва: { Server гузарон: ['sub'] префикс: ['/tmp/t0951']. }.
+кӯшиш татбиқ: ['passthru: of a tiny file'] ва: { Server гузарон: ['m.txt'] префикс: ['/tmp/t0951']. }.
+кӯшиш татбиқ: ['passthru: of an unknown type'] ва: { Server гузарон: ['l.txt'] префикс: ['/tmp/t0951']. }.
+(Феҳрист нав ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) ҳар-як: { :i :ном
+	Server гузарон: ном префикс: ['/tmp/t0951'].
+	Баромад сатри-нав.
+}.
+(Файл нав: ['/tmp/t0951p.ctr']) навис: ['Server init.\nServer гузарон: (Барнома аргумент: 2) префикс: [\'/tmp/t0951\'].\n'].
+(Феҳрист нав ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) ҳар-як: { :i :ном
+	Баромад навис: (Барнома система: (Барнома аргумент: 0) + [' /tmp/t0951p.ctr '] + ном + [' | grep -a Content-']).
+}.
+(Файл нав: ['/tmp/t0951p.ctr']) ҳазф.
+>> deep := [''].
+{ deep ба-охир-илова: ['{"a":']. } × 101.
+deep ба-охир-илова: ['1'].
+{ deep ба-охир-илова: ['}']. } × 101.
+кӯшиш татбиқ: ['JSON объект: nested 101 deep'] ва: { JSON объект: deep. }.
+(Феҳрист нав ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) ҳар-як: { :i :ном
+	(Файл нав: ['/tmp/t0951/'] + ном) ҳазф.
+}.
+Барнома система: ['rmdir /tmp/t0951/sub /tmp/t0951'].

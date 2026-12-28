@@ -1,0 +1,53 @@
+# Server paths that no test reached: html-encode: of & " and ', mimetype: of every type and of a missing file, passthru: of a directory, of a file that is too small or of an unknown type and of every type (the binary types in another process, only its header lines are shown), JSON object: nested too deeply in an object
+Server init.
+>> ሞክር := { :ስም :ኮድ
+	{ ኮድ ጀምር. ውጤት ፃፍ: ስም + [': no error'], አዲስ-መስመር. }
+	ያዝ: { :e ውጤት ፃፍ: ስም + [': '] + e, አዲስ-መስመር. }, ጀምር.
+}.
+ውጤት ፃፍ: (Server html-ኮድ-አድርግ: ['Tom & Jerry say "hi" and \'bye\' <b>']), አዲስ-መስመር.
+ፕሮግራም mkdir: ['/tmp/t0951'] mode: 448.
+ፕሮግራም mkdir: ['/tmp/t0951/sub'] mode: 448.
+>> binary := መዝገበ-ቃላት አዲስ
+	አኑር: ['/9j/4AAAAAAAAAAA'] ቁልፍ: ['a.jpg'],
+	አኑር: ['iVBORw0KGgoAAAAA'] ቁልፍ: ['b.png'],
+	አኑር: ['//uQAAAAAAAAAAAA'] ቁልፍ: ['c.mp3'],
+	አኑር: ['GkXfowAAAAAAAAAA'] ቁልፍ: ['d.webm'],
+	አኑር: ['UEsDBAAAAAAAAAAA'] ቁልፍ: ['e.zip'],
+	አኑር: ['H4sIAAAAAAAAAAAA'] ቁልፍ: ['f.gz'].
+binary እያንዳንዱ: { :ስም :data
+	>> blob := Blob base64-ኮድ-ፍታ: data.
+	(ፋይል አዲስ: ['/tmp/t0951/'] + ስም) blob: blob.
+	blob ልቀቅ.
+}.
+(ፋይል አዲስ: ['/tmp/t0951/g.gif']) ፃፍ: ['GIF89a text of a gif'].
+(ፋይል አዲስ: ['/tmp/t0951/h.svg']) ፃፍ: ['<svg xmlns="http://www.w3.org/2000/svg"/>'].
+(ፋይል አዲስ: ['/tmp/t0951/i.pdf']) ፃፍ: ['%PDF-1.4 text of a pdf'].
+(ፋይል አዲስ: ['/tmp/t0951/j.webp']) ፃፍ: ['RIFFabcdWEBP text of a webp'].
+(ፋይል አዲስ: ['/tmp/t0951/k.mp4']) ፃፍ: ['abcdftypisom text of an mp4'].
+(ፋይል አዲስ: ['/tmp/t0951/l.txt']) ፃፍ: ['plain text, no known type'].
+(ፋይል አዲስ: ['/tmp/t0951/m.txt']) ፃፍ: ['tiny'].
+(ሰልፍ አዲስ ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt']) እያንዳንዱ: { :i :ስም
+	ውጤት ፃፍ: ስም + [': '] + (Server mimetype: ['/tmp/t0951/'] + ስም), አዲስ-መስመር.
+}.
+ሞክር ተግብር: ['mimetype: of a missing file'] እና: { Server mimetype: ['/tmp/t0951/missing']. }.
+ሞክር ተግብር: ['passthru: of a directory'] እና: { Server አስተላልፍ: ['sub'] ቅድመ-ቅጥያ: ['/tmp/t0951']. }.
+ሞክር ተግብር: ['passthru: of a tiny file'] እና: { Server አስተላልፍ: ['m.txt'] ቅድመ-ቅጥያ: ['/tmp/t0951']. }.
+ሞክር ተግብር: ['passthru: of an unknown type'] እና: { Server አስተላልፍ: ['l.txt'] ቅድመ-ቅጥያ: ['/tmp/t0951']. }.
+(ሰልፍ አዲስ ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4']) እያንዳንዱ: { :i :ስም
+	Server አስተላልፍ: ስም ቅድመ-ቅጥያ: ['/tmp/t0951'].
+	ውጤት አዲስ-መስመር.
+}.
+(ፋይል አዲስ: ['/tmp/t0951p.ctr']) ፃፍ: ['Server init.\nServer አስተላልፍ: (ፕሮግራም ግቤት: 2) ቅድመ-ቅጥያ: [\'/tmp/t0951\'].\n'].
+(ሰልፍ አዲስ ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz']) እያንዳንዱ: { :i :ስም
+	ውጤት ፃፍ: (ፕሮግራም ሥርዓት: (ፕሮግራም ግቤት: 0) + [' /tmp/t0951p.ctr '] + ስም + [' | grep -a Content-']).
+}.
+(ፋይል አዲስ: ['/tmp/t0951p.ctr']) ሰርዝ.
+>> deep := [''].
+{ deep መጨረሻ-ላይ-ጨምር: ['{"a":']. } × 101.
+deep መጨረሻ-ላይ-ጨምር: ['1'].
+{ deep መጨረሻ-ላይ-ጨምር: ['}']. } × 101.
+ሞክር ተግብር: ['JSON ነገር: nested 101 deep'] እና: { JSON ነገር: deep. }.
+(ሰልፍ አዲስ ; ['a.jpg'] ; ['b.png'] ; ['c.mp3'] ; ['d.webm'] ; ['e.zip'] ; ['f.gz'] ; ['g.gif'] ; ['h.svg'] ; ['i.pdf'] ; ['j.webp'] ; ['k.mp4'] ; ['l.txt'] ; ['m.txt']) እያንዳንዱ: { :i :ስም
+	(ፋይል አዲስ: ['/tmp/t0951/'] + ስም) ሰርዝ.
+}.
+ፕሮግራም ሥርዓት: ['rmdir /tmp/t0951/sub /tmp/t0951'].

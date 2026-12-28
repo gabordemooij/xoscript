@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> intentar := { :nome :código
+	{ código iniciar. Saída escribir: nome + [': no error'], salto-de-liña. }
+	capturar: { :e Saída escribir: nome + [': '] + e, salto-de-liña. }, iniciar.
+}.
+>> missing := Ficheiro novo: ['/tmp/t0948-missing-dir/file.txt'].
+intentar aplicar: ['read'] e: { missing ler. }.
+intentar aplicar: ['write:'] e: { missing escribir: ['x']. }.
+intentar aplicar: ['append:'] e: { missing engadir-ao-final: ['x']. }.
+intentar aplicar: ['delete'] e: { missing eliminar. }.
+intentar aplicar: ['lines:'] e: { missing liñas: { :line Saída escribir: line, salto-de-liña. }. }.
+intentar aplicar: ['delimiter:quote:lines:'] e: { missing delimitador: [','] comiña: ['"'] liñas: { :row Saída escribir: row, salto-de-liña. }. }.
+intentar aplicar: ['chmod:'] e: { missing chmod: 420. }.
+intentar aplicar: ['stat'] e: { missing stat. }.
+intentar aplicar: ['checksum'] e: { missing suma-de-verificación. }.
+>> f := Ficheiro novo: ['/tmp/t0948.csv'].
+f escribir: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+intentar aplicar: ['delimiter of two characters'] e: { f delimitador: [',,'] comiña: ['"'] liñas: { :row Saída escribir: row, salto-de-liña. }. }.
+f delimitador: [','] comiña: ['"'] liñas: { :row Saída escribir: (row en: 1), salto-de-liña. }.
+>> me := Programa sistema: ['whoami'], recortar.
+>> group := Programa sistema: ['id -gn'], recortar.
+intentar aplicar: ['owner: unknown user'] e: { f owner: ['t0948-nobody-like-this'] group: group. }.
+intentar aplicar: ['group: unknown group'] e: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+intentar aplicar: ['owner: root'] e: { f owner: ['root'] group: group. }.
+f eliminar.

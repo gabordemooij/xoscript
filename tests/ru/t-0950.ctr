@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> попробуй := { :имя :код
+	{ код запуск. Выход написать: имя + [': no error'], стоп. }
+	впоймать: { :e Выход написать: имя + [': '] + e, стоп. }, запуск.
+}.
+>> server-error := { :имя :код
+	{ код запуск. Выход написать: имя + [': no error'], стоп. }
+	впоймать: { :e Выход написать: имя + [': error of the server'], стоп. }, запуск.
+}.
+попробуй применить: ['no username'] и: { MariaDB новый хост: ['localhost'], подключить. }.
+попробуй применить: ['no password'] и: { MariaDB новый хост: ['localhost'], пользователь: ['xo'], подключить. }.
+попробуй применить: ['no dbname'] и: { MariaDB новый хост: ['localhost'], пользователь: ['xo'], пароль: ['pass123'], подключить. }.
+server-error применить: ['wrong password'] и: { MariaDB новый хост: ['localhost'], пользователь: ['xo'], пароль: ['wrong'], имя-базы: ['xobase'], подключить. }.
+попробуй применить: ['no query'] и: { Maria-запрос новый мутация. }.
+>> db := MariaDB новый хост: ['localhost'], пользователь: ['xo'], пароль: ['pass123'], имя-базы: ['xobase'], подключить.
+server-error применить: ['invalid SQL'] и: { (db запрос: ['SELEKT nothing']) мутация. }.
+server-error применить: ['fetch: of an insert'] и: { (db запрос: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) получить: { :row Выход написать: row, стоп. }. }.
+server-error применить: ['the same key twice'] и: { (db запрос: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) мутация. }.
+db rollback.
+>> счетчик := db запрос: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+счетчик получить: { :row Выход написать: ['after rollback: '] + row num, стоп. }.
+(db запрос: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) мутация.
+db commit.
+>> other := MariaDB новый хост: ['localhost'], пользователь: ['xo'], пароль: ['pass123'], имя-базы: ['xobase'], подключить.
+(other запрос: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) получить: { :row Выход написать: ['after commit, other connection: '] + row num, стоп. }.
+(db запрос: ['DELETE FROM movies WHERE id = 9502']) мутация.
+db commit.
+>> q := db запрос: ['SELECT 1 AS one'].
+q мутация.
+Выход написать: q закрыть, стоп.
+Выход написать: q закрыть, стоп.
+>> late := db запрос: ['SELECT 1'].
+db закрыть.
+попробуй применить: ['query after close'] и: { late мутация. }.
+other закрыть.

@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> тырышу := { :исем :код
+	{ код җибәр. Чыгыш яз: исем + [': no error'], яңа-юл. }
+	тот: { :e Чыгыш яз: исем + [': '] + e, яңа-юл. }, җибәр.
+}.
+>> server-error := { :исем :код
+	{ код җибәр. Чыгыш яз: исем + [': no error'], яңа-юл. }
+	тот: { :e Чыгыш яз: исем + [': error of the server'], яңа-юл. }, җибәр.
+}.
+тырышу куллан: ['no username'] һәм: { Maria-DB яңа хост: ['localhost'], тоташ. }.
+тырышу куллан: ['no password'] һәм: { Maria-DB яңа хост: ['localhost'], кулланучы-исеме: ['xo'], тоташ. }.
+тырышу куллан: ['no dbname'] һәм: { Maria-DB яңа хост: ['localhost'], кулланучы-исеме: ['xo'], серсүз: ['pass123'], тоташ. }.
+server-error куллан: ['wrong password'] һәм: { Maria-DB яңа хост: ['localhost'], кулланучы-исеме: ['xo'], серсүз: ['wrong'], база-исеме: ['xobase'], тоташ. }.
+тырышу куллан: ['no query'] һәм: { Maria-Сорау яңа башкар. }.
+>> db := Maria-DB яңа хост: ['localhost'], кулланучы-исеме: ['xo'], серсүз: ['pass123'], база-исеме: ['xobase'], тоташ.
+server-error куллан: ['invalid SQL'] һәм: { (db сорау: ['SELEKT nothing']) башкар. }.
+server-error куллан: ['fetch: of an insert'] һәм: { (db сорау: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) алып-кил: { :row Чыгыш яз: row, яңа-юл. }. }.
+server-error куллан: ['the same key twice'] һәм: { (db сорау: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) башкар. }.
+db кире-кайтар.
+>> саны := db сорау: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+саны алып-кил: { :row Чыгыш яз: ['after rollback: '] + row num, яңа-юл. }.
+(db сорау: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) башкар.
+db раслау.
+>> other := Maria-DB яңа хост: ['localhost'], кулланучы-исеме: ['xo'], серсүз: ['pass123'], база-исеме: ['xobase'], тоташ.
+(other сорау: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) алып-кил: { :row Чыгыш яз: ['after commit, other connection: '] + row num, яңа-юл. }.
+(db сорау: ['DELETE FROM movies WHERE id = 9502']) башкар.
+db раслау.
+>> q := db сорау: ['SELECT 1 AS one'].
+q башкар.
+Чыгыш яз: q яп, яңа-юл.
+Чыгыш яз: q яп, яңа-юл.
+>> late := db сорау: ['SELECT 1'].
+db яп.
+тырышу куллан: ['query after close'] һәм: { late башкар. }.
+other яп.

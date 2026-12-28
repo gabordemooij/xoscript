@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> δοκίμασε := { :όνομα :κώδικας
+	{ κώδικας εκκίνηση. Έξοδος γράψε: όνομα + [': no error'], νέα-γραμμή. }
+	σύλληψη: { :e Έξοδος γράψε: όνομα + [': '] + e, νέα-γραμμή. }, εκκίνηση.
+}.
+>> missing := Αρχείο νέο: ['/tmp/t0948-missing-dir/file.txt'].
+δοκίμασε εφαρμογή: ['read'] και: { missing διάβασε. }.
+δοκίμασε εφαρμογή: ['write:'] και: { missing γράψε: ['x']. }.
+δοκίμασε εφαρμογή: ['append:'] και: { missing προσθήκη-στο-τέλος: ['x']. }.
+δοκίμασε εφαρμογή: ['delete'] και: { missing διαγραφή. }.
+δοκίμασε εφαρμογή: ['lines:'] και: { missing γραμμές: { :line Έξοδος γράψε: line, νέα-γραμμή. }. }.
+δοκίμασε εφαρμογή: ['delimiter:quote:lines:'] και: { missing διαχωριστικό: [','] εισαγωγικό: ['"'] γραμμές: { :row Έξοδος γράψε: row, νέα-γραμμή. }. }.
+δοκίμασε εφαρμογή: ['chmod:'] και: { missing chmod: 420. }.
+δοκίμασε εφαρμογή: ['stat'] και: { missing stat. }.
+δοκίμασε εφαρμογή: ['checksum'] και: { missing άθροισμα-ελέγχου. }.
+>> f := Αρχείο νέο: ['/tmp/t0948.csv'].
+f γράψε: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+δοκίμασε εφαρμογή: ['delimiter of two characters'] και: { f διαχωριστικό: [',,'] εισαγωγικό: ['"'] γραμμές: { :row Έξοδος γράψε: row, νέα-γραμμή. }. }.
+f διαχωριστικό: [','] εισαγωγικό: ['"'] γραμμές: { :row Έξοδος γράψε: (row στο: 1), νέα-γραμμή. }.
+>> me := Πρόγραμμα σύστημα: ['whoami'], περικοπή.
+>> group := Πρόγραμμα σύστημα: ['id -gn'], περικοπή.
+δοκίμασε εφαρμογή: ['owner: unknown user'] και: { f owner: ['t0948-nobody-like-this'] group: group. }.
+δοκίμασε εφαρμογή: ['group: unknown group'] και: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+δοκίμασε εφαρμογή: ['owner: root'] και: { f owner: ['root'] group: group. }.
+f διαγραφή.

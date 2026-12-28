@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> probeer := { :naam :code
+	{ code start. Uit schrijf: naam + [': no error'], stop. }
+	afhandelen: { :e Uit schrijf: naam + [': '] + e, stop. }, start.
+}.
+>> missing := Bestand nieuw: ['/tmp/t0948-missing-dir/file.txt'].
+probeer toepassen: ['read'] en: { missing lezen. }.
+probeer toepassen: ['write:'] en: { missing schrijf: ['x']. }.
+probeer toepassen: ['append:'] en: { missing toevoegen: ['x']. }.
+probeer toepassen: ['delete'] en: { missing verwijderen. }.
+probeer toepassen: ['lines:'] en: { missing regels: { :line Uit schrijf: line, stop. }. }.
+probeer toepassen: ['delimiter:quote:lines:'] en: { missing scheidingsteken: [','] aanhalingsteken: ['"'] regels: { :row Uit schrijf: row, stop. }. }.
+probeer toepassen: ['chmod:'] en: { missing chmod: 420. }.
+probeer toepassen: ['stat'] en: { missing stat. }.
+probeer toepassen: ['checksum'] en: { missing checksum. }.
+>> f := Bestand nieuw: ['/tmp/t0948.csv'].
+f schrijf: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+probeer toepassen: ['delimiter of two characters'] en: { f scheidingsteken: [',,'] aanhalingsteken: ['"'] regels: { :row Uit schrijf: row, stop. }. }.
+f scheidingsteken: [','] aanhalingsteken: ['"'] regels: { :row Uit schrijf: (row bij: 1), stop. }.
+>> me := Programma opdrachtregel: ['whoami'], kern.
+>> group := Programma opdrachtregel: ['id -gn'], kern.
+probeer toepassen: ['owner: unknown user'] en: { f owner: ['t0948-nobody-like-this'] group: group. }.
+probeer toepassen: ['group: unknown group'] en: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+probeer toepassen: ['owner: root'] en: { f owner: ['root'] group: group. }.
+f verwijderen.

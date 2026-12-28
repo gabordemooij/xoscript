@@ -1,0 +1,24 @@
+# error paths of Vault that no test reached: empty input, base64 that is invalid, a wrong length or a wrong password for decrypt:key:, an empty password for password-hash:, a hash of an unknown type or that is not base64, an unsupported hash type, a token that is too short; and Vault name
+Server init.
+>> 尝试 := { :名称 :代码
+	{ 代码 运行. 输出 写入: 名称 + [': no error'], 停止. }
+	捕获: { :e 输出 写入: 名称 + [': '] + e, 停止. }, 运行.
+}.
+输出 写入: (保险库 新建: ['shop']) 名称, 停止.
+输出 写入: 保险库 新建 名称, 停止.
+>> secret := 保险库 加密: ['the message'] 密钥: ['key one'].
+输出 写入: (保险库 解密: secret 密钥: ['key one']), 停止.
+尝试 应用: ['decrypt with another key'] 和: { 保险库 解密: secret 密钥: ['key two']. }.
+尝试 应用: ['decrypt an empty message'] 和: { 保险库 解密: [''] 密钥: ['key one']. }.
+尝试 应用: ['decrypt with an empty key'] 和: { 保险库 解密: secret 密钥: ['']. }.
+>> stars := [''].
+{ stars 追加: ['*']. } × 88.
+尝试 应用: ['decrypt invalid base64'] 和: { 保险库 解密: stars 密钥: ['key one']. }.
+# 64 zero bytes: long enough, but the length field (0) does not fit the rest
+尝试 应用: ['decrypt a wrong length'] 和: { 保险库 解密: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='] 密钥: ['key one']. }.
+尝试 应用: ['password-hash: empty'] 和: { 保险库 密码哈希: ['']. }.
+尝试 应用: ['verify an unknown type'] 和: { 保险库 密码哈希: ['X99999$abcdefgh'] 验证: ['pass']. }.
+尝试 应用: ['verify a hash that is not base64'] 和: { 保险库 密码哈希: ['C20262$********'] 验证: ['pass']. }.
+尝试 应用: ['hash:type: unknown'] 和: { 保险库 哈希: ['text'] 类型: ['md5']. }.
+尝试 应用: ['token: 10'] 和: { 保险库 令牌: 10. }.
+尝试 应用: ['token: 500'] 和: { 保险库 令牌: 500. }.

@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> ລອງ := { :ຊື່ :ໂຄດ
+	{ ໂຄດ ເລີ່ມ. ຜົນອອກ ຂຽນ: ຊື່ + [': no error'], ຂຶ້ນແຖວໃໝ່. }
+	ຈັບ: { :e ຜົນອອກ ຂຽນ: ຊື່ + [': '] + e, ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+}.
+>> server-error := { :ຊື່ :ໂຄດ
+	{ ໂຄດ ເລີ່ມ. ຜົນອອກ ຂຽນ: ຊື່ + [': no error'], ຂຶ້ນແຖວໃໝ່. }
+	ຈັບ: { :e ຜົນອອກ ຂຽນ: ຊື່ + [': error of the server'], ຂຶ້ນແຖວໃໝ່. }, ເລີ່ມ.
+}.
+ລອງ ນຳໃຊ້ກັບ: ['no username'] ແລະ: { Maria-DB ໃໝ່ ໂຮສ: ['localhost'], ເຊື່ອມຕໍ່. }.
+ລອງ ນຳໃຊ້ກັບ: ['no password'] ແລະ: { Maria-DB ໃໝ່ ໂຮສ: ['localhost'], ຊື່ຜູ້ໃຊ້: ['xo'], ເຊື່ອມຕໍ່. }.
+ລອງ ນຳໃຊ້ກັບ: ['no dbname'] ແລະ: { Maria-DB ໃໝ່ ໂຮສ: ['localhost'], ຊື່ຜູ້ໃຊ້: ['xo'], ລະຫັດຜ່ານ: ['pass123'], ເຊື່ອມຕໍ່. }.
+server-error ນຳໃຊ້ກັບ: ['wrong password'] ແລະ: { Maria-DB ໃໝ່ ໂຮສ: ['localhost'], ຊື່ຜູ້ໃຊ້: ['xo'], ລະຫັດຜ່ານ: ['wrong'], ຊື່ຖານຂໍ້ມູນ: ['xobase'], ເຊື່ອມຕໍ່. }.
+ລອງ ນຳໃຊ້ກັບ: ['no query'] ແລະ: { Maria-ຄິວຣີ ໃໝ່ ດຳເນີນການ. }.
+>> db := Maria-DB ໃໝ່ ໂຮສ: ['localhost'], ຊື່ຜູ້ໃຊ້: ['xo'], ລະຫັດຜ່ານ: ['pass123'], ຊື່ຖານຂໍ້ມູນ: ['xobase'], ເຊື່ອມຕໍ່.
+server-error ນຳໃຊ້ກັບ: ['invalid SQL'] ແລະ: { (db ຄິວຣີ: ['SELEKT nothing']) ດຳເນີນການ. }.
+server-error ນຳໃຊ້ກັບ: ['fetch: of an insert'] ແລະ: { (db ຄິວຣີ: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) ດຶງຂໍ້ມູນ: { :row ຜົນອອກ ຂຽນ: row, ຂຶ້ນແຖວໃໝ່. }. }.
+server-error ນຳໃຊ້ກັບ: ['the same key twice'] ແລະ: { (db ຄິວຣີ: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) ດຳເນີນການ. }.
+db ຍ້ອນກັບ.
+>> ຈຳນວນ := db ຄິວຣີ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+ຈຳນວນ ດຶງຂໍ້ມູນ: { :row ຜົນອອກ ຂຽນ: ['after rollback: '] + row num, ຂຶ້ນແຖວໃໝ່. }.
+(db ຄິວຣີ: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) ດຳເນີນການ.
+db ຢືນຢັນ.
+>> other := Maria-DB ໃໝ່ ໂຮສ: ['localhost'], ຊື່ຜູ້ໃຊ້: ['xo'], ລະຫັດຜ່ານ: ['pass123'], ຊື່ຖານຂໍ້ມູນ: ['xobase'], ເຊື່ອມຕໍ່.
+(other ຄິວຣີ: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) ດຶງຂໍ້ມູນ: { :row ຜົນອອກ ຂຽນ: ['after commit, other connection: '] + row num, ຂຶ້ນແຖວໃໝ່. }.
+(db ຄິວຣີ: ['DELETE FROM movies WHERE id = 9502']) ດຳເນີນການ.
+db ຢືນຢັນ.
+>> q := db ຄິວຣີ: ['SELECT 1 AS one'].
+q ດຳເນີນການ.
+ຜົນອອກ ຂຽນ: q ປິດ, ຂຶ້ນແຖວໃໝ່.
+ຜົນອອກ ຂຽນ: q ປິດ, ຂຶ້ນແຖວໃໝ່.
+>> late := db ຄິວຣີ: ['SELECT 1'].
+db ປິດ.
+ລອງ ນຳໃຊ້ກັບ: ['query after close'] ແລະ: { late ດຳເນີນການ. }.
+other ປິດ.

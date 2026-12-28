@@ -1,0 +1,45 @@
+# library methods that no test sent: Web-Document header:, clear-headers, check-headers, secure-session-cookie:, same-site-session-cookie:, out:, out:type:, finish:, finish:type:, not-found:, HTTP-Request HTTP-header:, Session save:, load and destroy, Tempfile-Session save:, Template set:html: and Email header: (Email send is not tested: it sends a mail with sendmail)
+Server инициализировать.
+Программа импортировать: ['../../../src/xo/ru/webtools.xo'].
+Программа импортировать: ['../../../src/xo/ru/template.xo'].
+Программа импортировать: ['../../../src/xo/ru/mailtools.xo'].
+>> попробуй := { :имя :код
+	{ код запуск. Выход написать: имя + [': no error'], стоп. }
+	впоймать: { :e Выход написать: имя + [': '] + e, стоп. }, запуск.
+}.
+>> web := Веб-документ новый.
+web заголовок: (HTTP-Заголовок новый ключ: ['X-First'] величина: ['1']).
+web сбросить-заголовки.
+web заголовок: (HTTP-Заголовок новый ключ: ['X-Second'] величина: ['2']).
+web защищённый-cookie-сессии: Ложь.
+web cookie-сессии-same-site: ['Lax'].
+попробуй применить: ['same-site Wrong'] и: { web cookie-сессии-same-site: ['Wrong']. }.
+web вывести: ['first body'].
+Выход стоп.
+web вывести: ['more output after the headers'].
+Выход стоп.
+попробуй применить: ['header: after the headers'] и: { web заголовок: (HTTP-Заголовок новый ключ: ['X-Late'] величина: ['3']). }.
+попробуй применить: ['secure-session-cookie: after the headers'] и: { web защищённый-cookie-сессии: Истина. }.
+>> web2 := Веб-документ новый.
+web2 завершить: ['héllo'].
+Выход стоп.
+>> web3 := Веб-документ новый.
+web3 заголовок: (HTTP-Заголовок новый ключ: ['X-Dropped'] величина: ['4']).
+web3 не-найдено: ['not here'].
+Выход стоп.
+Выход написать: (HTTP-запрос новый HTTP-заголовок: ['HTTP_COOKIE']), стоп.
+попробуй применить: ['Session save:'] и: { Сессия новый сохранить: (Карта новый). }.
+попробуй применить: ['Session load'] и: { Сессия новый загрузить. }.
+попробуй применить: ['Session destroy'] и: { Сессия новый уничтожить. }.
+>> manager := Сессия-временный-файл новый.
+manager префикс-пути: ['/tmp/test0953-'].
+>> data := manager для: ['abc'], загрузить.
+data разместить: ['blue'] в: ['color'].
+manager сохранить: data.
+Выход написать: ((manager для: ['abc'], загрузить) в: ['color']), стоп.
+manager уничтожить.
+>> tpl := Заготовка новый: ['<p><!-- slot:a --></p><p><!-- slot:b --></p>'].
+tpl задать: ['a'] html: ['<b>bold</b>'].
+tpl задать: ['b'] значение: ['<b>escaped</b>'].
+Выход написать: tpl, стоп.
+Выход написать: (Письмо новый заголовок: ['Subject: hi\r\nBcc: someone@example.com']), стоп.

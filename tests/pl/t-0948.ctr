@@ -1,0 +1,27 @@
+# error paths of File that no test reached (a missing file or directory, a wrong delimiter, an unknown user or group, a chown that is not allowed) and a CSV field longer than the first buffer
+Server init.
+>> spróbuj := { :nazwa :code
+	{ code uruchom. Wyjście pisz: nazwa + [': no error'], nowa-linia. }
+	przechwyć: { :e Wyjście pisz: nazwa + [': '] + e, nowa-linia. }, uruchom.
+}.
+>> missing := Plik nowy: ['/tmp/t0948-missing-dir/file.txt'].
+spróbuj zastosuj: ['read'] i: { missing czytaj. }.
+spróbuj zastosuj: ['write:'] i: { missing pisz: ['x']. }.
+spróbuj zastosuj: ['append:'] i: { missing dołącz: ['x']. }.
+spróbuj zastosuj: ['delete'] i: { missing usuń. }.
+spróbuj zastosuj: ['lines:'] i: { missing wiersze: { :line Wyjście pisz: line, nowa-linia. }. }.
+spróbuj zastosuj: ['delimiter:quote:lines:'] i: { missing separator: [','] cudzysłów: ['"'] wiersze: { :row Wyjście pisz: row, nowa-linia. }. }.
+spróbuj zastosuj: ['chmod:'] i: { missing chmod: 420. }.
+spróbuj zastosuj: ['stat'] i: { missing stat. }.
+spróbuj zastosuj: ['checksum'] i: { missing suma-kontrolna. }.
+>> f := Plik nowy: ['/tmp/t0948.csv'].
+f pisz: ['name,remark\nabc,a field that is longer than the first buffer\n'].
+spróbuj zastosuj: ['delimiter of two characters'] i: { f separator: [',,'] cudzysłów: ['"'] wiersze: { :row Wyjście pisz: row, nowa-linia. }. }.
+f separator: [','] cudzysłów: ['"'] wiersze: { :row Wyjście pisz: (row w: 1), nowa-linia. }.
+>> me := Program system: ['whoami'], przytnij.
+>> group := Program system: ['id -gn'], przytnij.
+spróbuj zastosuj: ['owner: unknown user'] i: { f owner: ['t0948-nobody-like-this'] group: group. }.
+spróbuj zastosuj: ['group: unknown group'] i: { f owner: me group: ['t0948-nogroup-like-this']. }.
+# a normal user cannot give a file to root (the test runs as a normal user)
+spróbuj zastosuj: ['owner: root'] i: { f owner: ['root'] group: group. }.
+f usuń.

@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> proovi := { :nimi :kood
+	{ kood käivita. Väljund kirjuta: nimi + [': no error'], reavahetus. }
+	püüa: { :e Väljund kirjuta: nimi + [': '] + e, reavahetus. }, käivita.
+}.
+>> server-error := { :nimi :kood
+	{ kood käivita. Väljund kirjuta: nimi + [': no error'], reavahetus. }
+	püüa: { :e Väljund kirjuta: nimi + [': error of the server'], reavahetus. }, käivita.
+}.
+proovi rakenda: ['no username'] ja: { Maria-DB uus host: ['localhost'], ühendu. }.
+proovi rakenda: ['no password'] ja: { Maria-DB uus host: ['localhost'], kasutajanimi: ['xo'], ühendu. }.
+proovi rakenda: ['no dbname'] ja: { Maria-DB uus host: ['localhost'], kasutajanimi: ['xo'], parool: ['pass123'], ühendu. }.
+server-error rakenda: ['wrong password'] ja: { Maria-DB uus host: ['localhost'], kasutajanimi: ['xo'], parool: ['wrong'], andmebaasi-nimi: ['xobase'], ühendu. }.
+proovi rakenda: ['no query'] ja: { Maria-Päring uus täida. }.
+>> db := Maria-DB uus host: ['localhost'], kasutajanimi: ['xo'], parool: ['pass123'], andmebaasi-nimi: ['xobase'], ühendu.
+server-error rakenda: ['invalid SQL'] ja: { (db päring: ['SELEKT nothing']) täida. }.
+server-error rakenda: ['fetch: of an insert'] ja: { (db päring: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) too: { :row Väljund kirjuta: row, reavahetus. }. }.
+server-error rakenda: ['the same key twice'] ja: { (db päring: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) täida. }.
+db tühista.
+>> arvuta := db päring: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+arvuta too: { :row Väljund kirjuta: ['after rollback: '] + row num, reavahetus. }.
+(db päring: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) täida.
+db kinnita.
+>> other := Maria-DB uus host: ['localhost'], kasutajanimi: ['xo'], parool: ['pass123'], andmebaasi-nimi: ['xobase'], ühendu.
+(other päring: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) too: { :row Väljund kirjuta: ['after commit, other connection: '] + row num, reavahetus. }.
+(db päring: ['DELETE FROM movies WHERE id = 9502']) täida.
+db kinnita.
+>> q := db päring: ['SELECT 1 AS one'].
+q täida.
+Väljund kirjuta: q sulge, reavahetus.
+Väljund kirjuta: q sulge, reavahetus.
+>> late := db päring: ['SELECT 1'].
+db sulge.
+proovi rakenda: ['query after close'] ja: { late täida. }.
+other sulge.

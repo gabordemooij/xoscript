@@ -1,0 +1,36 @@
+# Maria-DB paths that no test reached: connect without username, password or dbname, with a wrong password, a query without a query or without a connection, SQL that the server refuses (prepare, execute, fetch:), a rollback and a commit that work, closing an executed query (fetch: closes its statement itself; the messages of the server are not compared: they differ per version)
+Server init.
+>> પ્રયાસ := { :નામ :કોડ
+	{ કોડ ચલાવો. આઉટપુટ લખો: નામ + [': no error'], નવી-લીટી. }
+	પકડો: { :e આઉટપુટ લખો: નામ + [': '] + e, નવી-લીટી. }, ચલાવો.
+}.
+>> server-error := { :નામ :કોડ
+	{ કોડ ચલાવો. આઉટપુટ લખો: નામ + [': no error'], નવી-લીટી. }
+	પકડો: { :e આઉટપુટ લખો: નામ + [': error of the server'], નવી-લીટી. }, ચલાવો.
+}.
+પ્રયાસ લાગુ: ['no username'] અને: { Maria-DB નવું હોસ્ટ: ['localhost'], જોડાઓ. }.
+પ્રયાસ લાગુ: ['no password'] અને: { Maria-DB નવું હોસ્ટ: ['localhost'], વપરાશકર્તા-નામ: ['xo'], જોડાઓ. }.
+પ્રયાસ લાગુ: ['no dbname'] અને: { Maria-DB નવું હોસ્ટ: ['localhost'], વપરાશકર્તા-નામ: ['xo'], પાસવર્ડ: ['pass123'], જોડાઓ. }.
+server-error લાગુ: ['wrong password'] અને: { Maria-DB નવું હોસ્ટ: ['localhost'], વપરાશકર્તા-નામ: ['xo'], પાસવર્ડ: ['wrong'], ડેટાબેઝ-નામ: ['xobase'], જોડાઓ. }.
+પ્રયાસ લાગુ: ['no query'] અને: { Maria-ક્વેરી નવું અમલ. }.
+>> db := Maria-DB નવું હોસ્ટ: ['localhost'], વપરાશકર્તા-નામ: ['xo'], પાસવર્ડ: ['pass123'], ડેટાબેઝ-નામ: ['xobase'], જોડાઓ.
+server-error લાગુ: ['invalid SQL'] અને: { (db ક્વેરી: ['SELEKT nothing']) અમલ. }.
+server-error લાગુ: ['fetch: of an insert'] અને: { (db ક્વેરી: ['INSERT INTO movies (id, title) VALUES (9501, \'a\')']) લાવો: { :row આઉટપુટ લખો: row, નવી-લીટી. }. }.
+server-error લાગુ: ['the same key twice'] અને: { (db ક્વેરી: ['INSERT INTO movies (id, title) VALUES (9501, \'b\')']) અમલ. }.
+db પાછું-વાળો.
+>> ગણતરી := db ક્વેરી: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9501'].
+ગણતરી લાવો: { :row આઉટપુટ લખો: ['after rollback: '] + row num, નવી-લીટી. }.
+(db ક્વેરી: ['INSERT INTO movies (id, title) VALUES (9502, \'c\')']) અમલ.
+db પુષ્ટિ.
+>> other := Maria-DB નવું હોસ્ટ: ['localhost'], વપરાશકર્તા-નામ: ['xo'], પાસવર્ડ: ['pass123'], ડેટાબેઝ-નામ: ['xobase'], જોડાઓ.
+(other ક્વેરી: ['SELECT COUNT(*) AS num FROM movies WHERE id = 9502']) લાવો: { :row આઉટપુટ લખો: ['after commit, other connection: '] + row num, નવી-લીટી. }.
+(db ક્વેરી: ['DELETE FROM movies WHERE id = 9502']) અમલ.
+db પુષ્ટિ.
+>> q := db ક્વેરી: ['SELECT 1 AS one'].
+q અમલ.
+આઉટપુટ લખો: q બંધ, નવી-લીટી.
+આઉટપુટ લખો: q બંધ, નવી-લીટી.
+>> late := db ક્વેરી: ['SELECT 1'].
+db બંધ.
+પ્રયાસ લાગુ: ['query after close'] અને: { late અમલ. }.
+other બંધ.
