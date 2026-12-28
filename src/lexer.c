@@ -350,9 +350,9 @@ char* ctr_clex_readstr(void) {
 					ctr_code++;
 					break;
 				case '0':
-					*(strbuff) = '\0';
-					ctr_clex_tokvlen += 1;
-					strbuff++;
+					/* kept for old programs: a NUL byte is not a textual
+					 * character, so \0 adds nothing to the string (strings
+					 * from other sources are filtered in ctr_utf8sanitize_fast) */
 					ctr_code++;
 					break;
 				default:

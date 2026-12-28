@@ -95,6 +95,9 @@ size_t ctr_utf8sanitize_fast(char *s, size_t n) {
 	while(ps < n) {
 		if (ctr_utf8decode(&state, &codepoint, src[ps++]) == UTF8_ACCEPT) { // found sequence
 			sl = ps - o; // calculate length
+			/* a NUL byte is not a textual character: it is dropped, so no string
+			 * contains one (a C function would see another string than the script) */
+			if (sl == 1 && src[o] == 0) { o = ps; continue; }
 			for(int j = 0; j < sl; j++) { // copy sequence
 				dst[pd++] = src[o + j];
 			}
