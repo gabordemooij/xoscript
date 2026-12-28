@@ -1883,6 +1883,15 @@ ctr_object* ctr_string_fill_in(ctr_object* myself, ctr_argument* argumentList) {
 	}
 	int sticky_slot = slot->info.sticky;
 	slot->info.sticky = 1;
+	/* repl can be myself (a x: a): use a copy, because myself is masked and
+	 * grows during the fill-in (the mask had the wrong length and the unmask
+	 * loop read beyond mbuf) */
+	if ( repl == myself ) {
+		repl->info.sticky = sticky_repl;
+		repl = ctr_internal_build_string_nonutf8( myself->value.svalue->value, myself->value.svalue->vlen );
+		sticky_repl = 0;
+		repl->info.sticky = 1;
+	}
 	// make a copy of the string
 	char* mbuf = ctr_heap_allocate(myself->value.svalue->vlen);
 	// create a mask if it does not exist, this is the old mask
