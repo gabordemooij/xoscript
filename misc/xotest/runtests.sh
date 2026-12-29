@@ -59,6 +59,12 @@ unittest() {
 		fi
 	fi
 
+	# tests that cannot run in this build (see runtests_asan.sh)
+	if [[ " $SKIPTESTS " == *" $1 "* ]]; then
+		echo "SKIP test $1"
+		return
+	fi
+
 	skipcode=$(head -n1 ../../../tests/t-$1.ctr)
 	# tests for another platform are skipped
 	if [[ "$skipcode" == "#OBSD" || "$skipcode" == "#NBSD" ]]; then

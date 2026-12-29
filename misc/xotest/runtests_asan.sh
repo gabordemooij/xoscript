@@ -23,4 +23,9 @@ export ASAN_OPTIONS
 UBSAN_OPTIONS="print_stacktrace=1"
 export UBSAN_OPTIONS
 
+# 0550 shows the size of the allocation that failed, that is another one here
+# (no object recycling in an ASan build with gcc, see ctr_heap_init)
+SKIPTESTS="0550"
+export SKIPTESTS
+
 exec ./misc/xotest/runtests.sh "${1:-build}" "${2:-single}"

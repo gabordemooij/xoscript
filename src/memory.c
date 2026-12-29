@@ -115,6 +115,12 @@ void ctr_heap_init(void) {
 	if (ctr_mode_memory_profiler) {
 		ctr_recycled_object_max = 0; //disables object recycling
 	}
+	#ifdef __SANITIZE_ADDRESS__
+	/* a recycled object is not freed, so AddressSanitizer does not see the use
+	 * of an object after it was collected. Note: for gcc only, clang has
+	 * __has_feature(address_sanitizer) instead of this macro */
+	ctr_recycled_object_max = 0;
+	#endif
 }
 
 /**
