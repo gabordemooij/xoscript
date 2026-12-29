@@ -1,0 +1,18 @@
+# an object that throws itself as the error: it was collected before the catch block got it (use after free), also if the catch block throws it again
+{
+	{
+		>> x := ['my error'] copy.
+		x on: ['throw'] do: { this-task error: self. }.
+		x throw.
+	} start.
+} except: { :e >> list := List new ; ['a'] ; ['b']. Out write: ['caught: '] + e, stop. }, start.
+{
+	{
+		{
+			>> x := ['my error'] copy.
+			x on: ['throw'] do: { this-task error: self. }.
+			x throw.
+		} except: { :e >> list := List new ; ['a']. this-task error: e. }, start.
+	} start.
+} except: { :e >> list := List new ; ['a'] ; ['b']. Out write: ['again: '] + e, stop. }, start.
+Out write: ['end'], stop.

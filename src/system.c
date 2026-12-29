@@ -182,6 +182,13 @@ void  ctr_gc_internal_collect(void) {
 	ctr_gc_object_counter = 0;
 	ctr_gc_kept_counter = 0;
 	ctr_gc_sticky_counter = 0;
+	/* an error on its way to its catch block: an object that throws itself
+	 * loses its sticky flag when the message that threw it is done (the walker
+	 * restores the flag of the receiver), it was freed before it was caught */
+	if (CtrStdFlow) {
+		CtrStdFlow->info.mark = 1;
+		ctr_gc_mark(CtrStdFlow);
+	}
 	context = ctr_contexts[ctr_context_id];
 	oldcid = ctr_context_id;
 	while(ctr_context_id > -1) {
