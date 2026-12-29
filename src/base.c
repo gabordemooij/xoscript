@@ -1919,9 +1919,11 @@ ctr_object* ctr_string_fill_in(ctr_object* myself, ctr_argument* argumentList) {
 	n.object = repl;
 	n.next = NULL;
 	ctr_string_replace_with( myself, &a );
-	// unmask the string
+	// unmask the string (never more than was masked: with the mask itself,
+	// own _mask, as the replacement there are more mask bytes)
+	size_t masked = j;
 	j = 0;
-	for(size_t i = 0; i<myself->value.svalue->vlen; i++) {
+	for(size_t i = 0; i<myself->value.svalue->vlen && j < masked; i++) {
 		if ((unsigned char)myself->value.svalue->value[i]==MASK_BYTE) {
 			myself->value.svalue->value[i] = mbuf[j++];
 		}
