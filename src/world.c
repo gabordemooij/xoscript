@@ -1139,6 +1139,7 @@ void ctr_initialize_world(void) {
 	CtrStdBreak->info.sticky = 1;
 	CtrStdContinue->info.sticky = 1;
 	CtrStdExit->info.sticky = 1;
+	ctr_gc_internal_add_roots(NULL);
 
 	/* Create a dummy variable to balance memory use in tests. */
 	ctr_internal_object_set_property( ctr_contexts[ctr_context_id], CTR_STRINGOBJ(".rs"), ctr_build_number_from_float(1), CTR_CATEGORY_PRIVATE_PROPERTY );

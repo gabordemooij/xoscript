@@ -172,6 +172,27 @@ void ctr_gc_sweep( int all ) {
 	}
 }
 
+/* The standard objects (String, List, the ones of a plugin): the C code uses
+ * them at any time, a script can take them out of the World (List := None).
+ * Sticky is not enough, that keeps the object itself but not its methods. */
+#define CTR_GC_MAX_ROOTS 256
+static ctr_object* ctr_gc_roots[CTR_GC_MAX_ROOTS];
+static int ctr_gc_root_count = 0;
+
+/**
+ * @internal
+ *
+ * Registers the objects in the World as standard objects, from the newest
+ * one up to (not including) the given item, NULL for all of them.
+ */
+void ctr_gc_internal_add_roots(ctr_mapitem* until) {
+	ctr_mapitem* item = CtrStdWorld->properties->head;
+	while(item && item != until && ctr_gc_root_count < CTR_GC_MAX_ROOTS) {
+		ctr_gc_roots[ctr_gc_root_count++] = item->value;
+		item = item->next;
+	}
+}
+
 /**
  * Garbage Collector sweep.
  */
@@ -191,6 +212,11 @@ void  ctr_gc_internal_collect(void) {
 	}
 	context = ctr_contexts[ctr_context_id];
 	oldcid = ctr_context_id;
+	for (int i = 0; i < ctr_gc_root_count; i++) {
+		if (ctr_gc_roots[i]->info.mark) continue;
+		ctr_gc_roots[i]->info.mark = 1;
+		ctr_gc_mark(ctr_gc_roots[i]);
+	}
 	while(ctr_context_id > -1) {
 		ctr_gc_mark(context);
 		ctr_context_id--;

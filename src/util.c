@@ -85,7 +85,9 @@ void* ctr_internal_plugin_find(ctr_object* key) {
 		printf("%s\n",dlerror());
 		exit(1);
 	}
+	ctr_mapitem* before = CtrStdWorld->properties->head;
 	(void) init_plugin();
+	ctr_gc_internal_add_roots(before); /* only the new objects of the plugin */
 	return handle;
 }
 

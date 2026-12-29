@@ -906,6 +906,7 @@ extern ctr_object* ctr_build_bool(int truth);
 extern ctr_object* ctr_build_nil(void);
 extern ctr_object* ctr_build_string_from_cstring( char* str );
 extern void ctr_gc_internal_collect(void);
+extern void ctr_gc_internal_add_roots(ctr_mapitem* until);
 extern ctr_object* ctr_gc_internal_pin( ctr_object* object );
 extern void ctr_gc_internal_unpin( ctr_object* key );
 extern void ctr_gc_internal_unpin_after( ctr_object* key );
