@@ -1770,6 +1770,9 @@ ctr_object* ctr_slurp_respond_to(ctr_object* myself, ctr_argument* argumentList)
 	ctr_object*   commandObj;
 	ctr_object*   key;
 	newCommandObj = argumentList->object;
+	/* pinned: a new Path or Command is not protected yet and the append casts
+	 * its argument (a string method can run code, GC) */
+	ctr_object* pin = ctr_gc_internal_pin( myself );
 	key = ctr_build_string_from_cstring( "command" );
 	commandObj = ctr_internal_object_find_property( myself, key, CTR_CATEGORY_PRIVATE_PROPERTY );
 	newArgumentList = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
@@ -1785,6 +1788,7 @@ ctr_object* ctr_slurp_respond_to(ctr_object* myself, ctr_argument* argumentList)
 	newArgumentList->object = newCommandObj;
 	ctr_string_append( commandObj, newArgumentList );
 	ctr_heap_free( newArgumentList );
+	ctr_gc_internal_unpin( pin );
 	return myself;
 }
 

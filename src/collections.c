@@ -891,19 +891,16 @@ ctr_object* ctr_map_each(ctr_object* myself, ctr_argument* argumentList) {
 	while(m && !CtrStdFlow) {
 		ctr_argument* arguments = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
 		ctr_argument* argument2 = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
-		ctr_argument* argument3 = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
+		/* only the key and the value: the block also got this copy, changing it
+		 * (put:at:, -) freed the items that are walked here (segfault) */
 		arguments->object = m->key;
 		argument2->object = m->value;
-		argument3->object = copy;
 		/* keep receiver in block object otherwise, GC will destroy it */
 		ctr_object* pin_block = ctr_gc_internal_pin(block);
 		ctr_object* pin_copy = ctr_gc_internal_pin(copy);
 		ctr_object* pin_value = ctr_gc_internal_pin(argument2->object);
-		ctr_object* pin_copy2 = ctr_gc_internal_pin(argument3->object);
 		arguments->next = argument2;
-		argument2->next = argument3;
 		ctr_block_run(block, arguments, NULL);
-		ctr_gc_internal_unpin(pin_copy2);
 		ctr_gc_internal_unpin(pin_value);
 		ctr_gc_internal_unpin(pin_copy);
 		ctr_gc_internal_unpin(pin_block);
@@ -911,7 +908,6 @@ ctr_object* ctr_map_each(ctr_object* myself, ctr_argument* argumentList) {
 		m = m->next;
 		ctr_heap_free( arguments );
 		ctr_heap_free( argument2 );
-		ctr_heap_free( argument3 );
 	}
 	if (CtrStdFlow == CtrStdBreak) CtrStdFlow = NULL;
 	block->info.mark = 0;
