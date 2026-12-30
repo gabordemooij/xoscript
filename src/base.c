@@ -335,6 +335,10 @@ ctr_object* ctr_object_message( ctr_object* myself, ctr_argument* argumentList )
 	}
 	int sticky = message->info.sticky;
 	message->info.sticky = 1;
+	/* a pinned copy: the method can run code that removes arguments from the
+	 * list, they were freed while the method still used them */
+	arr = ctr_array_copy( arr, NULL );
+	ctr_object* pin = ctr_gc_internal_pin( arr );
 	ctr_size length = (int) ctr_array_count( arr,  NULL )->value.nvalue;
 	ctr_size listlength = length;
 	ctr_size i = 0;
@@ -377,6 +381,7 @@ ctr_object* ctr_object_message( ctr_object* myself, ctr_argument* argumentList )
 		}
 	}
 	message->info.sticky = sticky;
+	ctr_gc_internal_unpin( pin );
 	ctr_heap_free( flatMessage );
 	return answer;
 }
