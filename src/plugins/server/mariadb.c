@@ -559,10 +559,10 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 								break;
 							case MYSQL_TYPE_TIME:
 								t = rbuffers[i];
-								req_bufsize = snprintf(NULL, 0, "%02d:%02d:%02d", t->hour, t->minute, t->second);
+								req_bufsize = snprintf(NULL, 0, "%s%02d:%02d:%02d", t->neg ? "-" : "", t->hour, t->minute, t->second);
 								if (req_bufsize > 0) {
 									req_buf = ctr_heap_allocate(req_bufsize + 1);
-									oksize = snprintf(req_buf, req_bufsize + 1, "%02d:%02d:%02d", t->hour, t->minute, t->second);
+									oksize = snprintf(req_buf, req_bufsize + 1, "%s%02d:%02d:%02d", t->neg ? "-" : "", t->hour, t->minute, t->second);
 									if (oksize == req_bufsize) {
 										map_entry_val->object = ctr_build_string_from_cstring(req_buf);
 									}
