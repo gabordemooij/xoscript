@@ -121,7 +121,7 @@ ctr_object* ctr_mariadb_tostring(ctr_object* myself, ctr_argument* argumentList)
 	for(int i=0; i<5; i++) {
 		ctr_internal_object_property(myself, props[i], NULL);
 		ctr_object* prop = ctr_internal_object_property(myself, props[i], NULL);
-		if (prop == CtrStdNil) {
+		if (prop->info.type != CTR_OBJECT_TYPE_OTSTRING) { /* none, or replaced by a script (own username := ...) */
 			strs[i] = ctr_heap_allocate_cstring(CTR_STRINGOBJ("?"));
 		} else {
 			if (i == 1) {
