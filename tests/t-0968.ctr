@@ -1,0 +1,8 @@
+# Maria-DB: the string cast of a parameter fails, the query must not run (it ran anyway, with a wrong value)
+Server init.
+>> db := Maria-DB new host: ['localhost'], username: ['xo'], password: ['pass123'], dbname: ['xobase'], connect.
+(db query: ['SET @a = ?'], parameters: (List new ; ['old'])) execute.
+>> bad := Object new.
+bad on: ['string'] do: { this-task error: ['no string']. <- ['z']. }.
+{ (db query: ['SET @a = CONCAT(?, ?, ?)'], parameters: (List new ; ['x'] ; bad ; ['y'])) execute. } except: { :e Out write: e, stop. }, start.
+(db query: ['SELECT @a AS a']) fetch: { :row Out write: (row at: ['a']), stop. }.

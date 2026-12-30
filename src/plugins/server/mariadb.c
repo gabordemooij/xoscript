@@ -396,9 +396,12 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 			binding->buffer_length = strlen(pval) + 1;
 			plens[i] = strlen(pval);
 			binding->length = &plens[i];
+			if (CtrStdFlow) { count = i + 1; break; }
 		}
 		ctr_gc_internal_unpin(params_pin);
 	}
+	/* the cast of a parameter failed: do not run the query with ? as the value */
+	if (CtrStdFlow) goto free_query;
 	/* a query object can be executed again: close the previous statement */
 	if (myself->value.rvalue->ptr) {
 		mysql_stmt_close((MYSQL_STMT*) myself->value.rvalue->ptr);
@@ -598,7 +601,12 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 					ctr_map_put(map, map_entry_val);
 				}
 				resultArgs->object = map;
+				/* out of reach of the block: with another database: it could close or
+				 * execute this query and free the statement in use */
+				myself->value.rvalue->ptr = NULL;
 				ctr_block_run(argumentList->object, resultArgs, NULL);
+				if (myself->value.rvalue->ptr) mysql_stmt_close((MYSQL_STMT*) myself->value.rvalue->ptr);
+				myself->value.rvalue->ptr = (void*) prepared_statement;
 				if (CtrStdFlow == CtrStdContinue) CtrStdFlow = NULL; /* consume continue */
 				if (CtrStdFlow) break;
 			}
