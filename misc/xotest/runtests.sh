@@ -2,7 +2,7 @@
 ulimit -S -c unlimited # allow core dumps (unlike on obsd!)
 
 FFITESTLIB=$(ldconfig -p | awk '$NF ~ /.*x86.*libc\.so/ {print $NF}') 
-MAXTIL=971
+MAXTIL=972
 FROM=${FROM:-1}
 TIL=${TIL:-$MAXTIL}
 export FFITESTLIB

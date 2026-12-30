@@ -1,0 +1,43 @@
+# If the conversion to string fails, nothing should be written, changed or executed
+>> bad := Object new.
+bad on: ['string'] do: { this-task error: ['no string']. <- ['echo z']. }.
+bad on: ['number'] do: { this-task error: ['no number']. <- 0. }.
+>> try := { :job job except: { :e Out write: ['error: '] + e, stop. }, start. }.
+>> f := File new: ['/tmp/xotest0972.txt'].
+f write: ['precious'].
+try apply: { f write: bad. }.
+Out write: f read, stop.
+try apply: { f append: bad. }.
+Out write: f read, stop.
+f append: ['!'].
+Out write: f read, stop.
+>> mode := { <- Program os: ['ls -l /tmp/xotest0972.txt | cut -c1-10']. }.
+f chmod: 420.
+try apply: { f chmod: bad. }.
+Out write: mode start.
+try apply: { f owner: bad group: ['x']. }.
+try apply: { f owner: ['root'] group: bad. }.
+f delete.
+>> out := ['nothing'].
+try apply: { out := Program os: bad. }.
+Out write: out, stop.
+Program setting: ['XOTEST0972'] value: ['good'].
+try apply: { Program setting: ['XOTEST0972'] value: bad. }.
+Out write: (Program setting: ['XOTEST0972']), stop.
+try apply: { Program setting: bad value: ['good']. }.
+Program setting: ['XOTEST0972'] value: 5.
+Out write: (Program setting: ['XOTEST0972']), stop.
+>> count := { <- Program os: ['ls /tmp | grep -c xotemp']. }.
+>> before := count start.
+try apply: { File tempwrite: bad. }.
+Out write: (count start number - (before number)), stop.
+Program os: ['mkdir /tmp/xotest0972'].
+Program chdir: ['/tmp/xotest0972'].
+try apply: { Program mkdir: bad mode: 448. }.
+try apply: { Program mkdir: ['sub'] mode: bad. }.
+Out write: (Program os: ['ls | grep -c .']).
+Program os: ['mkdir -p "echo z"'].
+try apply: { Program chdir: bad. }.
+Out write: (Program os: ['pwd | grep -c "echo z"']).
+Program chdir: ['/tmp'].
+Program os: ['rmdir /tmp/xotest0972/* /tmp/xotest0972 2>/dev/null'].

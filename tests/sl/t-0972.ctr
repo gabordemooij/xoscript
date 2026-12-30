@@ -1,0 +1,43 @@
+# If the conversion to string fails, nothing should be written, changed or executed
+>> bad := Objekt nov.
+bad ob: ['besedilo'] izvedi: { ta-naloga napaka: ['no string']. <- ['echo z']. }.
+bad ob: ['število'] izvedi: { ta-naloga napaka: ['no number']. <- 0. }.
+>> poskusi := { :job job ujemi: { :e Izhod piši: ['error: '] + e, nova-vrstica. }, zaženi. }.
+>> f := Datoteka nov: ['/tmp/xotest0972.txt'].
+f piši: ['precious'].
+poskusi uporabi: { f piši: bad. }.
+Izhod piši: f beri, nova-vrstica.
+poskusi uporabi: { f dodaj-na-konec: bad. }.
+Izhod piši: f beri, nova-vrstica.
+f dodaj-na-konec: ['!'].
+Izhod piši: f beri, nova-vrstica.
+>> mode := { <- Program sistem: ['ls -l /tmp/xotest0972.txt | cut -c1-10']. }.
+f chmod: 420.
+poskusi uporabi: { f chmod: bad. }.
+Izhod piši: mode zaženi.
+poskusi uporabi: { f owner: bad group: ['x']. }.
+poskusi uporabi: { f owner: ['root'] group: bad. }.
+f izbriši.
+>> out := ['nothing'].
+poskusi uporabi: { out := Program sistem: bad. }.
+Izhod piši: out, nova-vrstica.
+Program nastavitev: ['XOTEST0972'] vrednost: ['good'].
+poskusi uporabi: { Program nastavitev: ['XOTEST0972'] vrednost: bad. }.
+Izhod piši: (Program nastavitev: ['XOTEST0972']), nova-vrstica.
+poskusi uporabi: { Program nastavitev: bad vrednost: ['good']. }.
+Program nastavitev: ['XOTEST0972'] vrednost: 5.
+Izhod piši: (Program nastavitev: ['XOTEST0972']), nova-vrstica.
+>> število-elementov := { <- Program sistem: ['ls /tmp | grep -c xotemp']. }.
+>> before := število-elementov zaženi.
+poskusi uporabi: { Datoteka tempwrite: bad. }.
+Izhod piši: (število-elementov zaženi število - (before število)), nova-vrstica.
+Program sistem: ['mkdir /tmp/xotest0972'].
+Program chdir: ['/tmp/xotest0972'].
+poskusi uporabi: { Program mkdir: bad mode: 448. }.
+poskusi uporabi: { Program mkdir: ['sub'] mode: bad. }.
+Izhod piši: (Program sistem: ['ls | grep -c .']).
+Program sistem: ['mkdir -p "echo z"'].
+poskusi uporabi: { Program chdir: bad. }.
+Izhod piši: (Program sistem: ['pwd | grep -c "echo z"']).
+Program chdir: ['/tmp'].
+Program sistem: ['rmdir /tmp/xotest0972/* /tmp/xotest0972 2>/dev/null'].

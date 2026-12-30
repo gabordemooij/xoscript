@@ -1,0 +1,43 @@
+# If the conversion to string fails, nothing should be written, changed or executed
+>> bad := Objet nouveau.
+bad quand: ['texte'] faire: { cette-tâche erreur: ['no string']. <- ['echo z']. }.
+bad quand: ['nombre'] faire: { cette-tâche erreur: ['no number']. <- 0. }.
+>> essayer := { :job job intercepter: { :e Sortie écrire: ['error: '] + e, stop. }, démarrer. }.
+>> f := Fichier nouveau: ['/tmp/xotest0972.txt'].
+f écrire: ['precious'].
+essayer appliquer: { f écrire: bad. }.
+Sortie écrire: f lire, stop.
+essayer appliquer: { f ajouter: bad. }.
+Sortie écrire: f lire, stop.
+f ajouter: ['!'].
+Sortie écrire: f lire, stop.
+>> mode := { <- Programme système: ['ls -l /tmp/xotest0972.txt | cut -c1-10']. }.
+f chmod: 420.
+essayer appliquer: { f chmod: bad. }.
+Sortie écrire: mode démarrer.
+essayer appliquer: { f owner: bad group: ['x']. }.
+essayer appliquer: { f owner: ['root'] group: bad. }.
+f supprimer.
+>> out := ['nothing'].
+essayer appliquer: { out := Programme système: bad. }.
+Sortie écrire: out, stop.
+Programme paramètre: ['XOTEST0972'] valeur: ['good'].
+essayer appliquer: { Programme paramètre: ['XOTEST0972'] valeur: bad. }.
+Sortie écrire: (Programme paramètre: ['XOTEST0972']), stop.
+essayer appliquer: { Programme paramètre: bad valeur: ['good']. }.
+Programme paramètre: ['XOTEST0972'] valeur: 5.
+Sortie écrire: (Programme paramètre: ['XOTEST0972']), stop.
+>> compter := { <- Programme système: ['ls /tmp | grep -c xotemp']. }.
+>> before := compter démarrer.
+essayer appliquer: { Fichier tempwrite: bad. }.
+Sortie écrire: (compter démarrer nombre - (before nombre)), stop.
+Programme système: ['mkdir /tmp/xotest0972'].
+Programme chdir: ['/tmp/xotest0972'].
+essayer appliquer: { Programme mkdir: bad mode: 448. }.
+essayer appliquer: { Programme mkdir: ['sub'] mode: bad. }.
+Sortie écrire: (Programme système: ['ls | grep -c .']).
+Programme système: ['mkdir -p "echo z"'].
+essayer appliquer: { Programme chdir: bad. }.
+Sortie écrire: (Programme système: ['pwd | grep -c "echo z"']).
+Programme chdir: ['/tmp'].
+Programme système: ['rmdir /tmp/xotest0972/* /tmp/xotest0972 2>/dev/null'].

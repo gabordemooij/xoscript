@@ -1,0 +1,43 @@
+# If the conversion to string fails, nothing should be written, changed or executed
+>> bad := Oggetto nuovo.
+bad on: ['testo'] fare: { questo-compito errore: ['no string']. <- ['echo z']. }.
+bad on: ['numero'] fare: { questo-compito errore: ['no number']. <- 0. }.
+>> prova := { :job job catturare: { :e Uscita scrivi: ['error: '] + e, stop. }, correre. }.
+>> f := File nuovo: ['/tmp/xotest0972.txt'].
+f scrivi: ['precious'].
+prova applica: { f scrivi: bad. }.
+Uscita scrivi: f leggere, stop.
+prova applica: { f aggiungere: bad. }.
+Uscita scrivi: f leggere, stop.
+f aggiungere: ['!'].
+Uscita scrivi: f leggere, stop.
+>> mode := { <- Programma sistema: ['ls -l /tmp/xotest0972.txt | cut -c1-10']. }.
+f chmod: 420.
+prova applica: { f chmod: bad. }.
+Uscita scrivi: mode correre.
+prova applica: { f owner: bad group: ['x']. }.
+prova applica: { f owner: ['root'] group: bad. }.
+f elimina.
+>> out := ['nothing'].
+prova applica: { out := Programma sistema: bad. }.
+Uscita scrivi: out, stop.
+Programma instelling: ['XOTEST0972'] is: ['good'].
+prova applica: { Programma instelling: ['XOTEST0972'] is: bad. }.
+Uscita scrivi: (Programma instelling: ['XOTEST0972']), stop.
+prova applica: { Programma instelling: bad is: ['good']. }.
+Programma instelling: ['XOTEST0972'] is: 5.
+Uscita scrivi: (Programma instelling: ['XOTEST0972']), stop.
+>> contare := { <- Programma sistema: ['ls /tmp | grep -c xotemp']. }.
+>> before := contare correre.
+prova applica: { File tempwrite: bad. }.
+Uscita scrivi: (contare correre numero - (before numero)), stop.
+Programma sistema: ['mkdir /tmp/xotest0972'].
+Programma chdir: ['/tmp/xotest0972'].
+prova applica: { Programma mkdir: bad mode: 448. }.
+prova applica: { Programma mkdir: ['sub'] mode: bad. }.
+Uscita scrivi: (Programma sistema: ['ls | grep -c .']).
+Programma sistema: ['mkdir -p "echo z"'].
+prova applica: { Programma chdir: bad. }.
+Uscita scrivi: (Programma sistema: ['pwd | grep -c "echo z"']).
+Programma chdir: ['/tmp'].
+Programma sistema: ['rmdir /tmp/xotest0972/* /tmp/xotest0972 2>/dev/null'].

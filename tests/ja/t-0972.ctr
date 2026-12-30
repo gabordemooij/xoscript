@@ -1,0 +1,43 @@
+# If the conversion to string fails, nothing should be written, changed or executed
+>> bad := オブジェクト 新規.
+bad 受信時: ['文字列化'] 実行: { このタスク エラー: ['no string']. <- ['echo z']. }.
+bad 受信時: ['数値化'] 実行: { このタスク エラー: ['no number']. <- 0. }.
+>> 試行 := { :job job 例外時: { :e 出力 書く: ['error: '] + e, 改行. }, 開始. }.
+>> f := ファイル 新規: ['/tmp/xotest0972.txt'].
+f 書く: ['precious'].
+試行 適用: { f 書く: bad. }.
+出力 書く: f 読む, 改行.
+試行 適用: { f 末尾に追加: bad. }.
+出力 書く: f 読む, 改行.
+f 末尾に追加: ['!'].
+出力 書く: f 読む, 改行.
+>> mode := { <- プログラム システム: ['ls -l /tmp/xotest0972.txt | cut -c1-10']. }.
+f chmod: 420.
+試行 適用: { f chmod: bad. }.
+出力 書く: mode 開始.
+試行 適用: { f owner: bad group: ['x']. }.
+試行 適用: { f owner: ['root'] group: bad. }.
+f 削除.
+>> out := ['nothing'].
+試行 適用: { out := プログラム システム: bad. }.
+出力 書く: out, 改行.
+プログラム 設定値: ['XOTEST0972'] 値: ['good'].
+試行 適用: { プログラム 設定値: ['XOTEST0972'] 値: bad. }.
+出力 書く: (プログラム 設定値: ['XOTEST0972']), 改行.
+試行 適用: { プログラム 設定値: bad 値: ['good']. }.
+プログラム 設定値: ['XOTEST0972'] 値: 5.
+出力 書く: (プログラム 設定値: ['XOTEST0972']), 改行.
+>> 個数 := { <- プログラム システム: ['ls /tmp | grep -c xotemp']. }.
+>> before := 個数 開始.
+試行 適用: { ファイル tempwrite: bad. }.
+出力 書く: (個数 開始 数値化 - (before 数値化)), 改行.
+プログラム システム: ['mkdir /tmp/xotest0972'].
+プログラム chdir: ['/tmp/xotest0972'].
+試行 適用: { プログラム mkdir: bad mode: 448. }.
+試行 適用: { プログラム mkdir: ['sub'] mode: bad. }.
+出力 書く: (プログラム システム: ['ls | grep -c .']).
+プログラム システム: ['mkdir -p "echo z"'].
+試行 適用: { プログラム chdir: bad. }.
+出力 書く: (プログラム システム: ['pwd | grep -c "echo z"']).
+プログラム chdir: ['/tmp'].
+プログラム システム: ['rmdir /tmp/xotest0972/* /tmp/xotest0972 2>/dev/null'].

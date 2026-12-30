@@ -436,8 +436,9 @@ ctr_object* ctr_program_shell(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_argument* newArgumentList;
 	ctr_object* appendString;
 	ctr_object* outputString;
-	outputBuffer = ctr_heap_allocate( 512 );
 	ctr_object* arg = ctr_internal_cast2string(argumentList->object);
+	if (CtrStdFlow) return CtrStdNil; /* the cast failed: do not run anything */
+	outputBuffer = ctr_heap_allocate( 512 );
 	long vlen = arg->value.svalue->vlen;
 	char* comString = ctr_heap_allocate( sizeof( char ) * ( vlen + 1 ) );
 	memcpy(comString, arg->value.svalue->value, vlen);
@@ -471,6 +472,10 @@ ctr_object* ctr_program_shell(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_program_chdir(ctr_object* myself, ctr_argument* argumentList) {
 	char* pathstr = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->object));
+	if (CtrStdFlow) { /* the cast failed: stay where we are */
+		ctr_heap_free( pathstr );
+		return CtrStdNil;
+	}
 	int err = chdir(pathstr);
 	int errcode = errno;
 	ctr_heap_free(pathstr);
@@ -490,6 +495,10 @@ ctr_object* ctr_program_chdir(ctr_object* myself, ctr_argument* argumentList) {
 ctr_object* ctr_program_mkdir(ctr_object* myself, ctr_argument* argumentList) {
 	char* pathstr = ctr_heap_allocate_cstring(ctr_internal_cast2string(argumentList->object));
 	int mask = (int) ctr_tonum(argumentList->next->object);
+	if (CtrStdFlow) { /* a cast failed: do not create anything */
+		ctr_heap_free( pathstr );
+		return CtrStdNil;
+	}
 	int err = mkdir(pathstr, mask);
 	int errcode = errno;
 	ctr_heap_free( pathstr );
@@ -848,13 +857,15 @@ ctr_object* ctr_program_set_env(ctr_object* myself, ctr_argument* argumentList) 
 	envVarNameStr = ctr_heap_allocate_cstring(
 		ctr_internal_cast2string(argumentList->object)
 	);
-	if (argumentList->next->object == CtrStdNil) {
+	if (CtrStdFlow) {
+		/* the cast of the name failed: change nothing */
+	} else if (argumentList->next->object == CtrStdNil) {
 		unsetenv(envVarNameStr);
 	} else {
 		envValStr = ctr_heap_allocate_cstring(
 			ctr_internal_cast2string(argumentList->next->object)
 		);
-		setenv(envVarNameStr, envValStr, 1);
+		if (!CtrStdFlow) setenv(envVarNameStr, envValStr, 1); /* not if the cast failed */
 		ctr_heap_free( envValStr );
 	}
 	ctr_heap_free( envVarNameStr );

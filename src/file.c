@@ -108,6 +108,7 @@ ctr_object* ctr_file_read(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_file_write(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* str = ctr_internal_cast2string(argumentList->object);
+	if (CtrStdFlow) return CtrStdNil; /* the cast failed: keep the file as it is */
 	ctr_object* path = ctr_internal_string_property(myself, "path");
 	FILE* f;
 	char* pathString;
@@ -144,13 +145,14 @@ ctr_object* ctr_file_write(ctr_object* myself, ctr_argument* argumentList) {
  * @test682
  */
 ctr_object* ctr_file_tempwrite(ctr_object* myself, ctr_argument* argumentList) {
+	ctr_object* str = ctr_internal_cast2string(argumentList->object);
+	if (CtrStdFlow) return CtrStdNil; /* the cast failed: do not leave a file behind */
 	char path[] = "/tmp/xotempXXXXXX";
 	int f = mkstemp(path);
 	if (f == -1) {
 		ctr_error(CTR_ERR_UNABLE_CREATE_TEMPORARY_FILE, 0);
 		return CtrStdNil;
 	}
-	ctr_object* str = ctr_internal_cast2string(argumentList->object);
 	// a short write (like a full disk) would silently give a truncated file
 	ssize_t n = write(f,str->value.svalue->value, str->value.svalue->vlen);
 	close(f);
@@ -173,6 +175,7 @@ ctr_object* ctr_file_tempwrite(ctr_object* myself, ctr_argument* argumentList) {
  */
 ctr_object* ctr_file_append(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* str = ctr_internal_cast2string(argumentList->object);
+	if (CtrStdFlow) return CtrStdNil; /* the cast failed: keep the file as it is */
 	ctr_object* path = ctr_internal_string_property(myself, "path");
 	int error_code;
 	char* pathString;
@@ -559,6 +562,7 @@ ctr_object* ctr_file_csvlines( ctr_object* myself, ctr_argument* argumentList ) 
 ctr_object* ctr_file_chmod(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* path = ctr_internal_string_property(myself, "path");
 	int mask = (int) ctr_tonum(argumentList->object);
+	if (CtrStdFlow) return CtrStdNil; /* the cast failed: keep the permissions */
 	char* pathstr;
 	if (path == NULL) return myself;
 	pathstr = ctr_heap_allocate_cstring( path );
@@ -589,6 +593,7 @@ ctr_object* ctr_file_chown(ctr_object* myself, ctr_argument* argumentList) {
 	struct group *gr;
 	uid_t uid;
 	gid_t gid;
+	if (CtrStdFlow) goto cleanup; /* a cast failed: keep the owner */
 	pw = getpwnam(owner);
 	if (!pw) {
 		ctr_error(CTR_ERR_UNKNOWN_USER_ID, 0);

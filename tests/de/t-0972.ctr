@@ -1,0 +1,43 @@
+# If the conversion to string fails, nothing should be written, changed or executed
+>> bad := Objekt neu.
+bad wenn: ['text'] tun: { diese-aufgabe fehler: ['no string']. <- ['echo z']. }.
+bad wenn: ['zahl'] tun: { diese-aufgabe fehler: ['no number']. <- 0. }.
+>> versuchen := { :job job abfangen: { :e Ausgabe schreiben: ['error: '] + e, stopp. }, starten. }.
+>> f := Datei neu: ['/tmp/xotest0972.txt'].
+f schreiben: ['precious'].
+versuchen anwenden: { f schreiben: bad. }.
+Ausgabe schreiben: f lesen, stopp.
+versuchen anwenden: { f anhängen: bad. }.
+Ausgabe schreiben: f lesen, stopp.
+f anhängen: ['!'].
+Ausgabe schreiben: f lesen, stopp.
+>> mode := { <- Programm system: ['ls -l /tmp/xotest0972.txt | cut -c1-10']. }.
+f chmod: 420.
+versuchen anwenden: { f chmod: bad. }.
+Ausgabe schreiben: mode starten.
+versuchen anwenden: { f owner: bad group: ['x']. }.
+versuchen anwenden: { f owner: ['root'] group: bad. }.
+f löschen.
+>> out := ['nothing'].
+versuchen anwenden: { out := Programm system: bad. }.
+Ausgabe schreiben: out, stopp.
+Programm einstellung: ['XOTEST0972'] wert: ['good'].
+versuchen anwenden: { Programm einstellung: ['XOTEST0972'] wert: bad. }.
+Ausgabe schreiben: (Programm einstellung: ['XOTEST0972']), stopp.
+versuchen anwenden: { Programm einstellung: bad wert: ['good']. }.
+Programm einstellung: ['XOTEST0972'] wert: 5.
+Ausgabe schreiben: (Programm einstellung: ['XOTEST0972']), stopp.
+>> anzahl := { <- Programm system: ['ls /tmp | grep -c xotemp']. }.
+>> before := anzahl starten.
+versuchen anwenden: { Datei tempwrite: bad. }.
+Ausgabe schreiben: (anzahl starten zahl - (before zahl)), stopp.
+Programm system: ['mkdir /tmp/xotest0972'].
+Programm chdir: ['/tmp/xotest0972'].
+versuchen anwenden: { Programm mkdir: bad mode: 448. }.
+versuchen anwenden: { Programm mkdir: ['sub'] mode: bad. }.
+Ausgabe schreiben: (Programm system: ['ls | grep -c .']).
+Programm system: ['mkdir -p "echo z"'].
+versuchen anwenden: { Programm chdir: bad. }.
+Ausgabe schreiben: (Programm system: ['pwd | grep -c "echo z"']).
+Programm chdir: ['/tmp'].
+Programm system: ['rmdir /tmp/xotest0972/* /tmp/xotest0972 2>/dev/null'].

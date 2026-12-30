@@ -1,0 +1,43 @@
+# If the conversion to string fails, nothing should be written, changed or executed
+>> bad := 对象 新建.
+bad 在: ['转文本'] 执行: { 当前任务 错误: ['no string']. <- ['echo z']. }.
+bad 在: ['转数值'] 执行: { 当前任务 错误: ['no number']. <- 0. }.
+>> 尝试 := { :job job 捕获: { :e 输出 写入: ['error: '] + e, 停止. }, 运行. }.
+>> f := 文件 新建: ['/tmp/xotest0972.txt'].
+f 写入: ['precious'].
+尝试 应用: { f 写入: bad. }.
+输出 写入: f 读取, 停止.
+尝试 应用: { f 追加: bad. }.
+输出 写入: f 读取, 停止.
+f 追加: ['!'].
+输出 写入: f 读取, 停止.
+>> mode := { <- 程序 系统命令: ['ls -l /tmp/xotest0972.txt | cut -c1-10']. }.
+f 权限: 420.
+尝试 应用: { f 权限: bad. }.
+输出 写入: mode 运行.
+尝试 应用: { f 所有者: bad 组: ['x']. }.
+尝试 应用: { f 所有者: ['root'] 组: bad. }.
+f 删除.
+>> out := ['nothing'].
+尝试 应用: { out := 程序 系统命令: bad. }.
+输出 写入: out, 停止.
+程序 环境变量: ['XOTEST0972'] 设: ['good'].
+尝试 应用: { 程序 环境变量: ['XOTEST0972'] 设: bad. }.
+输出 写入: (程序 环境变量: ['XOTEST0972']), 停止.
+尝试 应用: { 程序 环境变量: bad 设: ['good']. }.
+程序 环境变量: ['XOTEST0972'] 设: 5.
+输出 写入: (程序 环境变量: ['XOTEST0972']), 停止.
+>> 计数 := { <- 程序 系统命令: ['ls /tmp | grep -c xotemp']. }.
+>> before := 计数 运行.
+尝试 应用: { 文件 临时写: bad. }.
+输出 写入: (计数 运行 转数值 - (before 转数值)), 停止.
+程序 系统命令: ['mkdir /tmp/xotest0972'].
+程序 更改工作目录: ['/tmp/xotest0972'].
+尝试 应用: { 程序 创建文件夹: bad 模式: 448. }.
+尝试 应用: { 程序 创建文件夹: ['sub'] 模式: bad. }.
+输出 写入: (程序 系统命令: ['ls | grep -c .']).
+程序 系统命令: ['mkdir -p "echo z"'].
+尝试 应用: { 程序 更改工作目录: bad. }.
+输出 写入: (程序 系统命令: ['pwd | grep -c "echo z"']).
+程序 更改工作目录: ['/tmp'].
+程序 系统命令: ['rmdir /tmp/xotest0972/* /tmp/xotest0972 2>/dev/null'].
