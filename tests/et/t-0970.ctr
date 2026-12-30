@@ -1,0 +1,11 @@
+# Maria-DB: None as a parameter is NULL (it became the text None), any other value (like an empty string) is not
+Server init.
+>> db := Maria-DB uus host: ['localhost'], kasutajanimi: ['xo'], parool: ['pass123'], andmebaasi-nimi: ['xobase'], ühendu.
+>> otsinguparameetrid := db päring: ['SELECT CONCAT(? IS NULL, "/", IFNULL(?, "null"), "/", ?) AS answer'].
+>> show := { :row Väljund kirjuta: (row kohal: ['answer']), reavahetus. }.
+otsinguparameetrid parameetrid: (Loend uus ; Tühi ; Tühi ; ['x']), too: show.
+otsinguparameetrid parameetrid: (Loend uus ; ['a'] ; ['b'] ; ['c']), too: show.
+otsinguparameetrid parameetrid: (Loend uus ; [''] ; [''] ; 0), too: show.
+(db päring: ['SET @a = ?'], parameetrid: (Loend uus ; Tühi)) täida.
+db päring: ['SELECT CONCAT(@a IS NULL, "") AS answer'], too: show.
+db päring: ['SELECT ? AS answer'], parameetrid: (Loend uus ; Tühi), too: { :row Väljund kirjuta: ((row kohal: ['answer']) Tühi? kas: ['none'] või: ['text']), reavahetus. }.

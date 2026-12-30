@@ -1,0 +1,11 @@
+# Maria-DB: None as a parameter is NULL (it became the text None), any other value (like an empty string) is not
+Server init.
+>> db := Maria-DB nuut gasheer: ['localhost'], gebruikersnaam: ['xo'], wagwoord: ['pass123'], databasisnaam: ['xobase'], verbind.
+>> soekparameters := db navraag: ['SELECT CONCAT(? IS NULL, "/", IFNULL(?, "null"), "/", ?) AS answer'].
+>> show := { :row Uitvoer skryf: (row by: ['answer']), nuwe-reël. }.
+soekparameters parameters: (Lys nuut ; Niks ; Niks ; ['x']), haal: show.
+soekparameters parameters: (Lys nuut ; ['a'] ; ['b'] ; ['c']), haal: show.
+soekparameters parameters: (Lys nuut ; [''] ; [''] ; 0), haal: show.
+(db navraag: ['SET @a = ?'], parameters: (Lys nuut ; Niks)) voer-uit.
+db navraag: ['SELECT CONCAT(@a IS NULL, "") AS answer'], haal: show.
+db navraag: ['SELECT ? AS answer'], parameters: (Lys nuut ; Niks), haal: { :row Uitvoer skryf: ((row by: ['answer']) Niks? of: ['none'] of: ['text']), nuwe-reël. }.

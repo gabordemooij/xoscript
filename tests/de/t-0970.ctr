@@ -1,0 +1,11 @@
+# Maria-DB: None as a parameter is NULL (it became the text None), any other value (like an empty string) is not
+Server init.
+>> db := Maria-DB neu host: ['localhost'], benutzername: ['xo'], passwort: ['pass123'], datenbankname: ['xobase'], verbinden.
+>> suchparameter := db abfrage: ['SELECT CONCAT(? IS NULL, "/", IFNULL(?, "null"), "/", ?) AS answer'].
+>> show := { :row Ausgabe schreiben: (row bei: ['answer']), stopp. }.
+suchparameter parameter: (Liste neu ; Nichts ; Nichts ; ['x']), abrufen: show.
+suchparameter parameter: (Liste neu ; ['a'] ; ['b'] ; ['c']), abrufen: show.
+suchparameter parameter: (Liste neu ; [''] ; [''] ; 0), abrufen: show.
+(db abfrage: ['SET @a = ?'], parameter: (Liste neu ; Nichts)) ausführen.
+db abfrage: ['SELECT CONCAT(@a IS NULL, "") AS answer'], abrufen: show.
+db abfrage: ['SELECT ? AS answer'], parameter: (Liste neu ; Nichts), abrufen: { :row Ausgabe schreiben: ((row bei: ['answer']) Nichts? entweder: ['none'] oder: ['text']), stopp. }.

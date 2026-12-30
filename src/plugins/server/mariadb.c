@@ -391,7 +391,8 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 			parameterValue = ctr_internal_cast2string(parameter);
 			char* pval = ctr_heap_allocate_cstring(parameterValue);
 			MYSQL_BIND* binding = parambinds + i;
-			binding->buffer_type = MYSQL_TYPE_STRING;
+			/* None is NULL, like in the rows of fetch: (it became the text None) */
+			binding->buffer_type = (parameter->info.type == CTR_OBJECT_TYPE_OTNIL) ? MYSQL_TYPE_NULL : MYSQL_TYPE_STRING;
 			binding->buffer = (char*) pval;
 			binding->buffer_length = strlen(pval) + 1;
 			plens[i] = strlen(pval);

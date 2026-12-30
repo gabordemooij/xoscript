@@ -1,0 +1,11 @@
+# Maria-DB: None as a parameter is NULL (it became the text None), any other value (like an empty string) is not
+Server init.
+>> db := Maria-DB nový hostitel: ['localhost'], uživatel: ['xo'], heslo: ['pass123'], název-databáze: ['xobase'], připojit.
+>> parametry-hledání := db dotaz: ['SELECT CONCAT(? IS NULL, "/", IFNULL(?, "null"), "/", ?) AS answer'].
+>> show := { :row Výstup psát: (row na: ['answer']), nový-řádek. }.
+parametry-hledání parametry: (Seznam nový ; Nic ; Nic ; ['x']), načíst: show.
+parametry-hledání parametry: (Seznam nový ; ['a'] ; ['b'] ; ['c']), načíst: show.
+parametry-hledání parametry: (Seznam nový ; [''] ; [''] ; 0), načíst: show.
+(db dotaz: ['SET @a = ?'], parametry: (Seznam nový ; Nic)) provést.
+db dotaz: ['SELECT CONCAT(@a IS NULL, "") AS answer'], načíst: show.
+db dotaz: ['SELECT ? AS answer'], parametry: (Seznam nový ; Nic), načíst: { :row Výstup psát: ((row na: ['answer']) Nic? buď: ['none'] nebo: ['text']), nový-řádek. }.

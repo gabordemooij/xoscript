@@ -1,0 +1,11 @@
+# Maria-DB: None as a parameter is NULL (it became the text None), any other value (like an empty string) is not
+Server init.
+>> db := Maria-DB novi domaćin: ['localhost'], korisnik: ['xo'], lozinka: ['pass123'], naziv-baze: ['xobase'], poveži-se.
+>> parametri-pretrage := db upit: ['SELECT CONCAT(? IS NULL, "/", IFNULL(?, "null"), "/", ?) AS answer'].
+>> show := { :row Izlaz piši: (row na: ['answer']), novi-red. }.
+parametri-pretrage parametri: (Popis novi ; Ništa ; Ništa ; ['x']), dohvati: show.
+parametri-pretrage parametri: (Popis novi ; ['a'] ; ['b'] ; ['c']), dohvati: show.
+parametri-pretrage parametri: (Popis novi ; [''] ; [''] ; 0), dohvati: show.
+(db upit: ['SET @a = ?'], parametri: (Popis novi ; Ništa)) izvrši.
+db upit: ['SELECT CONCAT(@a IS NULL, "") AS answer'], dohvati: show.
+db upit: ['SELECT ? AS answer'], parametri: (Popis novi ; Ništa), dohvati: { :row Izlaz piši: ((row na: ['answer']) Ništa? ili: ['none'] ili: ['text']), novi-red. }.

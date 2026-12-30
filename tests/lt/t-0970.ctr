@@ -1,0 +1,11 @@
+# Maria-DB: None as a parameter is NULL (it became the text None), any other value (like an empty string) is not
+Server init.
+>> db := Maria-DB naujas mazgas: ['localhost'], naudotojas: ['xo'], slaptažodis: ['pass123'], duomenų-bazės-vardas: ['xobase'], prisijungti.
+>> paieškos-parametrai := db užklausa: ['SELECT CONCAT(? IS NULL, "/", IFNULL(?, "null"), "/", ?) AS answer'].
+>> show := { :row Išvestis rašyti: (row vietoje: ['answer']), nauja-eilutė. }.
+paieškos-parametrai parametrai: (Sąrašas naujas ; Niekas ; Niekas ; ['x']), gauti: show.
+paieškos-parametrai parametrai: (Sąrašas naujas ; ['a'] ; ['b'] ; ['c']), gauti: show.
+paieškos-parametrai parametrai: (Sąrašas naujas ; [''] ; [''] ; 0), gauti: show.
+(db užklausa: ['SET @a = ?'], parametrai: (Sąrašas naujas ; Niekas)) vykdyti.
+db užklausa: ['SELECT CONCAT(@a IS NULL, "") AS answer'], gauti: show.
+db užklausa: ['SELECT ? AS answer'], parametrai: (Sąrašas naujas ; Niekas), gauti: { :row Išvestis rašyti: ((row vietoje: ['answer']) Niekas? arba: ['none'] arba: ['text']), nauja-eilutė. }.
