@@ -263,11 +263,11 @@ ctr_object* ctr_object_done( ctr_object* myself, ctr_argument* argumentList ) {
 ctr_object* ctr_number_copy( ctr_object* myself, ctr_argument* argumentList ) {
 	ctr_object* qual = ctr_internal_object_find_property( myself, ctr_build_string_from_cstring( CTR_DICT_QUALIFIER ), CTR_CATEGORY_PRIVATE_PROPERTY );
 	ctr_object* copy = ctr_build_number_from_float(myself->value.nvalue);
-	if ( qual != NULL ) {
-		/* not the compiler issue of ctr_number_qualify (checked): the qualifier
-		 * is always a String (cast when it was set), so this cast runs no code
-		 * and the new key and copy cannot be collected here */
-		ctr_internal_object_set_property( copy, ctr_build_string_from_cstring( CTR_DICT_QUALIFIER ),  ctr_internal_cast2string(qual), CTR_CATEGORY_PRIVATE_PROPERTY );
+	/* only a String is a qualifier (cast when it was set), anything else was put
+	 * there by a script (own qualifier := ...) and is ignored: no cast here, that
+	 * can run code and the GC freed the copy */
+	if ( qual != NULL && qual->info.type == CTR_OBJECT_TYPE_OTSTRING ) {
+		ctr_internal_object_set_property( copy, ctr_build_string_from_cstring( CTR_DICT_QUALIFIER ), qual, CTR_CATEGORY_PRIVATE_PROPERTY );
 	}
 	return copy;
 }
@@ -1321,8 +1321,9 @@ ctr_object* ctr_internal_number_to_string(ctr_object* myself, ctr_argument* argu
 	if (p > buf && *p == '.') p--;
 	if (!flat) {
 		ctr_object* qual = ctr_internal_object_property( myself, CTR_DICT_QUALIFIER, NULL);
-		if (qual != CtrStdNil) {
-			qual = ctr_internal_cast2string(qual);
+		/* only a String, see ctr_number_copy (a number as its own qualifier
+		 * was an endless recursion) */
+		if (qual->info.type == CTR_OBJECT_TYPE_OTSTRING) {
 			i = p - buf;
 			// i + 1 characters of the number, 1 space and then the qualifier:
 			// with i + 1 the last byte of the qualifier lands past the buffer

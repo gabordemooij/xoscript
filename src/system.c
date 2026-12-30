@@ -1133,6 +1133,19 @@ ctr_object* ctr_clock_new_set( ctr_object* myself, ctr_argument* argumentList ) 
 
 /**
  * @internal
+ *
+ * Answers the zone of a Moment. Only a String is a zone (cast when it was set),
+ * anything else was put there by a script (own zone := ...) and counts as the
+ * standard zone of the edition (UTC in most): no cast here, that can run code (GC).
+ */
+static ctr_object* ctr_clock_zone( ctr_object* myself ) {
+	ctr_object* zone = ctr_internal_object_find_property( myself, ctr_build_string_from_cstring(CTR_DICT_ZONE), CTR_CATEGORY_PRIVATE_PROPERTY );
+	if (zone == NULL || zone->info.type != CTR_OBJECT_TYPE_OTSTRING) return ctr_build_string_from_cstring( CTR_STDTIMEZONE );
+	return zone;
+}
+
+/**
+ * @internal
  */
 ctr_object* ctr_clock_get_time( ctr_object* myself, ctr_argument* argumentList, char part ) {
 	struct tm* date;
@@ -1141,11 +1154,7 @@ ctr_object* ctr_clock_get_time( ctr_object* myself, ctr_argument* argumentList, 
 	char* zone;
 	ctr_clock* cr = (ctr_clock*) myself->value.rvalue->ptr;
 	timeStamp = cr->time;
-	zone = ctr_heap_allocate_cstring(
-		ctr_internal_cast2string(
-			ctr_internal_object_find_property( myself, ctr_build_string_from_cstring(CTR_DICT_ZONE), CTR_CATEGORY_PRIVATE_PROPERTY )
-		)
-	);
+	zone = ctr_heap_allocate_cstring( ctr_clock_zone( myself ) );
 	/* by design: xoscript works in UTC, after reading a time in its zone TZ
 	 * is set back to UTC (also for programs started later with os:) */
 	setenv( "TZ", zone, 1 );
@@ -1183,11 +1192,7 @@ ctr_object* ctr_clock_set_time( ctr_object* myself, ctr_argument* argumentList, 
 	char* zone;
 	ctr_clock* cr = (ctr_clock*) myself->value.rvalue->ptr;
 	timeStamp = cr->time;
-	zone = ctr_heap_allocate_cstring(
-		ctr_internal_cast2string(
-			ctr_internal_object_find_property( myself, ctr_build_string_from_cstring(CTR_DICT_ZONE), CTR_CATEGORY_PRIVATE_PROPERTY )
-		)
-	);
+	zone = ctr_heap_allocate_cstring( ctr_clock_zone( myself ) );
 	/* limit the values: they go into the int fields of struct tm, a huge
 	 * number overflowed and gave a nonsense date (year 1-9999) */
 	ctr_number v = ctr_tonum(argumentList->object);
@@ -1401,11 +1406,7 @@ static struct tm* ctr_clock_zoned_time( ctr_object* myself ) {
 	struct tm* date;
 	char* zone;
 	time_t timeStamp = ((ctr_clock*) myself->value.rvalue->ptr)->time;
-	zone = ctr_heap_allocate_cstring(
-		ctr_internal_cast2string(
-			ctr_internal_object_find_property( myself, ctr_build_string_from_cstring(CTR_DICT_ZONE), CTR_CATEGORY_PRIVATE_PROPERTY )
-		)
-	);
+	zone = ctr_heap_allocate_cstring( ctr_clock_zone( myself ) );
 	setenv( "TZ", zone, 1 );
 	tzset();
 	date = localtime( &timeStamp );
@@ -1540,11 +1541,7 @@ ctr_object* ctr_clock_format_set( ctr_object* myself, ctr_argument* argumentList
 	format = ctr_heap_allocate_cstring(
 		ctr_internal_cast2string(argumentList->object)
 	);
-	zone = ctr_heap_allocate_cstring(
-		ctr_internal_cast2string(
-			ctr_internal_object_find_property( myself, ctr_build_string_from_cstring(CTR_DICT_ZONE), CTR_CATEGORY_PRIVATE_PROPERTY )
-		)
-	);
+	zone = ctr_heap_allocate_cstring( ctr_clock_zone( myself ) );
 	ctr_clock* cr = (ctr_clock*) myself->value.rvalue->ptr;
 	timeStamp = cr->time;
 	description = ctr_heap_allocate( 201 );
@@ -1640,16 +1637,12 @@ ctr_object* ctr_clock_change( ctr_object* myself, ctr_argument* argumentList, ui
 	numberObject = ctr_internal_cast2number( argumentList->object );
 	number = numberObject->value.nvalue * (forward ? 1 : -1);
 	qual = ctr_internal_object_find_property( argumentList->object, ctr_build_string_from_cstring(CTR_DICT_QUALIFIER), CTR_CATEGORY_PRIVATE_PROPERTY );
-	if (qual == NULL) {
+	/* only a String is a qualifier, see ctr_number_copy */
+	if (qual == NULL || qual->info.type != CTR_OBJECT_TYPE_OTSTRING) {
 		return myself;
 	}
-	qual = ctr_internal_cast2string( qual );
 	time = ((ctr_clock*)myself->value.rvalue->ptr)->time;
-	zone = ctr_heap_allocate_cstring(
-		ctr_internal_cast2string(
-			ctr_internal_object_find_property( myself, ctr_build_string_from_cstring(CTR_DICT_ZONE), CTR_CATEGORY_PRIVATE_PROPERTY )
-		)
-	);
+	zone = ctr_heap_allocate_cstring( ctr_clock_zone( myself ) );
 	setenv( "TZ", zone, 1 );
 	date = localtime( &time );
 	/* limitation: the number is added to an int field of struct tm, a huge
@@ -1722,13 +1715,7 @@ ctr_object* ctr_clock_from_iso( ctr_object* myself, ctr_argument* argumentList )
 			argumentList->object
 		)
 	);
-	char* zone = ctr_heap_allocate_cstring(
-		ctr_internal_cast2string(
-			ctr_internal_object_find_property( myself,
-			ctr_build_string_from_cstring(CTR_DICT_ZONE),
-			CTR_CATEGORY_PRIVATE_PROPERTY )
-		)
-	);
+	char* zone = ctr_heap_allocate_cstring( ctr_clock_zone( myself ) );
 	ctr_object* result = CtrStdNil;
 	struct tm tm;
 	memset(&tm, 0, sizeof(tm));

@@ -499,7 +499,11 @@ ctr_object* ctr_array_combine(ctr_object* myself, ctr_argument* argumentList) {
 			value->object = ctr_array_get( argumentList->object, index );
 			if (value->object == CtrStdNil) continue;
 			key->next = value;
+			/* key holds the value to put, value holds the key: the cast of the key
+			 * can run code that removes the value from its list */
+			ctr_object* pin_put = ctr_gc_internal_pin( key->object );
 			ctr_map_put( map, key );
+			ctr_gc_internal_unpin( pin_put );
 	}
 	ctr_gc_internal_unpin( pin );
 	ctr_heap_free(key);
