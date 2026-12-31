@@ -1,7 +1,6 @@
 #!/bin/ksh
 ulimit -S -c unlimited # allow core dumps (unlike on obsd!)
-gmake clean
-gmake all
+make all
 rm -rf /tmp/xo # remove workspace
 mkdir -p /tmp/xo # create dirs
 mkdir -p /tmp/xo/dicts # for dictionaries
@@ -12,16 +11,8 @@ for LANG in ${LANGS};
 do
 	if [[ $LANG != "rules.txt" && $LANG != "en" ]]; then
 		echo $LANG
-		# generate core dict
-		../../build/OpenBSD/bin/xo gendict.xo \
-			../../src/i18n/en/dictionary.h \
-			../../src/i18n/$LANG/dictionary.h \
-			1>/tmp/xo/dicts/en${LANG}.dict 2>/dev/null
-		# generate server dict
-		../../build/OpenBSD/bin/xo gendict.xo \
-			../../src/plugins/server/i18n/en/server.h \
-			../../src/plugins/server/i18n/$LANG/server.h \
-			1>>/tmp/xo/dicts/en${LANG}.dict 2>/dev/null
+		# generate the dictionary (core, server plugin, libraries)
+		sh mkdict.sh en $LANG 1>/tmp/xo/dicts/en${LANG}.dict
 		# generate tests
 		mkdir -p /tmp/xo/mltests/${LANG}
 		./xotr /tmp/xo/dicts/en${LANG}.dict ../../tests/t-0001.ctr \

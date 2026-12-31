@@ -1,19 +1,31 @@
-BUILD_DIR         = .
-BUILD_OBJ_DIR     = $(BUILD_DIR)/Linux/obj
-BUILD_BIN_DIR     = $(BUILD_DIR)/Linux/bin
-BIN               = xo
-CFLAGS            = -O2 -g -mtune=native -Wpedantic -Wall -Wno-unknown-pragmas -I src/i18n/en -D Linux -D ALLOCALIGN=16 -D LIBBSD -D CTRLANG=en -D INCLUDETESTS
-LDFLAGS           = -g -rdynamic -lm -ldl -lbsd
-CSRCS             = $(shell find ./src -maxdepth 1 -type f -name '*.c')
-COBJS             = $(patsubst ./src/%.c, $(BUILD_OBJ_DIR)/%.o, $(CSRCS))
-TARGET            = $(COBJS)
+# Makefile for xotr, works with GNU make and BSD make.
+#
+#   make                 builds xotr (translates from the English edition)
+#   make ISO=nl lang     builds xotr-nl (translates from the Dutch edition)
+#   make test            runs the test suite (tests/runtests.sh)
+#
+# xotr is compiled with the language files of the source edition,
+# because it uses the XOScript lexer of that edition.
+
+CC     ?= cc
+CFLAGS ?= -O2
+WARN    = -Wall -Wno-unknown-pragmas
+ISO    ?= en
+XO      = ../..
+INC     = -I $(XO)/src/i18n/$(ISO) -I $(XO)/src/plugins/server/i18n/$(ISO) -I $(XO)/src
+SRCS    = $(XO)/src/lexer.c xotr.c
 
 all: xotr
 
-xotr:
-	cc  ../../src/lexer.c xotr.c -I ../../src/i18n/en -I ../../src -o xotr
+xotr: xotr.c $(XO)/src/lexer.c
+	$(CC) $(CFLAGS) $(WARN) -I $(XO)/src/i18n/en -I $(XO)/src/plugins/server/i18n/en -I $(XO)/src $(SRCS) -o xotr
 
-clean:
-	rm  xotr
+lang: xotr-$(ISO)
 
+xotr-$(ISO): xotr.c $(XO)/src/lexer.c $(XO)/src/i18n/$(ISO)/dictionary.h
+	$(CC) $(CFLAGS) $(WARN) $(INC) $(SRCS) -o xotr-$(ISO)
 
+test: xotr
+	sh tests/runtests.sh
+
+.PHONY: all lang test
