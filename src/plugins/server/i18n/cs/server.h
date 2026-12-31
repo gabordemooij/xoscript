@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kódovat"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kódovat"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekódovat"
+#define CTR_DICT_ECHO_SET                        "echo:"
 #define CTR_DICT_MATCH_DO_SET                    "shoda:udělat:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "shoda:zachytit:"
 #define CTR_DICT_MATCH_SET                       "shoda:"

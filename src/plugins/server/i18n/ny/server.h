@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-ika-khodi"
 #define CTR_DICT_BASE64_ENCODE                   "base64-ika-khodi"
 #define CTR_DICT_BASE64_DECODE                   "base64-chotsa-khodi"
+#define CTR_DICT_ECHO_SET                        "liwu-lobwerera:"
 #define CTR_DICT_MATCH_DO_SET                    "kufanana:chitani:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "kufanana:gwira:"
 #define CTR_DICT_MATCH_SET                       "kufanana:"

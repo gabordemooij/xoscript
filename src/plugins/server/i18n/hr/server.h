@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kodiraj"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kodiraj"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekodiraj"
+#define CTR_DICT_ECHO_SET                        "jeka:"
 #define CTR_DICT_MATCH_DO_SET                    "podudaranje:učini:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "podudaranje:uhvati:"
 #define CTR_DICT_MATCH_SET                       "podudaranje:"

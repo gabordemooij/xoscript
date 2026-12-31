@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-ترميز"
 #define CTR_DICT_BASE64_ENCODE                   "base64-ترميز"
 #define CTR_DICT_BASE64_DECODE                   "base64-فك-ترميز"
+#define CTR_DICT_ECHO_SET                        "صدى:"
 #define CTR_DICT_MATCH_DO_SET                    "طابق:نفذ:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "طابق:التقاط:"
 #define CTR_DICT_MATCH_SET                       "طابق:"

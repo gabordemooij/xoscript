@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-mã-hóa"
 #define CTR_DICT_BASE64_ENCODE                   "base64-mã-hóa"
 #define CTR_DICT_BASE64_DECODE                   "base64-giải-mã"
+#define CTR_DICT_ECHO_SET                        "tiếng-vang:"
 #define CTR_DICT_MATCH_DO_SET                    "khớp:làm:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "khớp:bắt:"
 #define CTR_DICT_MATCH_SET                       "khớp:"

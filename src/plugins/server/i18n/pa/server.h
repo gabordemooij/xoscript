@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-ਇਨਕੋਡ"
 #define CTR_DICT_BASE64_ENCODE                   "base64-ਇਨਕੋਡ"
 #define CTR_DICT_BASE64_DECODE                   "base64-ਡੀਕੋਡ"
+#define CTR_DICT_ECHO_SET                        "ਗੂੰਜ:"
 #define CTR_DICT_MATCH_DO_SET                    "ਮੇਲ:ਕਰੋ:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "ਮੇਲ:ਫੜ:"
 #define CTR_DICT_MATCH_SET                       "ਮੇਲ:"

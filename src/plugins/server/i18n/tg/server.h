@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-рамзгузорӣ"
 #define CTR_DICT_BASE64_ENCODE                   "base64-рамзгузорӣ"
 #define CTR_DICT_BASE64_DECODE                   "base64-рамзкушоӣ"
+#define CTR_DICT_ECHO_SET                        "акси-садо:"
 #define CTR_DICT_MATCH_DO_SET                    "мувофиқат:иҷро:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "мувофиқат:гирифтан:"
 #define CTR_DICT_MATCH_SET                       "мувофиқат:"

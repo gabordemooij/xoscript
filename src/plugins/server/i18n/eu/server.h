@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kodetu"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kodetu"
 #define CTR_DICT_BASE64_DECODE                   "base64-deskodetu"
+#define CTR_DICT_ECHO_SET                        "oihartzun:"
 #define CTR_DICT_MATCH_DO_SET                    "bat-etortzea:egin:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "bat-etortzea:atzeman:"
 #define CTR_DICT_MATCH_SET                       "bat-etortzea:"

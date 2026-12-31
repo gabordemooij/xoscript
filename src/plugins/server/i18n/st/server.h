@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kenya-khoutu"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kenya-khoutu"
 #define CTR_DICT_BASE64_DECODE                   "base64-ntsha-khoutu"
+#define CTR_DICT_ECHO_SET                        "molumo-o-khutlang:"
 #define CTR_DICT_MATCH_DO_SET                    "tumellano:etsa:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "tumellano:tšoara:"
 #define CTR_DICT_MATCH_SET                       "tumellano:"

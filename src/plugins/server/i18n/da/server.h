@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kode"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kode"
 #define CTR_DICT_BASE64_DECODE                   "base64-afkode"
+#define CTR_DICT_ECHO_SET                        "ekko:"
 #define CTR_DICT_MATCH_DO_SET                    "match:gør:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "match:fang:"
 #define CTR_DICT_MATCH_SET                       "match:"

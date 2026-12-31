@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-shyira-kode"
 #define CTR_DICT_BASE64_ENCODE                   "base64-shyira-kode"
 #define CTR_DICT_BASE64_DECODE                   "base64-kuramo-kode"
+#define CTR_DICT_ECHO_SET                        "nyiramubande:"
 #define CTR_DICT_MATCH_DO_SET                    "guhura:kora:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "guhura:fata:"
 #define CTR_DICT_MATCH_SET                       "guhura:"

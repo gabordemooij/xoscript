@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-ଏନକୋଡ୍"
 #define CTR_DICT_BASE64_ENCODE                   "base64-ଏନକୋଡ୍"
 #define CTR_DICT_BASE64_DECODE                   "base64-ଡିକୋଡ୍"
+#define CTR_DICT_ECHO_SET                        "ପ୍ରତିଧ୍ୱନି:"
 #define CTR_DICT_MATCH_DO_SET                    "ମେଳ:କର:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "ମେଳ:ଧାରଣ:"
 #define CTR_DICT_MATCH_SET                       "ମେଳ:"

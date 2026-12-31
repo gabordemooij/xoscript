@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-còdaich"
 #define CTR_DICT_BASE64_ENCODE                   "base64-còdaich"
 #define CTR_DICT_BASE64_DECODE                   "base64-dì-chòdaich"
+#define CTR_DICT_ECHO_SET                        "mac-talla:"
 #define CTR_DICT_MATCH_DO_SET                    "maids:dèan:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "maids:glac:"
 #define CTR_DICT_MATCH_SET                       "maids:"

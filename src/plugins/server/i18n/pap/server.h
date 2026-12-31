@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kodifiká"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kodifiká"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekodifiká"
+#define CTR_DICT_ECHO_SET                        "eko:"
 #define CTR_DICT_MATCH_DO_SET                    "kuadra:hasi:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "kuadra:kapta:"
 #define CTR_DICT_MATCH_SET                       "kuadra:"

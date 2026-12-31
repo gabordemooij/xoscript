@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-кодировать"
 #define CTR_DICT_BASE64_ENCODE                   "base64-кодировать"
 #define CTR_DICT_BASE64_DECODE                   "base64-декодировать"
+#define CTR_DICT_ECHO_SET                        "эхо:"
 #define CTR_DICT_MATCH_DO_SET                    "сөп-түбэһии:оҥор:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "сөп-түбэһии:тут:"
 #define CTR_DICT_MATCH_SET                       "сөп-түбэһии:"

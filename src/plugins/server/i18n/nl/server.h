@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-coderen"
 #define CTR_DICT_BASE64_ENCODE                   "base64-coderen"
 #define CTR_DICT_BASE64_DECODE                   "base64-decoderen"
+#define CTR_DICT_ECHO_SET                        "echo:"
 #define CTR_DICT_MATCH_DO_SET                    "overeenkomst:doen:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "overeenkomst:kopieer:"
 #define CTR_DICT_MATCH_SET                       "overeenkomst:"

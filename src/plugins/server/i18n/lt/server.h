@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-koduoti"
 #define CTR_DICT_BASE64_ENCODE                   "base64-koduoti"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekoduoti"
+#define CTR_DICT_ECHO_SET                        "aidas:"
 #define CTR_DICT_MATCH_DO_SET                    "atitikmuo:daryti:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "atitikmuo:užfiksuoti:"
 #define CTR_DICT_MATCH_SET                       "atitikmuo:"

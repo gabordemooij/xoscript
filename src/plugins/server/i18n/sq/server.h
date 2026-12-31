@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kodo"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kodo"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekodo"
+#define CTR_DICT_ECHO_SET                        "jehonë:"
 #define CTR_DICT_MATCH_DO_SET                    "përputhje:bëj:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "përputhje:kap:"
 #define CTR_DICT_MATCH_SET                       "përputhje:"

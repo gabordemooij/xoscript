@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-cudificà"
 #define CTR_DICT_BASE64_ENCODE                   "base64-cudificà"
 #define CTR_DICT_BASE64_DECODE                   "base64-decudificà"
+#define CTR_DICT_ECHO_SET                        "ecu:"
 #define CTR_DICT_MATCH_DO_SET                    "currispundenza:fà:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "currispundenza:catturà:"
 #define CTR_DICT_MATCH_SET                       "currispundenza:"

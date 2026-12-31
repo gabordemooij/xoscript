@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kóða"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kóða"
 #define CTR_DICT_BASE64_DECODE                   "base64-afkóða"
+#define CTR_DICT_ECHO_SET                        "bergmál:"
 #define CTR_DICT_MATCH_DO_SET                    "samsvörun:gera:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "samsvörun:fanga:"
 #define CTR_DICT_MATCH_SET                       "samsvörun:"

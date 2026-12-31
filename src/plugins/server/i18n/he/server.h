@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-קידוד"
 #define CTR_DICT_BASE64_ENCODE                   "base64-קידוד"
 #define CTR_DICT_BASE64_DECODE                   "base64-פענוח"
+#define CTR_DICT_ECHO_SET                        "הד:"
 #define CTR_DICT_MATCH_DO_SET                    "התאמה:בצע:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "התאמה:לכידה:"
 #define CTR_DICT_MATCH_SET                       "התאמה:"

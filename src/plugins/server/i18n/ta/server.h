@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-குறியாக்கு"
 #define CTR_DICT_BASE64_ENCODE                   "base64-குறியாக்கு"
 #define CTR_DICT_BASE64_DECODE                   "base64-குறிநீக்கு"
+#define CTR_DICT_ECHO_SET                        "எதிரொலி:"
 #define CTR_DICT_MATCH_DO_SET                    "பொருத்தம்:செய்:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "பொருத்தம்:பிடிப்பு:"
 #define CTR_DICT_MATCH_SET                       "பொருத்தம்:"

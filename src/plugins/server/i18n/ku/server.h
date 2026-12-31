@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kod-bike"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kod-bike"
 #define CTR_DICT_BASE64_DECODE                   "base64-kodê-veke"
+#define CTR_DICT_ECHO_SET                        "olan:"
 #define CTR_DICT_MATCH_DO_SET                    "lihevhatin:bike:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "lihevhatin:bigire:"
 #define CTR_DICT_MATCH_SET                       "lihevhatin:"

@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-i-encode"
 #define CTR_DICT_BASE64_ENCODE                   "base64-i-encode"
 #define CTR_DICT_BASE64_DECODE                   "base64-i-decode"
+#define CTR_DICT_ECHO_SET                        "alingawngaw:"
 #define CTR_DICT_MATCH_DO_SET                    "tugma:gawin:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "tugma:kunin:"
 #define CTR_DICT_MATCH_SET                       "tugma:"

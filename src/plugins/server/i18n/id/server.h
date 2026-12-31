@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-enkode"
 #define CTR_DICT_BASE64_ENCODE                   "base64-enkode"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekode"
+#define CTR_DICT_ECHO_SET                        "gema:"
 #define CTR_DICT_MATCH_DO_SET                    "cocok:lakukan:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "cocok:tangkap:"
 #define CTR_DICT_MATCH_SET                       "cocok:"

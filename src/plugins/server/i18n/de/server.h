@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kodieren"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kodieren"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekodieren"
+#define CTR_DICT_ECHO_SET                        "echo:"
 #define CTR_DICT_MATCH_DO_SET                    "treffer:tun:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "treffer:erfassen:"
 #define CTR_DICT_MATCH_SET                       "treffer:"

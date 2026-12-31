@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-ionchódaigh"
 #define CTR_DICT_BASE64_ENCODE                   "base64-ionchódaigh"
 #define CTR_DICT_BASE64_DECODE                   "base64-díchódaigh"
+#define CTR_DICT_ECHO_SET                        "macalla:"
 #define CTR_DICT_MATCH_DO_SET                    "meaitseáil:déan:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "meaitseáil:gabh:"
 #define CTR_DICT_MATCH_SET                       "meaitseáil:"

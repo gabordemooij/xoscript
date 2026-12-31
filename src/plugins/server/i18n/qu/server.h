@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kodificay"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kodificay"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekodificay"
+#define CTR_DICT_ECHO_SET                        "yachapayay:"
 #define CTR_DICT_MATCH_DO_SET                    "tinkuy:ruway:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "tinkuy:hapiy:"
 #define CTR_DICT_MATCH_SET                       "tinkuy:"

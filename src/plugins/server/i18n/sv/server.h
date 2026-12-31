@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-koda"
 #define CTR_DICT_BASE64_ENCODE                   "base64-koda"
 #define CTR_DICT_BASE64_DECODE                   "base64-avkoda"
+#define CTR_DICT_ECHO_SET                        "eko:"
 #define CTR_DICT_MATCH_DO_SET                    "matcha:gör:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "matcha:fånga:"
 #define CTR_DICT_MATCH_SET                       "matcha:"

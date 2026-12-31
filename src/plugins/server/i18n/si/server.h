@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-කේතනය"
 #define CTR_DICT_BASE64_ENCODE                   "base64-කේතනය"
 #define CTR_DICT_BASE64_DECODE                   "base64-විකේතනය"
+#define CTR_DICT_ECHO_SET                        "දෝංකාරය:"
 #define CTR_DICT_MATCH_DO_SET                    "ගැළපීම:කරන්න:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "ගැළපීම:අල්ලාගන්න:"
 #define CTR_DICT_MATCH_SET                       "ගැළපීම:"

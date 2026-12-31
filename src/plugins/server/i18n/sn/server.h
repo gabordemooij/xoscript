@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-isa-kodhi"
 #define CTR_DICT_BASE64_ENCODE                   "base64-isa-kodhi"
 #define CTR_DICT_BASE64_DECODE                   "base64-bvisa-kodhi"
+#define CTR_DICT_ECHO_SET                        "maungira:"
 #define CTR_DICT_MATCH_DO_SET                    "kuenderana:ita:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "kuenderana:bata:"
 #define CTR_DICT_MATCH_SET                       "kuenderana:"

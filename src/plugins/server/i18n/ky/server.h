@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-коддоо"
 #define CTR_DICT_BASE64_ENCODE                   "base64-коддоо"
 #define CTR_DICT_BASE64_DECODE                   "base64-декоддоо"
+#define CTR_DICT_ECHO_SET                        "жаңырык:"
 #define CTR_DICT_MATCH_DO_SET                    "дал-келүү:аткар:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "дал-келүү:кармап-алуу:"
 #define CTR_DICT_MATCH_SET                       "дал-келүү:"

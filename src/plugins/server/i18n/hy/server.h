@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-կոդավորել"
 #define CTR_DICT_BASE64_ENCODE                   "base64-կոդավորել"
 #define CTR_DICT_BASE64_DECODE                   "base64-ապակոդավորել"
+#define CTR_DICT_ECHO_SET                        "արձագանք:"
 #define CTR_DICT_MATCH_DO_SET                    "համընկնում:կատարել:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "համընկնում:որսալ:"
 #define CTR_DICT_MATCH_SET                       "համընկնում:"

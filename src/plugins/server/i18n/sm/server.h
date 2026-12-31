@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-faʻailoga-numera"
 #define CTR_DICT_BASE64_ENCODE                   "base64-faʻailoga-numera"
 #define CTR_DICT_BASE64_DECODE                   "base64-tatala-faʻailoga"
+#define CTR_DICT_ECHO_SET                        "siuleo:"
 #define CTR_DICT_MATCH_DO_SET                    "fetaui:fai:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "fetaui:puʻe:"
 #define CTR_DICT_MATCH_SET                       "fetaui:"

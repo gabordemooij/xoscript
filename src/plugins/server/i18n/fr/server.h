@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-encoder"
 #define CTR_DICT_BASE64_ENCODE                   "base64-encoder"
 #define CTR_DICT_BASE64_DECODE                   "base64-décoder"
+#define CTR_DICT_ECHO_SET                        "écho:"
 #define CTR_DICT_MATCH_DO_SET                    "correspondance:faire:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "correspondance:capturer:"
 #define CTR_DICT_MATCH_SET                       "correspondance:"

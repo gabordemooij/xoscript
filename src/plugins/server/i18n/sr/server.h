@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-кодирај"
 #define CTR_DICT_BASE64_ENCODE                   "base64-кодирај"
 #define CTR_DICT_BASE64_DECODE                   "base64-декодирај"
+#define CTR_DICT_ECHO_SET                        "ехо:"
 #define CTR_DICT_MATCH_DO_SET                    "подударање:уради:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "подударање:ухвати:"
 #define CTR_DICT_MATCH_SET                       "подударање:"

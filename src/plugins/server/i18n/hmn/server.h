@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-ua-cim"
 #define CTR_DICT_BASE64_ENCODE                   "base64-ua-cim"
 #define CTR_DICT_BASE64_DECODE                   "base64-daws-cim"
+#define CTR_DICT_ECHO_SET                        "suab-ncha:"
 #define CTR_DICT_MATCH_DO_SET                    "sib-phim:ua:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "sib-phim:ntes:"
 #define CTR_DICT_MATCH_SET                       "sib-phim:"

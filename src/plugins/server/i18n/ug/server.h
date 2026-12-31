@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-كودلاش"
 #define CTR_DICT_BASE64_ENCODE                   "base64-كودلاش"
 #define CTR_DICT_BASE64_DECODE                   "base64-كود-يېشىش"
+#define CTR_DICT_ECHO_SET                        "ئەكس-سادا:"
 #define CTR_DICT_MATCH_DO_SET                    "ماسلىق:قىل:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "ماسلىق:تۇتۇۋال:"
 #define CTR_DICT_MATCH_SET                       "ماسلىق:"

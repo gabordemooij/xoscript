@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-κωδικοποίηση"
 #define CTR_DICT_BASE64_ENCODE                   "base64-κωδικοποίηση"
 #define CTR_DICT_BASE64_DECODE                   "base64-αποκωδικοποίηση"
+#define CTR_DICT_ECHO_SET                        "ηχώ:"
 #define CTR_DICT_MATCH_DO_SET                    "ταίριασμα:κάνε:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "ταίριασμα:σύλληψη:"
 #define CTR_DICT_MATCH_SET                       "ταίριασμα:"

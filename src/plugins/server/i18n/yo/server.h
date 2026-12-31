@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-ṣe-koodu"
 #define CTR_DICT_BASE64_ENCODE                   "base64-ṣe-koodu"
 #define CTR_DICT_BASE64_DECODE                   "base64-tu-koodu"
+#define CTR_DICT_ECHO_SET                        "gbohùngbohùn:"
 #define CTR_DICT_MATCH_DO_SET                    "ibamu:ṣe:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "ibamu:gba:"
 #define CTR_DICT_MATCH_SET                       "ibamu:"

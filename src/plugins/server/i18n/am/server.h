@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-ኮድ-አድርግ"
 #define CTR_DICT_BASE64_ENCODE                   "base64-ኮድ-አድርግ"
 #define CTR_DICT_BASE64_DECODE                   "base64-ኮድ-ፍታ"
+#define CTR_DICT_ECHO_SET                        "ማሚቶ:"
 #define CTR_DICT_MATCH_DO_SET                    "ግጥሚያ:አድርግ:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "ግጥሚያ:ያዝ:"
 #define CTR_DICT_MATCH_SET                       "ግጥሚያ:"

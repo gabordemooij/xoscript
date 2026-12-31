@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-hoʻopāʻālua"
 #define CTR_DICT_BASE64_ENCODE                   "base64-hoʻopāʻālua"
 #define CTR_DICT_BASE64_DECODE                   "base64-wehe-pāʻālua"
+#define CTR_DICT_ECHO_SET                        "kūpinaʻi:"
 #define CTR_DICT_MATCH_DO_SET                    "kūlike:hana:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "kūlike:hopu:"
 #define CTR_DICT_MATCH_SET                       "kūlike:"

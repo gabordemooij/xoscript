@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-인코딩"
 #define CTR_DICT_BASE64_ENCODE                   "base64-인코딩"
 #define CTR_DICT_BASE64_DECODE                   "base64-디코딩"
+#define CTR_DICT_ECHO_SET                        "에코:"
 #define CTR_DICT_MATCH_DO_SET                    "일치:실행:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "일치:캡처:"
 #define CTR_DICT_MATCH_SET                       "일치:"

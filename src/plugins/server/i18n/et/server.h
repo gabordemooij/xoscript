@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kodeeri"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kodeeri"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekodeeri"
+#define CTR_DICT_ECHO_SET                        "kaja:"
 #define CTR_DICT_MATCH_DO_SET                    "vaste:tee:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "vaste:püüa:"
 #define CTR_DICT_MATCH_SET                       "vaste:"

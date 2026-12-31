@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-кадаваць"
 #define CTR_DICT_BASE64_ENCODE                   "base64-кадаваць"
 #define CTR_DICT_BASE64_DECODE                   "base64-дэкадаваць"
+#define CTR_DICT_ECHO_SET                        "рэха:"
 #define CTR_DICT_MATCH_DO_SET                    "супадзенне:выканаць:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "супадзенне:захапіць:"
 #define CTR_DICT_MATCH_SET                       "супадзенне:"

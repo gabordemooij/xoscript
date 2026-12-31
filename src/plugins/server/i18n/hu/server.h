@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kódolás"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kódolás"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekódolás"
+#define CTR_DICT_ECHO_SET                        "visszhang:"
 #define CTR_DICT_MATCH_DO_SET                    "egyezés:tedd:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "egyezés:rögzít:"
 #define CTR_DICT_MATCH_SET                       "egyezés:"

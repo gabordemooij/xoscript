@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-ఎన్-కోడ్"
 #define CTR_DICT_BASE64_ENCODE                   "base64-ఎన్-కోడ్"
 #define CTR_DICT_BASE64_DECODE                   "base64-డీకోడ్"
+#define CTR_DICT_ECHO_SET                        "ప్రతిధ్వని:"
 #define CTR_DICT_MATCH_DO_SET                    "సరిపోలిక:చేయి:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "సరిపోలిక:పట్టు:"
 #define CTR_DICT_MATCH_SET                       "సరిపోలిక:"

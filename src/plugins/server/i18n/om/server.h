@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-koodessi"
 #define CTR_DICT_BASE64_ENCODE                   "base64-koodessi"
 #define CTR_DICT_BASE64_DECODE                   "base64-koodii-hiiki"
+#define CTR_DICT_ECHO_SET                        "sagalee-deebii:"
 #define CTR_DICT_MATCH_DO_SET                    "walsimannaa:godhi:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "walsimannaa:qabadhu:"
 #define CTR_DICT_MATCH_SET                       "walsimannaa:"

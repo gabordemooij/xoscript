@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kodkan"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kodkan"
 #define CTR_DICT_BASE64_DECODE                   "base64-nyahkod"
+#define CTR_DICT_ECHO_SET                        "gema:"
 #define CTR_DICT_MATCH_DO_SET                    "padan:lakukan:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "padan:tangkap:"
 #define CTR_DICT_MATCH_SET                       "padan:"

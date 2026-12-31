@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kodlash"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kodlash"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekodlash"
+#define CTR_DICT_ECHO_SET                        "aks-sado:"
 #define CTR_DICT_MATCH_DO_SET                    "moslik:bajar:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "moslik:ushlab-olish:"
 #define CTR_DICT_MATCH_SET                       "moslik:"

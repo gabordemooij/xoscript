@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-codifică"
 #define CTR_DICT_BASE64_ENCODE                   "base64-codifică"
 #define CTR_DICT_BASE64_DECODE                   "base64-decodifică"
+#define CTR_DICT_ECHO_SET                        "ecou:"
 #define CTR_DICT_MATCH_DO_SET                    "potrivire:fă:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "potrivire:capturează:"
 #define CTR_DICT_MATCH_SET                       "potrivire:"

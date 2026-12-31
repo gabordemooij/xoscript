@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-asio-kaody"
 #define CTR_DICT_BASE64_ENCODE                   "base64-asio-kaody"
 #define CTR_DICT_BASE64_DECODE                   "base64-esory-kaody"
+#define CTR_DICT_ECHO_SET                        "akony:"
 #define CTR_DICT_MATCH_DO_SET                    "fifanarahana:ataovy:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "fifanarahana:raiso:"
 #define CTR_DICT_MATCH_SET                       "fifanarahana:"

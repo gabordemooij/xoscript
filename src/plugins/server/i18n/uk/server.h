@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-кодувати"
 #define CTR_DICT_BASE64_ENCODE                   "base64-кодувати"
 #define CTR_DICT_BASE64_DECODE                   "base64-декодувати"
+#define CTR_DICT_ECHO_SET                        "відлуння:"
 #define CTR_DICT_MATCH_DO_SET                    "збіг:виконати:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "збіг:захопити:"
 #define CTR_DICT_MATCH_SET                       "збіг:"

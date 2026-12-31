@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kodeer"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kodeer"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekodeer"
+#define CTR_DICT_ECHO_SET                        "eggo:"
 #define CTR_DICT_MATCH_DO_SET                    "passing:doen:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "passing:vang:"
 #define CTR_DICT_MATCH_SET                       "passing:"

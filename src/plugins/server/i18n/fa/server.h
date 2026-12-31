@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-کدگذاری"
 #define CTR_DICT_BASE64_ENCODE                   "base64-کدگذاری"
 #define CTR_DICT_BASE64_DECODE                   "base64-کدگشایی"
+#define CTR_DICT_ECHO_SET                        "پژواک:"
 #define CTR_DICT_MATCH_DO_SET                    "تطبیق:انجام:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "تطبیق:گرفتن:"
 #define CTR_DICT_MATCH_SET                       "تطبیق:"

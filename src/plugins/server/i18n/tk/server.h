@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kodla"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kodla"
 #define CTR_DICT_BASE64_DECODE                   "base64-kody-aç"
+#define CTR_DICT_ECHO_SET                        "ýaň:"
 #define CTR_DICT_MATCH_DO_SET                    "gabat-gelme:et:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "gabat-gelme:tutup-al:"
 #define CTR_DICT_MATCH_SET                       "gabat-gelme:"

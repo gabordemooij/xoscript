@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-এনকোড"
 #define CTR_DICT_BASE64_ENCODE                   "base64-এনকোড"
 #define CTR_DICT_BASE64_DECODE                   "base64-ডিকোড"
+#define CTR_DICT_ECHO_SET                        "প্রতিধ্বনি:"
 #define CTR_DICT_MATCH_DO_SET                    "মিল:করো:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "মিল:ধারণ:"
 #define CTR_DICT_MATCH_SET                       "মিল:"

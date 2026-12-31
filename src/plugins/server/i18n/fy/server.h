@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kodearje"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kodearje"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekodearje"
+#define CTR_DICT_ECHO_SET                        "echo:"
 #define CTR_DICT_MATCH_DO_SET                    "oerienkomst:dwaan:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "oerienkomst:kopiearje:"
 #define CTR_DICT_MATCH_SET                       "oerienkomst:"

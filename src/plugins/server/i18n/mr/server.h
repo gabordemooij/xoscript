@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-एनकोड"
 #define CTR_DICT_BASE64_ENCODE                   "base64-एनकोड"
 #define CTR_DICT_BASE64_DECODE                   "base64-डिकोड"
+#define CTR_DICT_ECHO_SET                        "प्रतिध्वनी:"
 #define CTR_DICT_MATCH_DO_SET                    "जुळणी:करा:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "जुळणी:पकड:"
 #define CTR_DICT_MATCH_SET                       "जुळणी:"

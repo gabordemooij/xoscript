@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-ಎನ್-ಕೋಡ್"
 #define CTR_DICT_BASE64_ENCODE                   "base64-ಎನ್-ಕೋಡ್"
 #define CTR_DICT_BASE64_DECODE                   "base64-ಡಿಕೋಡ್"
+#define CTR_DICT_ECHO_SET                        "ಪ್ರತಿಧ್ವನಿ:"
 #define CTR_DICT_MATCH_DO_SET                    "ಹೊಂದಿಕೆ:ಮಾಡು:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "ಹೊಂದಿಕೆ:ಸೆರೆ:"
 #define CTR_DICT_MATCH_SET                       "ಹೊಂದಿಕೆ:"

@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-кодлау"
 #define CTR_DICT_BASE64_ENCODE                   "base64-кодлау"
 #define CTR_DICT_BASE64_DECODE                   "base64-декодлау"
+#define CTR_DICT_ECHO_SET                        "кайтаваз:"
 #define CTR_DICT_MATCH_DO_SET                    "туры-килү:эшлә:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "туры-килү:эләктер:"
 #define CTR_DICT_MATCH_SET                       "туры-килү:"

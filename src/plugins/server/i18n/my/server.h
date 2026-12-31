@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-ကုဒ်သွင်း"
 #define CTR_DICT_BASE64_ENCODE                   "base64-ကုဒ်သွင်း"
 #define CTR_DICT_BASE64_DECODE                   "base64-ကုဒ်ဖြေ"
+#define CTR_DICT_ECHO_SET                        "ပဲ့တင်သံ:"
 #define CTR_DICT_MATCH_DO_SET                    "ကိုက်ညီ:လုပ်:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "ကိုက်ညီ:ဖမ်းယူ:"
 #define CTR_DICT_MATCH_SET                       "ကိုက်ညီ:"

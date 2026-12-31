@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-ikkodifika"
 #define CTR_DICT_BASE64_ENCODE                   "base64-ikkodifika"
 #define CTR_DICT_BASE64_DECODE                   "base64-iddekodifika"
+#define CTR_DICT_ECHO_SET                        "eku:"
 #define CTR_DICT_MATCH_DO_SET                    "taqbila:agħmel:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "taqbila:aqbad:"
 #define CTR_DICT_MATCH_SET                       "taqbila:"

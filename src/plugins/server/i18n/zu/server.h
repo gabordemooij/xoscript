@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-faka-ikhodi"
 #define CTR_DICT_BASE64_ENCODE                   "base64-faka-ikhodi"
 #define CTR_DICT_BASE64_DECODE                   "base64-khipha-ikhodi"
+#define CTR_DICT_ECHO_SET                        "unkenteneze:"
 #define CTR_DICT_MATCH_DO_SET                    "ukufana:yenza:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "ukufana:bamba:"
 #define CTR_DICT_MATCH_SET                       "ukufana:"

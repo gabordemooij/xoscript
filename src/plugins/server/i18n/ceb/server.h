@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-i-encode"
 #define CTR_DICT_BASE64_ENCODE                   "base64-i-encode"
 #define CTR_DICT_BASE64_DECODE                   "base64-i-decode"
+#define CTR_DICT_ECHO_SET                        "lanog:"
 #define CTR_DICT_MATCH_DO_SET                    "tukma:buhata:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "tukma:kuhaa:"
 #define CTR_DICT_MATCH_SET                       "tukma:"

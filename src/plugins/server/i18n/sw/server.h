@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-simba"
 #define CTR_DICT_BASE64_ENCODE                   "base64-simba"
 #define CTR_DICT_BASE64_DECODE                   "base64-simbua"
+#define CTR_DICT_ECHO_SET                        "mwangwi:"
 #define CTR_DICT_MATCH_DO_SET                    "linganifu:fanya:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "linganifu:nasa:"
 #define CTR_DICT_MATCH_SET                       "linganifu:"

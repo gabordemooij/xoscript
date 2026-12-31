@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-എൻകോഡ്"
 #define CTR_DICT_BASE64_ENCODE                   "base64-എൻകോഡ്"
 #define CTR_DICT_BASE64_DECODE                   "base64-ഡീകോഡ്"
+#define CTR_DICT_ECHO_SET                        "പ്രതിധ്വനി:"
 #define CTR_DICT_MATCH_DO_SET                    "പൊരുത്തം:ചെയ്യുക:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "പൊരുത്തം:പിടിച്ചെടുക്കുക:"
 #define CTR_DICT_MATCH_SET                       "പൊരുത്തം:"

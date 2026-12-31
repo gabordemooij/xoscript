@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kódovať"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kódovať"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekódovať"
+#define CTR_DICT_ECHO_SET                        "echo:"
 #define CTR_DICT_MATCH_DO_SET                    "zhoda:urobiť:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "zhoda:zachytiť:"
 #define CTR_DICT_MATCH_SET                       "zhoda:"

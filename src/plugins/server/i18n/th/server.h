@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-เข้ารหัส"
 #define CTR_DICT_BASE64_ENCODE                   "base64-เข้ารหัส"
 #define CTR_DICT_BASE64_DECODE                   "base64-ถอดรหัส"
+#define CTR_DICT_ECHO_SET                        "เสียงสะท้อน:"
 #define CTR_DICT_MATCH_DO_SET                    "ตรงกับ:ทำ:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "ตรงกับ:จับ:"
 #define CTR_DICT_MATCH_SET                       "ตรงกับ:"

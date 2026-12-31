@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-énkode"
 #define CTR_DICT_BASE64_ENCODE                   "base64-énkode"
 #define CTR_DICT_BASE64_DECODE                   "base64-dékode"
+#define CTR_DICT_ECHO_SET                        "kumandang:"
 #define CTR_DICT_MATCH_DO_SET                    "cocog:lakukeun:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "cocog:tangkep:"
 #define CTR_DICT_MATCH_SET                       "cocog:"

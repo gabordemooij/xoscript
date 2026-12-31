@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-קאָדירן"
 #define CTR_DICT_BASE64_ENCODE                   "base64-קאָדירן"
 #define CTR_DICT_BASE64_DECODE                   "base64-דעקאָדירן"
+#define CTR_DICT_ECHO_SET                        "ווידערקול:"
 #define CTR_DICT_MATCH_DO_SET                    "טרעפֿונג:טו:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "טרעפֿונג:כאַפּ:"
 #define CTR_DICT_MATCH_SET                       "טרעפֿונג:"

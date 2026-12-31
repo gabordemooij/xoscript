@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "互联网表单编码"
 #define CTR_DICT_BASE64_ENCODE                   "互联网编码"
 #define CTR_DICT_BASE64_DECODE                   "互联网解码"
+#define CTR_DICT_ECHO_SET                        "回显:"
 #define CTR_DICT_MATCH_DO_SET                    "匹配:执行:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "匹配:捕获:"
 #define CTR_DICT_MATCH_SET                       "匹配:"

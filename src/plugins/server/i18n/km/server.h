@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-អ៊ិនកូដ"
 #define CTR_DICT_BASE64_ENCODE                   "base64-អ៊ិនកូដ"
 #define CTR_DICT_BASE64_DECODE                   "base64-ឌិកូដ"
+#define CTR_DICT_ECHO_SET                        "អេកូ:"
 #define CTR_DICT_MATCH_DO_SET                    "ផ្គូផ្គង:ធ្វើ:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "ផ្គូផ្គង:ចាប់យក:"
 #define CTR_DICT_MATCH_SET                       "ផ្គូផ្គង:"

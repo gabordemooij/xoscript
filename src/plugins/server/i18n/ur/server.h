@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-انکوڈ"
 #define CTR_DICT_BASE64_ENCODE                   "base64-انکوڈ"
 #define CTR_DICT_BASE64_DECODE                   "base64-ڈیکوڈ"
+#define CTR_DICT_ECHO_SET                        "گونج:"
 #define CTR_DICT_MATCH_DO_SET                    "مطابقت:کرو:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "مطابقت:گرفت:"
 #define CTR_DICT_MATCH_SET                       "مطابقت:"

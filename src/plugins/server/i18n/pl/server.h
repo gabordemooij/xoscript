@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-koduj"
 #define CTR_DICT_BASE64_ENCODE                   "base64-koduj"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekoduj"
+#define CTR_DICT_ECHO_SET                        "echo:"
 #define CTR_DICT_MATCH_DO_SET                    "dopasuj:wykonaj:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "dopasuj:przechwyć:"
 #define CTR_DICT_MATCH_SET                       "dopasuj:"

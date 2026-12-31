@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-amgodio"
 #define CTR_DICT_BASE64_ENCODE                   "base64-amgodio"
 #define CTR_DICT_BASE64_DECODE                   "base64-datgodio"
+#define CTR_DICT_ECHO_SET                        "adlais:"
 #define CTR_DICT_MATCH_DO_SET                    "cydweddu:gwneud:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "cydweddu:dal:"
 #define CTR_DICT_MATCH_SET                       "cydweddu:"

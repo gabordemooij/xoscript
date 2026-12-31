@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-エンコード"
 #define CTR_DICT_BASE64_ENCODE                   "base64-エンコード"
 #define CTR_DICT_BASE64_DECODE                   "base64-デコード"
+#define CTR_DICT_ECHO_SET                        "エコー:"
 #define CTR_DICT_MATCH_DO_SET                    "一致:実行:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "一致:取得:"
 #define CTR_DICT_MATCH_SET                       "一致:"

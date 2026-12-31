@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-enkode"
 #define CTR_DICT_BASE64_ENCODE                   "base64-enkode"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekode"
+#define CTR_DICT_ECHO_SET                        "kumandhang:"
 #define CTR_DICT_MATCH_DO_SET                    "cocog:tindakna:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "cocog:cekel:"
 #define CTR_DICT_MATCH_SET                       "cocog:"

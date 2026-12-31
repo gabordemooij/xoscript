@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-кодирай"
 #define CTR_DICT_BASE64_ENCODE                   "base64-кодирай"
 #define CTR_DICT_BASE64_DECODE                   "base64-декодирай"
+#define CTR_DICT_ECHO_SET                        "ехо:"
 #define CTR_DICT_MATCH_DO_SET                    "съвпадение:изпълни:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "съвпадение:улови:"
 #define CTR_DICT_MATCH_SET                       "съвпадение:"

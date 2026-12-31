@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-kodēt"
 #define CTR_DICT_BASE64_ENCODE                   "base64-kodēt"
 #define CTR_DICT_BASE64_DECODE                   "base64-dekodēt"
+#define CTR_DICT_ECHO_SET                        "atbalss:"
 #define CTR_DICT_MATCH_DO_SET                    "atbilstība:darīt:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "atbilstība:tvert:"
 #define CTR_DICT_MATCH_SET                       "atbilstība:"

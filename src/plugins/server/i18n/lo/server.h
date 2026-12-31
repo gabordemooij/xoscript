@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-ເຂົ້າລະຫັດ"
 #define CTR_DICT_BASE64_ENCODE                   "base64-ເຂົ້າລະຫັດ"
 #define CTR_DICT_BASE64_DECODE                   "base64-ຖອດລະຫັດ"
+#define CTR_DICT_ECHO_SET                        "ສຽງສະທ້ອນ:"
 #define CTR_DICT_MATCH_DO_SET                    "ກົງກັບ:ເຮັດ:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "ກົງກັບ:ຈັບ:"
 #define CTR_DICT_MATCH_SET                       "ກົງກັບ:"

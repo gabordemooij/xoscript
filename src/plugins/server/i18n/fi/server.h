@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-koodaa"
 #define CTR_DICT_BASE64_ENCODE                   "base64-koodaa"
 #define CTR_DICT_BASE64_DECODE                   "base64-pura"
+#define CTR_DICT_ECHO_SET                        "kaiku:"
 #define CTR_DICT_MATCH_DO_SET                    "täsmää:tee:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "täsmää:poimi:"
 #define CTR_DICT_MATCH_SET                       "täsmää:"

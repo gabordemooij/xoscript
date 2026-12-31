@@ -52,6 +52,7 @@
 #define CTR_DICT_FORM_ENCODE                     "form-koodee"
 #define CTR_DICT_BASE64_ENCODE                   "base64-koodee"
 #define CTR_DICT_BASE64_DECODE                   "base64-koodh-fur"
+#define CTR_DICT_ECHO_SET                        "deyaan:"
 #define CTR_DICT_MATCH_DO_SET                    "is-waafaq:samee:"
 #define CTR_DICT_MATCH_CAPTURE_SET               "is-waafaq:qabso:"
 #define CTR_DICT_MATCH_SET                       "is-waafaq:"
