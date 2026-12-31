@@ -147,6 +147,12 @@ void ctr_clex_putback(void) {
 	ctr_clex_old_line_number = ctr_clex_older_line_number;
 }
 
+/* IGNS (off by default): a file with an extra lexer for numbers of other number
+ * systems, see misc/igns. It defines ctr_igns_number(). */
+#ifdef IGNS
+#include IGNS
+#endif
+
 /**
  * Reads the next token from the program buffer and selects this
  * token.
@@ -209,6 +215,9 @@ int ctr_clex_tok(void) {
 		ctr_code+=ctr_clex_keyword_qo_len;
 		return CTR_TOKEN_QUOTE;
 	}
+	#ifdef IGNS
+	if (ctr_igns_number()) return CTR_TOKEN_NUMBER;
+	#endif
 	eol = ( strncmp(ctr_code,CTR_DICT_END_OF_LINE,ctr_clex_keyword_eol_len)==0 );
 	if ((c == '-' && (ctr_code+1)<ctr_eofcode && isdigit((unsigned char)*(ctr_code+1))) || isdigit((unsigned char)c)) {
 		if (c == '-') {
