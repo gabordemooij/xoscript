@@ -1,0 +1,140 @@
+Grammar of XOScript (English edition)
+=====================================
+
+Taken from src/lexer.c and src/parser.c.
+
+Notation: ::= is defined as, | or, * zero or more, + one or more,
+? optional, "x" the text itself, ; explanation.
+
+
+Program
+-------
+
+<program>          ::= <statement>*
+
+<statement>        ::= <expression> "."
+                     | "<-" <expression> "."          ; return, a space after <-
+
+<expression>       ::= <assignment>
+                     | <receiver> <messages>?
+
+<assignment>       ::= <variable> ":=" <expression>
+
+
+Messages
+--------
+
+<messages>         ::= <simple-message>+
+                     | <simple-message>* <keyword-message> ( "," <messages> )?
+
+<simple-message>   ::= <unary-message> | <binary-message>
+
+<unary-message>    ::= <word>                         ; not followed by ":"
+
+<binary-message>   ::= <symbol> <binary-argument>     ; not followed by ":"
+
+<keyword-message>  ::= ( <name> ":" <argument> )+
+
+<argument>         ::= <receiver> <simple-message>*
+                     | <assignment>
+
+<binary-argument>  ::= <receiver> <unary-message>*
+                     | <assignment>
+
+; Unary messages go first, then binary messages (from left to right, all
+; binary messages have the same priority), then keyword messages:
+;     2 + 3 * 4            is (2 + 3) * 4
+;     a at: b size + 1     is a at: ((b size) + 1)
+; All parts of a keyword message are one message: a put: 1 at: 2 is put:at:.
+; After a comma the next message goes to the answer of the previous one. A
+; comma is only possible after a keyword message.
+
+
+Receivers
+---------
+
+<receiver>         ::= <number>
+                     | <string>
+                     | <variable>
+                     | <block>
+                     | "(" <expression> ")"
+
+<variable>         ::= <name>
+                     | "own" <name>                   ; property
+                     | ">>" <name>                    ; new variable
+
+<block>            ::= "{" <parameter>* <statement>+ "}"
+
+<parameter>        ::= ":" <name>
+
+; None, True, False, self and names of objects are ordinary names.
+
+
+Tokens
+------
+
+<name>             ::= <word> | <symbol>
+
+<word>             ::= two or more <name-character>
+<symbol>           ::= one <name-character>           ; one UTF-8 character
+
+<name-character>   ::= any character, except white space . , : ( ) #
+                       and the start of a string: ['
+
+; A name does not start with a digit, with - and a digit, or with { or }.
+; Inside a name { and } are allowed: "a}" is a name, so write "a. }".
+; A name has at most 254 bytes, all parts of a keyword message together at
+; most 255.
+
+<number>           ::= "-"? <digit>+ ( "." <digit>+ )?
+
+<digit>            ::= "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
+
+; At most 254 characters. No space between - and the first digit. "3 -2" is
+; two numbers (an error), write "3 - 2".
+
+<string>           ::= "['" <string-part>* "']"
+
+<string-part>      ::= <string>                       ; the quotes stay in the text
+                     | "\" any character
+                     | "↵"                            ; new line
+                     | "⇿"                            ; tab
+                     | any character
+
+; Escapes: \n \r \t \v \b \a \f are control characters, \0 adds nothing, a \
+; before any other character gives that character: \' \[ \] \\
+
+
+Between tokens
+--------------
+
+<space>            ::= white space | <comment>
+
+<comment>          ::= "#" any characters up to the end of the line
+
+; Space is allowed between all tokens. It is needed between two names or
+; numbers, and after <-.
+
+
+What xo accepts by accident
+---------------------------
+
+Do not write this, a newer version may refuse it:
+
+- A parameter can be another token than a name: { :, ... }
+- own before a new variable: own >> x is the same as >> x
+
+
+Other languages
+---------------
+
+The grammar is the same for every language edition. These texts can differ,
+they are in src/i18n/<language>/dictionary.h:
+
+    "own"  CTR_DICT_OWN              "{"   CTR_DICT_BLOCK_START
+    ">>"   CTR_DICT_VAR              "}"   CTR_DICT_BLOCK_END
+    "<-"   CTR_DICT_RETURN           "("   CTR_DICT_PAREN_OPEN
+    ":="   CTR_DICT_ASSIGN           ")"   CTR_DICT_PAREN_CLOSE
+    "."    CTR_DICT_END_OF_LINE      "['"  CTR_DICT_QUOT_OPEN
+    ","    CTR_DICT_MESSAGE_CHAIN    "']"  CTR_DICT_QUOT_CLOSE
+    ":"    CTR_DICT_PARAMETER_PREFIX
