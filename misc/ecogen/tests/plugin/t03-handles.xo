@@ -1,0 +1,34 @@
+# EcoGen plugin test: handles (tiny plugin)
+>> try := { :label :task
+	{ Out write: label + [': '] + task start, stop. } except: { :e Out write: label + [': error: '] + e, stop. }, start.
+}.
+>> c := Tiny counter-new: ['first'] start: 5.
+try apply: ['add'] and: { <- (c counter-add: 10) = c. }.
+try apply: ['get'] and: { <- c counter-get. }.
+try apply: ['name'] and: { <- c counter-name. }.
+try apply: ['free'] and: { <- c counter-free. }.
+try apply: ['get after free'] and: { <- c counter-get. }.
+try apply: ['add after free'] and: { <- c counter-add: 1. }.
+try apply: ['free twice'] and: { <- c counter-free. }.
+try apply: ['constructor NULL'] and: { <- Tiny counter-new: ['x'] start: -1. }.
+>> proto := c prototype.
+try apply: ['prototype get'] and: { <- proto counter-get. }.
+try apply: ['prototype free'] and: { <- proto counter-free. }.
+try apply: ['prototype add'] and: { <- proto counter-add: 1. }.
+>> child := proto new.
+try apply: ['child of prototype'] and: { <- child counter-get. }.
+>> other := Object new.
+other on: ['counter-get'] do: { <- ['own method']. }.
+try apply: ['other object'] and: { <- other counter-get. }.
+# many instances without references: the GC runs the destructor
+{ :i >> t := Tiny counter-new: ['tmp'] start: i. t counter-add: 1. } × 500.
+Program clean-up.
+>> d := Tiny counter-new: ['second'] start: 1.
+>> e := Tiny counter-new: ['third'] start: 2.
+try apply: ['two instances'] and: { <- (d counter-get) + (e counter-get). }.
+d := None.
+Program clean-up.
+try apply: ['third survives'] and: { <- e counter-name. }.
+# an instance in a variable that is never closed: destroyed at the end
+>> f := Tiny counter-new: ['end'] start: 3.
+try apply: ['end'] and: { <- f counter-get. }.

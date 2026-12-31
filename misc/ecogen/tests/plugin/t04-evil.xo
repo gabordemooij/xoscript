@@ -1,0 +1,43 @@
+# EcoGen plugin test: arguments that run code (casts can run the GC)
+>> try := { :label :task
+	{ Out write: label + [': '] + task start, stop. } except: { :e Out write: label + [': error: '] + e, stop. }, start.
+}.
+>> churn := { { :i >> junk := List new ; i ; ['x'] ; i. } × 200. Program clean-up. }.
+>> evil-text := Object new.
+evil-text on: ['string'] do: { churn start. <- ['evil'] + ['-text']. }.
+>> evil-number := Object new.
+evil-number on: ['number'] do: { churn start. <- 40 + 2. }.
+>> evil-bool := Object new.
+evil-bool on: ['bool'] do: { churn start. <- True. }.
+try apply: ['upper evil'] and: { <- Tiny upper: evil-text. }.
+try apply: ['add evil evil'] and: { <- Tiny add: evil-number b: evil-number. }.
+try apply: ['repeat evil evil'] and: { <- Tiny repeat: evil-text times: evil-number. }.
+try apply: ['choose evil'] and: { <- Tiny choose: evil-bool when-true: evil-number when-false: 2. }.
+try apply: ['checksum evil'] and: { <- Tiny checksum: evil-text. }.
+try apply: ['count-char evil'] and: { <- Tiny count-char: evil-text c: 101. }.
+try apply: ['counter-new evil'] and: { <- (Tiny counter-new: evil-text start: evil-number) counter-name. }.
+>> c := Tiny counter-new: ['victim'] start: 1.
+try apply: ['add evil to handle'] and: { <- (c counter-add: evil-number) counter-get. }.
+# the cast closes the handle that receives the message
+>> closer := Object new.
+closer on: ['number'] do: { c counter-free. churn start. <- 1. }.
+try apply: ['closed during cast'] and: { <- c counter-add: closer. }.
+try apply: ['after'] and: { <- c counter-get. }.
+# the cast drops the only reference to the receiver and runs the GC
+>> holder := Tiny counter-new: ['held'] start: 7.
+>> dropper := Object new.
+dropper on: ['number'] do: { holder := None. churn start. <- 1. }.
+try apply: ['receiver dropped during cast'] and: { <- (holder counter-add: dropper) counter-get. }.
+churn start.
+# a cast that fails
+>> broken := Object new.
+broken on: ['string'] do: { this-task error: ['broken string']. }.
+broken on: ['number'] do: { this-task error: ['broken number']. }.
+try apply: ['failing cast'] and: { <- Tiny upper: broken. }.
+try apply: ['failing cast 2nd arg'] and: { <- Tiny repeat: ['ab'] times: broken. }.
+>> wrong := Object new.
+wrong on: ['string'] do: { <- 42. }.
+try apply: ['string method returns a number'] and: { <- Tiny upper: wrong. }.
+>> wrong-number := Object new.
+wrong-number on: ['number'] do: { <- ['no']. }.
+try apply: ['number method returns a string'] and: { <- Tiny add: wrong-number b: 1. }.

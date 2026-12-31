@@ -1,0 +1,23 @@
+# EcoGen plugin test: zlib (real system library)
+>> try := { :label :task
+	{ Out write: label + [': '] + task start, stop. } except: { :e Out write: label + [': error: '] + e, stop. }, start.
+}.
+try apply: ['crc32'] and: { <- Zlib crc32: 0 buf: ['hello']. }.
+try apply: ['adler32'] and: { <- Zlib adler32: 1 buf: ['hello']. }.
+try apply: ['crc32 empty'] and: { <- Zlib crc32: 0 buf: ['']. }.
+try apply: ['compress-bound'] and: { <- (Zlib compress-bound: 1000) > 1000. }.
+try apply: ['z-error'] and: { <- Zlib z-error: -2. }.
+>> f := Zlib open: ['ecogen-test.gz'] arg2: ['wb'].
+try apply: ['puts'] and: { <- f puts: ['hello zlib']. }.
+try apply: ['close'] and: { <- f close. }.
+try apply: ['close again'] and: { <- f close. }.
+try apply: ['puts after close'] and: { <- f puts: ['x']. }.
+>> g := Zlib open: ['ecogen-test.gz'] arg2: ['rb'].
+try apply: ['getc'] and: { <- g getc. }.
+try apply: ['getc'] and: { <- g getc. }.
+try apply: ['rewind'] and: { <- g rewind. }.
+try apply: ['getc'] and: { <- g getc. }.
+g := None.
+Program clean-up.
+try apply: ['open missing'] and: { <- Zlib open: ['no-such-dir/x.gz'] arg2: ['rb']. }.
+try apply: ['prototype'] and: { <- (Zlib open: ['ecogen-test.gz'] arg2: ['rb']) prototype close. }.
