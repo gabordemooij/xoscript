@@ -153,6 +153,10 @@ ctr_tnode* ctr_cparse_message(int mode) {
 				if (t != CTR_TOKEN_COLON) {
 					ctr_cparse_emit_error_unexpected( t, CTR_ERR_EXP_COLON );
 				}
+			} else {
+				/* anything else was skipped without an error: Out write: a length ( foo. */
+				ctr_cparse_emit_error_unexpected( t, CTR_ERR_EXP_DOT );
+				return NULL;
 			}
 		}
 		ctr_clex_putback(); /* not a colon so put back */
