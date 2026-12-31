@@ -274,18 +274,45 @@ Chikamu-chefaira-renguva-pfupi kana-zvasvika: ['iripo'] ita: {
 	<- kukosha.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Chikamu-chefaira-renguva-pfupi kana-zvasvika: ['lock:'] ita: { :faira-rechikamu
+	>> locked := Nhema.
+	{ locked := faira-rechikamu kiya. locked gura. } × 30000.
+	locked nhema: {
+		basa-iri chikanganiso: ['Unable to lock the session.'].
+	}.
+}.
+
 Chikamu-chefaira-renguva-pfupi kana-zvasvika: ['kwidza'] ita: {
 	>> faira-rechikamu := pachako faira-rechikamu.
 	faira-rechikamu iripo nhema: {
 		faira-rechikamu nyora: (Duramazwi nyowani kodhi).
 		faira-rechikamu chmod: 384.
-	}. <- faira-rechikamu verenga chinhu.
+	}.
+	pachako lock: faira-rechikamu.
+	>> data := faira-rechikamu verenga chinhu.
+	faira-rechikamu kiinura.
+	<- data.
 }.
 
 Chikamu-chefaira-renguva-pfupi kana-zvasvika: ['chengeta:'] ita: { :data
 	>> faira-rechikamu := pachako faira-rechikamu.
+	>> kodhi := data kodhi.
 	faira-rechikamu iripo chokwadi: {
-		faira-rechikamu nyora: data kodhi.
+		pachako lock: faira-rechikamu.
+		# empty: destroyed just now, the lock made it again
+		(faira-rechikamu saizi > 0) chokwadi: {
+			# half a session (disk full) can never be read again: remove it
+			{ faira-rechikamu nyora: kodhi. } bata: { :error
+				faira-rechikamu bvisa.
+				basa-iri chikanganiso: error.
+			}, tanga.
+		}, nhema: {
+			faira-rechikamu bvisa.
+		}.
+		faira-rechikamu kiinura.
 	}.
 }.
 

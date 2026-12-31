@@ -274,18 +274,45 @@ Seshon-di-archivo-temporal ora: ['ta-eksistí'] hasi: {
 	<- balor.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Seshon-di-archivo-temporal ora: ['lock:'] hasi: { :archivo-di-seshon
+	>> locked := Falsu.
+	{ locked := archivo-di-seshon sera-ku-yabi. locked stòp-lus. } × 30000.
+	locked falsu: {
+		e-tarea-aki eror: ['Unable to lock the session.'].
+	}.
+}.
+
 Seshon-di-archivo-temporal ora: ['karga'] hasi: {
 	>> archivo-di-seshon := mes archivo-di-seshon.
 	archivo-di-seshon ta-eksistí falsu: {
 		archivo-di-seshon skirbi: (Dikshonario nobo kódigo).
 		archivo-di-seshon chmod: 384.
-	}. <- archivo-di-seshon lesa opheto.
+	}.
+	mes lock: archivo-di-seshon.
+	>> dato := archivo-di-seshon lesa opheto.
+	archivo-di-seshon habri-ku-yabi.
+	<- dato.
 }.
 
 Seshon-di-archivo-temporal ora: ['guarda:'] hasi: { :dato
 	>> archivo-di-seshon := mes archivo-di-seshon.
+	>> kódigo := dato kódigo.
 	archivo-di-seshon ta-eksistí bèrdat: {
-		archivo-di-seshon skirbi: dato kódigo.
+		mes lock: archivo-di-seshon.
+		# empty: destroyed just now, the lock made it again
+		(archivo-di-seshon tamaño > 0) bèrdat: {
+			# half a session (disk full) can never be read again: remove it
+			{ archivo-di-seshon skirbi: kódigo. } kapta: { :error
+				archivo-di-seshon kita-for-di-disko.
+				e-tarea-aki eror: error.
+			}, kuminsá.
+		}, falsu: {
+			archivo-di-seshon kita-for-di-disko.
+		}.
+		archivo-di-seshon habri-ku-yabi.
 	}.
 }.
 

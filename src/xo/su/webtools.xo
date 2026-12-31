@@ -274,18 +274,45 @@ Sési-berkas-samentawis nalika: ['aya'] lakukeun: {
 	<- nilai.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sési-berkas-samentawis nalika: ['lock:'] lakukeun: { :berkas-sési
+	>> locked := Salah.
+	{ locked := berkas-sési konci. locked eureunkeun. } × 30000.
+	locked salah: {
+		tugas-ieu kasalahan: ['Unable to lock the session.'].
+	}.
+}.
+
 Sési-berkas-samentawis nalika: ['muat'] lakukeun: {
 	>> berkas-sési := diri berkas-sési.
 	berkas-sési aya salah: {
 		berkas-sési tulis: (Kamus anyar kode).
 		berkas-sési chmod: 384.
-	}. <- berkas-sési baca obyek.
+	}.
+	diri lock: berkas-sési.
+	>> data := berkas-sési baca obyek.
+	berkas-sési buka-konci.
+	<- data.
 }.
 
 Sési-berkas-samentawis nalika: ['simpen:'] lakukeun: { :data
 	>> berkas-sési := diri berkas-sési.
+	>> kode := data kode.
 	berkas-sési aya bener: {
-		berkas-sési tulis: data kode.
+		diri lock: berkas-sési.
+		# empty: destroyed just now, the lock made it again
+		(berkas-sési ukuran > 0) bener: {
+			# half a session (disk full) can never be read again: remove it
+			{ berkas-sési tulis: kode. } tangkep: { :error
+				berkas-sési pupus.
+				tugas-ieu kasalahan: error.
+			}, jalankeun.
+		}, salah: {
+			berkas-sési pupus.
+		}.
+		berkas-sési buka-konci.
 	}.
 }.
 

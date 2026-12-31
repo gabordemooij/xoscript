@@ -274,18 +274,45 @@ Kau-waihona-manawa i: ['aia'] hana: {
 	<- waiwai.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Kau-waihona-manawa i: ['lock:'] hana: { :waihona-kau
+	>> locked := Wahaheʻe.
+	{ locked := waihona-kau laka. locked hoʻōki. } × 30000.
+	locked wahaheʻe: {
+		kēia-hana kuhi-hewa: ['Unable to lock the session.'].
+	}.
+}.
+
 Kau-waihona-manawa i: ['hoʻouka'] hana: {
 	>> waihona-kau := iho waihona-kau.
 	waihona-kau aia wahaheʻe: {
 		waihona-kau kākau: (Puke-wehewehe hou pāʻālua).
 		waihona-kau chmod: 384.
-	}. <- waihona-kau heluhelu mea.
+	}.
+	iho lock: waihona-kau.
+	>> ʻikepili := waihona-kau heluhelu mea.
+	waihona-kau wehe-laka.
+	<- ʻikepili.
 }.
 
 Kau-waihona-manawa i: ['mālama:'] hana: { :ʻikepili
 	>> waihona-kau := iho waihona-kau.
+	>> pāʻālua := ʻikepili pāʻālua.
 	waihona-kau aia ʻoiaʻiʻo: {
-		waihona-kau kākau: ʻikepili pāʻālua.
+		iho lock: waihona-kau.
+		# empty: destroyed just now, the lock made it again
+		(waihona-kau nui > 0) ʻoiaʻiʻo: {
+			# half a session (disk full) can never be read again: remove it
+			{ waihona-kau kākau: pāʻālua. } hopu: { :error
+				waihona-kau hoʻopau.
+				kēia-hana kuhi-hewa: error.
+			}, hoʻomaka.
+		}, wahaheʻe: {
+			waihona-kau hoʻopau.
+		}.
+		waihona-kau wehe-laka.
 	}.
 }.
 

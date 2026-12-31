@@ -278,18 +278,45 @@ Ficherotemporal-sesión al: ['existe'] hacer: {
 	<- valor.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Ficherotemporal-sesión al: ['lock:'] hacer: { :archivo
+	>> locked := Falso.
+	{ locked := archivo bloquear. locked salir. } × 30000.
+	locked falso: {
+		la-tarea-actual error: ['Unable to lock the session.'].
+	}.
+}.
+
 Ficherotemporal-sesión al: ['cargar'] hacer: {
 	>> archivo := yo archivo.
 	archivo existe falso: {
 		archivo escribir: (Diccionario crear código).
 		archivo chmod: 384.
-	}. <- archivo leer objeto.
+	}.
+	yo lock: archivo.
+	>> datos := archivo leer objeto.
+	archivo desbloquear.
+	<- datos.
 }.
 
 Ficherotemporal-sesión al: ['salvar:'] hacer: { :datos
 	>> archivo := yo archivo.
+	>> código := datos código.
 	archivo existe verdadero: {
-		archivo escribir: datos código.
+		yo lock: archivo.
+		# empty: destroyed just now, the lock made it again
+		(archivo tamaño > 0) verdadero: {
+			# half a session (disk full) can never be read again: remove it
+			{ archivo escribir: código. } capturar: { :error
+				archivo eliminar.
+				la-tarea-actual error: error.
+			}, empezar.
+		}, falso: {
+			archivo eliminar.
+		}.
+		archivo desbloquear.
 	}.
 }.
 

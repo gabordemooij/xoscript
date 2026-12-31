@@ -1,0 +1,18 @@
+# An error in a conversion method should not be replaced by a general one
+>> a := Object new.
+a on: ['string'] do: { this-task error: ['no string']. }.
+a on: ['number'] do: { this-task error: ['no number']. }.
+a on: ['bool'] do: { this-task error: ['no bool']. }.
+>> b := Object new.
+b on: ['string'] do: { <- 5. }.
+b on: ['number'] do: { <- ['x']. }.
+b on: ['bool'] do: { <- 5. }.
+>> try := { :job job except: { :e Out write: ['error: '] + e, stop. }, start. }.
+try apply: { Out write: ['x'] + a, stop. }.
+try apply: { Out write: 1 + a, stop. }.
+try apply: { Out write: (True and: a), stop. }.
+# no error, but the wrong type: still the general one (text differs per language)
+>> wrong := { :job job except: { Out write: ['wrong type'], stop. }, start. }.
+wrong apply: { Out write: ['x'] + b, stop. }.
+wrong apply: { Out write: 1 + b, stop. }.
+wrong apply: { Out write: (True and: b), stop. }.

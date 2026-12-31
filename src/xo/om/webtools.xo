@@ -274,18 +274,45 @@ Marii-faayilii-yeroo irratti: ['jira'] godhi: {
 	<- gatii.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Marii-faayilii-yeroo irratti: ['lock:'] godhi: { :faayilii-marii
+	>> locked := Soba.
+	{ locked := faayilii-marii cufi. locked adda-kuti. } × 30000.
+	locked yoosoba: {
+		hojii-kana dogoggora: ['Unable to lock the session.'].
+	}.
+}.
+
 Marii-faayilii-yeroo irratti: ['galchi'] godhi: {
 	>> faayilii-marii := ofii faayilii-marii.
 	faayilii-marii jira yoosoba: {
 		faayilii-marii barreessi: (Galmee-jechootaa haaraa koodii).
 		faayilii-marii chmod: 384.
-	}. <- faayilii-marii dubbisi gara-wantaatti.
+	}.
+	ofii lock: faayilii-marii.
+	>> daataa := faayilii-marii dubbisi gara-wantaatti.
+	faayilii-marii cufaa-bani.
+	<- daataa.
 }.
 
 Marii-faayilii-yeroo irratti: ['kuusi:'] godhi: { :daataa
 	>> faayilii-marii := ofii faayilii-marii.
+	>> koodii := daataa koodii.
 	faayilii-marii jira yoodhugaa: {
-		faayilii-marii barreessi: daataa koodii.
+		ofii lock: faayilii-marii.
+		# empty: destroyed just now, the lock made it again
+		(faayilii-marii guddina > 0) yoodhugaa: {
+			# half a session (disk full) can never be read again: remove it
+			{ faayilii-marii barreessi: koodii. } qabi: { :error
+				faayilii-marii haqi.
+				hojii-kana dogoggora: error.
+			}, fiigi.
+		}, yoosoba: {
+			faayilii-marii haqi.
+		}.
+		faayilii-marii cufaa-bani.
 	}.
 }.
 

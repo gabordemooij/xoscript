@@ -274,18 +274,45 @@ Bráðabirgðaskrár-seta við: ['er-til'] gera: {
 	<- gildið.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Bráðabirgðaskrár-seta við: ['lock:'] gera: { :skrá
+	>> locked := Rangt.
+	{ locked := skrá læsa. locked rjúfa. } × 30000.
+	locked rangt: {
+		þetta-verk villa: ['Unable to lock the session.'].
+	}.
+}.
+
 Bráðabirgðaskrár-seta við: ['hlaða'] gera: {
 	>> skrá := sjálfur skrá.
 	skrá er-til rangt: {
 		skrá skrifa: (Orðabók nýtt kóði).
 		skrá chmod: 384.
-	}. <- skrá lesa hlutur.
+	}.
+	sjálfur lock: skrá.
+	>> gögn := skrá lesa hlutur.
+	skrá aflæsa.
+	<- gögn.
 }.
 
 Bráðabirgðaskrár-seta við: ['vista:'] gera: { :gögn
 	>> skrá := sjálfur skrá.
+	>> kóði := gögn kóði.
 	skrá er-til satt: {
-		skrá skrifa: gögn kóði.
+		sjálfur lock: skrá.
+		# empty: destroyed just now, the lock made it again
+		(skrá stærð > 0) satt: {
+			# half a session (disk full) can never be read again: remove it
+			{ skrá skrifa: kóði. } grípa: { :error
+				skrá eyða.
+				þetta-verk villa: error.
+			}, ræsa.
+		}, rangt: {
+			skrá eyða.
+		}.
+		skrá aflæsa.
 	}.
 }.
 

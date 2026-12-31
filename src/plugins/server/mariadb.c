@@ -388,6 +388,12 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 			positionArgument->object = positionIndex;
 			positionArgument->next = NULL;
 			parameter = ctr_array_get(params, positionArgument);
+			/* by design: a boolean is sent as text (True), it is not turned into 1 or
+			 * 0. That would be too implicit and break programs that store the text.
+			 * Note for developers: MariaDB reads the text True as the number 0, so
+			 * WHERE active = ?  with True gives the rows that are NOT active. Use 1
+			 * or 0 as the parameter for a BOOLEAN (or other number) column. Who wants
+			 * an automatic conversion can write a small wrapper in the script */
 			parameterValue = ctr_internal_cast2string(parameter);
 			char* pval = ctr_heap_allocate_cstring(parameterValue);
 			MYSQL_BIND* binding = parambinds + i;
@@ -488,7 +494,9 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 				int s = mysql_stmt_fetch(prepared_statement);
 				if (s == MYSQL_NO_DATA) break;
 				if (s == 1) {
-					ctr_error_text(mysql_stmt_error(prepared_statement));
+					/* a lost connection is an error of the connection, not of the statement */
+					const char* message = mysql_stmt_error(prepared_statement);
+					ctr_error_text(*message ? message : mysql_error(conn));
 					break; /* normal clean-up below: close statement, free helpers */
 				}
 				ctr_object* map = ctr_map_new(CtrStdMap, none);
@@ -611,9 +619,10 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 				if (CtrStdFlow == CtrStdContinue) CtrStdFlow = NULL; /* consume continue */
 				if (CtrStdFlow) break;
 			}
-			if ( mysql_stmt_close(prepared_statement) == 0) {
-				myself->value.rvalue->ptr = NULL;
-			}
+			/* it always frees the statement, also if it fails (connection lost):
+			 * closing it again was a double free (crash) */
+			mysql_stmt_close(prepared_statement);
+			myself->value.rvalue->ptr = NULL;
 			if (CtrStdFlow == CtrStdBreak) {
 				CtrStdFlow = NULL; /* consume break */
 			}
@@ -627,7 +636,8 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 			 * open and its result pending: close it, or the next query fails
 			 * with 'Commands out of sync' */
 			if (myself->value.rvalue->ptr) {
-				if (mysql_stmt_close(prepared_statement) == 0) myself->value.rvalue->ptr = NULL;
+				mysql_stmt_close(prepared_statement);
+				myself->value.rvalue->ptr = NULL;
 			}
 			for (unsigned int r = 0; r < num_fields; r++) {
 				if (rbuffers[r]) ctr_heap_free(rbuffers[r]);
@@ -689,9 +699,7 @@ ctr_object* ctr_mariadb_query_close(ctr_object* myself, ctr_argument* argumentLi
 	if (ctr_mariadb_resource(myself, CTR_OBJECT_RESOURCE_MARIADB_STM) && myself->value.rvalue->ptr) {
 		prepared_statement = (MYSQL_STMT*) myself->value.rvalue->ptr;
 		ok = ctr_build_bool( ( ( (int) mysql_stmt_close(prepared_statement) ) == 0 ) );
-		if (ok == CtrStdBoolTrue) {
-			myself->value.rvalue->ptr = NULL;
-		}
+		myself->value.rvalue->ptr = NULL; /* also if it failed: it is always freed */
 	}
 	return ok;
 }

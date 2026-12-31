@@ -274,18 +274,45 @@ Gawo-la-fayilo-lakanthawi chikafika: ['lilipo'] chitani: {
 	<- mtengo.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Gawo-la-fayilo-lakanthawi chikafika: ['lock:'] chitani: { :fayilo-ya-gawo
+	>> locked := Zabodza.
+	{ locked := fayilo-ya-gawo tseka-ndi-loko. locked dula. } × 30000.
+	locked zabodza: {
+		ntchito-iyi cholakwika: ['Unable to lock the session.'].
+	}.
+}.
+
 Gawo-la-fayilo-lakanthawi chikafika: ['tsegula'] chitani: {
 	>> fayilo-ya-gawo := wekha fayilo-ya-gawo.
 	fayilo-ya-gawo lilipo zabodza: {
 		fayilo-ya-gawo lembani: (Mtanthauziramawu chatsopano khodi).
 		fayilo-ya-gawo chmod: 384.
-	}. <- fayilo-ya-gawo werengani chinthu.
+	}.
+	wekha lock: fayilo-ya-gawo.
+	>> deta := fayilo-ya-gawo werengani chinthu.
+	fayilo-ya-gawo tsegula-loko.
+	<- deta.
 }.
 
 Gawo-la-fayilo-lakanthawi chikafika: ['sunga:'] chitani: { :deta
 	>> fayilo-ya-gawo := wekha fayilo-ya-gawo.
+	>> khodi := deta khodi.
 	fayilo-ya-gawo lilipo zoona: {
-		fayilo-ya-gawo lembani: deta khodi.
+		wekha lock: fayilo-ya-gawo.
+		# empty: destroyed just now, the lock made it again
+		(fayilo-ya-gawo kukula > 0) zoona: {
+			# half a session (disk full) can never be read again: remove it
+			{ fayilo-ya-gawo lembani: khodi. } gwira: { :error
+				fayilo-ya-gawo chotsani.
+				ntchito-iyi cholakwika: error.
+			}, yamba.
+		}, zabodza: {
+			fayilo-ya-gawo chotsani.
+		}.
+		fayilo-ya-gawo tsegula-loko.
 	}.
 }.
 

@@ -274,18 +274,45 @@ Sesja-plik-tymczasowy na: ['istnieje'] wykonaj: {
 	<- wartość.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sesja-plik-tymczasowy na: ['lock:'] wykonaj: { :plik
+	>> locked := Fałsz.
+	{ locked := plik zablokuj. locked przerwij. } × 30000.
+	locked fałsz: {
+		to-zadanie błąd: ['Unable to lock the session.'].
+	}.
+}.
+
 Sesja-plik-tymczasowy na: ['wczytaj'] wykonaj: {
 	>> plik := sam plik.
 	plik istnieje fałsz: {
 		plik pisz: (Słownik nowy code).
 		plik chmod: 384.
-	}. <- plik czytaj obiekt.
+	}.
+	sam lock: plik.
+	>> dane := plik czytaj obiekt.
+	plik odblokuj.
+	<- dane.
 }.
 
 Sesja-plik-tymczasowy na: ['zapisz:'] wykonaj: { :dane
 	>> plik := sam plik.
+	>> code := dane code.
 	plik istnieje prawda: {
-		plik pisz: dane code.
+		sam lock: plik.
+		# empty: destroyed just now, the lock made it again
+		(plik rozmiar > 0) prawda: {
+			# half a session (disk full) can never be read again: remove it
+			{ plik pisz: code. } przechwyć: { :error
+				plik usuń.
+				to-zadanie błąd: error.
+			}, uruchom.
+		}, fałsz: {
+			plik usuń.
+		}.
+		plik odblokuj.
 	}.
 }.
 

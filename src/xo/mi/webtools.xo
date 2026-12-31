@@ -274,18 +274,45 @@ Wāhanga-kōnae-poto ina-tae: ['kei-te-noho'] mahia: {
 	<- uara.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Wāhanga-kōnae-poto ina-tae: ['lock:'] mahia: { :kōnae-wāhanga
+	>> locked := Teka.
+	{ locked := kōnae-wāhanga raka-kōnae. locked whati. } × 30000.
+	locked teka: {
+		tēnei-mahi hapa: ['Unable to lock the session.'].
+	}.
+}.
+
 Wāhanga-kōnae-poto ina-tae: ['uta'] mahia: {
 	>> kōnae-wāhanga := whaiaro kōnae-wāhanga.
 	kōnae-wāhanga kei-te-noho teka: {
 		kōnae-wāhanga tuhi: (Papakupu hou waehere).
 		kōnae-wāhanga chmod: 384.
-	}. <- kōnae-wāhanga pānui ahanoa.
+	}.
+	whaiaro lock: kōnae-wāhanga.
+	>> raraunga := kōnae-wāhanga pānui ahanoa.
+	kōnae-wāhanga huaki-raka.
+	<- raraunga.
 }.
 
 Wāhanga-kōnae-poto ina-tae: ['tiakina:'] mahia: { :raraunga
 	>> kōnae-wāhanga := whaiaro kōnae-wāhanga.
+	>> waehere := raraunga waehere.
 	kōnae-wāhanga kei-te-noho pono: {
-		kōnae-wāhanga tuhi: raraunga waehere.
+		whaiaro lock: kōnae-wāhanga.
+		# empty: destroyed just now, the lock made it again
+		(kōnae-wāhanga rahinga > 0) pono: {
+			# half a session (disk full) can never be read again: remove it
+			{ kōnae-wāhanga tuhi: waehere. } hopu: { :error
+				kōnae-wāhanga muku.
+				tēnei-mahi hapa: error.
+			}, tīmata.
+		}, teka: {
+			kōnae-wāhanga muku.
+		}.
+		kōnae-wāhanga huaki-raka.
 	}.
 }.
 

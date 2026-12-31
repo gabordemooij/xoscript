@@ -274,18 +274,45 @@ Sesiune-fișier-temporar la: ['există'] execută: {
 	<- valoare.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sesiune-fișier-temporar la: ['lock:'] execută: { :fișier
+	>> locked := Fals.
+	{ locked := fișier blochează. locked întrerupe. } × 30000.
+	locked fals: {
+		această-sarcină eroare: ['Unable to lock the session.'].
+	}.
+}.
+
 Sesiune-fișier-temporar la: ['încarcă'] execută: {
 	>> fișier := sine fișier.
 	fișier există fals: {
 		fișier scrie: (Dicționar nou cod).
 		fișier chmod: 384.
-	}. <- fișier citește obiect.
+	}.
+	sine lock: fișier.
+	>> date := fișier citește obiect.
+	fișier deblochează.
+	<- date.
 }.
 
 Sesiune-fișier-temporar la: ['salvează:'] execută: { :date
 	>> fișier := sine fișier.
+	>> cod := date cod.
 	fișier există adevărat: {
-		fișier scrie: date cod.
+		sine lock: fișier.
+		# empty: destroyed just now, the lock made it again
+		(fișier dimensiune > 0) adevărat: {
+			# half a session (disk full) can never be read again: remove it
+			{ fișier scrie: cod. } prinde: { :error
+				fișier șterge.
+				această-sarcină eroare: error.
+			}, pornește.
+		}, fals: {
+			fișier șterge.
+		}.
+		fișier deblochează.
 	}.
 }.
 

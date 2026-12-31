@@ -274,18 +274,45 @@ Sesión-ficheiro-temporal en: ['existe'] facer: {
 	<- valor.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sesión-ficheiro-temporal en: ['lock:'] facer: { :ficheiro
+	>> locked := Falso.
+	{ locked := ficheiro bloquear. locked interromper. } × 30000.
+	locked falso: {
+		esta-tarefa erro: ['Unable to lock the session.'].
+	}.
+}.
+
 Sesión-ficheiro-temporal en: ['cargar'] facer: {
 	>> ficheiro := eu ficheiro.
 	ficheiro existe falso: {
 		ficheiro escribir: (Dicionario novo código).
 		ficheiro chmod: 384.
-	}. <- ficheiro ler obxecto.
+	}.
+	eu lock: ficheiro.
+	>> datos := ficheiro ler obxecto.
+	ficheiro desbloquear.
+	<- datos.
 }.
 
 Sesión-ficheiro-temporal en: ['gardar:'] facer: { :datos
 	>> ficheiro := eu ficheiro.
+	>> código := datos código.
 	ficheiro existe certo: {
-		ficheiro escribir: datos código.
+		eu lock: ficheiro.
+		# empty: destroyed just now, the lock made it again
+		(ficheiro tamaño > 0) certo: {
+			# half a session (disk full) can never be read again: remove it
+			{ ficheiro escribir: código. } capturar: { :error
+				ficheiro eliminar.
+				esta-tarefa erro: error.
+			}, iniciar.
+		}, falso: {
+			ficheiro eliminar.
+		}.
+		ficheiro desbloquear.
 	}.
 }.
 

@@ -274,18 +274,45 @@ Fivoriana-rakitra-vonjimaika rehefa: ['misy'] ataovy: {
 	<- sanda.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Fivoriana-rakitra-vonjimaika rehefa: ['lock:'] ataovy: { :rakitra-fivoriana
+	>> locked := Diso.
+	{ locked := rakitra-fivoriana hidio. locked atsaharo. } × 30000.
+	locked diso: {
+		ity-asa-ity fahadisoana: ['Unable to lock the session.'].
+	}.
+}.
+
 Fivoriana-rakitra-vonjimaika rehefa: ['ampidiro'] ataovy: {
 	>> rakitra-fivoriana := tena rakitra-fivoriana.
 	rakitra-fivoriana misy diso: {
 		rakitra-fivoriana soraty: (Rakibolana vaovao kaody).
 		rakitra-fivoriana chmod: 384.
-	}. <- rakitra-fivoriana vakio zavatra.
+	}.
+	tena lock: rakitra-fivoriana.
+	>> angona := rakitra-fivoriana vakio zavatra.
+	rakitra-fivoriana vahao.
+	<- angona.
 }.
 
 Fivoriana-rakitra-vonjimaika rehefa: ['tehirizo:'] ataovy: { :angona
 	>> rakitra-fivoriana := tena rakitra-fivoriana.
+	>> kaody := angona kaody.
 	rakitra-fivoriana misy marina: {
-		rakitra-fivoriana soraty: angona kaody.
+		tena lock: rakitra-fivoriana.
+		# empty: destroyed just now, the lock made it again
+		(rakitra-fivoriana habe > 0) marina: {
+			# half a session (disk full) can never be read again: remove it
+			{ rakitra-fivoriana soraty: kaody. } sambory: { :error
+				rakitra-fivoriana fafao.
+				ity-asa-ity fahadisoana: error.
+			}, atombohy.
+		}, diso: {
+			rakitra-fivoriana fafao.
+		}.
+		rakitra-fivoriana vahao.
 	}.
 }.
 

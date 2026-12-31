@@ -274,18 +274,45 @@ HTTP-Башлык килгәндә: ['текст'] эшлә: {
 	<- кыйммәт.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Вакытлыча-файл-сеансы килгәндә: ['lock:'] эшлә: { :файл
+	>> locked := Ялган.
+	{ locked := файл бикләү. locked өз. } × 30000.
+	locked ялган: {
+		бу-бирем хата: ['Unable to lock the session.'].
+	}.
+}.
+
 Вакытлыча-файл-сеансы килгәндә: ['йөкләү'] эшлә: {
 	>> файл := үзе файл.
 	файл бар ялган: {
 		файл яз: (Сүзлек яңа код).
 		файл chmod: 384.
-	}. <- файл укы объект.
+	}.
+	үзе lock: файл.
+	>> мәгълүматлар := файл укы объект.
+	файл бикне-ачу.
+	<- мәгълүматлар.
 }.
 
 Вакытлыча-файл-сеансы килгәндә: ['саклау:'] эшлә: { :мәгълүматлар
 	>> файл := үзе файл.
+	>> код := мәгълүматлар код.
 	файл бар дөрес: {
-		файл яз: мәгълүматлар код.
+		үзе lock: файл.
+		# empty: destroyed just now, the lock made it again
+		(файл зурлыгы > 0) дөрес: {
+			# half a session (disk full) can never be read again: remove it
+			{ файл яз: код. } тот: { :error
+				файл бетер.
+				бу-бирем хата: error.
+			}, җибәр.
+		}, ялган: {
+			файл бетер.
+		}.
+		файл бикне-ачу.
 	}.
 }.
 

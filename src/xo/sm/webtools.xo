@@ -274,18 +274,45 @@ Sauniga-faila-le-tumau pe-a-oo-mai: ['o-loʻo-i-ai'] fai: {
 	<- tau.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sauniga-faila-le-tumau pe-a-oo-mai: ['lock:'] fai: { :faila-sauniga
+	>> locked := Sese.
+	{ locked := faila-sauniga loka. locked motusia. } × 30000.
+	locked sese: {
+		lenei-galuega mea-sese: ['Unable to lock the session.'].
+	}.
+}.
+
 Sauniga-faila-le-tumau pe-a-oo-mai: ['utaina'] fai: {
 	>> faila-sauniga := ia-lava faila-sauniga.
 	faila-sauniga o-loʻo-i-ai sese: {
 		faila-sauniga tusi: (Lomifefiloi fou faʻailoga).
 		faila-sauniga chmod: 384.
-	}. <- faila-sauniga faitau mea.
+	}.
+	ia-lava lock: faila-sauniga.
+	>> faamatalaga := faila-sauniga faitau mea.
+	faila-sauniga tatala-loka.
+	<- faamatalaga.
 }.
 
 Sauniga-faila-le-tumau pe-a-oo-mai: ['teu:'] fai: { :faamatalaga
 	>> faila-sauniga := ia-lava faila-sauniga.
+	>> faʻailoga := faamatalaga faʻailoga.
 	faila-sauniga o-loʻo-i-ai moni: {
-		faila-sauniga tusi: faamatalaga faʻailoga.
+		ia-lava lock: faila-sauniga.
+		# empty: destroyed just now, the lock made it again
+		(faila-sauniga lapopoa > 0) moni: {
+			# half a session (disk full) can never be read again: remove it
+			{ faila-sauniga tusi: faʻailoga. } puʻe: { :error
+				faila-sauniga tape.
+				lenei-galuega mea-sese: error.
+			}, amata.
+		}, sese: {
+			faila-sauniga tape.
+		}.
+		faila-sauniga tatala-loka.
 	}.
 }.
 

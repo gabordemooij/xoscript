@@ -274,18 +274,45 @@ Seja-začasna-datoteka ob: ['obstaja'] izvedi: {
 	<- vrednost.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Seja-začasna-datoteka ob: ['lock:'] izvedi: { :datoteka
+	>> locked := Neresnično.
+	{ locked := datoteka zakleni. locked prekini. } × 30000.
+	locked neresnično: {
+		ta-naloga napaka: ['Unable to lock the session.'].
+	}.
+}.
+
 Seja-začasna-datoteka ob: ['naloži'] izvedi: {
 	>> datoteka := sebe datoteka.
 	datoteka obstaja neresnično: {
 		datoteka piši: (Slovar nov koda).
 		datoteka chmod: 384.
-	}. <- datoteka beri objekt.
+	}.
+	sebe lock: datoteka.
+	>> podatki := datoteka beri objekt.
+	datoteka odkleni.
+	<- podatki.
 }.
 
 Seja-začasna-datoteka ob: ['shrani:'] izvedi: { :podatki
 	>> datoteka := sebe datoteka.
+	>> koda := podatki koda.
 	datoteka obstaja resnično: {
-		datoteka piši: podatki koda.
+		sebe lock: datoteka.
+		# empty: destroyed just now, the lock made it again
+		(datoteka velikost > 0) resnično: {
+			# half a session (disk full) can never be read again: remove it
+			{ datoteka piši: koda. } ujemi: { :error
+				datoteka izbriši.
+				ta-naloga napaka: error.
+			}, zaženi.
+		}, neresnično: {
+			datoteka izbriši.
+		}.
+		datoteka odkleni.
 	}.
 }.
 

@@ -296,6 +296,7 @@ ctr_object* ctr_array_put(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_size putIndexNumber;
 	ctr_size head;
 	ctr_size tail;
+	if (CtrStdFlow) return CtrStdNil; /* the cast failed: keep the list as it is */
 	if (putIndex->value.nvalue < 0) {
 		CtrStdFlow = ctr_error( CTR_ERR_BOUNDS, 0 );
 		return myself;
@@ -740,6 +741,7 @@ ctr_object* ctr_map_put(ctr_object* myself, ctr_argument* argumentList) {
 	size_t keyLen;
 	ctr_object* putKey = ctr_internal_cast2string(argumentList->next->object);
 	ctr_object* putValue = argumentList->object;
+	if (CtrStdFlow) return CtrStdNil; /* the cast failed: keep the dict as it is */
 	key = ctr_heap_allocate( putKey->value.svalue->vlen * sizeof( char ) );
 	keyLen = putKey->value.svalue->vlen;
 	memcpy(key, putKey->value.svalue->value, keyLen);
@@ -774,7 +776,9 @@ ctr_object* ctr_map_key_value(ctr_object* myself, ctr_argument* argumentList) {
  * @test528
  */
 ctr_object* ctr_map_delete(ctr_object* myself, ctr_argument* argumentList) {
-	ctr_internal_object_delete_property(myself, ctr_internal_cast2string(argumentList->object), 0);
+	ctr_object* key = ctr_internal_cast2string(argumentList->object);
+	if (CtrStdFlow) return CtrStdNil; /* the cast failed: keep the dict as it is */
+	ctr_internal_object_delete_property(myself, key, 0);
 	return myself;
 }
 

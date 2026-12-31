@@ -424,6 +424,25 @@ void ctr_internal_create_func(ctr_object* o, ctr_object* key, ctr_object* (*func
 }
 
 /**
+ * Failed casts (by design, applies to all casts below)
+ *
+ * If a cast fails (a number, string or bool method of a script gives an error
+ * or the wrong type), CtrStdFlow is set and the cast answers a valid default:
+ * 0, ? or False. The caller never gets NULL, so this cannot crash.
+ *
+ * Natives that change something that is hard to restore check CtrStdFlow after
+ * the cast and stop: files, commands, settings, SQL and elements of a List or
+ * Dict. Other natives do not check and go on with the default, for instance:
+ * text from: 0 length: bad (text becomes empty), number multiply-by: bad (0),
+ * text replace: x with: bad (?), moment zone: bad (?) and 7 / bad (reports a
+ * division by zero). The script does get an error, only the value is changed.
+ *
+ * This is not a bug to fix: it only happens if a conversion method of the
+ * script itself fails, and a check in every native adds more complexity than
+ * it is worth.
+ */
+
+/**
  * Same as cast but always returns a copy.
  *
  * Warning: casting may involve message sending
@@ -438,7 +457,7 @@ ctr_object* ctr_internal_copy2number(ctr_object* obj2convert_triggers_GC ) {
 	ctr_object* numObject = ctr_send_message( o, CTR_DICT_NUMBER, strlen(CTR_DICT_NUMBER), a );
 	ctr_heap_free(a);
 	if ( numObject->info.type != CTR_OBJECT_TYPE_OTNUMBER ) {
-		CtrStdFlow = ctr_error( CTR_ERR_RNUM, 0 );
+		if (!CtrStdFlow) CtrStdFlow = ctr_error( CTR_ERR_RNUM, 0 ); /* keep the real error */
 		return ctr_build_number_from_float((ctr_number)0);
 	}
 	return numObject;
@@ -490,7 +509,7 @@ ctr_object* ctr_internal_copy2string( ctr_object* obj2convert_triggers_GC ) {
 	ctr_object* stringObject = ctr_send_message( o, CTR_DICT_STRING, strlen(CTR_DICT_STRING), a );
 	ctr_heap_free(a);
 	if ( stringObject->info.type != CTR_OBJECT_TYPE_OTSTRING ) {
-		CtrStdFlow = ctr_error( CTR_ERR_RSTR, 0 );
+		if (!CtrStdFlow) CtrStdFlow = ctr_error( CTR_ERR_RSTR, 0 ); /* keep the real error */
 		return ctr_build_string_from_cstring( "?" );
 	}
 	return stringObject;
@@ -512,7 +531,7 @@ ctr_object* ctr_internal_cast2bool( ctr_object* obj2convert_triggers_GC ) {
 	ctr_object* boolObject = ctr_send_message( o, CTR_DICT_BOOL, strlen(CTR_DICT_BOOL), a );
 	ctr_heap_free(a);
 	if ( boolObject->info.type != CTR_OBJECT_TYPE_OTBOOL ) {
-		CtrStdFlow = ctr_error( CTR_ERR_RBOOL, 0 );
+		if (!CtrStdFlow) CtrStdFlow = ctr_error( CTR_ERR_RBOOL, 0 ); /* keep the real error */
 		return CtrStdBoolFalse;
 	}
 	return boolObject;

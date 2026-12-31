@@ -274,18 +274,45 @@ Iseshini-yefayela-lesikhashana uma-kufika: ['ikhona'] yenza: {
 	<- inani-elibekiwe.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Iseshini-yefayela-lesikhashana uma-kufika: ['lock:'] yenza: { :ifayela-leseshini
+	>> locked := Amanga.
+	{ locked := ifayela-leseshini khiya. locked nqamula. } × 30000.
+	locked amanga: {
+		lo-msebenzi iphutha: ['Unable to lock the session.'].
+	}.
+}.
+
 Iseshini-yefayela-lesikhashana uma-kufika: ['layisha'] yenza: {
 	>> ifayela-leseshini := uqobo ifayela-leseshini.
 	ifayela-leseshini ikhona amanga: {
 		ifayela-leseshini bhala: (Isichazamazwi okusha ikhodi).
 		ifayela-leseshini chmod: 384.
-	}. <- ifayela-leseshini funda into.
+	}.
+	uqobo lock: ifayela-leseshini.
+	>> idatha := ifayela-leseshini funda into.
+	ifayela-leseshini vula-isikhiya.
+	<- idatha.
 }.
 
 Iseshini-yefayela-lesikhashana uma-kufika: ['gcina:'] yenza: { :idatha
 	>> ifayela-leseshini := uqobo ifayela-leseshini.
+	>> ikhodi := idatha ikhodi.
 	ifayela-leseshini ikhona iqiniso: {
-		ifayela-leseshini bhala: idatha ikhodi.
+		uqobo lock: ifayela-leseshini.
+		# empty: destroyed just now, the lock made it again
+		(ifayela-leseshini usayizi > 0) iqiniso: {
+			# half a session (disk full) can never be read again: remove it
+			{ ifayela-leseshini bhala: ikhodi. } bamba: { :error
+				ifayela-leseshini susa.
+				lo-msebenzi iphutha: error.
+			}, qala.
+		}, amanga: {
+			ifayela-leseshini susa.
+		}.
+		ifayela-leseshini vula-isikhiya.
 	}.
 }.
 

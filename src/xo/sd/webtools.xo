@@ -274,18 +274,45 @@
 	<- قيمت.
 ⎨.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+عارضي-فائل-سيشن جڏهن: ⌝'lock:'⌜ ڪريو: ⎬ :سيشن-فائل
+	>> locked := ڪوڙ.
+	⎬ locked := سيشن-فائل تالو-لڳايو. locked ٽوڙيو. ⎨ × 30000.
+	locked جيڪڏهن-ڪوڙ: ⎬
+		هي-ڪم غلطي: ⌝'Unable to lock the session.'⌜.
+	⎨.
+⎨.
+
 عارضي-فائل-سيشن جڏهن: ⌝'لوڊ-ڪريو'⌜ ڪريو: ⎬
 	>> سيشن-فائل := پاڻ سيشن-فائل.
 	سيشن-فائل موجود جيڪڏهن-ڪوڙ: ⎬
 		سيشن-فائل لکو: ﴿لغت نئون ڪوڊ﴾.
 		سيشن-فائل chmod: 384.
-	⎨. <- سيشن-فائل پڙهو شيء-طور.
+	⎨.
+	پاڻ lock: سيشن-فائل.
+	>> ڊيٽا := سيشن-فائل پڙهو شيء-طور.
+	سيشن-فائل تالو-کوليو.
+	<- ڊيٽا.
 ⎨.
 
 عارضي-فائل-سيشن جڏهن: ⌝'محفوظ-ڪريو:'⌜ ڪريو: ⎬ :ڊيٽا
 	>> سيشن-فائل := پاڻ سيشن-فائل.
+	>> ڪوڊ := ڊيٽا ڪوڊ.
 	سيشن-فائل موجود جيڪڏهن-سچ: ⎬
-		سيشن-فائل لکو: ڊيٽا ڪوڊ.
+		پاڻ lock: سيشن-فائل.
+		# empty: destroyed just now, the lock made it again
+		﴿سيشن-فائل سائيز > 0﴾ جيڪڏهن-سچ: ⎬
+			# half a session (disk full) can never be read again: remove it
+			⎬ سيشن-فائل لکو: ڪوڊ. ⎨ پڪڙيو: ⎬ :error
+				سيشن-فائل ڊاهيو.
+				هي-ڪم غلطي: error.
+			⎨, هلايو.
+		⎨, جيڪڏهن-ڪوڙ: ⎬
+			سيشن-فائل ڊاهيو.
+		⎨.
+		سيشن-فائل تالو-کوليو.
 	⎨.
 ⎨.
 

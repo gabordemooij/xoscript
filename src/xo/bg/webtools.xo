@@ -274,18 +274,45 @@ HTTP-Заглавка при: ['текст'] изпълни: {
 	<- стойност.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Сесия-временен-файл при: ['lock:'] изпълни: { :файл
+	>> locked := Невярно.
+	{ locked := файл заключи. locked прекъсни. } × 30000.
+	locked невярно: {
+		тази-задача грешка: ['Unable to lock the session.'].
+	}.
+}.
+
 Сесия-временен-файл при: ['зареди'] изпълни: {
 	>> файл := себе файл.
 	файл съществува невярно: {
 		файл пиши: (Речник нов код).
 		файл chmod: 384.
-	}. <- файл чети обект.
+	}.
+	себе lock: файл.
+	>> данни := файл чети обект.
+	файл отключи.
+	<- данни.
 }.
 
 Сесия-временен-файл при: ['запази:'] изпълни: { :данни
 	>> файл := себе файл.
+	>> код := данни код.
 	файл съществува вярно: {
-		файл пиши: данни код.
+		себе lock: файл.
+		# empty: destroyed just now, the lock made it again
+		(файл размер > 0) вярно: {
+			# half a session (disk full) can never be read again: remove it
+			{ файл пиши: код. } прихвани: { :error
+				файл изтрий.
+				тази-задача грешка: error.
+			}, стартирай.
+		}, невярно: {
+			файл изтрий.
+		}.
+		файл отключи.
 	}.
 }.
 

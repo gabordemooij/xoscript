@@ -274,18 +274,45 @@ Kev-sib-txuas-ntaub-ntawv-ib-ntus thaum-tuaj: ['muaj-nyob'] ua: {
 	<- nqi.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Kev-sib-txuas-ntaub-ntawv-ib-ntus thaum-tuaj: ['lock:'] ua: { :ntawv-kev-sib-txuas
+	>> locked := Cuav.
+	{ locked := ntawv-kev-sib-txuas xauv. locked tso-tseg. } × 30000.
+	locked cuav: {
+		txoj-haujlwm-no yuam-kev: ['Unable to lock the session.'].
+	}.
+}.
+
 Kev-sib-txuas-ntaub-ntawv-ib-ntus thaum-tuaj: ['thauj'] ua: {
 	>> ntawv-kev-sib-txuas := tus-kheej ntawv-kev-sib-txuas.
 	ntawv-kev-sib-txuas muaj-nyob cuav: {
 		ntawv-kev-sib-txuas sau-ntawv: (Phau-txhais-lus tshiab cim-khoos-phis-tawj).
 		ntawv-kev-sib-txuas chmod: 384.
-	}. <- ntawv-kev-sib-txuas nyeem yam-khoom.
+	}.
+	tus-kheej lock: ntawv-kev-sib-txuas.
+	>> cov-ntaub-ntawv := ntawv-kev-sib-txuas nyeem yam-khoom.
+	ntawv-kev-sib-txuas qhib-xauv.
+	<- cov-ntaub-ntawv.
 }.
 
 Kev-sib-txuas-ntaub-ntawv-ib-ntus thaum-tuaj: ['txuag:'] ua: { :cov-ntaub-ntawv
 	>> ntawv-kev-sib-txuas := tus-kheej ntawv-kev-sib-txuas.
+	>> cim-khoos-phis-tawj := cov-ntaub-ntawv cim-khoos-phis-tawj.
 	ntawv-kev-sib-txuas muaj-nyob tseeb: {
-		ntawv-kev-sib-txuas sau-ntawv: cov-ntaub-ntawv cim-khoos-phis-tawj.
+		tus-kheej lock: ntawv-kev-sib-txuas.
+		# empty: destroyed just now, the lock made it again
+		(ntawv-kev-sib-txuas qhov-loj-me > 0) tseeb: {
+			# half a session (disk full) can never be read again: remove it
+			{ ntawv-kev-sib-txuas sau-ntawv: cim-khoos-phis-tawj. } txhom: { :error
+				ntawv-kev-sib-txuas rho-tawm.
+				txoj-haujlwm-no yuam-kev: error.
+			}, pib.
+		}, cuav: {
+			ntawv-kev-sib-txuas rho-tawm.
+		}.
+		ntawv-kev-sib-txuas qhib-xauv.
 	}.
 }.
 

@@ -274,18 +274,45 @@ Wagtlaýyn-faýl-sessiýasy gelende: ['bar'] et: {
 	<- baha.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Wagtlaýyn-faýl-sessiýasy gelende: ['lock:'] et: { :faýl
+	>> locked := Ýalňyş.
+	{ locked := faýl gulpla. locked kes. } × 30000.
+	locked ýalňyş: {
+		şu-wezipe ýalňyşlyk: ['Unable to lock the session.'].
+	}.
+}.
+
 Wagtlaýyn-faýl-sessiýasy gelende: ['ýükle'] et: {
 	>> faýl := özi faýl.
 	faýl bar ýalňyş: {
 		faýl ýaz: (Sözlük täze kod).
 		faýl chmod: 384.
-	}. <- faýl oka obýekt.
+	}.
+	özi lock: faýl.
+	>> maglumatlar := faýl oka obýekt.
+	faýl gulpy-aç.
+	<- maglumatlar.
 }.
 
 Wagtlaýyn-faýl-sessiýasy gelende: ['sakla:'] et: { :maglumatlar
 	>> faýl := özi faýl.
+	>> kod := maglumatlar kod.
 	faýl bar dogry: {
-		faýl ýaz: maglumatlar kod.
+		özi lock: faýl.
+		# empty: destroyed just now, the lock made it again
+		(faýl ululygy > 0) dogry: {
+			# half a session (disk full) can never be read again: remove it
+			{ faýl ýaz: kod. } tut: { :error
+				faýl poz.
+				şu-wezipe ýalňyşlyk: error.
+			}, işlet.
+		}, ýalňyş: {
+			faýl poz.
+		}.
+		faýl gulpy-aç.
 	}.
 }.
 

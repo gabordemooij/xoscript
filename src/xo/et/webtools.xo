@@ -274,18 +274,45 @@ Ajutise-faili-seanss kui: ['olemas'] tee: {
 	<- väärtus.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Ajutise-faili-seanss kui: ['lock:'] tee: { :fail
+	>> locked := Vale.
+	{ locked := fail lukusta. locked katkesta. } × 30000.
+	locked vale: {
+		see-ülesanne viga: ['Unable to lock the session.'].
+	}.
+}.
+
 Ajutise-faili-seanss kui: ['laadi'] tee: {
 	>> fail := ise fail.
 	fail olemas vale: {
 		fail kirjuta: (Sõnastik uus kood).
 		fail chmod: 384.
-	}. <- fail loe objekt.
+	}.
+	ise lock: fail.
+	>> andmed := fail loe objekt.
+	fail ava-lukk.
+	<- andmed.
 }.
 
 Ajutise-faili-seanss kui: ['salvesta:'] tee: { :andmed
 	>> fail := ise fail.
+	>> kood := andmed kood.
 	fail olemas tõsi: {
-		fail kirjuta: andmed kood.
+		ise lock: fail.
+		# empty: destroyed just now, the lock made it again
+		(fail suurus > 0) tõsi: {
+			# half a session (disk full) can never be read again: remove it
+			{ fail kirjuta: kood. } püüa: { :error
+				fail kustuta.
+				see-ülesanne viga: error.
+			}, käivita.
+		}, vale: {
+			fail kustuta.
+		}.
+		fail ava-lukk.
 	}.
 }.
 

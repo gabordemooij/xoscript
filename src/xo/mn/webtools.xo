@@ -274,18 +274,45 @@ HTTP-Толгой ирэхэд: ['тэмдэгт-мөр'] гүйцэтгэ: {
 	<- утга.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Түр-файлын-сесс ирэхэд: ['lock:'] гүйцэтгэ: { :файл
+	>> locked := Худал.
+	{ locked := файл түгжих. locked таслах. } × 30000.
+	locked худал-бол: {
+		энэ-даалгавар алдаа: ['Unable to lock the session.'].
+	}.
+}.
+
 Түр-файлын-сесс ирэхэд: ['ачаалах'] гүйцэтгэ: {
 	>> файл := өөрөө файл.
 	файл байгаа худал-бол: {
 		файл бичих: (Толь шинэ код).
 		файл chmod: 384.
-	}. <- файл унших объект.
+	}.
+	өөрөө lock: файл.
+	>> өгөгдөл := файл унших объект.
+	файл түгжээ-тайлах.
+	<- өгөгдөл.
 }.
 
 Түр-файлын-сесс ирэхэд: ['хадгалах:'] гүйцэтгэ: { :өгөгдөл
 	>> файл := өөрөө файл.
+	>> код := өгөгдөл код.
 	файл байгаа үнэн-бол: {
-		файл бичих: өгөгдөл код.
+		өөрөө lock: файл.
+		# empty: destroyed just now, the lock made it again
+		(файл хэмжээ > 0) үнэн-бол: {
+			# half a session (disk full) can never be read again: remove it
+			{ файл бичих: код. } барих: { :error
+				файл устгах.
+				энэ-даалгавар алдаа: error.
+			}, ажиллуулах.
+		}, худал-бол: {
+			файл устгах.
+		}.
+		файл түгжээ-тайлах.
 	}.
 }.
 

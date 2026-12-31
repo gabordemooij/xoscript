@@ -274,18 +274,45 @@ Sesyon-fichye-tanporè lè: ['egziste'] fè: {
 	<- valè.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sesyon-fichye-tanporè lè: ['lock:'] fè: { :fichye-sesyon
+	>> locked := Fo.
+	{ locked := fichye-sesyon bloke. locked kanpe-bouk. } × 30000.
+	locked fo: {
+		travay-sa-a erè: ['Unable to lock the session.'].
+	}.
+}.
+
 Sesyon-fichye-tanporè lè: ['chaje'] fè: {
 	>> fichye-sesyon := tèt-li fichye-sesyon.
 	fichye-sesyon egziste fo: {
 		fichye-sesyon ekri: (Diksyonè nouvo kòd).
 		fichye-sesyon chmod: 384.
-	}. <- fichye-sesyon li-done objè.
+	}.
+	tèt-li lock: fichye-sesyon.
+	>> done := fichye-sesyon li-done objè.
+	fichye-sesyon debloke.
+	<- done.
 }.
 
 Sesyon-fichye-tanporè lè: ['sove:'] fè: { :done
 	>> fichye-sesyon := tèt-li fichye-sesyon.
+	>> kòd := done kòd.
 	fichye-sesyon egziste vre: {
-		fichye-sesyon ekri: done kòd.
+		tèt-li lock: fichye-sesyon.
+		# empty: destroyed just now, the lock made it again
+		(fichye-sesyon gwosè > 0) vre: {
+			# half a session (disk full) can never be read again: remove it
+			{ fichye-sesyon ekri: kòd. } trape: { :error
+				fichye-sesyon efase.
+				travay-sa-a erè: error.
+			}, lanse.
+		}, fo: {
+			fichye-sesyon efase.
+		}.
+		fichye-sesyon debloke.
 	}.
 }.
 

@@ -274,18 +274,45 @@ Sesyon-pansamantalang-file kapag: ['umiiral'] gawin: {
 	<- halaga.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sesyon-pansamantalang-file kapag: ['lock:'] gawin: { :file-ng-sesyon
+	>> locked := Mali.
+	{ locked := file-ng-sesyon ikandado. locked itigil. } × 30000.
+	locked mali: {
+		gawaing-ito mali-sa-labas: ['Unable to lock the session.'].
+	}.
+}.
+
 Sesyon-pansamantalang-file kapag: ['ikarga'] gawin: {
 	>> file-ng-sesyon := sarili file-ng-sesyon.
 	file-ng-sesyon umiiral mali: {
 		file-ng-sesyon isulat: (Diksyunaryo bago kodigo).
 		file-ng-sesyon chmod: 384.
-	}. <- file-ng-sesyon basahin bagay.
+	}.
+	sarili lock: file-ng-sesyon.
+	>> datos := file-ng-sesyon basahin bagay.
+	file-ng-sesyon buksan-ang-kandado.
+	<- datos.
 }.
 
 Sesyon-pansamantalang-file kapag: ['i-save:'] gawin: { :datos
 	>> file-ng-sesyon := sarili file-ng-sesyon.
+	>> kodigo := datos kodigo.
 	file-ng-sesyon umiiral totoo: {
-		file-ng-sesyon isulat: datos kodigo.
+		sarili lock: file-ng-sesyon.
+		# empty: destroyed just now, the lock made it again
+		(file-ng-sesyon laki > 0) totoo: {
+			# half a session (disk full) can never be read again: remove it
+			{ file-ng-sesyon isulat: kodigo. } saluhin: { :error
+				file-ng-sesyon tanggalin.
+				gawaing-ito mali-sa-labas: error.
+			}, patakbuhin.
+		}, mali: {
+			file-ng-sesyon tanggalin.
+		}.
+		file-ng-sesyon buksan-ang-kandado.
 	}.
 }.
 

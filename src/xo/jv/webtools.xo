@@ -274,18 +274,45 @@ Sesi-berkas-sementara nalika: ['ana'] tindakna: {
 	<- nilai.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sesi-berkas-sementara nalika: ['lock:'] tindakna: { :berkas-sesi
+	>> locked := Salah.
+	{ locked := berkas-sesi kunci. locked pedhot. } × 30000.
+	locked salah: {
+		tugas-iki kesalahan: ['Unable to lock the session.'].
+	}.
+}.
+
 Sesi-berkas-sementara nalika: ['muat'] tindakna: {
 	>> berkas-sesi := dhiri berkas-sesi.
 	berkas-sesi ana salah: {
 		berkas-sesi tulis: (Kamus anyar kode).
 		berkas-sesi chmod: 384.
-	}. <- berkas-sesi waca obyek.
+	}.
+	dhiri lock: berkas-sesi.
+	>> data := berkas-sesi waca obyek.
+	berkas-sesi bukak-kunci.
+	<- data.
 }.
 
 Sesi-berkas-sementara nalika: ['simpen:'] tindakna: { :data
 	>> berkas-sesi := dhiri berkas-sesi.
+	>> kode := data kode.
 	berkas-sesi ana bener: {
-		berkas-sesi tulis: data kode.
+		dhiri lock: berkas-sesi.
+		# empty: destroyed just now, the lock made it again
+		(berkas-sesi ukuran > 0) bener: {
+			# half a session (disk full) can never be read again: remove it
+			{ berkas-sesi tulis: kode. } cekel: { :error
+				berkas-sesi busak.
+				tugas-iki kesalahan: error.
+			}, wiwiti.
+		}, salah: {
+			berkas-sesi busak.
+		}.
+		berkas-sesi bukak-kunci.
 	}.
 }.
 

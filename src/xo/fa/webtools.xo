@@ -274,18 +274,45 @@
 	<- مقدار.
 ⎨.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+نشست-فایل-موقت هنگام: ⌝'lock:'⌜ انجام: ⎬ :فایل
+	>> locked := نادرست.
+	⎬ locked := فایل قفل-کن. locked بشکن. ⎨ × 30000.
+	locked اگر-نادرست: ⎬
+		این-کار خطا: ⌝'Unable to lock the session.'⌜.
+	⎨.
+⎨.
+
 نشست-فایل-موقت هنگام: ⌝'بارگذاری'⌜ انجام: ⎬
 	>> فایل := خود فایل.
 	فایل هست اگر-نادرست: ⎬
 		فایل بنویس: ﴿واژه-نامه جدید کد﴾.
 		فایل chmod: 384.
-	⎨. <- فایل بخوان به-شیء.
+	⎨.
+	خود lock: فایل.
+	>> دادهها := فایل بخوان به-شیء.
+	فایل قفل-بگشا.
+	<- دادهها.
 ⎨.
 
 نشست-فایل-موقت هنگام: ⌝'ذخیره:'⌜ انجام: ⎬ :دادهها
 	>> فایل := خود فایل.
+	>> کد := دادهها کد.
 	فایل هست اگر-درست: ⎬
-		فایل بنویس: دادهها کد.
+		خود lock: فایل.
+		# empty: destroyed just now, the lock made it again
+		﴿فایل اندازه > 0﴾ اگر-درست: ⎬
+			# half a session (disk full) can never be read again: remove it
+			⎬ فایل بنویس: کد. ⎨ بگیر: ⎬ :error
+				فایل پاک-کن.
+				این-کار خطا: error.
+			⎨, اجرا.
+		⎨, اگر-نادرست: ⎬
+			فایل پاک-کن.
+		⎨.
+		فایل قفل-بگشا.
 	⎨.
 ⎨.
 

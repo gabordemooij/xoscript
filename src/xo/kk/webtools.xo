@@ -274,18 +274,45 @@ HTTP-Тақырыпша келгенде: ['мәтін'] орында: {
 	<- мән.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Уақытша-файл-сеансы келгенде: ['lock:'] орында: { :файл
+	>> locked := Жалған.
+	{ locked := файл құлыптау. locked үзу. } × 30000.
+	locked жалған-болса: {
+		осы-тапсырма қате: ['Unable to lock the session.'].
+	}.
+}.
+
 Уақытша-файл-сеансы келгенде: ['жүктеу'] орында: {
 	>> файл := өзі файл.
 	файл бар жалған-болса: {
 		файл жазу: (Сөздік жаңа код).
 		файл chmod: 384.
-	}. <- файл оқу нысан.
+	}.
+	өзі lock: файл.
+	>> деректер := файл оқу нысан.
+	файл құлыпты-ашу.
+	<- деректер.
 }.
 
 Уақытша-файл-сеансы келгенде: ['сақтау:'] орында: { :деректер
 	>> файл := өзі файл.
+	>> код := деректер код.
 	файл бар ақиқат-болса: {
-		файл жазу: деректер код.
+		өзі lock: файл.
+		# empty: destroyed just now, the lock made it again
+		(файл өлшем > 0) ақиқат-болса: {
+			# half a session (disk full) can never be read again: remove it
+			{ файл жазу: код. } ұстау: { :error
+				файл жою.
+				осы-тапсырма қате: error.
+			}, іске-қосу.
+		}, жалған-болса: {
+			файл жою.
+		}.
+		файл құлыпты-ашу.
 	}.
 }.
 

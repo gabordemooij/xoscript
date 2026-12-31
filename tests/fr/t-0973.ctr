@@ -1,0 +1,18 @@
+# An error in a conversion method should not be replaced by a general one
+>> a := Objet nouveau.
+a quand: ['texte'] faire: { cette-tâche erreur: ['no string']. }.
+a quand: ['nombre'] faire: { cette-tâche erreur: ['no number']. }.
+a quand: ['booléen'] faire: { cette-tâche erreur: ['no bool']. }.
+>> b := Objet nouveau.
+b quand: ['texte'] faire: { <- 5. }.
+b quand: ['nombre'] faire: { <- ['x']. }.
+b quand: ['booléen'] faire: { <- 5. }.
+>> essayer := { :job job intercepter: { :e Sortie écrire: ['error: '] + e, stop. }, démarrer. }.
+essayer appliquer: { Sortie écrire: ['x'] + a, stop. }.
+essayer appliquer: { Sortie écrire: 1 + a, stop. }.
+essayer appliquer: { Sortie écrire: (Oui et: a), stop. }.
+# no error, but the wrong type: still the general one (text differs per language)
+>> wrong := { :job job intercepter: { Sortie écrire: ['wrong type'], stop. }, démarrer. }.
+wrong appliquer: { Sortie écrire: ['x'] + b, stop. }.
+wrong appliquer: { Sortie écrire: 1 + b, stop. }.
+wrong appliquer: { Sortie écrire: (Oui et: b), stop. }.

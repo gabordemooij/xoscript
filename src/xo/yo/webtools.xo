@@ -274,18 +274,45 @@ Akọle-HTTP nigbati: ['ọrọ'] ṣe: {
 	<- iye.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Ìpàdé-fáìlì-ìgbà-díẹ̀ nigbati: ['lock:'] ṣe: { :fáìlì-ìpàdé
+	>> locked := Irọ.
+	{ locked := fáìlì-ìpàdé tii. locked dawọ-duro. } × 30000.
+	locked irọ: {
+		iṣẹ-ṣiṣe-yii aṣiṣe: ['Unable to lock the session.'].
+	}.
+}.
+
 Ìpàdé-fáìlì-ìgbà-díẹ̀ nigbati: ['gbé-wọlé'] ṣe: {
 	>> fáìlì-ìpàdé := ara-rẹ fáìlì-ìpàdé.
 	fáìlì-ìpàdé wa irọ: {
 		fáìlì-ìpàdé kọ: (Atumọ-ede tuntun koodu).
 		fáìlì-ìpàdé chmod: 384.
-	}. <- fáìlì-ìpàdé ka nkan.
+	}.
+	ara-rẹ lock: fáìlì-ìpàdé.
+	>> dátà := fáìlì-ìpàdé ka nkan.
+	fáìlì-ìpàdé ṣii-titiipa.
+	<- dátà.
 }.
 
 Ìpàdé-fáìlì-ìgbà-díẹ̀ nigbati: ['fipamọ́:'] ṣe: { :dátà
 	>> fáìlì-ìpàdé := ara-rẹ fáìlì-ìpàdé.
+	>> koodu := dátà koodu.
 	fáìlì-ìpàdé wa otitọ: {
-		fáìlì-ìpàdé kọ: dátà koodu.
+		ara-rẹ lock: fáìlì-ìpàdé.
+		# empty: destroyed just now, the lock made it again
+		(fáìlì-ìpàdé iwọn > 0) otitọ: {
+			# half a session (disk full) can never be read again: remove it
+			{ fáìlì-ìpàdé kọ: koodu. } mu: { :error
+				fáìlì-ìpàdé paarẹ.
+				iṣẹ-ṣiṣe-yii aṣiṣe: error.
+			}, bẹrẹ.
+		}, irọ: {
+			fáìlì-ìpàdé paarẹ.
+		}.
+		fáìlì-ìpàdé ṣii-titiipa.
 	}.
 }.
 

@@ -274,18 +274,45 @@ Tempfichier-Sessioun bei: ['existéiert'] maachen: {
 	<- wäert.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Tempfichier-Sessioun bei: ['lock:'] maachen: { :fichier
+	>> locked := Falsch.
+	{ locked := fichier spären. locked ofbriechen. } × 30000.
+	locked falsch: {
+		dës-aufgab feeler: ['Unable to lock the session.'].
+	}.
+}.
+
 Tempfichier-Sessioun bei: ['lueden'] maachen: {
 	>> fichier := selwer fichier.
 	fichier existéiert falsch: {
 		fichier schreiwen: (Dictionnaire nei code).
 		fichier chmod: 384.
-	}. <- fichier liesen objet.
+	}.
+	selwer lock: fichier.
+	>> donnéeën := fichier liesen objet.
+	fichier entspären.
+	<- donnéeën.
 }.
 
 Tempfichier-Sessioun bei: ['späicheren:'] maachen: { :donnéeën
 	>> fichier := selwer fichier.
+	>> code := donnéeën code.
 	fichier existéiert wouer: {
-		fichier schreiwen: donnéeën code.
+		selwer lock: fichier.
+		# empty: destroyed just now, the lock made it again
+		(fichier gréisst > 0) wouer: {
+			# half a session (disk full) can never be read again: remove it
+			{ fichier schreiwen: code. } offänken: { :error
+				fichier läschen.
+				dës-aufgab feeler: error.
+			}, starten.
+		}, falsch: {
+			fichier läschen.
+		}.
+		fichier entspären.
 	}.
 }.
 

@@ -274,18 +274,45 @@ Laikinojo-failo-seansas kai: ['egzistuoja'] daryti: {
 	<- reikšmė.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Laikinojo-failo-seansas kai: ['lock:'] daryti: { :failas
+	>> locked := Netiesa.
+	{ locked := failas užrakinti. locked stabdyti. } × 30000.
+	locked netiesa: {
+		ši-užduotis klaida: ['Unable to lock the session.'].
+	}.
+}.
+
 Laikinojo-failo-seansas kai: ['įkelti'] daryti: {
 	>> failas := pats failas.
 	failas egzistuoja netiesa: {
 		failas rašyti: (Žodynas naujas kodas).
 		failas chmod: 384.
-	}. <- failas skaityti objektas.
+	}.
+	pats lock: failas.
+	>> duomenys := failas skaityti objektas.
+	failas atrakinti.
+	<- duomenys.
 }.
 
 Laikinojo-failo-seansas kai: ['išsaugoti:'] daryti: { :duomenys
 	>> failas := pats failas.
+	>> kodas := duomenys kodas.
 	failas egzistuoja tiesa: {
-		failas rašyti: duomenys kodas.
+		pats lock: failas.
+		# empty: destroyed just now, the lock made it again
+		(failas dydis > 0) tiesa: {
+			# half a session (disk full) can never be read again: remove it
+			{ failas rašyti: kodas. } pagauti: { :error
+				failas ištrinti.
+				ši-užduotis klaida: error.
+			}, paleisti.
+		}, netiesa: {
+			failas ištrinti.
+		}.
+		failas atrakinti.
 	}.
 }.
 

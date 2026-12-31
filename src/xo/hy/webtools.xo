@@ -274,18 +274,45 @@ HTTP-Վերնագիր ստանալիս: ['տող'] կատարել: {
 	<- արժեք.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Ժամանակավոր-ֆայլի-սեանս ստանալիս: ['lock:'] կատարել: { :ֆայլ
+	>> locked := Սխալ.
+	{ locked := ֆայլ կողպել. locked ընդհատել. } × 30000.
+	locked եթե-սխալ: {
+		այս-առաջադրանքը սխալի-ելք: ['Unable to lock the session.'].
+	}.
+}.
+
 Ժամանակավոր-ֆայլի-սեանս ստանալիս: ['բեռնել'] կատարել: {
 	>> ֆայլ := ինքը ֆայլ.
 	ֆայլ գոյություն-ունի եթե-սխալ: {
 		ֆայլ գրել: (Բառարան նոր կոդ).
 		ֆայլ chmod: 384.
-	}. <- ֆայլ կարդալ օբյեկտ.
+	}.
+	ինքը lock: ֆայլ.
+	>> տվյալներ := ֆայլ կարդալ օբյեկտ.
+	ֆայլ ապակողպել.
+	<- տվյալներ.
 }.
 
 Ժամանակավոր-ֆայլի-սեանս ստանալիս: ['պահպանել:'] կատարել: { :տվյալներ
 	>> ֆայլ := ինքը ֆայլ.
+	>> կոդ := տվյալներ կոդ.
 	ֆայլ գոյություն-ունի եթե-ճիշտ: {
-		ֆայլ գրել: տվյալներ կոդ.
+		ինքը lock: ֆայլ.
+		# empty: destroyed just now, the lock made it again
+		(ֆայլ չափ > 0) եթե-ճիշտ: {
+			# half a session (disk full) can never be read again: remove it
+			{ ֆայլ գրել: կոդ. } որսալ: { :error
+				ֆայլ ջնջել.
+				այս-առաջադրանքը սխալի-ելք: error.
+			}, գործարկել.
+		}, եթե-սխալ: {
+			ֆայլ ջնջել.
+		}.
+		ֆայլ ապակողպել.
 	}.
 }.
 

@@ -292,19 +292,45 @@ Tempfile-Session on: ['exists'] do: {
 	<- ok.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Tempfile-Session on: ['lock:'] do: { :file
+	>> locked := False.
+	{ locked := file lock. locked break. } × 30000.
+	locked false: {
+		this-task error: ['Unable to lock the session.'].
+	}.
+}.
+
 Tempfile-Session on: ['load'] do: {
 	>> file := self file.
 	file exists false: {
 		file write: (Dict new code).
 		file chmod: 384.
 	}.
-	<- file read object.
+	self lock: file.
+	>> data := file read object.
+	file unlock.
+	<- data.
 }.
 
 Tempfile-Session on: ['save:'] do: { :data
 	>> file := self file.
+	>> code := data code.
 	file exists true: {
-		file write: data code.
+		self lock: file.
+		# empty: destroyed just now, the lock made it again
+		(file size > 0) true: {
+			# half a session (disk full) can never be read again: remove it
+			{ file write: code. } except: { :error
+				file delete.
+				this-task error: error.
+			}, start.
+		}, false: {
+			file delete.
+		}.
+		file unlock.
 	}.
 }.
 

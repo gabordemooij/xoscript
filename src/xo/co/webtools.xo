@@ -274,18 +274,45 @@ Sessione-schedariu-tempurariu quandu: ['esiste'] fà: {
 	<- valore.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sessione-schedariu-tempurariu quandu: ['lock:'] fà: { :schedariu
+	>> locked := Falsu.
+	{ locked := schedariu chjode-à-chjave. locked interrompe. } × 30000.
+	locked falsu: {
+		sta-faccenda errore: ['Unable to lock the session.'].
+	}.
+}.
+
 Sessione-schedariu-tempurariu quandu: ['caricà'] fà: {
 	>> schedariu := sè schedariu.
 	schedariu esiste falsu: {
 		schedariu scrive: (Dizziunariu novu codice).
 		schedariu chmod: 384.
-	}. <- schedariu leghje ughjettu.
+	}.
+	sè lock: schedariu.
+	>> dati := schedariu leghje ughjettu.
+	schedariu apre-a-serratura.
+	<- dati.
 }.
 
 Sessione-schedariu-tempurariu quandu: ['salvà:'] fà: { :dati
 	>> schedariu := sè schedariu.
+	>> codice := dati codice.
 	schedariu esiste veru: {
-		schedariu scrive: dati codice.
+		sè lock: schedariu.
+		# empty: destroyed just now, the lock made it again
+		(schedariu taglia > 0) veru: {
+			# half a session (disk full) can never be read again: remove it
+			{ schedariu scrive: codice. } catturà: { :error
+				schedariu eliminà.
+				sta-faccenda errore: error.
+			}, lancià.
+		}, falsu: {
+			schedariu eliminà.
+		}.
+		schedariu apre-a-serratura.
 	}.
 }.
 

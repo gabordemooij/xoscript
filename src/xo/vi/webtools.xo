@@ -274,18 +274,45 @@ Phiên-tệp-tạm khi: ['tồn-tại'] làm: {
 	<- giá-trị.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Phiên-tệp-tạm khi: ['lock:'] làm: { :tệp-phiên
+	>> locked := Sai.
+	{ locked := tệp-phiên khóa. locked ngắt. } × 30000.
+	locked sai: {
+		tác-vụ-này lỗi: ['Unable to lock the session.'].
+	}.
+}.
+
 Phiên-tệp-tạm khi: ['tải'] làm: {
 	>> tệp-phiên := bản-thân tệp-phiên.
 	tệp-phiên tồn-tại sai: {
 		tệp-phiên ghi: (Từ-điển mới mã).
 		tệp-phiên chmod: 384.
-	}. <- tệp-phiên đọc đối-tượng.
+	}.
+	bản-thân lock: tệp-phiên.
+	>> dữ-liệu := tệp-phiên đọc đối-tượng.
+	tệp-phiên mở-khóa.
+	<- dữ-liệu.
 }.
 
 Phiên-tệp-tạm khi: ['lưu:'] làm: { :dữ-liệu
 	>> tệp-phiên := bản-thân tệp-phiên.
+	>> mã := dữ-liệu mã.
 	tệp-phiên tồn-tại đúng: {
-		tệp-phiên ghi: dữ-liệu mã.
+		bản-thân lock: tệp-phiên.
+		# empty: destroyed just now, the lock made it again
+		(tệp-phiên kích-thước > 0) đúng: {
+			# half a session (disk full) can never be read again: remove it
+			{ tệp-phiên ghi: mã. } bắt-lỗi: { :error
+				tệp-phiên xóa.
+				tác-vụ-này lỗi: error.
+			}, chạy.
+		}, sai: {
+			tệp-phiên xóa.
+		}.
+		tệp-phiên mở-khóa.
 	}.
 }.
 

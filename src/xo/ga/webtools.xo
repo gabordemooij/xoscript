@@ -274,18 +274,45 @@ Seisiún-comhaid-shealadaigh ar: ['ann'] déan: {
 	<- luach.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Seisiún-comhaid-shealadaigh ar: ['lock:'] déan: { :comhad
+	>> locked := Bréagach.
+	{ locked := comhad glasáil. locked bris. } × 30000.
+	locked bréagach: {
+		an-tasc-seo earráid: ['Unable to lock the session.'].
+	}.
+}.
+
 Seisiún-comhaid-shealadaigh ar: ['lódáil'] déan: {
 	>> comhad := féin comhad.
 	comhad ann bréagach: {
 		comhad scríobh: (Foclóir nua cód).
 		comhad chmod: 384.
-	}. <- comhad léigh réad.
+	}.
+	féin lock: comhad.
+	>> sonraí := comhad léigh réad.
+	comhad díghlasáil.
+	<- sonraí.
 }.
 
 Seisiún-comhaid-shealadaigh ar: ['sábháil:'] déan: { :sonraí
 	>> comhad := féin comhad.
+	>> cód := sonraí cód.
 	comhad ann fíor: {
-		comhad scríobh: sonraí cód.
+		féin lock: comhad.
+		# empty: destroyed just now, the lock made it again
+		(comhad méid > 0) fíor: {
+			# half a session (disk full) can never be read again: remove it
+			{ comhad scríobh: cód. } gabh: { :error
+				comhad scrios.
+				an-tasc-seo earráid: error.
+			}, tosaigh.
+		}, bréagach: {
+			comhad scrios.
+		}.
+		comhad díghlasáil.
 	}.
 }.
 

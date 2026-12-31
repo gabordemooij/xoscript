@@ -274,18 +274,45 @@ Behin-behineko-fitxategi-saioa noiz: ['badago'] egin: {
 	<- balioa.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Behin-behineko-fitxategi-saioa noiz: ['lock:'] egin: { :fitxategia
+	>> locked := Faltsua.
+	{ locked := fitxategia blokeatu. locked eten. } × 30000.
+	locked faltsua: {
+		ataza-hau errorea: ['Unable to lock the session.'].
+	}.
+}.
+
 Behin-behineko-fitxategi-saioa noiz: ['kargatu'] egin: {
 	>> fitxategia := norbera fitxategia.
 	fitxategia badago faltsua: {
 		fitxategia idatzi: (Hiztegia berria kodea).
 		fitxategia chmod: 384.
-	}. <- fitxategia irakurri objektua.
+	}.
+	norbera lock: fitxategia.
+	>> datuak := fitxategia irakurri objektua.
+	fitxategia desblokeatu.
+	<- datuak.
 }.
 
 Behin-behineko-fitxategi-saioa noiz: ['gorde:'] egin: { :datuak
 	>> fitxategia := norbera fitxategia.
+	>> kodea := datuak kodea.
 	fitxategia badago egia: {
-		fitxategia idatzi: datuak kodea.
+		norbera lock: fitxategia.
+		# empty: destroyed just now, the lock made it again
+		(fitxategia tamaina > 0) egia: {
+			# half a session (disk full) can never be read again: remove it
+			{ fitxategia idatzi: kodea. } harrapatu: { :error
+				fitxategia ezabatu.
+				ataza-hau errorea: error.
+			}, hasi.
+		}, faltsua: {
+			fitxategia ezabatu.
+		}.
+		fitxategia desblokeatu.
 	}.
 }.
 

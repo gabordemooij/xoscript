@@ -274,18 +274,45 @@ Igihe-cya-dosiye-y-agateganyo bigeze: ['ibaho'] kora: {
 	<- agaciro.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Igihe-cya-dosiye-y-agateganyo bigeze: ['lock:'] kora: { :dosiye-y-igihe
+	>> locked := Ikinyoma.
+	{ locked := dosiye-y-igihe funga. locked hagarika-isubiramo. } × 30000.
+	locked ikinyoma: {
+		uyu-murimo ikosa: ['Unable to lock the session.'].
+	}.
+}.
+
 Igihe-cya-dosiye-y-agateganyo bigeze: ['zana'] kora: {
 	>> dosiye-y-igihe := ubwacyo dosiye-y-igihe.
 	dosiye-y-igihe ibaho ikinyoma: {
 		dosiye-y-igihe andika: (Inkoranyamagambo gishya kode).
 		dosiye-y-igihe chmod: 384.
-	}. <- dosiye-y-igihe soma ikintu.
+	}.
+	ubwacyo lock: dosiye-y-igihe.
+	>> amakuru := dosiye-y-igihe soma ikintu.
+	dosiye-y-igihe fungura.
+	<- amakuru.
 }.
 
 Igihe-cya-dosiye-y-agateganyo bigeze: ['bika:'] kora: { :amakuru
 	>> dosiye-y-igihe := ubwacyo dosiye-y-igihe.
+	>> kode := amakuru kode.
 	dosiye-y-igihe ibaho ukuri: {
-		dosiye-y-igihe andika: amakuru kode.
+		ubwacyo lock: dosiye-y-igihe.
+		# empty: destroyed just now, the lock made it again
+		(dosiye-y-igihe ingano > 0) ukuri: {
+			# half a session (disk full) can never be read again: remove it
+			{ dosiye-y-igihe andika: kode. } fata-ikosa: { :error
+				dosiye-y-igihe siba.
+				uyu-murimo ikosa: error.
+			}, tangira.
+		}, ikinyoma: {
+			dosiye-y-igihe siba.
+		}.
+		dosiye-y-igihe fungura.
 	}.
 }.
 

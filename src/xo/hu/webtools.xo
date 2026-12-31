@@ -274,18 +274,45 @@ Ideiglenes-fájl-munkamenet ha: ['létezik'] tedd: {
 	<- érték.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Ideiglenes-fájl-munkamenet ha: ['lock:'] tedd: { :fájl
+	>> locked := Hamis.
+	{ locked := fájl zárol. locked megszakít. } × 30000.
+	locked hamis: {
+		ez-a-feladat hiba: ['Unable to lock the session.'].
+	}.
+}.
+
 Ideiglenes-fájl-munkamenet ha: ['betölt'] tedd: {
 	>> fájl := maga fájl.
 	fájl létezik hamis: {
 		fájl ír: (Szótár új kód).
 		fájl chmod: 384.
-	}. <- fájl olvas objektum.
+	}.
+	maga lock: fájl.
+	>> adatok := fájl olvas objektum.
+	fájl felold.
+	<- adatok.
 }.
 
 Ideiglenes-fájl-munkamenet ha: ['ment:'] tedd: { :adatok
 	>> fájl := maga fájl.
+	>> kód := adatok kód.
 	fájl létezik igaz: {
-		fájl ír: adatok kód.
+		maga lock: fájl.
+		# empty: destroyed just now, the lock made it again
+		(fájl méret > 0) igaz: {
+			# half a session (disk full) can never be read again: remove it
+			{ fájl ír: kód. } elkap: { :error
+				fájl töröl.
+				ez-a-feladat hiba: error.
+			}, indít.
+		}, hamis: {
+			fájl töröl.
+		}.
+		fájl felold.
 	}.
 }.
 

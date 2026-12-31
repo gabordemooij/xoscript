@@ -274,18 +274,45 @@ Kipindi-faili-la-muda ikija: ['ipo'] fanya: {
 	<- thamani.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Kipindi-faili-la-muda ikija: ['lock:'] fanya: { :faili-la-kipindi
+	>> locked := Uongo.
+	{ locked := faili-la-kipindi funga-kufuli. locked vunja. } × 30000.
+	locked uongo: {
+		jukumu-hili kosa: ['Unable to lock the session.'].
+	}.
+}.
+
 Kipindi-faili-la-muda ikija: ['pakia'] fanya: {
 	>> faili-la-kipindi := binafsi faili-la-kipindi.
 	faili-la-kipindi ipo uongo: {
 		faili-la-kipindi andika: (Kamusi mpya msimbo).
 		faili-la-kipindi chmod: 384.
-	}. <- faili-la-kipindi soma kipengee.
+	}.
+	binafsi lock: faili-la-kipindi.
+	>> data := faili-la-kipindi soma kipengee.
+	faili-la-kipindi fungua-kufuli.
+	<- data.
 }.
 
 Kipindi-faili-la-muda ikija: ['hifadhi:'] fanya: { :data
 	>> faili-la-kipindi := binafsi faili-la-kipindi.
+	>> msimbo := data msimbo.
 	faili-la-kipindi ipo kweli: {
-		faili-la-kipindi andika: data msimbo.
+		binafsi lock: faili-la-kipindi.
+		# empty: destroyed just now, the lock made it again
+		(faili-la-kipindi ukubwa > 0) kweli: {
+			# half a session (disk full) can never be read again: remove it
+			{ faili-la-kipindi andika: msimbo. } nasa: { :error
+				faili-la-kipindi futa.
+				jukumu-hili kosa: error.
+			}, anza.
+		}, uongo: {
+			faili-la-kipindi futa.
+		}.
+		faili-la-kipindi fungua-kufuli.
 	}.
 }.
 

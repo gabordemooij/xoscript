@@ -274,18 +274,45 @@
 	<- قيمة.
 ⎨.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+جلسة-ملف-مؤقت عند: ⌝'lock:'⌜ نفذ: ⎬ :ملف-الجلسة
+	>> locked := خطأ.
+	⎬ locked := ملف-الجلسة اقفل. locked اخرج. ⎨ × 30000.
+	locked إذا-خطأ: ⎬
+		هذه-المهمة خطأ-مخرج: ⌝'Unable to lock the session.'⌜.
+	⎨.
+⎨.
+
 جلسة-ملف-مؤقت عند: ⌝'حمل'⌜ نفذ: ⎬
 	>> ملف-الجلسة := ذات ملف-الجلسة.
 	ملف-الجلسة موجود إذا-خطأ: ⎬
 		ملف-الجلسة اكتب: ﴿قاموس جديد شفرة﴾.
 		ملف-الجلسة chmod: 384.
-	⎨. <- ملف-الجلسة اقرأ ككائن.
+	⎨.
+	ذات lock: ملف-الجلسة.
+	>> بيانات := ملف-الجلسة اقرأ ككائن.
+	ملف-الجلسة افتح-القفل.
+	<- بيانات.
 ⎨.
 
 جلسة-ملف-مؤقت عند: ⌝'احفظ:'⌜ نفذ: ⎬ :بيانات
 	>> ملف-الجلسة := ذات ملف-الجلسة.
+	>> شفرة := بيانات شفرة.
 	ملف-الجلسة موجود إذا-صحيح: ⎬
-		ملف-الجلسة اكتب: بيانات شفرة.
+		ذات lock: ملف-الجلسة.
+		# empty: destroyed just now, the lock made it again
+		﴿ملف-الجلسة حجم > 0﴾ إذا-صحيح: ⎬
+			# half a session (disk full) can never be read again: remove it
+			⎬ ملف-الجلسة اكتب: شفرة. ⎨ التقط: ⎬ :error
+				ملف-الجلسة احذف.
+				هذه-المهمة خطأ-مخرج: error.
+			⎨, شغل.
+		⎨, إذا-خطأ: ⎬
+			ملف-الجلسة احذف.
+		⎨.
+		ملف-الجلسة افتح-القفل.
 	⎨.
 ⎨.
 

@@ -274,18 +274,45 @@ Sesyon-sa-temporaryong-file kon: ['anaa'] buhata: {
 	<- bili.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sesyon-sa-temporaryong-file kon: ['lock:'] buhata: { :file-sa-sesyon
+	>> locked := Bakak.
+	{ locked := file-sa-sesyon kandadohi. locked hunonga. } × 30000.
+	locked bakak: {
+		kining-buluhaton sayup: ['Unable to lock the session.'].
+	}.
+}.
+
 Sesyon-sa-temporaryong-file kon: ['karga'] buhata: {
 	>> file-sa-sesyon := kaugalingon file-sa-sesyon.
 	file-sa-sesyon anaa bakak: {
 		file-sa-sesyon isulat: (Diksyonaryo bag-o kodigo).
 		file-sa-sesyon chmod: 384.
-	}. <- file-sa-sesyon basaha butang.
+	}.
+	kaugalingon lock: file-sa-sesyon.
+	>> datos := file-sa-sesyon basaha butang.
+	file-sa-sesyon ablihi-ang-kandado.
+	<- datos.
 }.
 
 Sesyon-sa-temporaryong-file kon: ['tipigi:'] buhata: { :datos
 	>> file-sa-sesyon := kaugalingon file-sa-sesyon.
+	>> kodigo := datos kodigo.
 	file-sa-sesyon anaa tinuod: {
-		file-sa-sesyon isulat: datos kodigo.
+		kaugalingon lock: file-sa-sesyon.
+		# empty: destroyed just now, the lock made it again
+		(file-sa-sesyon gidak-on > 0) tinuod: {
+			# half a session (disk full) can never be read again: remove it
+			{ file-sa-sesyon isulat: kodigo. } dakpon: { :error
+				file-sa-sesyon papasa.
+				kining-buluhaton sayup: error.
+			}, padagana.
+		}, bakak: {
+			file-sa-sesyon papasa.
+		}.
+		file-sa-sesyon ablihi-ang-kandado.
 	}.
 }.
 

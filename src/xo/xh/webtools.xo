@@ -274,18 +274,45 @@ Iseshoni-yefayile-yethutyana xa-kufika: ['ikhona'] yenza: {
 	<- ixabiso.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Iseshoni-yefayile-yethutyana xa-kufika: ['lock:'] yenza: { :ifayile-yeseshoni
+	>> locked := Ubuxoki.
+	{ locked := ifayile-yeseshoni tshixa. locked yaphula. } × 30000.
+	locked ubuxoki: {
+		lo-msebenzi impazamo: ['Unable to lock the session.'].
+	}.
+}.
+
 Iseshoni-yefayile-yethutyana xa-kufika: ['layisha'] yenza: {
 	>> ifayile-yeseshoni := ngokwakho ifayile-yeseshoni.
 	ifayile-yeseshoni ikhona ubuxoki: {
 		ifayile-yeseshoni bhala: (Isichazimagama entsha ikhowudi).
 		ifayile-yeseshoni chmod: 384.
-	}. <- ifayile-yeseshoni funda into.
+	}.
+	ngokwakho lock: ifayile-yeseshoni.
+	>> idatha := ifayile-yeseshoni funda into.
+	ifayile-yeseshoni vula-isitshixo.
+	<- idatha.
 }.
 
 Iseshoni-yefayile-yethutyana xa-kufika: ['gcina:'] yenza: { :idatha
 	>> ifayile-yeseshoni := ngokwakho ifayile-yeseshoni.
+	>> ikhowudi := idatha ikhowudi.
 	ifayile-yeseshoni ikhona inyaniso: {
-		ifayile-yeseshoni bhala: idatha ikhowudi.
+		ngokwakho lock: ifayile-yeseshoni.
+		# empty: destroyed just now, the lock made it again
+		(ifayile-yeseshoni ubungakanani > 0) inyaniso: {
+			# half a session (disk full) can never be read again: remove it
+			{ ifayile-yeseshoni bhala: ikhowudi. } bamba: { :error
+				ifayile-yeseshoni cima.
+				lo-msebenzi impazamo: error.
+			}, qala.
+		}, ubuxoki: {
+			ifayile-yeseshoni cima.
+		}.
+		ifayile-yeseshoni vula-isitshixo.
 	}.
 }.
 

@@ -274,18 +274,45 @@ Ndaje-dencukaay-bu-gàtt bu: ['nekk'] def: {
 	<- njëg.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Ndaje-dencukaay-bu-gàtt bu: ['lock:'] def: { :dencukaayu-ndaje
+	>> locked := Dëkkul.
+	{ locked := dencukaayu-ndaje tëj. locked dog. } × 30000.
+	locked dëkkul: {
+		liggéey-bi njuumte: ['Unable to lock the session.'].
+	}.
+}.
+
 Ndaje-dencukaay-bu-gàtt bu: ['yeb'] def: {
 	>> dencukaayu-ndaje := man dencukaayu-ndaje.
 	dencukaayu-ndaje nekk dëkkul: {
 		dencukaayu-ndaje bind: (Listin xees koodu).
 		dencukaayu-ndaje chmod: 384.
-	}. <- dencukaayu-ndaje jàng denc.
+	}.
+	man lock: dencukaayu-ndaje.
+	>> xibaar := dencukaayu-ndaje jàng denc.
+	dencukaayu-ndaje ubbi-tëjukaay.
+	<- xibaar.
 }.
 
 Ndaje-dencukaay-bu-gàtt bu: ['dencal:'] def: { :xibaar
 	>> dencukaayu-ndaje := man dencukaayu-ndaje.
+	>> koodu := xibaar koodu.
 	dencukaayu-ndaje nekk dëgg: {
-		dencukaayu-ndaje bind: xibaar koodu.
+		man lock: dencukaayu-ndaje.
+		# empty: destroyed just now, the lock made it again
+		(dencukaayu-ndaje réyaay > 0) dëgg: {
+			# half a session (disk full) can never be read again: remove it
+			{ dencukaayu-ndaje bind: koodu. } jàpp: { :error
+				dencukaayu-ndaje far.
+				liggéey-bi njuumte: error.
+			}, dox.
+		}, dëkkul: {
+			dencukaayu-ndaje far.
+		}.
+		dencukaayu-ndaje ubbi-tëjukaay.
 	}.
 }.
 

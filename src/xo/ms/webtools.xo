@@ -274,18 +274,45 @@ Sesi-fail-sementara apabila: ['wujud'] lakukan: {
 	<- nilai.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sesi-fail-sementara apabila: ['lock:'] lakukan: { :fail-sesi
+	>> locked := Palsu.
+	{ locked := fail-sesi kunci. locked henti. } × 30000.
+	locked palsu: {
+		tugas-ini ralat: ['Unable to lock the session.'].
+	}.
+}.
+
 Sesi-fail-sementara apabila: ['muatkan'] lakukan: {
 	>> fail-sesi := diri fail-sesi.
 	fail-sesi wujud palsu: {
 		fail-sesi tulis: (Kamus baharu kod).
 		fail-sesi chmod: 384.
-	}. <- fail-sesi baca objek.
+	}.
+	diri lock: fail-sesi.
+	>> data := fail-sesi baca objek.
+	fail-sesi buka-kunci.
+	<- data.
 }.
 
 Sesi-fail-sementara apabila: ['simpan:'] lakukan: { :data
 	>> fail-sesi := diri fail-sesi.
+	>> kod := data kod.
 	fail-sesi wujud benar: {
-		fail-sesi tulis: data kod.
+		diri lock: fail-sesi.
+		# empty: destroyed just now, the lock made it again
+		(fail-sesi saiz > 0) benar: {
+			# half a session (disk full) can never be read again: remove it
+			{ fail-sesi tulis: kod. } tangkap: { :error
+				fail-sesi padam.
+				tugas-ini ralat: error.
+			}, mula.
+		}, palsu: {
+			fail-sesi padam.
+		}.
+		fail-sesi buka-kunci.
 	}.
 }.
 

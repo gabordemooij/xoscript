@@ -274,18 +274,45 @@ HTTP-হেডার যখন: ['পাঠে'] করো: {
 	<- মূল্য.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+অস্থায়ী-ফাইল-সেশন যখন: ['lock:'] করো: { :সেশন-ফাইল
+	>> locked := মিথ্যা.
+	{ locked := সেশন-ফাইল তালা-দাও. locked থামাও. } × 30000.
+	locked মিথ্যা-হলে: {
+		এই-কাজ ত্রুটি: ['Unable to lock the session.'].
+	}.
+}.
+
 অস্থায়ী-ফাইল-সেশন যখন: ['লোড-করো'] করো: {
 	>> সেশন-ফাইল := নিজে সেশন-ফাইল.
 	সেশন-ফাইল আছে মিথ্যা-হলে: {
 		সেশন-ফাইল লেখো: (অভিধান নতুন কোড).
 		সেশন-ফাইল chmod: 384.
-	}. <- সেশন-ফাইল পড়ো বস্তুতে.
+	}.
+	নিজে lock: সেশন-ফাইল.
+	>> উপাত্ত := সেশন-ফাইল পড়ো বস্তুতে.
+	সেশন-ফাইল তালা-খোলো.
+	<- উপাত্ত.
 }.
 
 অস্থায়ী-ফাইল-সেশন যখন: ['সংরক্ষণ-করো:'] করো: { :উপাত্ত
 	>> সেশন-ফাইল := নিজে সেশন-ফাইল.
+	>> কোড := উপাত্ত কোড.
 	সেশন-ফাইল আছে সত্য-হলে: {
-		সেশন-ফাইল লেখো: উপাত্ত কোড.
+		নিজে lock: সেশন-ফাইল.
+		# empty: destroyed just now, the lock made it again
+		(সেশন-ফাইল আকার > 0) সত্য-হলে: {
+			# half a session (disk full) can never be read again: remove it
+			{ সেশন-ফাইল লেখো: কোড. } ধরো: { :error
+				সেশন-ফাইল মুছো.
+				এই-কাজ ত্রুটি: error.
+			}, চালাও.
+		}, মিথ্যা-হলে: {
+			সেশন-ফাইল মুছো.
+		}.
+		সেশন-ফাইল তালা-খোলো.
 	}.
 }.
 

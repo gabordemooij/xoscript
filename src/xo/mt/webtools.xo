@@ -274,18 +274,45 @@ Sessjoni-fajl-temporanju meta: ['jeżisti'] agħmel: {
 	<- valur.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sessjoni-fajl-temporanju meta: ['lock:'] agħmel: { :fajl
+	>> locked := Falz.
+	{ locked := fajl sakkar. locked waqqaf. } × 30000.
+	locked falz: {
+		dan-il-kompitu żball: ['Unable to lock the session.'].
+	}.
+}.
+
 Sessjoni-fajl-temporanju meta: ['tella'] agħmel: {
 	>> fajl := innifsu fajl.
 	fajl jeżisti falz: {
 		fajl ikteb: (Dizzjunarju ġdid kodiċi).
 		fajl chmod: 384.
-	}. <- fajl aqra oġġett.
+	}.
+	innifsu lock: fajl.
+	>> data := fajl aqra oġġett.
+	fajl iftaħ-serratura.
+	<- data.
 }.
 
 Sessjoni-fajl-temporanju meta: ['issejvja:'] agħmel: { :data
 	>> fajl := innifsu fajl.
+	>> kodiċi := data kodiċi.
 	fajl jeżisti veru: {
-		fajl ikteb: data kodiċi.
+		innifsu lock: fajl.
+		# empty: destroyed just now, the lock made it again
+		(fajl daqs > 0) veru: {
+			# half a session (disk full) can never be read again: remove it
+			{ fajl ikteb: kodiċi. } aqbad: { :error
+				fajl ħassar.
+				dan-il-kompitu żball: error.
+			}, ibda.
+		}, falz: {
+			fajl ħassar.
+		}.
+		fajl iftaħ-serratura.
 	}.
 }.
 

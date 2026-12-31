@@ -274,18 +274,45 @@ Müvəqqəti-fayl-sessiyası olanda: ['mövcuddur'] et: {
 	<- dəyər.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Müvəqqəti-fayl-sessiyası olanda: ['lock:'] et: { :fayl
+	>> locked := Yalan.
+	{ locked := fayl kilidlə. locked kəs. } × 30000.
+	locked yalan: {
+		bu-tapşırıq səhv: ['Unable to lock the session.'].
+	}.
+}.
+
 Müvəqqəti-fayl-sessiyası olanda: ['yüklə'] et: {
 	>> fayl := özü fayl.
 	fayl mövcuddur yalan: {
 		fayl yaz: (Lüğət yeni kod).
 		fayl chmod: 384.
-	}. <- fayl oxu obyekt.
+	}.
+	özü lock: fayl.
+	>> verilənlər := fayl oxu obyekt.
+	fayl kilidi-aç.
+	<- verilənlər.
 }.
 
 Müvəqqəti-fayl-sessiyası olanda: ['saxla:'] et: { :verilənlər
 	>> fayl := özü fayl.
+	>> kod := verilənlər kod.
 	fayl mövcuddur doğru: {
-		fayl yaz: verilənlər kod.
+		özü lock: fayl.
+		# empty: destroyed just now, the lock made it again
+		(fayl ölçüsü > 0) doğru: {
+			# half a session (disk full) can never be read again: remove it
+			{ fayl yaz: kod. } tut: { :error
+				fayl sil.
+				bu-tapşırıq səhv: error.
+			}, başlat.
+		}, yalan: {
+			fayl sil.
+		}.
+		fayl kilidi-aç.
 	}.
 }.
 

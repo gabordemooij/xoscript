@@ -274,18 +274,45 @@ Tydlik-bestân-sesje by: ['bestiet'] dwaan: {
 	<- wearde.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Tydlik-bestân-sesje by: ['lock:'] dwaan: { :bestân
+	>> locked := Nee.
+	{ locked := bestân beskoattelje. locked ôfbrekke. } × 30000.
+	locked nee: {
+		dizze-taak flater: ['Unable to lock the session.'].
+	}.
+}.
+
 Tydlik-bestân-sesje by: ['lade'] dwaan: {
 	>> bestân := sels bestân.
 	bestân bestiet nee: {
 		bestân skriuwe: (List nĳ koade).
 		bestân chmod: 384.
-	}. <- bestân lêze objekt.
+	}.
+	sels lock: bestân.
+	>> gegevens := bestân lêze objekt.
+	bestân ûntskoattelje.
+	<- gegevens.
 }.
 
 Tydlik-bestân-sesje by: ['bewarje:'] dwaan: { :gegevens
 	>> bestân := sels bestân.
+	>> koade := gegevens koade.
 	bestân bestiet ja: {
-		bestân skriuwe: gegevens koade.
+		sels lock: bestân.
+		# empty: destroyed just now, the lock made it again
+		(bestân grutte > 0) ja: {
+			# half a session (disk full) can never be read again: remove it
+			{ bestân skriuwe: koade. } fange: { :error
+				bestân wiskje.
+				dizze-taak flater: error.
+			}, begjinne.
+		}, nee: {
+			bestân wiskje.
+		}.
+		bestân ûntskoattelje.
 	}.
 }.
 

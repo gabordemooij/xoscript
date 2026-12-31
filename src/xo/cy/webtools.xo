@@ -274,18 +274,45 @@ Sesiwn-ffeil-dros-dro ar: ['yn-bodoli'] gwneud: {
 	<- gwerth.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sesiwn-ffeil-dros-dro ar: ['lock:'] gwneud: { :ffeil
+	>> locked := Gau.
+	{ locked := ffeil cloi. locked torri. } × 30000.
+	locked gau: {
+		y-dasg-hon gwall: ['Unable to lock the session.'].
+	}.
+}.
+
 Sesiwn-ffeil-dros-dro ar: ['llwytho'] gwneud: {
 	>> ffeil := hun ffeil.
 	ffeil yn-bodoli gau: {
 		ffeil ysgrifennu: (Geiriadur newydd cod).
 		ffeil chmod: 384.
-	}. <- ffeil darllen gwrthrych.
+	}.
+	hun lock: ffeil.
+	>> data := ffeil darllen gwrthrych.
+	ffeil datgloi.
+	<- data.
 }.
 
 Sesiwn-ffeil-dros-dro ar: ['cadw:'] gwneud: { :data
 	>> ffeil := hun ffeil.
+	>> cod := data cod.
 	ffeil yn-bodoli gwir: {
-		ffeil ysgrifennu: data cod.
+		hun lock: ffeil.
+		# empty: destroyed just now, the lock made it again
+		(ffeil maint > 0) gwir: {
+			# half a session (disk full) can never be read again: remove it
+			{ ffeil ysgrifennu: cod. } dal: { :error
+				ffeil dileu.
+				y-dasg-hon gwall: error.
+			}, cychwyn.
+		}, gau: {
+			ffeil dileu.
+		}.
+		ffeil datgloi.
 	}.
 }.
 

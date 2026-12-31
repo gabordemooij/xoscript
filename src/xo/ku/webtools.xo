@@ -274,18 +274,45 @@ Danişîna-pela-demkî gava: ['heye'] bike: {
 	<- buha.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Danişîna-pela-demkî gava: ['lock:'] bike: { :pela-danişînê
+	>> locked := Şaş.
+	{ locked := pela-danişînê kilît-bike. locked bibire. } × 30000.
+	locked şaş: {
+		ev-kar şaşî: ['Unable to lock the session.'].
+	}.
+}.
+
 Danişîna-pela-demkî gava: ['bar-bike'] bike: {
 	>> pela-danişînê := xwe pela-danişînê.
 	pela-danişînê heye şaş: {
 		pela-danişînê binivîse: (Ferheng nû kod).
 		pela-danişînê chmod: 384.
-	}. <- pela-danişînê bixwîne tişt.
+	}.
+	xwe lock: pela-danişînê.
+	>> dane := pela-danişînê bixwîne tişt.
+	pela-danişînê kilîtê-veke.
+	<- dane.
 }.
 
 Danişîna-pela-demkî gava: ['qeyd-bike:'] bike: { :dane
 	>> pela-danişînê := xwe pela-danişînê.
+	>> kod := dane kod.
 	pela-danişînê heye rast: {
-		pela-danişînê binivîse: dane kod.
+		xwe lock: pela-danişînê.
+		# empty: destroyed just now, the lock made it again
+		(pela-danişînê mezinayî > 0) rast: {
+			# half a session (disk full) can never be read again: remove it
+			{ pela-danişînê binivîse: kod. } bigire: { :error
+				pela-danişînê jê-bibe.
+				ev-kar şaşî: error.
+			}, bide-destpêkirin.
+		}, şaş: {
+			pela-danişînê jê-bibe.
+		}.
+		pela-danişînê kilîtê-veke.
 	}.
 }.
 

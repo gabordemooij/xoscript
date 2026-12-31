@@ -274,18 +274,45 @@ HTTP-ຄຳຂໍ ເມື່ອ: ['HTTP-ສ່ວນຫົວ:'] ເຮັດ:
 	<- ຄ່າ.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+ເຊດຊັນໄຟລ໌ຊົ່ວຄາວ ເມື່ອ: ['lock:'] ເຮັດ: { :ໄຟລ໌ເຊດຊັນ
+	>> locked := ເທັດ.
+	{ locked := ໄຟລ໌ເຊດຊັນ ລັອກ. locked ຢຸດວົນ. } × 30000.
+	locked ຖ້າເທັດ: {
+		ວຽກນີ້ ຂໍ້ຜິດພາດ: ['Unable to lock the session.'].
+	}.
+}.
+
 ເຊດຊັນໄຟລ໌ຊົ່ວຄາວ ເມື່ອ: ['ໂຫຼດ'] ເຮັດ: {
 	>> ໄຟລ໌ເຊດຊັນ := ຕົນເອງ ໄຟລ໌ເຊດຊັນ.
 	ໄຟລ໌ເຊດຊັນ ມີຢູ່ ຖ້າເທັດ: {
 		ໄຟລ໌ເຊດຊັນ ຂຽນ: (ວັດຈະນານຸກົມ ໃໝ່ ໂຄດ).
 		ໄຟລ໌ເຊດຊັນ chmod: 384.
-	}. <- ໄຟລ໌ເຊດຊັນ ອ່ານ ເປັນວັດຖຸ.
+	}.
+	ຕົນເອງ lock: ໄຟລ໌ເຊດຊັນ.
+	>> ຂໍ້ມູນ := ໄຟລ໌ເຊດຊັນ ອ່ານ ເປັນວັດຖຸ.
+	ໄຟລ໌ເຊດຊັນ ປົດລັອກ.
+	<- ຂໍ້ມູນ.
 }.
 
 ເຊດຊັນໄຟລ໌ຊົ່ວຄາວ ເມື່ອ: ['ເກັບໄວ້:'] ເຮັດ: { :ຂໍ້ມູນ
 	>> ໄຟລ໌ເຊດຊັນ := ຕົນເອງ ໄຟລ໌ເຊດຊັນ.
+	>> ໂຄດ := ຂໍ້ມູນ ໂຄດ.
 	ໄຟລ໌ເຊດຊັນ ມີຢູ່ ຖ້າຈິງ: {
-		ໄຟລ໌ເຊດຊັນ ຂຽນ: ຂໍ້ມູນ ໂຄດ.
+		ຕົນເອງ lock: ໄຟລ໌ເຊດຊັນ.
+		# empty: destroyed just now, the lock made it again
+		(ໄຟລ໌ເຊດຊັນ ຂະໜາດ > 0) ຖ້າຈິງ: {
+			# half a session (disk full) can never be read again: remove it
+			{ ໄຟລ໌ເຊດຊັນ ຂຽນ: ໂຄດ. } ຈັບ: { :error
+				ໄຟລ໌ເຊດຊັນ ລຶບ.
+				ວຽກນີ້ ຂໍ້ຜິດພາດ: error.
+			}, ເລີ່ມ.
+		}, ຖ້າເທັດ: {
+			ໄຟລ໌ເຊດຊັນ ລຶບ.
+		}.
+		ໄຟລ໌ເຊດຊັນ ປົດລັອກ.
 	}.
 }.
 

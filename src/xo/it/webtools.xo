@@ -274,18 +274,45 @@ Sessione-file-temporaneo on: ['esiste'] fare: {
 	<- valore.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sessione-file-temporaneo on: ['lock:'] fare: { :file
+	>> locked := Falso.
+	{ locked := file bloccare. locked interrompere. } × 30000.
+	locked falso: {
+		questo-compito errore: ['Unable to lock the session.'].
+	}.
+}.
+
 Sessione-file-temporaneo on: ['caricare'] fare: {
 	>> file := io file.
 	file esiste falso: {
 		file scrivi: (Elenco nuovo code).
 		file chmod: 384.
-	}. <- file leggere oggetto.
+	}.
+	io lock: file.
+	>> dati := file leggere oggetto.
+	file sbloccare.
+	<- dati.
 }.
 
 Sessione-file-temporaneo on: ['salvare:'] fare: { :dati
 	>> file := io file.
+	>> code := dati code.
 	file esiste vero: {
-		file scrivi: dati code.
+		io lock: file.
+		# empty: destroyed just now, the lock made it again
+		(file dimensione > 0) vero: {
+			# half a session (disk full) can never be read again: remove it
+			{ file scrivi: code. } catturare: { :error
+				file elimina.
+				questo-compito errore: error.
+			}, correre.
+		}, falso: {
+			file elimina.
+		}.
+		file sbloccare.
 	}.
 }.
 

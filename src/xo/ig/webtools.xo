@@ -274,18 +274,45 @@ Nnọkọ-faịlụ-nwa-oge mgbe-ọbịara: ['dị'] mee: {
 	<- uru.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Nnọkọ-faịlụ-nwa-oge mgbe-ọbịara: ['lock:'] mee: { :faịlụ-nnọkọ
+	>> locked := Ụgha.
+	{ locked := faịlụ-nnọkọ kpọchie. locked kwụsịtụ. } × 30000.
+	locked ụgha: {
+		ọrụ-a njehie: ['Unable to lock the session.'].
+	}.
+}.
+
 Nnọkọ-faịlụ-nwa-oge mgbe-ọbịara: ['bulite'] mee: {
 	>> faịlụ-nnọkọ := onwe faịlụ-nnọkọ.
 	faịlụ-nnọkọ dị ụgha: {
 		faịlụ-nnọkọ dee: (Akwụkwọ-okwu ohuru koodu).
 		faịlụ-nnọkọ chmod: 384.
-	}. <- faịlụ-nnọkọ gụọ ihe.
+	}.
+	onwe lock: faịlụ-nnọkọ.
+	>> data := faịlụ-nnọkọ gụọ ihe.
+	faịlụ-nnọkọ kpọghee.
+	<- data.
 }.
 
 Nnọkọ-faịlụ-nwa-oge mgbe-ọbịara: ['chekwaa:'] mee: { :data
 	>> faịlụ-nnọkọ := onwe faịlụ-nnọkọ.
+	>> koodu := data koodu.
 	faịlụ-nnọkọ dị eziokwu: {
-		faịlụ-nnọkọ dee: data koodu.
+		onwe lock: faịlụ-nnọkọ.
+		# empty: destroyed just now, the lock made it again
+		(faịlụ-nnọkọ nha > 0) eziokwu: {
+			# half a session (disk full) can never be read again: remove it
+			{ faịlụ-nnọkọ dee: koodu. } jide: { :error
+				faịlụ-nnọkọ hichapụ.
+				ọrụ-a njehie: error.
+			}, bido.
+		}, ụgha: {
+			faịlụ-nnọkọ hichapụ.
+		}.
+		faịlụ-nnọkọ kpọghee.
 	}.
 }.
 

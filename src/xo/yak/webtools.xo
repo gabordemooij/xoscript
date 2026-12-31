@@ -274,18 +274,45 @@ HTTP-Баһылааһын в: ['к-тексту'] сделать: {
 	<- суолта.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Кэмчэ-файл-сеанса в: ['lock:'] сделать: { :файл
+	>> locked := Суох.
+	{ locked := файл хатаа. locked тохтоо. } × 30000.
+	locked суох: {
+		этот-блок-кода алҕас: ['Unable to lock the session.'].
+	}.
+}.
+
 Кэмчэ-файл-сеанса в: ['киллэр'] сделать: {
 	>> файл := бэйэ файл.
 	файл существует суох: {
 		файл суруй: (Тылдьыт саҥа код).
 		файл chmod: 384.
-	}. <- файл аах объект.
+	}.
+	бэйэ lock: файл.
+	>> дааннайдар := файл аах объект.
+	файл хатыыры-ас.
+	<- дааннайдар.
 }.
 
 Кэмчэ-файл-сеанса в: ['харайдаа:'] сделать: { :дааннайдар
 	>> файл := бэйэ файл.
+	>> код := дааннайдар код.
 	файл существует даа: {
-		файл суруй: дааннайдар код.
+		бэйэ lock: файл.
+		# empty: destroyed just now, the lock made it again
+		(файл размер > 0) даа: {
+			# half a session (disk full) can never be read again: remove it
+			{ файл суруй: код. } проблеманы-быһаарыы: { :error
+				файл ыраас.
+				этот-блок-кода алҕас: error.
+			}, саҕалаа.
+		}, суох: {
+			файл ыраас.
+		}.
+		файл хатыыры-ас.
 	}.
 }.
 

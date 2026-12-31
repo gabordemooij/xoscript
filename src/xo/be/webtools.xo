@@ -274,18 +274,45 @@ HTTP-Загаловак пры: ['тэкст'] выканаць: {
 	<- значэнне.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Сесія-часовы-файл пры: ['lock:'] выканаць: { :файл
+	>> locked := Хлусня.
+	{ locked := файл заблакаваць. locked перапыніць. } × 30000.
+	locked хлусня: {
+		гэта-задача памылка: ['Unable to lock the session.'].
+	}.
+}.
+
 Сесія-часовы-файл пры: ['загрузіць'] выканаць: {
 	>> файл := сам файл.
 	файл існуе хлусня: {
 		файл пісаць: (Слоўнік новы код).
 		файл chmod: 384.
-	}. <- файл чытаць абʼект.
+	}.
+	сам lock: файл.
+	>> даныя := файл чытаць абʼект.
+	файл разблакаваць.
+	<- даныя.
 }.
 
 Сесія-часовы-файл пры: ['захаваць:'] выканаць: { :даныя
 	>> файл := сам файл.
+	>> код := даныя код.
 	файл існуе праўда: {
-		файл пісаць: даныя код.
+		сам lock: файл.
+		# empty: destroyed just now, the lock made it again
+		(файл памер > 0) праўда: {
+			# half a session (disk full) can never be read again: remove it
+			{ файл пісаць: код. } перахапіць: { :error
+				файл выдаліць.
+				гэта-задача памылка: error.
+			}, запусціць.
+		}, хлусня: {
+			файл выдаліць.
+		}.
+		файл разблакаваць.
 	}.
 }.
 

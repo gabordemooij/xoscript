@@ -274,18 +274,45 @@ Sesija-privremena-datoteka na: ['postoji'] učini: {
 	<- vrijednost.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sesija-privremena-datoteka na: ['lock:'] učini: { :datoteka
+	>> locked := Laž.
+	{ locked := datoteka zaključaj. locked prekini. } × 30000.
+	locked laž: {
+		ovaj-zadatak pogreška: ['Unable to lock the session.'].
+	}.
+}.
+
 Sesija-privremena-datoteka na: ['učitaj'] učini: {
 	>> datoteka := sebe datoteka.
 	datoteka postoji laž: {
 		datoteka piši: (Rječnik novi kod).
 		datoteka chmod: 384.
-	}. <- datoteka čitaj objekt.
+	}.
+	sebe lock: datoteka.
+	>> podaci := datoteka čitaj objekt.
+	datoteka otključaj.
+	<- podaci.
 }.
 
 Sesija-privremena-datoteka na: ['spremi:'] učini: { :podaci
 	>> datoteka := sebe datoteka.
+	>> kod := podaci kod.
 	datoteka postoji istina: {
-		datoteka piši: podaci kod.
+		sebe lock: datoteka.
+		# empty: destroyed just now, the lock made it again
+		(datoteka veličina > 0) istina: {
+			# half a session (disk full) can never be read again: remove it
+			{ datoteka piši: kod. } uhvati: { :error
+				datoteka izbriši.
+				ovaj-zadatak pogreška: error.
+			}, pokreni.
+		}, laž: {
+			datoteka izbriši.
+		}.
+		datoteka otključaj.
 	}.
 }.
 

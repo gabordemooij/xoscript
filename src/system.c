@@ -1128,17 +1128,20 @@ ctr_object* ctr_clock_wait(ctr_object* myself, ctr_argument* argumentList) {
 	return myself;
 }
 
+/* the largest time (seconds) of a Moment, 31 million years: further away
+ * localtime can answer NULL, also only in some zones (segfault, no Moment
+ * function checks this) */
+#define CTR_CLOCK_LIMIT 1e15
+
 ctr_object* ctr_clock_new_set( ctr_object* myself, ctr_argument* argumentList ) {
 	ctr_object* clock;
-	time_t stamp = (time_t) ctr_tonum(argumentList->object);
-	// localtime gives NULL for a time it cannot represent, and all clock
-	// functions use its result without checking, so refuse such a time here
-	if (localtime(&stamp) == NULL) {
+	ctr_number stamp = ctr_tonum(argumentList->object);
+	if (!(fabs(stamp) <= CTR_CLOCK_LIMIT)) { /* also NaN */
 		ctr_error(CTR_ERR_INVALID_TIME_VALUE, 0);
 		return CtrStdNil;
 	}
 	clock = ctr_clock_new( myself, argumentList );
-	((ctr_clock*)clock->value.rvalue->ptr)->time = stamp;
+	((ctr_clock*)clock->value.rvalue->ptr)->time = (time_t) stamp;
 	return clock;
 }
 
@@ -1673,9 +1676,14 @@ ctr_object* ctr_clock_change( ctr_object* myself, ctr_argument* argumentList, ui
 	} else if ( CTR_STRINGOBJ_CSTRING_EQUAL( qual, CTR_DICT_WEEK )) {
 		date->tm_mday += number * 7;
 	}
-	((ctr_clock*)myself->value.rvalue->ptr)->time = mktime(date);
+	time = mktime(date);
 	setenv( "TZ", "UTC", 1 );
 	ctr_heap_free( zone );
+	if (!(fabs((ctr_number) time) <= CTR_CLOCK_LIMIT)) {
+		ctr_error(CTR_ERR_INVALID_TIME_VALUE, 0);
+		return CtrStdNil;
+	}
+	((ctr_clock*)myself->value.rvalue->ptr)->time = time;
 	return myself;
 }
 
@@ -1752,6 +1760,7 @@ ctr_object* ctr_clock_from_iso( ctr_object* myself, ctr_argument* argumentList )
 	// correct tm values year since 1900 and january = 0
 	tm.tm_year -= 1900;
 	tm.tm_mon -= 1;
+	tm.tm_isdst = -1; /* 0 means winter time: a time in summer became an hour later */
 	result = ctr_clock_new(myself, argumentList);
 	ctr_clock* cr = (ctr_clock*) result->value.rvalue->ptr;
 	setenv( "TZ", zone, 1 );

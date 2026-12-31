@@ -274,18 +274,45 @@ Tillfällig-fil-session vid: ['finns'] gör: {
 	<- värde.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Tillfällig-fil-session vid: ['lock:'] gör: { :fil
+	>> locked := Falsk.
+	{ locked := fil lås. locked avbryt. } × 30000.
+	locked falsk: {
+		denna-uppgift fel: ['Unable to lock the session.'].
+	}.
+}.
+
 Tillfällig-fil-session vid: ['läs-in'] gör: {
 	>> fil := själv fil.
 	fil finns falsk: {
 		fil skriv: (Ordbok ny code).
 		fil chmod: 384.
-	}. <- fil läs objekt.
+	}.
+	själv lock: fil.
+	>> data := fil läs objekt.
+	fil lås-upp.
+	<- data.
 }.
 
 Tillfällig-fil-session vid: ['spara:'] gör: { :data
 	>> fil := själv fil.
+	>> code := data code.
 	fil finns sann: {
-		fil skriv: data code.
+		själv lock: fil.
+		# empty: destroyed just now, the lock made it again
+		(fil storlek > 0) sann: {
+			# half a session (disk full) can never be read again: remove it
+			{ fil skriv: code. } fånga: { :error
+				fil radera.
+				denna-uppgift fel: error.
+			}, starta.
+		}, falsk: {
+			fil radera.
+		}.
+		fil lås-upp.
 	}.
 }.
 

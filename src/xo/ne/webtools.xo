@@ -274,18 +274,45 @@ HTTP-हेडर जब: ['पाठमा'] गर: {
 	<- मूल्य.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+अस्थायी-फाइल-सत्र जब: ['lock:'] गर: { :सत्र-फाइल
+	>> locked := असत्य.
+	{ locked := सत्र-फाइल ताल्चा-लगाऊ. locked रोक. } × 30000.
+	locked असत्य-भए: {
+		यो-कार्य त्रुटि: ['Unable to lock the session.'].
+	}.
+}.
+
 अस्थायी-फाइल-सत्र जब: ['लोड-गर'] गर: {
 	>> सत्र-फाइल := आफू सत्र-फाइल.
 	सत्र-फाइल अस्तित्वमा असत्य-भए: {
 		सत्र-फाइल लेख: (शब्दकोश नयाँ कोड).
 		सत्र-फाइल chmod: 384.
-	}. <- सत्र-फाइल पढ वस्तुमा.
+	}.
+	आफू lock: सत्र-फाइल.
+	>> डाटा := सत्र-फाइल पढ वस्तुमा.
+	सत्र-फाइल ताल्चा-खोल.
+	<- डाटा.
 }.
 
 अस्थायी-फाइल-सत्र जब: ['सुरक्षित-गर:'] गर: { :डाटा
 	>> सत्र-फाइल := आफू सत्र-फाइल.
+	>> कोड := डाटा कोड.
 	सत्र-फाइल अस्तित्वमा सत्य-भए: {
-		सत्र-फाइल लेख: डाटा कोड.
+		आफू lock: सत्र-फाइल.
+		# empty: destroyed just now, the lock made it again
+		(सत्र-फाइल आकार > 0) सत्य-भए: {
+			# half a session (disk full) can never be read again: remove it
+			{ सत्र-फाइल लेख: कोड. } समात: { :error
+				सत्र-फाइल मेट.
+				यो-कार्य त्रुटि: error.
+			}, चलाऊ.
+		}, असत्य-भए: {
+			सत्र-फाइल मेट.
+		}.
+		सत्र-फाइल ताल्चा-खोल.
 	}.
 }.
 

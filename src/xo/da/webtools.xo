@@ -274,18 +274,45 @@ Midlertidig-fil-session ved: ['findes'] gør: {
 	<- værdi.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Midlertidig-fil-session ved: ['lock:'] gør: { :fil
+	>> locked := Falsk.
+	{ locked := fil lås. locked afbryd. } × 30000.
+	locked falsk: {
+		denne-opgave fejl: ['Unable to lock the session.'].
+	}.
+}.
+
 Midlertidig-fil-session ved: ['indlæs'] gør: {
 	>> fil := selv fil.
 	fil findes falsk: {
 		fil skriv: (Ordbog ny code).
 		fil chmod: 384.
-	}. <- fil læs objekt.
+	}.
+	selv lock: fil.
+	>> data := fil læs objekt.
+	fil lås-op.
+	<- data.
 }.
 
 Midlertidig-fil-session ved: ['gem:'] gør: { :data
 	>> fil := selv fil.
+	>> code := data code.
 	fil findes sand: {
-		fil skriv: data code.
+		selv lock: fil.
+		# empty: destroyed just now, the lock made it again
+		(fil størrelse > 0) sand: {
+			# half a session (disk full) can never be read again: remove it
+			{ fil skriv: code. } fang: { :error
+				fil slet.
+				denne-opgave fejl: error.
+			}, start.
+		}, falsk: {
+			fil slet.
+		}.
+		fil lås-op.
 	}.
 }.
 

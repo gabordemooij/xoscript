@@ -274,18 +274,45 @@ Relace-dočasný-soubor při: ['existuje'] udělat: {
 	<- hodnota.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Relace-dočasný-soubor při: ['lock:'] udělat: { :soubor
+	>> locked := Nepravda.
+	{ locked := soubor zamknout. locked přestat. } × 30000.
+	locked nepravda: {
+		tato-úloha chyba: ['Unable to lock the session.'].
+	}.
+}.
+
 Relace-dočasný-soubor při: ['načíst'] udělat: {
 	>> soubor := sebe soubor.
 	soubor existuje nepravda: {
 		soubor psát: (Slovník nový kód).
 		soubor chmod: 384.
-	}. <- soubor číst objekt.
+	}.
+	sebe lock: soubor.
+	>> data := soubor číst objekt.
+	soubor odemknout.
+	<- data.
 }.
 
 Relace-dočasný-soubor při: ['uložit:'] udělat: { :data
 	>> soubor := sebe soubor.
+	>> kód := data kód.
 	soubor existuje pravda: {
-		soubor psát: data kód.
+		sebe lock: soubor.
+		# empty: destroyed just now, the lock made it again
+		(soubor velikost > 0) pravda: {
+			# half a session (disk full) can never be read again: remove it
+			{ soubor psát: kód. } chytit: { :error
+				soubor smazat.
+				tato-úloha chyba: error.
+			}, spustit.
+		}, nepravda: {
+			soubor smazat.
+		}.
+		soubor odemknout.
 	}.
 }.
 

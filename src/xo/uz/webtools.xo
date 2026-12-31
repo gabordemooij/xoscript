@@ -274,18 +274,45 @@ Vaqtinchalik-fayl-seansi kelganda: ['mavjud'] bajar: {
 	<- qiymat.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Vaqtinchalik-fayl-seansi kelganda: ['lock:'] bajar: { :fayl
+	>> locked := Yolgʻon.
+	{ locked := fayl qulflash. locked uzish. } × 30000.
+	locked yolgʻon-boʻlsa: {
+		shu-vazifa xato: ['Unable to lock the session.'].
+	}.
+}.
+
 Vaqtinchalik-fayl-seansi kelganda: ['yukla'] bajar: {
 	>> fayl := oʻzi fayl.
 	fayl mavjud yolgʻon-boʻlsa: {
 		fayl yozish: (Lugʻat yangi kod).
 		fayl chmod: 384.
-	}. <- fayl oʻqish obyekt.
+	}.
+	oʻzi lock: fayl.
+	>> maʼlumotlar := fayl oʻqish obyekt.
+	fayl qulfni-ochish.
+	<- maʼlumotlar.
 }.
 
 Vaqtinchalik-fayl-seansi kelganda: ['saqla:'] bajar: { :maʼlumotlar
 	>> fayl := oʻzi fayl.
+	>> kod := maʼlumotlar kod.
 	fayl mavjud rost-boʻlsa: {
-		fayl yozish: maʼlumotlar kod.
+		oʻzi lock: fayl.
+		# empty: destroyed just now, the lock made it again
+		(fayl hajm > 0) rost-boʻlsa: {
+			# half a session (disk full) can never be read again: remove it
+			{ fayl yozish: kod. } ushlash: { :error
+				fayl oʻchirish.
+				shu-vazifa xato: error.
+			}, ishga-tushirish.
+		}, yolgʻon-boʻlsa: {
+			fayl oʻchirish.
+		}.
+		fayl qulfni-ochish.
 	}.
 }.
 

@@ -274,18 +274,45 @@ HTTP头 在: ['转文本'] 执行: {
 	<- 取值.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+临时文件会话 在: ['lock:'] 执行: { :会话文件
+	>> locked := 否.
+	{ locked := 会话文件 锁定. locked 中断. } × 30000.
+	locked 否: {
+		当前任务 错误: ['Unable to lock the session.'].
+	}.
+}.
+
 临时文件会话 在: ['加载'] 执行: {
 	>> 会话文件 := 自身 会话文件.
 	会话文件 存在 否: {
 		会话文件 写入: (映射对象 新建 代码).
 		会话文件 权限: 384.
-	}. <- 会话文件 读取 转对象.
+	}.
+	自身 lock: 会话文件.
+	>> 数据 := 会话文件 读取 转对象.
+	会话文件 解锁.
+	<- 数据.
 }.
 
 临时文件会话 在: ['保存:'] 执行: { :数据
 	>> 会话文件 := 自身 会话文件.
+	>> 代码 := 数据 代码.
 	会话文件 存在 是: {
-		会话文件 写入: 数据 代码.
+		自身 lock: 会话文件.
+		# empty: destroyed just now, the lock made it again
+		(会话文件 大小 > 0) 是: {
+			# half a session (disk full) can never be read again: remove it
+			{ 会话文件 写入: 代码. } 捕获: { :error
+				会话文件 删除.
+				当前任务 错误: error.
+			}, 运行.
+		}, 否: {
+			会话文件 删除.
+		}.
+		会话文件 解锁.
 	}.
 }.
 

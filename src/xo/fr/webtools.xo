@@ -274,18 +274,45 @@ Session-fichier-temporaire quand: ['existe'] faire: {
 	<- valeur.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Session-fichier-temporaire quand: ['lock:'] faire: { :fichier
+	>> locked := Non.
+	{ locked := fichier verrouiller. locked interrompre. } × 30000.
+	locked non: {
+		cette-tâche erreur: ['Unable to lock the session.'].
+	}.
+}.
+
 Session-fichier-temporaire quand: ['charger'] faire: {
 	>> fichier := soi fichier.
 	fichier existe non: {
 		fichier écrire: (Dictionnaire nouveau code).
 		fichier chmod: 384.
-	}. <- fichier lire objet.
+	}.
+	soi lock: fichier.
+	>> données := fichier lire objet.
+	fichier déverrouiller.
+	<- données.
 }.
 
 Session-fichier-temporaire quand: ['enregistrer:'] faire: { :données
 	>> fichier := soi fichier.
+	>> code := données code.
 	fichier existe oui: {
-		fichier écrire: données code.
+		soi lock: fichier.
+		# empty: destroyed just now, the lock made it again
+		(fichier taille > 0) oui: {
+			# half a session (disk full) can never be read again: remove it
+			{ fichier écrire: code. } intercepter: { :error
+				fichier supprimer.
+				cette-tâche erreur: error.
+			}, démarrer.
+		}, non: {
+			fichier supprimer.
+		}.
+		fichier déverrouiller.
 	}.
 }.
 

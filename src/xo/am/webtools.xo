@@ -274,18 +274,45 @@ HTTP-ራስጌ ሲደርስ: ['በጽሑፍ'] አድርግ: {
 	<- እሴት.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+ጊዜያዊ-ፋይል-ክፍለ-ጊዜ ሲደርስ: ['lock:'] አድርግ: { :የክፍለ-ጊዜ-ፋይል
+	>> locked := ሐሰት.
+	{ locked := የክፍለ-ጊዜ-ፋይል ቆልፍ. locked አቋርጥ. } × 30000.
+	locked ሐሰት-ከሆነ: {
+		ይህ-ሥራ ስህተት: ['Unable to lock the session.'].
+	}.
+}.
+
 ጊዜያዊ-ፋይል-ክፍለ-ጊዜ ሲደርስ: ['ጫን'] አድርግ: {
 	>> የክፍለ-ጊዜ-ፋይል := ራሱ የክፍለ-ጊዜ-ፋይል.
 	የክፍለ-ጊዜ-ፋይል አለ ሐሰት-ከሆነ: {
 		የክፍለ-ጊዜ-ፋይል ፃፍ: (መዝገበ-ቃላት አዲስ ኮድ).
 		የክፍለ-ጊዜ-ፋይል chmod: 384.
-	}. <- የክፍለ-ጊዜ-ፋይል አንብብ እንደ-ነገር.
+	}.
+	ራሱ lock: የክፍለ-ጊዜ-ፋይል.
+	>> ውሂብ := የክፍለ-ጊዜ-ፋይል አንብብ እንደ-ነገር.
+	የክፍለ-ጊዜ-ፋይል ክፈት.
+	<- ውሂብ.
 }.
 
 ጊዜያዊ-ፋይል-ክፍለ-ጊዜ ሲደርስ: ['አስቀምጥ:'] አድርግ: { :ውሂብ
 	>> የክፍለ-ጊዜ-ፋይል := ራሱ የክፍለ-ጊዜ-ፋይል.
+	>> ኮድ := ውሂብ ኮድ.
 	የክፍለ-ጊዜ-ፋይል አለ እውነት-ከሆነ: {
-		የክፍለ-ጊዜ-ፋይል ፃፍ: ውሂብ ኮድ.
+		ራሱ lock: የክፍለ-ጊዜ-ፋይል.
+		# empty: destroyed just now, the lock made it again
+		(የክፍለ-ጊዜ-ፋይል መጠን > 0) እውነት-ከሆነ: {
+			# half a session (disk full) can never be read again: remove it
+			{ የክፍለ-ጊዜ-ፋይል ፃፍ: ኮድ. } ያዝ: { :error
+				የክፍለ-ጊዜ-ፋይል ሰርዝ.
+				ይህ-ሥራ ስህተት: error.
+			}, ጀምር.
+		}, ሐሰት-ከሆነ: {
+			የክፍለ-ጊዜ-ፋይል ሰርዝ.
+		}.
+		የክፍለ-ጊዜ-ፋይል ክፈት.
 	}.
 }.
 

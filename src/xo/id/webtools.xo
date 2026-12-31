@@ -274,18 +274,45 @@ Sesi-berkas-sementara saat: ['ada'] lakukan: {
 	<- nilai.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Sesi-berkas-sementara saat: ['lock:'] lakukan: { :berkas-sesi
+	>> locked := Salah.
+	{ locked := berkas-sesi kunci. locked hentikan. } × 30000.
+	locked salah: {
+		tugas-ini galat: ['Unable to lock the session.'].
+	}.
+}.
+
 Sesi-berkas-sementara saat: ['muat'] lakukan: {
 	>> berkas-sesi := diri berkas-sesi.
 	berkas-sesi ada salah: {
 		berkas-sesi tulis: (Kamus baru kode).
 		berkas-sesi chmod: 384.
-	}. <- berkas-sesi baca objek.
+	}.
+	diri lock: berkas-sesi.
+	>> data := berkas-sesi baca objek.
+	berkas-sesi buka-kunci.
+	<- data.
 }.
 
 Sesi-berkas-sementara saat: ['simpan:'] lakukan: { :data
 	>> berkas-sesi := diri berkas-sesi.
+	>> kode := data kode.
 	berkas-sesi ada benar: {
-		berkas-sesi tulis: data kode.
+		diri lock: berkas-sesi.
+		# empty: destroyed just now, the lock made it again
+		(berkas-sesi ukuran > 0) benar: {
+			# half a session (disk full) can never be read again: remove it
+			{ berkas-sesi tulis: kode. } tangkap: { :error
+				berkas-sesi hapus.
+				tugas-ini galat: error.
+			}, mulai.
+		}, salah: {
+			berkas-sesi hapus.
+		}.
+		berkas-sesi buka-kunci.
 	}.
 }.
 

@@ -274,18 +274,45 @@ Geçici-dosya-oturumu olunca: ['var'] yap: {
 	<- değer.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Geçici-dosya-oturumu olunca: ['lock:'] yap: { :dosya
+	>> locked := Yanlış.
+	{ locked := dosya kilitle. locked kır. } × 30000.
+	locked yanlış: {
+		bu-görev hata: ['Unable to lock the session.'].
+	}.
+}.
+
 Geçici-dosya-oturumu olunca: ['yükle'] yap: {
 	>> dosya := kendi dosya.
 	dosya var yanlış: {
 		dosya yaz: (Sözlük yeni kod).
 		dosya chmod: 384.
-	}. <- dosya oku nesne.
+	}.
+	kendi lock: dosya.
+	>> veri := dosya oku nesne.
+	dosya kilidi-aç.
+	<- veri.
 }.
 
 Geçici-dosya-oturumu olunca: ['kaydet:'] yap: { :veri
 	>> dosya := kendi dosya.
+	>> kod := veri kod.
 	dosya var doğru: {
-		dosya yaz: veri kod.
+		kendi lock: dosya.
+		# empty: destroyed just now, the lock made it again
+		(dosya boyut > 0) doğru: {
+			# half a session (disk full) can never be read again: remove it
+			{ dosya yaz: kod. } yakala: { :error
+				dosya sil.
+				bu-görev hata: error.
+			}, başlat.
+		}, yanlış: {
+			dosya sil.
+		}.
+		dosya kilidi-aç.
 	}.
 }.
 

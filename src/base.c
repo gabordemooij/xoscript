@@ -2410,6 +2410,13 @@ ctr_object* ctr_block_run(ctr_object* myself, ctr_argument* argList, ctr_object*
 			/* decide now: the catch block can throw and catch errors itself */
 			int keep_sticky = (error == ctr_error_object && ctr_error_object_sticky);
 			ctr_argument* a = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
+			/* by design: the error is still pending here, so no message is sent and no
+			 * code runs during the cast. An error that is a string is passed to the
+			 * catch block as it is, anything else (error: 404, an object with its own
+			 * string method) arrives as ?. Do not clear the error before the cast to
+			 * change this: running code while an error is handled (it can fail, throw
+			 * or end the program itself) is too complex and too dynamic. To pass a
+			 * value, throw a string */
 			a->object = ctr_internal_cast2string(CtrStdFlow);
 			CtrStdFlow = NULL;
 			ctr_callstack_index -= errstack;

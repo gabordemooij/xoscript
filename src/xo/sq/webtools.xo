@@ -274,18 +274,45 @@ Seancë-skedar-i-përkohshëm kur: ['ekziston'] bëj: {
 	<- vlerë.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Seancë-skedar-i-përkohshëm kur: ['lock:'] bëj: { :skedar
+	>> locked := Rreme.
+	{ locked := skedar kyç. locked ndërprit. } × 30000.
+	locked rreme: {
+		kjo-detyrë gabim: ['Unable to lock the session.'].
+	}.
+}.
+
 Seancë-skedar-i-përkohshëm kur: ['ngarko'] bëj: {
 	>> skedar := vetja skedar.
 	skedar ekziston rreme: {
 		skedar shkruaj: (Fjalor ri kod).
 		skedar chmod: 384.
-	}. <- skedar lexo objekt.
+	}.
+	vetja lock: skedar.
+	>> të-dhëna := skedar lexo objekt.
+	skedar shkyç.
+	<- të-dhëna.
 }.
 
 Seancë-skedar-i-përkohshëm kur: ['ruaj:'] bëj: { :të-dhëna
 	>> skedar := vetja skedar.
+	>> kod := të-dhëna kod.
 	skedar ekziston vërtetë: {
-		skedar shkruaj: të-dhëna kod.
+		vetja lock: skedar.
+		# empty: destroyed just now, the lock made it again
+		(skedar madhësi > 0) vërtetë: {
+			# half a session (disk full) can never be read again: remove it
+			{ skedar shkruaj: kod. } kap: { :error
+				skedar fshi.
+				kjo-detyrë gabim: error.
+			}, nis.
+		}, rreme: {
+			skedar fshi.
+		}.
+		skedar shkyç.
 	}.
 }.
 

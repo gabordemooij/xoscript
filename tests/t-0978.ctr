@@ -1,0 +1,20 @@
+# Maria-DB: the connection is lost during a fetch (crash: the statement was closed twice)
+Server init.
+>> db := Maria-DB new host: ['localhost'], username: ['xo'], password: ['pass123'], dbname: ['xobase'], connect.
+>> admin := Maria-DB new host: ['localhost'], username: ['xo'], password: ['pass123'], dbname: ['xobase'], connect.
+>> id := 0.
+db query: ['SELECT CONCAT(CONNECTION_ID()) AS a'], fetch: { :row id := row at: ['a']. }.
+>> count := 0.
+>> query := db query: ['SELECT REPEAT("x", 5000) AS a FROM seq_1_to_3000'].
+{
+	query fetch: { :row
+		count add: 1.
+		(count = 2) true: { admin query: ['KILL '] + id, execute. }.
+	}.
+	Out write: ['no error'], stop.
+} except: { :e Out write: (e length > 0 either: ['connection lost'] or: ['empty error']), stop. }, start.
+Out write: ((count > 1) & (count < 3000) either: ['some rows'] or: ['other']), stop.
+query close.
+db close.
+# another connection still works
+admin query: ['SELECT "ok" AS a'], fetch: { :row Out write: (row at: ['a']), stop. }.

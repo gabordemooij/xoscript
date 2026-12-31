@@ -274,18 +274,45 @@ Tydelike-lêer-sessie by: ['bestaan'] doen: {
 	<- waarde.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Tydelike-lêer-sessie by: ['lock:'] doen: { :lêer
+	>> locked := Nee.
+	{ locked := lêer sluit. locked onderbreek. } × 30000.
+	locked nee: {
+		hierdie-taak fout: ['Unable to lock the session.'].
+	}.
+}.
+
 Tydelike-lêer-sessie by: ['laai'] doen: {
 	>> lêer := self lêer.
 	lêer bestaan nee: {
 		lêer skryf: (Woordeboek nuut kode).
 		lêer chmod: 384.
-	}. <- lêer lees objek.
+	}.
+	self lock: lêer.
+	>> data := lêer lees objek.
+	lêer ontsluit.
+	<- data.
 }.
 
 Tydelike-lêer-sessie by: ['stoor:'] doen: { :data
 	>> lêer := self lêer.
+	>> kode := data kode.
 	lêer bestaan ja: {
-		lêer skryf: data kode.
+		self lock: lêer.
+		# empty: destroyed just now, the lock made it again
+		(lêer grootte > 0) ja: {
+			# half a session (disk full) can never be read again: remove it
+			{ lêer skryf: kode. } vang: { :error
+				lêer verwyder.
+				hierdie-taak fout: error.
+			}, begin.
+		}, nee: {
+			lêer verwyder.
+		}.
+		lêer ontsluit.
 	}.
 }.
 

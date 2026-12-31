@@ -274,18 +274,45 @@ Seisean-faidhle-sealach air: ['ann'] dèan: {
 	<- luach.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Seisean-faidhle-sealach air: ['lock:'] dèan: { :faidhle
+	>> locked := Breugach.
+	{ locked := faidhle glas. locked bris. } × 30000.
+	locked breugach: {
+		an-obair-seo mearachd: ['Unable to lock the session.'].
+	}.
+}.
+
 Seisean-faidhle-sealach air: ['luchdaich'] dèan: {
 	>> faidhle := fhèin faidhle.
 	faidhle ann breugach: {
 		faidhle sgrìobh: (Faclair ùr còd).
 		faidhle chmod: 384.
-	}. <- faidhle leugh oibseact.
+	}.
+	fhèin lock: faidhle.
+	>> dàta := faidhle leugh oibseact.
+	faidhle thoir-glas-dheth.
+	<- dàta.
 }.
 
 Seisean-faidhle-sealach air: ['sàbhail:'] dèan: { :dàta
 	>> faidhle := fhèin faidhle.
+	>> còd := dàta còd.
 	faidhle ann fìor: {
-		faidhle sgrìobh: dàta còd.
+		fhèin lock: faidhle.
+		# empty: destroyed just now, the lock made it again
+		(faidhle meud > 0) fìor: {
+			# half a session (disk full) can never be read again: remove it
+			{ faidhle sgrìobh: còd. } glac: { :error
+				faidhle cuir-às.
+				an-obair-seo mearachd: error.
+			}, tòisich.
+		}, breugach: {
+			faidhle cuir-às.
+		}.
+		faidhle thoir-glas-dheth.
 	}.
 }.
 

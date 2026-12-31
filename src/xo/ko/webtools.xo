@@ -274,18 +274,45 @@ HTTP헤더 받으면: ['문자열로'] 실행: {
 	<- 설정값.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+임시파일세션 받으면: ['lock:'] 실행: { :세션파일
+	>> locked := 거짓.
+	{ locked := 세션파일 잠금. locked 중단. } × 30000.
+	locked 거짓이면: {
+		이작업 오류: ['Unable to lock the session.'].
+	}.
+}.
+
 임시파일세션 받으면: ['불러오기'] 실행: {
 	>> 세션파일 := 자신 세션파일.
 	세션파일 존재함 거짓이면: {
 		세션파일 쓰기: (사전 새로 코드).
 		세션파일 chmod: 384.
-	}. <- 세션파일 읽기 객체로.
+	}.
+	자신 lock: 세션파일.
+	>> 데이터 := 세션파일 읽기 객체로.
+	세션파일 잠금해제.
+	<- 데이터.
 }.
 
 임시파일세션 받으면: ['저장:'] 실행: { :데이터
 	>> 세션파일 := 자신 세션파일.
+	>> 코드 := 데이터 코드.
 	세션파일 존재함 참이면: {
-		세션파일 쓰기: 데이터 코드.
+		자신 lock: 세션파일.
+		# empty: destroyed just now, the lock made it again
+		(세션파일 크기 > 0) 참이면: {
+			# half a session (disk full) can never be read again: remove it
+			{ 세션파일 쓰기: 코드. } 예외시: { :error
+				세션파일 삭제.
+				이작업 오류: error.
+			}, 시작.
+		}, 거짓이면: {
+			세션파일 삭제.
+		}.
+		세션파일 잠금해제.
 	}.
 }.
 

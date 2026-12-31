@@ -274,18 +274,45 @@ Fadhi-fayl-ku-meel-gaar marka: ['jira'] samee: {
 	<- qiime.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Fadhi-fayl-ku-meel-gaar marka: ['lock:'] samee: { :faylka-fadhiga
+	>> locked := Been.
+	{ locked := faylka-fadhiga quful. locked jooji-wareegga. } × 30000.
+	locked been: {
+		hawshan qalad: ['Unable to lock the session.'].
+	}.
+}.
+
 Fadhi-fayl-ku-meel-gaar marka: ['soo-rar'] samee: {
 	>> faylka-fadhiga := naf faylka-fadhiga.
 	faylka-fadhiga jira been: {
 		faylka-fadhiga qor: (Qaamuus cusub koodh).
 		faylka-fadhiga chmod: 384.
-	}. <- faylka-fadhiga akhri walax.
+	}.
+	naf lock: faylka-fadhiga.
+	>> xog := faylka-fadhiga akhri walax.
+	faylka-fadhiga fur-qufulka.
+	<- xog.
 }.
 
 Fadhi-fayl-ku-meel-gaar marka: ['kaydi:'] samee: { :xog
 	>> faylka-fadhiga := naf faylka-fadhiga.
+	>> koodh := xog koodh.
 	faylka-fadhiga jira run: {
-		faylka-fadhiga qor: xog koodh.
+		naf lock: faylka-fadhiga.
+		# empty: destroyed just now, the lock made it again
+		(faylka-fadhiga cabir > 0) run: {
+			# half a session (disk full) can never be read again: remove it
+			{ faylka-fadhiga qor: koodh. } qabo: { :error
+				faylka-fadhiga tirtir.
+				hawshan qalad: error.
+			}, bilow.
+		}, been: {
+			faylka-fadhiga tirtir.
+		}.
+		faylka-fadhiga fur-qufulka.
 	}.
 }.
 

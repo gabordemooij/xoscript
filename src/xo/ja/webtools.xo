@@ -274,18 +274,45 @@ HTTPヘッダー 受信時: ['文字列化'] 実行: {
 	<- 設定値.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+一時ファイルセッション 受信時: ['lock:'] 実行: { :セッションファイル
+	>> locked := 偽.
+	{ locked := セッションファイル ロック. locked 中断. } × 30000.
+	locked 偽なら: {
+		このタスク エラー: ['Unable to lock the session.'].
+	}.
+}.
+
 一時ファイルセッション 受信時: ['読み込み'] 実行: {
 	>> セッションファイル := 自身 セッションファイル.
 	セッションファイル 存在する 偽なら: {
 		セッションファイル 書く: (辞書 新規 コード).
 		セッションファイル chmod: 384.
-	}. <- セッションファイル 読む オブジェクト化.
+	}.
+	自身 lock: セッションファイル.
+	>> データ := セッションファイル 読む オブジェクト化.
+	セッションファイル ロック解除.
+	<- データ.
 }.
 
 一時ファイルセッション 受信時: ['保存:'] 実行: { :データ
 	>> セッションファイル := 自身 セッションファイル.
+	>> コード := データ コード.
 	セッションファイル 存在する 真なら: {
-		セッションファイル 書く: データ コード.
+		自身 lock: セッションファイル.
+		# empty: destroyed just now, the lock made it again
+		(セッションファイル サイズ > 0) 真なら: {
+			# half a session (disk full) can never be read again: remove it
+			{ セッションファイル 書く: コード. } 例外時: { :error
+				セッションファイル 削除.
+				このタスク エラー: error.
+			}, 開始.
+		}, 偽なら: {
+			セッションファイル 削除.
+		}.
+		セッションファイル ロック解除.
 	}.
 }.
 

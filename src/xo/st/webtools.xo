@@ -274,18 +274,45 @@ Seboka-sa-faele-ea-nakoana ha-ho-fihla: ['e-teng'] etsa: {
 	<- boleng.
 }.
 
+# Waits for another request that reads or writes the same session: write:
+# empties the file first, a request that read it at that moment failed. Not
+# forever: the file of another user, for instance, can never be locked.
+Seboka-sa-faele-ea-nakoana ha-ho-fihla: ['lock:'] etsa: { :faele-ea-seboka
+	>> locked := Leshano.
+	{ locked := faele-ea-seboka notlela. locked khaola. } × 30000.
+	locked leshano: {
+		mosebetsi-ona phoso: ['Unable to lock the session.'].
+	}.
+}.
+
 Seboka-sa-faele-ea-nakoana ha-ho-fihla: ['kenya'] etsa: {
 	>> faele-ea-seboka := uena faele-ea-seboka.
 	faele-ea-seboka e-teng leshano: {
 		faele-ea-seboka ngola: (Bukantswe ncha khoutu).
 		faele-ea-seboka chmod: 384.
-	}. <- faele-ea-seboka bala ntho.
+	}.
+	uena lock: faele-ea-seboka.
+	>> data := faele-ea-seboka bala ntho.
+	faele-ea-seboka notlolla.
+	<- data.
 }.
 
 Seboka-sa-faele-ea-nakoana ha-ho-fihla: ['boloka:'] etsa: { :data
 	>> faele-ea-seboka := uena faele-ea-seboka.
+	>> khoutu := data khoutu.
 	faele-ea-seboka e-teng nnete: {
-		faele-ea-seboka ngola: data khoutu.
+		uena lock: faele-ea-seboka.
+		# empty: destroyed just now, the lock made it again
+		(faele-ea-seboka boholo > 0) nnete: {
+			# half a session (disk full) can never be read again: remove it
+			{ faele-ea-seboka ngola: khoutu. } tšoasa: { :error
+				faele-ea-seboka hlakola.
+				mosebetsi-ona phoso: error.
+			}, qala.
+		}, leshano: {
+			faele-ea-seboka hlakola.
+		}.
+		faele-ea-seboka notlolla.
 	}.
 }.
 
