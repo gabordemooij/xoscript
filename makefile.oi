@@ -5,8 +5,10 @@ BUILD_OBJ_DIR     = $(BUILD_DIR)/OpenIndiana/obj
 BUILD_BIN_DIR     = $(BUILD_DIR)/OpenIndiana/bin
 BIN               = xo
 CC                = gcc
-CFLAGS            = -O2 -std=gnu99 -g -mtune=native -Wpedantic -Wall -Wno-unknown-pragmas -I src/i18n/${ISO} -D OpenIndiana -D ALLOCALIGN=16 -D CTRLANG=${ISO} -D INCLUDETESTS
-LDFLAGS           = -g -lm -lpthread
+# hardening (illumos does not do this by default): stack protector, random
+# addresses, function table filled at start; gcc has no -pie here
+CFLAGS            = -O2 -fstack-protector-strong -std=gnu99 -g -mtune=native -Wpedantic -Wall -Wno-unknown-pragmas -I src/i18n/${ISO} -D OpenIndiana -D ALLOCALIGN=16 -D CTRLANG=${ISO} -D INCLUDETESTS
+LDFLAGS           = -Wl,-z,now -Wl,-z,aslr=enable -g -lm -lpthread
 CSRCS             = $(shell find ./src -maxdepth 1 -type f -name '*.c')
 COBJS             = $(patsubst ./src/%.c, $(BUILD_OBJ_DIR)/%.o, $(CSRCS))
 TARGET            = $(COBJS)

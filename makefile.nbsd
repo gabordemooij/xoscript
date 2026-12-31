@@ -2,8 +2,10 @@ BUILD_DIR         = ./build
 BUILD_OBJ_DIR     = ${BUILD_DIR}/NetBSD/obj
 BUILD_BIN_DIR     = ${BUILD_DIR}/NetBSD/bin
 BIN               = xo
-CFLAGS            = -O2 -std=c99 -g -mtune=native -Wpedantic -D CTRLANG=${ISO} -D NetBSD -D ALLOCALIGN=16 -I src/i18n/${ISO}  -D INCLUDETESTS
-LDFLAGS           = -g -rdynamic -lm -lpthread
+# hardening (NetBSD does not do this by default): stack protector, checked
+# library calls, random addresses (PIE), read-only function table
+CFLAGS            = -O2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fPIE -std=c99 -g -mtune=native -Wpedantic -D CTRLANG=${ISO} -D NetBSD -D ALLOCALIGN=16 -I src/i18n/${ISO}  -D INCLUDETESTS
+LDFLAGS           = -pie -Wl,-z,relro,-z,now -g -rdynamic -lm -lpthread
 CSRCS             != find ./src -maxdepth 1 -type f -name '*.c'
 COBJS             = ${CSRCS:S,^./src/,${BUILD_OBJ_DIR}/,:S,.c$,.o,}
 TARGET            = ${COBJS}
