@@ -298,7 +298,9 @@ static int xocat_pump(int server) {
 			return 0;
 		}
 		if (progress) continue;
-		pf[0].fd = sock;
+		/* input the program does not read yet: do not wait for more from the socket,
+		 * it is ready all the time and that made this loop spin (100% CPU) */
+		pf[0].fd = (ioff < ilen && !sock_ev) ? -1 : sock;
 		pf[0].events = sock_ev ? sock_ev : POLLIN;
 		if (server && ioff < ilen && master >= 0) {
 			pf[np].fd = master; pf[np++].events = POLLOUT;
@@ -365,6 +367,9 @@ static int xocat_server_main(char **argv) {
 			if ((sock = accept(lfd[i].fd, (struct sockaddr *)&ss, &sl)) < 0) continue;
 			if (fork() != 0) { close(sock); continue; }
 			for (n = 0; n < nl; n++) close(lfd[n].fd);
+			/* a client that disappears without closing (laptop asleep, no network)
+			 * is noticed by the system, otherwise its program runs forever */
+			setsockopt(sock, SOL_SOCKET, SO_KEEPALIVE, &one, sizeof one);
 			signal(SIGCHLD, SIG_DFL);
 			alarm(30);
 			getnameinfo((struct sockaddr *)&ss, sl, host, sizeof host, NULL, 0, NI_NUMERICHOST);
