@@ -1,0 +1,178 @@
+#!/bin/sh
+# expsync - check that the translated exp files of the XOScript test suite
+# are consistent with the English exp files (see README.md).
+#
+# POSIX sh + awk; runs on Linux, OpenBSD and NetBSD.
+
+set -u
+
+DIR=$(cd "$(dirname "$0")" && pwd)
+ROOT=$(cd "$DIR/../.." && pwd)
+TESTS=""
+SRC=""
+KNOWN="$DIR/known.txt"
+LANGSEL=""
+GITRANGE=""
+GITLIST=0
+WRITE=0
+DIFF=1
+VERBOSE=0
+QUIET=0
+JOBS=""
+ARGS=""
+
+usage() {
+	cat <<'EOF'
+usage: expsync [options] [TEST ...]
+
+Checks for every test and language whether tests/exp/<lang>/testNNNN<lang>.exp
+is consistent with tests/exp/en/testNNNNen.exp (differs only by translation).
+TEST is a test number (80, 0080, t-0080 or t-0080.ctr); default: all tests.
+
+  -l LANGS        languages to check, comma or space separated (default: all
+                  directories in tests/exp except en)
+  -g RANGE        check only the tests whose English exp changed in the git
+                  RANGE (anything git diff accepts: A..B, HEAD~3, HEAD for
+                  uncommitted changes)
+  -G RANGE        only list those tests, do not check
+  -w              write the proposals into tests/exp/<lang>/ (default: dry run)
+  -n              do not show the proposal diffs
+  -v              verbose: also list OK, KNOWN and SKIP pairs
+  -q              quiet: only the summary
+  -j N            number of parallel jobs (default: number of CPUs)
+  -r ROOT         repository root (default: two levels above this script)
+  -t DIR          tests directory (default: ROOT/tests)
+  -s DIR          source directory with the i18n headers (default: ROOT/src)
+  -k FILE         known differences file (default: known.txt next to this
+                  script; -k '' disables it)
+  -h              this help
+
+Exit status: 0 all consistent, 1 something OUTDATED, MISSING or ORPHAN,
+2 usage or setup error.
+EOF
+	exit "$1"
+}
+
+die() {
+	echo "expsync: $*" >&2
+	exit 2
+}
+
+while [ $# -gt 0 ]; do
+	case $1 in
+	-l) [ $# -ge 2 ] || usage 2; LANGSEL=$2; shift 2 ;;
+	-g) [ $# -ge 2 ] || usage 2; GITRANGE=$2; shift 2 ;;
+	-G) [ $# -ge 2 ] || usage 2; GITRANGE=$2; GITLIST=1; shift 2 ;;
+	-w) WRITE=1; shift ;;
+	-n) DIFF=0; shift ;;
+	-v) VERBOSE=1; shift ;;
+	-q) QUIET=1; shift ;;
+	-j) [ $# -ge 2 ] || usage 2; JOBS=$2; shift 2 ;;
+	-r) [ $# -ge 2 ] || usage 2; ROOT=$2; shift 2 ;;
+	-t) [ $# -ge 2 ] || usage 2; TESTS=$2; shift 2 ;;
+	-s) [ $# -ge 2 ] || usage 2; SRC=$2; shift 2 ;;
+	-k) [ $# -ge 2 ] || usage 2; KNOWN=$2; shift 2 ;;
+	-h|--help) usage 0 ;;
+	--) shift; break ;;
+	-*) echo "expsync: unknown option $1" >&2; usage 2 ;;
+	*) ARGS="$ARGS $1"; shift ;;
+	esac
+done
+for a in "$@"; do ARGS="$ARGS $a"; done
+
+[ -n "$TESTS" ] || TESTS="$ROOT/tests"
+[ -n "$SRC" ] || SRC="$ROOT/src"
+[ -d "$TESTS/exp/en" ] || die "no English exp files in $TESTS/exp/en"
+[ -f "$SRC/i18n/en/dictionary.h" ] || die "no i18n headers in $SRC/i18n"
+case $JOBS in
+''|*[!0-9]*|0)
+	[ -z "$JOBS" ] || die "-j needs a positive number"
+	JOBS=$( (getconf _NPROCESSORS_ONLN || sysctl -n hw.ncpu || nproc) 2>/dev/null | head -n 1)
+	case $JOBS in ''|*[!0-9]*|0) JOBS=1 ;; esac
+	;;
+esac
+
+# the tests to check, one 4 digit number per line
+if [ -n "$GITRANGE" ]; then
+	command -v git >/dev/null 2>&1 || die "git not found"
+	LIST=$(git -C "$ROOT" diff --name-only "$GITRANGE" -- tests/exp/en) || die "git diff failed"
+	LIST=$(printf '%s\n' "$LIST" | sed -n 's#^tests/exp/en/test\([0-9][0-9]*\)en\.exp$#\1#p' | sort -u)
+	if [ "$GITLIST" = 1 ]; then
+		[ -n "$LIST" ] && printf 't-%s\n' $LIST
+		exit 0
+	fi
+	if [ -z "$LIST" ]; then
+		echo "expsync: no English exp changed in $GITRANGE"
+		exit 0
+	fi
+elif [ -n "$ARGS" ]; then
+	LIST=$(for a in $ARGS; do echo "$a"; done | sed 's#.*/##; s#^t-##; s#\.ctr$##; s#^test##; s#en\.exp$##' |
+		awk '/^[0-9]+$/ { printf "%04d\n", $1 + 0; next } { print "bad test: " $0 > "/dev/stderr"; bad = 1 } END { exit bad }') ||
+		die "tests are given as numbers (80, 0080 or t-0080)"
+else
+	LIST=$( (ls "$TESTS/exp/en"; ls "$TESTS") 2>/dev/null |
+		sed -n 's/^test\([0-9][0-9][0-9][0-9]\)en\.exp$/\1/p; s/^t-\([0-9][0-9][0-9][0-9]\)\.ctr$/\1/p' | sort -u)
+fi
+
+# the languages
+if [ -n "$LANGSEL" ]; then
+	LANGS=$(echo "$LANGSEL" | tr ',' ' ')
+else
+	LANGS=""
+	for d in "$TESTS"/exp/*; do
+		l=${d##*/}
+		[ -d "$d" ] && [ "$l" != en ] && LANGS="$LANGS $l"
+	done
+fi
+for l in $LANGS; do
+	[ -f "$SRC/i18n/$l/dictionary.h" ] || die "no dictionary for language $l in $SRC/i18n"
+done
+NLANG=$(echo $LANGS | wc -w | tr -d ' ')
+NTEST=$(printf '%s\n' "$LIST" | grep -c .)
+
+# check.awk gets the test numbers on standard input
+check() {
+	LC_ALL=C awk -f "$DIR/lib/check.awk" -v ROOT="$ROOT" -v SRC="$SRC" -v TESTS="$TESTS" \
+		-v LANGS="$LANGS" -v TESTLIST="$(tr '\n' ' ')" -v WRITE="$WRITE" -v DIFF="$DIFF" -v KNOWN="$KNOWN"
+}
+
+report() {
+	LC_ALL=C awk -f "$DIR/lib/report.awk" -v VERBOSE="$VERBOSE" -v QUIET="$QUIET" -v NLANG="$NLANG"
+}
+
+[ "$JOBS" -gt "$NTEST" ] && JOBS=$NTEST
+if [ "$JOBS" -le 1 ]; then
+	printf '%s\n' "$LIST" | check | report
+	exit $?
+fi
+
+# Parallel jobs write into a work directory; its files are overwritten by
+# every run (nothing is deleted). A pid file guards against two runs.
+WORK=${EXPSYNC_WORK:-${TMPDIR:-/tmp}/expsync-$(id -u)}
+mkdir -p "$WORK" || die "cannot create $WORK"
+if [ -s "$WORK/pid" ]; then
+	p=$(cat "$WORK/pid")
+	if [ "$p" != $$ ] && kill -0 "$p" 2>/dev/null; then
+		die "another expsync run (pid $p) uses $WORK; set EXPSYNC_WORK or use -j 1"
+	fi
+fi
+echo $$ > "$WORK/pid"
+per=$(( (NTEST + JOBS - 1) / JOBS ))
+j=1
+while [ "$j" -le "$JOBS" ]; do
+	a=$(( (j - 1) * per + 1 ))
+	b=$(( j * per ))
+	printf '%s\n' "$LIST" | sed -n "${a},${b}p" | check > "$WORK/job.$j" &
+	j=$((j + 1))
+done
+wait
+files=""
+j=1
+while [ "$j" -le "$JOBS" ]; do
+	files="$files $WORK/job.$j"
+	j=$((j + 1))
+done
+cat $files | report
+rc=$?
+: > "$WORK/pid"
+exit $rc
