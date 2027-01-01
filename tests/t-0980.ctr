@@ -1,0 +1,31 @@
+# the receiver of a message is taken out of its variable while the arguments are evaluated: only the receiver itself was kept by the garbage collector, its elements, entries and methods were freed (crash or garbage)
+>> numbers := List new ; ['a'] ; ['b'].
+>> take := { numbers := None. Program clean-up. <- ['c']. }.
+>> result := numbers append: (take start).
+Program clean-up.
+Out write: result, stop.
+>> words := Dict new.
+words put: ['v'] at: ['k'].
+>> take2 := { words := None. Program clean-up. <- ['w']. }.
+>> result2 := words put: (take2 start) at: ['l'].
+Program clean-up.
+Out write: (result2 at: ['k']) + (result2 at: ['l']), stop.
+>> greeter := Object new.
+greeter on: ['name:'] do: { :name own name := name. }.
+greeter on: ['greet:'] do: { :greeting <- greeting + own name. }.
+greeter name: ['Bob'].
+>> take3 := { greeter := None. Program clean-up. <- ['hello ']. }.
+Out write: (greeter greet: (take3 start)), stop.
+# the name of a message to Path or Command must be a string: its cast ran code, that freed the new Path or Command
+>> part := Object new.
+part on: ['string'] do: { Program clean-up. <- ['tmp']. }.
+{ Path respond: part and: ['bin']. } except: { :e Out write: e, stop. }, start.
+{ Command respond: part and: ['bin']. } except: { :e Out write: e, stop. }, start.
+Out write: (Path respond: ['usr:'] and: ['bin']) obtain, stop.
+Out write: (Path usr: 5, lib: part) obtain, stop.
+# a list in a list, taken out of it by an element while it is printed
+>> outer := List new.
+>> spoiler := Object new.
+spoiler on: ['string'] do: { outer pop. Program clean-up. <- ['x']. }.
+outer append: (List new ; ['p'] ; spoiler ; ['q']).
+Out write: outer, stop.

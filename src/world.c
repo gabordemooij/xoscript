@@ -1249,6 +1249,11 @@ ctr_object* ctr_send_message(ctr_object* receiverObject, char* message, long vle
 		if (receiverObject->info.chainMode == 1) return receiverObject;
 		return returnValue;
 	}
+	/* C code sends messages too (a cast of an element): the method can run code
+	 * that removes the last reference to the receiver, for instance a list in a
+	 * list while it is printed */
+	int sticky = receiverObject->info.sticky;
+	receiverObject->info.sticky = 1;
 	if (methodObject->info.type == CTR_OBJECT_TYPE_OTNATFUNC) {
 		funct = methodObject->value.fvalue;
 		if (ctr_deserialize_mode
@@ -1275,6 +1280,7 @@ ctr_object* ctr_send_message(ctr_object* receiverObject, char* message, long vle
 	if (methodObject->info.type == CTR_OBJECT_TYPE_OTBLOCK && methodObject->info.selfbind == 0) {
 		result = ctr_block_run(methodObject, argumentList, NULL);
 	}
+	receiverObject->info.sticky = sticky;
 	if (receiverObject->info.chainMode == 1) return receiverObject;
 	return result;
 }

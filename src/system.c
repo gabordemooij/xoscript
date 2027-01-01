@@ -210,6 +210,14 @@ void  ctr_gc_internal_collect(void) {
 		CtrStdFlow->info.mark = 1;
 		ctr_gc_mark(CtrStdFlow);
 	}
+	/* sticky keeps only the object itself, not what is in it: a receiver taken
+	 * out of its variable while its arguments are evaluated (l append: f start,
+	 * with l := None in f) lost its elements */
+	for (ctr_object* o = ctr_first_object; o; o = o->gnext) {
+		if (!o->info.sticky || o->info.mark) continue;
+		o->info.mark = 1;
+		ctr_gc_mark(o);
+	}
 	context = ctr_contexts[ctr_context_id];
 	oldcid = ctr_context_id;
 	for (int i = 0; i < ctr_gc_root_count; i++) {
@@ -1873,8 +1881,14 @@ ctr_object* ctr_shellcommand_respond_to_and(ctr_object* myself, ctr_argument* ar
 ctr_object* ctr_slurp_respond_to_and(ctr_object* myself, ctr_argument* argumentList) {
 	ctr_object* str;
 	ctr_argument* newArgumentList;
+	/* no cast: it can run code (GC), that freed the new Path or Command; the
+	 * name of a message is always a string */
+	str = argumentList->object;
+	if ( str->info.type != CTR_OBJECT_TYPE_OTSTRING ) {
+		CtrStdFlow = ctr_error( CTR_ERR_EXP_STR, 0 );
+		return CtrStdNil;
+	}
 	newArgumentList = (ctr_argument*) ctr_heap_allocate( sizeof( ctr_argument ) );
-	str = ctr_internal_cast2string( argumentList->object );
 	if ( (str->value.svalue->vlen > 0) && *(str->value.svalue->value + (str->value.svalue->vlen - 1)) == ctr_clex_param_prefix_char ) {
 		char* ncstr = ctr_heap_allocate( str->value.svalue->vlen - 1 );
 		memcpy( ncstr, str->value.svalue->value, str->value.svalue->vlen - 1 );
