@@ -1,0 +1,42 @@
+# String building: append:, + concatenation, interpolation,
+# split:, combine:, replace:with:, from:length:, find:, upper, hash:.
+>> scale := (Program setting: ['BENCH_SCALE']) number.
+(scale < 1) true: { scale := 10. }.
+>> n := 500 × scale.
+
+# one long string built with append:
+>> buf := [''].
+{ :i buf append: ['item-'], append: i string, append: [';']. } × n.
+Out write: ['append length: '] + buf length, stop.
+
+# concatenation with + creates new strings
+>> total := 0.
+{ :i
+	>> s := ['a'] + i + ['b'] + (i × 2) + ['c'].
+	total add: s length.
+} × n.
+Out write: ['concat total: '] + total, stop.
+
+# interpolation through unknown messages
+>> tpl := ['Dear <name>, you owe <amount> EUR (ref <ref>).'].
+>> ilen := 0.
+{ :i
+	>> t := tpl copy <name>: ['Customer'] + i, <amount>: i × 3, <ref>: i.
+	ilen add: t length.
+} × n.
+Out write: ['interpolation total: '] + ilen, stop.
+
+# split and combine on the big string
+>> parts := buf split: [';'].
+Out write: ['split count: '] + parts count, stop.
+>> joined := parts combine: ['|'].
+Out write: ['combined length: '] + joined length, stop.
+
+# replace:with: and substrings (from:length: changes the receiver, so copy first)
+>> r := joined replace: ['item'] with: ['it'].
+Out write: ['replaced length: '] + r length, stop.
+>> slen := 0.
+{ :i slen add: (r copy from: (i × 3) length: 10) length. } × (n ÷ 10).
+Out write: ['substring total: '] + slen, stop.
+Out write: ['find: '] + (r find: ['it-'] + (n - 1) string), stop.
+Out write: ['upper hash: '] + ((r copy from: 0 length: 1000) upper hash: ['0123456789abcdef']), stop.

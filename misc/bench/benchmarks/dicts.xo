@@ -1,0 +1,40 @@
+# Dict operations: put:at:, at:, has:, each:, entries, values, -.
+# A Dict is a linked list with hashed keys by design (linear lookup),
+# so filling a Dict with n keys is quadratic in n.
+>> scale := (Program setting: ['BENCH_SCALE']) number.
+(scale < 1) true: { scale := 10. }.
+>> n := 200 × scale.
+
+>> d := Dict new.
+{ :i d put: i at: ['key'] + i. } × n.
+Out write: ['count: '] + d count, stop.
+
+>> s := 0.
+{ :i s add: (d at: ['key'] + ((i × 13) modulo: n)). } × n.
+Out write: ['at sum: '] + s, stop.
+
+# has: searches the values (not the keys), linear per call
+>> hits := 0.
+{ :i (d has: i × 2) true: { hits add: 1. }. } × 20.
+Out write: ['has: '] + hits, stop.
+
+>> es := 0.
+d each: { :k :v es add: v. }.
+Out write: ['each sum: '] + es, stop.
+Out write: ['entries: '] + d entries count + [' values: '] + d values count, stop.
+
+# overwrite existing keys
+{ :i d put: i × 2 at: ['key'] + i. } × n.
+>> s2 := 0.
+d each: { :k :v s2 add: v. }.
+Out write: ['overwritten sum: '] + s2, stop.
+
+# remove half of the keys
+{ :i d - (['key'] + (i × 2)). } × (n ÷ 2).
+Out write: ['after remove: '] + d count, stop.
+
+# number keys and the key: value notation
+>> nd := Dict new.
+{ :i nd put: ['v'] at: i. } × n.
+nd alpha: 1, beta: 2.
+Out write: ['number keys: '] + nd count, stop.

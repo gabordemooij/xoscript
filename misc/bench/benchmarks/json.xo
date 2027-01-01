@@ -1,0 +1,26 @@
+# JSON jsonify: and object: (server plugin) on nested data.
+Server init.
+>> scale := (Program setting: ['BENCH_SCALE']) number.
+(scale < 1) true: { scale := 10. }.
+>> n := 30 × scale.
+
+>> items := List new.
+{ :i
+	>> d := Dict new.
+	d put: i at: ['id'], put: ['item "'] + i + ['"'] at: ['name'], put: (i × 0.5) at: ['price'].
+	d put: (List new ; True ; False ; i ; (List new ; ['a'] ; ['b'])) at: ['tags'].
+	items append: d.
+} × n.
+>> doc := Dict new put: items at: ['items'], put: n at: ['count'].
+
+>> json := [''].
+>> jlen := 0.
+{ json := JSON jsonify: doc. jlen add: json length. } × 10.
+Out write: ['jsonify length x10: '] + jlen, stop.
+
+>> parsed := None.
+>> pcount := 0.
+{ parsed := JSON object: json. pcount add: (parsed items) count. } × 10.
+Out write: ['parsed items x10: '] + pcount, stop.
+Out write: ['roundtrip length: '] + (JSON jsonify: parsed) length, stop.
+Out write: ['last name: '] + (((parsed items) last) name), stop.

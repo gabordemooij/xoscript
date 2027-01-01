@@ -1,0 +1,37 @@
+# Garbage collector under pressure: many short-lived objects of all kinds
+# and repeatedly built, deeply nested structures.
+>> scale := (Program setting: ['BENCH_SCALE']) number.
+(scale < 1) true: { scale := 10. }.
+>> n := 1000 × scale.
+
+>> Point := Object new.
+Point on: ['x:y:'] do: { :x :y own x := x. own y := y. }.
+Point on: ['sum'] do: { <- own x + own y. }.
+
+>> acc := 0.
+{ :i
+	>> p := Point new.
+	p x: i y: 1.
+	>> l := List new ; i ; ['tmp'] ; p.
+	>> d := Dict new put: l at: ['l'].
+	>> s := ['str'] + i.
+	acc add: p sum + l count + d count + s length.
+} × n.
+Out write: ['short-lived: '] + acc, stop.
+
+# a long-lived structure next to the garbage
+>> keep := List new.
+{ :i keep append: (List new ; i ; ['k'] + i). } × (n ÷ 10).
+
+# deep nesting, built and dropped repeatedly
+>> depth := 0.
+{
+	>> node := List new ; 0.
+	{ :j node := List new ; j ; node. } × 150.
+	>> walk := node.
+	>> d := 0.
+	{ (walk count = 2) true: { walk := walk ? 1. d add: 1. }, else: { True break. }. } × 1000.
+	depth add: d.
+} × (scale × 2).
+Out write: ['nested depth total: '] + depth, stop.
+Out write: ['kept: '] + keep count, stop.

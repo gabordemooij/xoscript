@@ -1,0 +1,36 @@
+# Parsing large sources: large list literals read with String object
+# (see tests/t-0892.ctr, parsing was quadratic), a long generated program
+# written to the temporary directory (BENCH_TMP) and loaded with Program use:,
+# and deeply nested list literals.
+>> scale := (Program setting: ['BENCH_SCALE']) number.
+(scale < 1) true: { scale := 10. }.
+>> n := 1000 × scale.
+>> dir := Program setting: ['BENCH_TMP'].
+(dir = None) true: { dir := ['.']. }.
+
+>> code := ['List ← 0'].
+{ :i code append: [' ; '], append: i string. } × n.
+>> l := code object.
+Out write: ['list literal count: '] + l count, stop.
+
+>> scode := ['List ← [\'s\']'].
+{ :i scode append: [' ; [\'s'], append: i string, append: ['\']']. } × n.
+Out write: ['string literal count: '] + scode object count, stop.
+
+# a generated program with n statements and n ÷ 10 small functions
+>> prog := ['>> acc := 0.↵'].
+{ :i prog append: ['acc add: '], append: i string, append: [' × 2 + 1.↵']. } × n.
+{ :i prog append: ['>> f'], append: i string, append: [' := { :a :b <- (a + b) × '], append: i string, append: ['. }.↵']. } × (n ÷ 10).
+prog append: ['Out write: [\'generated program: \'] + acc, stop.↵'].
+(File new: dir + ['/bench_generated.xo']) write: prog.
+Program use: dir + ['/bench_generated.xo'].
+
+# deeply nested list literals
+>> deep := ['1'].
+{ deep := ['(List ← '] + deep + [' ; 2)']. } × 60.
+>> depth := 0.
+{
+	>> walk := deep object.
+	{ (walk type = ['List']) true: { walk := walk first. depth add: 1. }, else: { True break. }. } × 100.
+} × (scale × 2).
+Out write: ['nested literal depth total: '] + depth, stop.

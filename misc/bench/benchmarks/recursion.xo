@@ -1,0 +1,33 @@
+# Nested calls and recursion: recursive user methods, mutual calls and a
+# deep chain of message sends.
+>> scale := (Program setting: ['BENCH_SCALE']) number.
+(scale < 1) true: { scale := 10. }.
+
+Number on: ['fib'] do: {
+	>> r := self.
+	(self > 1) true: {
+		r := (self - 1) recursive fib + (self - 2) recursive fib.
+	}.
+	<- r.
+}.
+>> fsum := 0.
+{ fsum add: 15 fib. } × scale.
+Out write: ['fib: '] + fsum, stop.
+
+Number on: ['depth:'] do: { :k
+	>> r := k.
+	(self > 0) true: { r := (self - 1) recursive depth: k + 1. }.
+	<- r.
+}.
+>> dsum := 0.
+{ :i dsum add: (60 depth: i). } × (scale × 30).
+Out write: ['depth: '] + dsum, stop.
+
+>> A := Object new.
+>> B := Object new.
+# mutual recursion also needs the recursive message
+A on: ['ping:'] do: { :k >> r := k. (k > 0) true: { r := B recursive pong: k - 1. }. <- r + 1. }.
+B on: ['pong:'] do: { :k >> r := k. (k > 0) true: { r := A recursive ping: k - 1. }. <- r + 1. }.
+>> psum := 0.
+{ psum add: (A ping: 40). } × (scale × 30).
+Out write: ['ping-pong: '] + psum, stop.

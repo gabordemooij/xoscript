@@ -1,0 +1,39 @@
+# File write:, append:, read, size, lines: and the CSV reader in a fresh
+# temporary directory given by the runner (BENCH_TMP). Files are overwritten,
+# never deleted.
+>> scale := (Program setting: ['BENCH_SCALE']) number.
+(scale < 1) true: { scale := 10. }.
+>> n := 300 × scale.
+>> dir := Program setting: ['BENCH_TMP'].
+(dir = None) true: { dir := ['.']. }.
+
+>> f := File new: dir + ['/bench_lines.txt'].
+f write: [''].
+{ :i f append: ['line '] + i + [',value '] + (i × 3) + ['↵']. } × n.
+Out write: ['size: '] + f size, stop.
+
+>> rlen := 0.
+{ rlen add: f read length. } × 10.
+Out write: ['read x10: '] + rlen, stop.
+
+>> lc := 0.
+>> ll := 0.
+f lines: { :line lc add: 1. ll add: line length. }.
+Out write: ['lines: '] + lc + [' '] + ll, stop.
+
+>> csv := File new: dir + ['/bench.csv'].
+>> content := [''].
+{ :i content append: ['"r'], append: i string, append: ['",'], append: (i × 2) string, append: [',x↵']. } × n.
+csv write: content.
+>> cells := 0.
+csv delimiter: [','] quote: ['"'] lines: { :row cells add: row count. }.
+Out write: ['csv cells: '] + cells, stop.
+
+# many small files, rewritten
+>> small := 0.
+{ :i
+	>> g := File new: dir + ['/small'] + (i modulo: 20) + ['.txt'].
+	g write: ['data '] + i.
+	small add: g read length.
+} × (n ÷ 2).
+Out write: ['small files: '] + small, stop.

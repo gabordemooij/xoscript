@@ -1,0 +1,44 @@
+# Method dispatch and loops: user-defined messages through a parent chain,
+# times (×), while:, each:, map: and conditionals in nested functions.
+>> scale := (Program setting: ['BENCH_SCALE']) number.
+(scale < 1) true: { scale := 10. }.
+>> n := 2000 × scale.
+
+>> Counter := Object new.
+Counter on: ['init'] do: { own total := 0. own calls := 0. }.
+Counter on: ['add:'] do: { :k own total add: k. own calls add: 1. <- self. }.
+Counter on: ['total'] do: { <- own total. }.
+Counter on: ['calls'] do: { <- own calls. }.
+>> Child := Counter new.
+>> GrandChild := Child new.
+>> c := GrandChild new.
+c init.
+
+# times loop with a keyword message per iteration
+{ :i c add: (i modulo: 7). } × n.
+Out write: ['times: '] + c total + [' '] + c calls, stop.
+
+# while: loop
+>> w := 0.
+>> acc := 0.
+{ acc add: (w modulo: 3). } while: { w add: 1. <- w < n. }.
+Out write: ['while: '] + acc, stop.
+
+# each: and map: over a list
+>> list := List new.
+{ :i list append: i. } × (n ÷ 10).
+>> sum := 0.
+{ list each: { :i :v sum add: v. }. } × 10.
+Out write: ['each: '] + sum, stop.
+>> mapped := list copy map: { :i :v :l l put: (v × 2) + 1 at: i. }.
+>> msum := 0.
+mapped each: { :i :v msum add: v. }.
+Out write: ['map: '] + msum, stop.
+
+# conditionals
+>> odd := 0.
+>> even := 0.
+{ :i
+	(i odd?) true: { odd add: 1. }, else: { even add: 1. }.
+} × n.
+Out write: ['branches: '] + odd + [' '] + even, stop.

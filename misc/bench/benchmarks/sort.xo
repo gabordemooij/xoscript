@@ -1,0 +1,21 @@
+# List sort: is a bubble sort by design (quadratic in the list length).
+# The sort blocks contain a statement before the return: a block that only
+# returns never triggers a collection (documented limitation in walker.c),
+# so a return-only sort block needs memory quadratic in the list length.
+# The second sort is used as the argument of another message (the case where
+# pins once leaked per comparison).
+>> scale := (Program setting: ['BENCH_SCALE']) number.
+(scale < 1) true: { scale := 10. }.
+>> n := 30 × scale.
+
+>> u := List new.
+{ :i u append: ((i × 7919) modulo: 1009). } × n.
+u sort: { :a :b >> d := a - b. <- d. }.
+Out write: ['sorted first/last: '] + u first + [' '] + u last, stop.
+>> v := List new.
+{ :i v append: ((i × 104729) modulo: 997). } × n.
+Out write: ['sorted as argument: '] + ((v sort: { :a :b >> d := b - a. <- d. }) combine: [',']) length, stop.
+>> w := List new.
+{ :i w append: ['k'] + ((i × 31) modulo: 101). } × n.
+w sort: { :a :b >> d := a compare: b. <- d. }.
+Out write: ['sorted strings: '] + w first + [' '] + w last, stop.

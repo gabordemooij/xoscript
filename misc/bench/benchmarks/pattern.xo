@@ -1,0 +1,25 @@
+# Pattern match:do: (server plugin, PCRE2) on a large subject.
+Server init.
+>> scale := (Program setting: ['BENCH_SCALE']) number.
+(scale < 1) true: { scale := 10. }.
+>> n := 300 × scale.
+
+>> subject := [''].
+{ :i subject append: ['<a href="http://host/'], append: i string, append: ['" target="t'], append: (i modulo: 5) string, append: ['">x</a> '].} × n.
+Out write: ['subject length: '] + subject length, stop.
+
+>> p := Pattern new: ['href="([^"]+)" target="([^"]+)"'].
+>> count := 0.
+>> glen := 0.
+>> result := p match: subject do: { :m
+	count add: 1.
+	glen add: (m ? 1) length.
+	<- ['L'].
+}.
+Out write: ['matches: '] + count + [' group length: '] + glen, stop.
+Out write: ['result length: '] + result length, stop.
+
+>> digits := Pattern new: ['[0-9]+'].
+>> dsum := 0.
+{ digits match: subject do: { :m dsum add: 1. <- m ? 0. }. } × 3.
+Out write: ['digit runs x3: '] + dsum, stop.
