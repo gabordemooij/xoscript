@@ -1,0 +1,765 @@
+diff -ruN a/src/pincheck.c b/src/pincheck.c
+--- a/src/pincheck.c	1970-01-01 01:00:00.000000000 +0100
++++ b/src/pincheck.c	2026-12-24 16:16:17.997969121 +0100
+@@ -0,0 +1,636 @@
++/*
++ * Pin-leak detector (debug builds only, compile with -D PINCHECK).
++ *
++ * Natives protect objects from the GC with ctr_gc_internal_pin(): a private
++ * property with an empty string key in the current context. A pin that is
++ * not removed stays until its context closes; the top-level context never
++ * closes. This file records every pin (sequence number, selector being sent,
++ * C backtrace) and checks after every statement (ctr_cwlk_run) whether pins
++ * made during that statement are still in the context. It also reports
++ * unpins of unknown keys, unpin_after with an absent key, statements that
++ * pile up many pins while they run (peak) and a summary at the end.
++ *
++ * Output: lines starting with "PINCHECK" followed by tab-separated
++ * key=value fields, on stderr or appended to the file in PINCHECK_LOG.
++ *
++ * Environment:
++ *   PINCHECK_LOG      file to append the report to (default: stderr)
++ *   PINCHECK_MAX      detailed reports per statement location (default 5)
++ *   PINCHECK_PEAK     report statements that have this many pins alive
++ *                     at the same time (default 200, 0 = off)
++ *   PINCHECK_VERBOSE  1: also report contexts that close with pins
++ *   PINCHECK_FULL     1: scan the context after every statement, not only
++ *                     when the number of live pins grew
++ *
++ * Memory of the detector comes from malloc, not from the xoscript heap, so
++ * memory limits, the GC and the memory profiler tests are not affected.
++ */
++#ifdef PINCHECK
++
++#ifndef _GNU_SOURCE
++#define _GNU_SOURCE
++#endif
++#include "xo.h"
++#include <fcntl.h>
++#if defined(__GLIBC__)
++#include <execinfo.h>
++#define PINCHECK_HAVE_BACKTRACE 1
++#endif
++
++#define PC_FRAMES 6
++#define PC_SEL 64
++#define PC_BUCKETS 65536
++#define PC_STACK 1024
++#define PC_SITES 512
++#define PC_LOCS 4096
++
++typedef struct pc_rec {
++	void* key;
++	uint64_t seq;
++	int type;
++	int reported;
++	int nbt;
++	void* bt[PC_FRAMES];
++	char sel[PC_SEL];
++	struct pc_rec* next;
++} pc_rec;
++
++typedef struct {
++	ctr_tnode* node;
++	int ctx;
++	int64_t start_live;
++	uint64_t start_seq;
++	int64_t saved_peak;
++	int crossed;
++	pc_rec cross;
++} pc_frame;
++
++typedef struct {
++	char scope[8];
++	char sel[PC_SEL];
++	char site[256];
++	char loc[256];
++	uint64_t count;
++} pc_site;
++
++typedef struct {
++	void* node;
++	uint64_t grow_events;
++	uint64_t peak_events;
++	char loc[256];
++} pc_loc;
++
++static pc_rec* pc_table[PC_BUCKETS];
++static pc_frame pc_stack[PC_STACK];
++static int pc_sp = 0;
++static int pc_overflow = 0;
++static pc_site pc_sites[PC_SITES];
++static int pc_nsites = 0;
++static pc_loc pc_locs[PC_LOCS];
++static int pc_nlocs = 0;
++
++static FILE* pc_out = NULL;
++static int pc_ready = 0;
++static int pc_done = 0;
++static int pc_max = 5;
++static int64_t pc_peak_limit = 200;
++static int pc_verbose = 0;
++static int pc_full = 0;
++
++static uint64_t pc_seq = 0;
++static int64_t pc_live = 0;
++static int64_t pc_peak = 0;
++static int64_t pc_max_live = 0;
++static uint64_t pc_n_pin = 0, pc_n_unpin = 0, pc_n_unpin_after = 0;
++static uint64_t pc_n_unknown = 0, pc_n_absent = 0, pc_n_after_removed = 0;
++static uint64_t pc_n_grow = 0, pc_n_grow_top = 0, pc_n_left = 0, pc_n_left_top = 0;
++static uint64_t pc_n_peak = 0, pc_n_close = 0, pc_n_close_pins = 0;
++static uint64_t pc_n_stmt = 0, pc_n_norec = 0;
++
++static void pc_atexit(void);
++
++void pincheck_init(void) {
++	char* v;
++	if (pc_ready) return;
++	pc_ready = 1;
++	pc_out = stderr;
++	v = getenv("PINCHECK_LOG");
++	if (v && *v) {
++		int fd = open(v, O_WRONLY | O_CREAT | O_APPEND, 0644);
++		if (fd >= 0) {
++			pc_out = fdopen(fd, "a");
++			if (!pc_out) pc_out = stderr;
++		}
++	}
++	v = getenv("PINCHECK_MAX");
++	if (v) pc_max = atoi(v);
++	v = getenv("PINCHECK_PEAK");
++	if (v) pc_peak_limit = atol(v);
++	v = getenv("PINCHECK_VERBOSE");
++	if (v) pc_verbose = atoi(v);
++	v = getenv("PINCHECK_FULL");
++	if (v) pc_full = atoi(v);
++	atexit(pc_atexit);
++}
++
++static void pc_head(const char* event) {
++	fprintf(pc_out, "PINCHECK\tpid=%d\tevent=%s", (int) getpid(), event);
++}
++
++static void pc_print_clean(const char* s) {
++	for (; *s; s++) fputc((*s == '\t' || *s == '\n' || *s == '\r') ? ' ' : *s, pc_out);
++}
++
++static unsigned pc_hash(void* p) {
++	uintptr_t x = (uintptr_t) p;
++	x ^= x >> 17;
++	x *= 0x9E3779B1u;
++	return (unsigned) ((x >> 7) & (PC_BUCKETS - 1));
++}
++
++static pc_rec* pc_find(void* key) {
++	pc_rec* r = pc_table[pc_hash(key)];
++	while (r && r->key != key) r = r->next;
++	return r;
++}
++
++static void pc_forget(void* key) {
++	pc_rec** pp = &pc_table[pc_hash(key)];
++	while (*pp) {
++		if ((*pp)->key == key) {
++			pc_rec* r = *pp;
++			*pp = r->next;
++			free(r);
++			return;
++		}
++		pp = &(*pp)->next;
++	}
++}
++
++static int pc_is_pin(ctr_mapitem* m) {
++	return m->key && m->key->info.type == CTR_OBJECT_TYPE_OTSTRING && m->key->value.svalue && m->key->value.svalue->vlen == 0;
++}
++
++/* selector (or reference) of the message being sent right now */
++static void pc_selector(char* buf) {
++	ctr_tnode* n;
++	size_t len;
++	buf[0] = '\0';
++	if (ctr_callstack_index == 0) {
++		snprintf(buf, PC_SEL, "(none)");
++		return;
++	}
++	n = ctr_callstack[ctr_callstack_index - 1];
++	if (!n || !n->value) return;
++	len = n->vlen;
++	if (len > PC_SEL - 1) len = PC_SEL - 1;
++	memcpy(buf, n->value, len);
++	buf[len] = '\0';
++}
++
++static const char* pc_symname(void* addr, Dl_info* info) {
++	if (dladdr(addr, info) && info->dli_sname) return info->dli_sname;
++	return NULL;
++}
++
++static int pc_skip_frame(void* addr) {
++	Dl_info info;
++	const char* name = pc_symname(addr, &info);
++	if (!name) return 0;
++	return (strncmp(name, "pincheck_", 9) == 0 || strncmp(name, "pc_", 3) == 0 || strcmp(name, "ctr_gc_internal_pin") == 0 || strcmp(name, "ctr_gc_internal_unpin") == 0 || strcmp(name, "ctr_gc_internal_unpin_after") == 0);
++}
++
++static void __attribute__((noinline)) pc_capture(pc_rec* r) {
++#ifdef PINCHECK_HAVE_BACKTRACE
++	void* raw[PC_FRAMES + 8];
++	int n = backtrace(raw, PC_FRAMES + 8);
++	int i = 1; /* frame 0 is this function */
++	r->nbt = 0;
++	while (i < n && pc_skip_frame(raw[i])) i++;
++	while (i < n && r->nbt < PC_FRAMES) r->bt[r->nbt++] = raw[i++];
++#else
++	/* no backtrace(): the caller of the pin function (pc_capture is called
++	 * from pincheck_* which is called from ctr_gc_internal_*; with frame
++	 * pointers level 2 and 3 are the native and its caller) */
++	r->nbt = 0;
++	r->bt[r->nbt++] = __builtin_extract_return_addr(__builtin_return_address(2));
++#endif
++	pc_selector(r->sel);
++}
++
++/* one frame as name+off[module+rel,abs]; addr2line needs rel for PIE and
++ * shared objects, abs for a non-PIE executable (NetBSD) */
++static void pc_frame_str(void* addr, char* buf, size_t size) {
++	Dl_info info;
++	const char* name = pc_symname(addr, &info);
++	const char* mod = "?";
++	uintptr_t rel = (uintptr_t) addr;
++	if (dladdr(addr, &info)) {
++		if (info.dli_fname) {
++			mod = strrchr(info.dli_fname, '/');
++			mod = mod ? mod + 1 : info.dli_fname;
++		}
++		if (info.dli_fbase) rel = (uintptr_t) addr - (uintptr_t) info.dli_fbase;
++	}
++	if (name) {
++		snprintf(buf, size, "%s+0x%lx[%s+0x%lx,0x%lx]", name, (unsigned long) ((uintptr_t) addr - (uintptr_t) info.dli_saddr), mod, (unsigned long) rel, (unsigned long) (uintptr_t) addr);
++	} else {
++		snprintf(buf, size, "?[%s+0x%lx,0x%lx]", mod, (unsigned long) rel, (unsigned long) (uintptr_t) addr);
++	}
++}
++
++static void pc_print_site(pc_rec* r) {
++	char buf[256];
++	int i;
++	fprintf(pc_out, "\tsite=");
++	for (i = 0; i < r->nbt; i++) {
++		pc_frame_str(r->bt[i], buf, sizeof(buf));
++		if (i) fputc(';', pc_out);
++		pc_print_clean(buf);
++	}
++}
++
++/* file:line of a syntax tree node (same walk as the uncaught error report) */
++static void pc_location(ctr_tnode* node, char* buf, size_t size) {
++	ctr_source_map* m = ctr_source_map_head;
++	int line = -1;
++	snprintf(buf, size, "?:?");
++	while (m) {
++		if (line == -1 && m->node == node) line = (int) m->line;
++		if (line > -1 && m->node->type == CTR_AST_NODE_PROGRAM) {
++			snprintf(buf, size, "%s:%d", m->node->value ? m->node->value : "?", line + 1);
++			return;
++		}
++		m = m->next;
++	}
++	if (line > -1) snprintf(buf, size, "?:%d", line + 1);
++}
++
++static pc_loc* pc_loc_for(ctr_tnode* node) {
++	int i;
++	for (i = 0; i < pc_nlocs; i++) if (pc_locs[i].node == node) return &pc_locs[i];
++	if (pc_nlocs >= PC_LOCS) return NULL;
++	pc_locs[pc_nlocs].node = node;
++	pc_location(node, pc_locs[pc_nlocs].loc, sizeof(pc_locs[pc_nlocs].loc));
++	return &pc_locs[pc_nlocs++];
++}
++
++static void pc_site_count(const char* scope, pc_rec* r, const char* loc) {
++	char site[256];
++	int i;
++	/* the first frame is the C function that called ctr_gc_internal_pin (the
++	 * native, or the walker for its own pins); with the call site offset */
++	snprintf(site, sizeof(site), "?");
++	if (r->nbt > 0) pc_frame_str(r->bt[0], site, sizeof(site));
++	for (i = 0; i < pc_nsites; i++) {
++		if (strcmp(pc_sites[i].scope, scope) == 0 && strcmp(pc_sites[i].sel, r->sel) == 0 && strcmp(pc_sites[i].site, site) == 0) {
++			pc_sites[i].count++;
++			return;
++		}
++	}
++	if (pc_nsites >= PC_SITES) return;
++	snprintf(pc_sites[pc_nsites].scope, sizeof(pc_sites[pc_nsites].scope), "%s", scope);
++	snprintf(pc_sites[pc_nsites].sel, PC_SEL, "%s", r->sel);
++	snprintf(pc_sites[pc_nsites].site, sizeof(pc_sites[pc_nsites].site), "%s", site);
++	snprintf(pc_sites[pc_nsites].loc, sizeof(pc_sites[pc_nsites].loc), "%s", loc);
++	pc_sites[pc_nsites].count = 1;
++	pc_nsites++;
++}
++
++static const char* pc_flow(void) {
++	if (CtrStdFlow == NULL) return "ok";
++	if (CtrStdFlow == CtrStdBreak) return "break";
++	if (CtrStdFlow == CtrStdContinue) return "continue";
++	if (CtrStdFlow == CtrStdExit) return "exit";
++	return "error";
++}
++
++/* the most frequent call sites among the pins made during this statement
++ * that are alive now (in its context and the contexts above it) */
++static void pc_print_top_sites(pc_frame* f) {
++	enum { N = 32 };
++	void* site[N];
++	pc_rec* ex[N];
++	uint64_t cnt[N];
++	int n = 0, i, c, top;
++	ctr_mapitem* m;
++	for (c = f->ctx; c <= ctr_context_id; c++) {
++		for (m = ctr_contexts[c]->properties->head; m; m = m->next) {
++			pc_rec* r;
++			if (!pc_is_pin(m)) continue;
++			r = pc_find(m->key);
++			if (!r || r->seq <= f->start_seq || r->nbt == 0) continue;
++			for (i = 0; i < n && site[i] != r->bt[0]; i++);
++			if (i == n) {
++				if (n == N) continue;
++				site[n] = r->bt[0];
++				ex[n] = r;
++				cnt[n++] = 0;
++			}
++			cnt[i]++;
++		}
++	}
++	for (top = 0; top < 3 && n > 0; top++) {
++		int best = 0;
++		for (i = 1; i < n; i++) if (cnt[i] > cnt[best]) best = i;
++		fprintf(pc_out, "\ttop%d=%" PRIu64 "\tsel%d=", top + 1, cnt[best], top + 1);
++		pc_print_clean(ex[best]->sel);
++		fprintf(pc_out, "\tsite%d=", top + 1);
++		{
++			char buf[256];
++			for (i = 0; i < ex[best]->nbt; i++) {
++				pc_frame_str(ex[best]->bt[i], buf, sizeof(buf));
++				if (i) fputc(';', pc_out);
++				pc_print_clean(buf);
++			}
++		}
++		site[best] = site[n - 1];
++		ex[best] = ex[n - 1];
++		cnt[best] = cnt[n - 1];
++		n--;
++	}
++}
++
++void pincheck_pin(ctr_object* key, ctr_object* object) {
++	pc_rec* r;
++	unsigned h;
++	pincheck_init();
++	pc_n_pin++;
++	r = pc_find(key);
++	if (!r) {
++		r = (pc_rec*) calloc(1, sizeof(pc_rec));
++		if (!r) return;
++		h = pc_hash(key);
++		r->key = key;
++		r->next = pc_table[h];
++		pc_table[h] = r;
++	}
++	r->seq = ++pc_seq;
++	r->type = object ? (int) object->info.type : -1;
++	r->reported = 0;
++	pc_capture(r);
++	pc_live++;
++	if (pc_live > pc_peak) pc_peak = pc_live;
++	if (pc_live > pc_max_live) pc_max_live = pc_live;
++	if (pc_peak_limit > 0) {
++		int i;
++		for (i = pc_sp - 1; i >= 0; i--) {
++			pc_frame* f = &pc_stack[i];
++			if (!f->crossed && pc_live - f->start_live >= pc_peak_limit) {
++				pc_loc* lc = pc_loc_for(f->node);
++				f->crossed = 1;
++				f->cross = *r;
++				f->cross.next = NULL;
++				/* reported right away: the statement may never end (out of
++				 * memory, exit) */
++				pc_n_peak++;
++				if (!lc || lc->peak_events++ < (uint64_t) pc_max) {
++					pc_head("peak");
++					fprintf(pc_out, "\tloc=");
++					pc_print_clean(lc ? lc->loc : "?:?");
++					fprintf(pc_out, "\tctx=%d\tscope=%s\tlimit=%" PRId64, f->ctx, f->ctx == 0 ? "top" : "block", pc_peak_limit);
++					pc_print_top_sites(f);
++					fputc('\n', pc_out);
++					fflush(pc_out);
++				}
++			}
++		}
++	}
++}
++
++static int pc_find_in_contexts(void* key) {
++	int i;
++	ctr_mapitem* m;
++	for (i = ctr_context_id; i >= 0; i--) {
++		for (m = ctr_contexts[i]->properties->head; m; m = m->next) {
++			if (m->key == key) return i;
++		}
++	}
++	return -1;
++}
++
++void pincheck_unpin(ctr_object* key, int found) {
++	pc_rec tmp;
++	pc_rec* r;
++	pincheck_init();
++	pc_n_unpin++;
++	if (found) {
++		pc_live--;
++		pc_forget(key);
++		return;
++	}
++	pc_n_unknown++;
++	memset(&tmp, 0, sizeof(tmp));
++	pc_capture(&tmp);
++	r = pc_find(key);
++	pc_head("unpin-unknown");
++	fprintf(pc_out, "\tctx=%d\tother_ctx=%d\tknown_pin=%s\tflow=%s\tsel=", ctr_context_id, pc_find_in_contexts(key), r ? "yes" : "no", pc_flow());
++	pc_print_clean(tmp.sel);
++	pc_print_site(&tmp);
++	if (r) {
++		fprintf(pc_out, "\tpinned_by=");
++		pc_print_clean(r->sel);
++		pc_print_site(r);
++	}
++	fputc('\n', pc_out);
++	fflush(pc_out);
++}
++
++void pincheck_unpin_after(ctr_object* key, int found) {
++	pc_rec tmp;
++	pincheck_init();
++	pc_n_unpin_after++;
++	if (found) return;
++	pc_n_absent++;
++	memset(&tmp, 0, sizeof(tmp));
++	pc_capture(&tmp);
++	pc_head("unpin-after-absent");
++	fprintf(pc_out, "\tctx=%d\tother_ctx=%d\tflow=%s\tsel=", ctr_context_id, pc_find_in_contexts(key), pc_flow());
++	pc_print_clean(tmp.sel);
++	pc_print_site(&tmp);
++	fputc('\n', pc_out);
++	fflush(pc_out);
++}
++
++/* a pin removed by unpin_after */
++void pincheck_unpinned(ctr_object* key) {
++	pc_n_after_removed++;
++	pc_live--;
++	pc_forget(key);
++}
++
++/* the context goes away: its pins with it */
++void pincheck_close(ctr_object* context) {
++	ctr_mapitem* m;
++	int n = 0;
++	pincheck_init();
++	for (m = context->properties->head; m; m = m->next) {
++		if (pc_is_pin(m)) {
++			n++;
++			pc_forget(m->key);
++		}
++	}
++	pc_live -= n;
++	if (n) {
++		pc_n_close++;
++		pc_n_close_pins += n;
++		if (pc_verbose) {
++			pc_head("close");
++			fprintf(pc_out, "\tctx=%d\tpins=%d\n", ctr_context_id, n);
++		}
++	}
++}
++
++void pincheck_stmt_begin(ctr_tnode* node) {
++	pc_frame* f;
++	pincheck_init();
++	pc_n_stmt++;
++	if (pc_sp >= PC_STACK) {
++		pc_overflow++;
++		return;
++	}
++	f = &pc_stack[pc_sp++];
++	f->node = node;
++	f->ctx = ctr_context_id;
++	f->start_live = pc_live;
++	f->start_seq = pc_seq;
++	f->saved_peak = pc_peak;
++	f->crossed = 0;
++	pc_peak = pc_live;
++}
++
++void pincheck_stmt_end(ctr_tnode* node) {
++	pc_frame* f;
++	pc_loc* lc;
++	const char* loc;
++	const char* scope;
++	int64_t peak;
++	if (pc_overflow) {
++		pc_overflow--;
++		return;
++	}
++	if (pc_sp == 0) return;
++	f = &pc_stack[--pc_sp];
++	peak = pc_peak;
++	pc_peak = (f->saved_peak > peak) ? f->saved_peak : peak;
++	lc = NULL;
++	scope = (f->ctx == 0) ? "top" : "block";
++	if (pc_peak_limit > 0 && f->crossed) {
++		lc = pc_loc_for(node);
++		if (!lc || lc->peak_events <= (uint64_t) pc_max) {
++			pc_head("peak-end");
++			fprintf(pc_out, "\tloc=");
++			pc_print_clean(lc ? lc->loc : "?:?");
++			fprintf(pc_out, "\tctx=%d\tscope=%s\tpeak=%" PRId64 "\tleft=%" PRId64 "\n", f->ctx, scope, peak - f->start_live, pc_live - f->start_live);
++		}
++	}
++	if (ctr_context_id != f->ctx) {
++		pc_head("context-mismatch");
++		lc = lc ? lc : pc_loc_for(node);
++		fprintf(pc_out, "\tloc=");
++		pc_print_clean(lc ? lc->loc : "?:?");
++		fprintf(pc_out, "\tctx_start=%d\tctx_end=%d\n", f->ctx, ctr_context_id);
++	}
++	if (pc_live > f->start_live || pc_full) {
++		ctr_mapitem* m;
++		int newpins = 0;
++		int printed;
++		ctr_object* context = ctr_contexts[f->ctx];
++		for (m = context->properties->head; m; m = m->next) {
++			pc_rec* r;
++			if (!pc_is_pin(m)) continue;
++			r = pc_find(m->key);
++			if (!r) {
++				pc_n_norec++;
++				continue;
++			}
++			if (r->seq > f->start_seq && !r->reported) newpins++;
++		}
++		if (newpins == 0) return;
++		pc_n_grow++;
++		pc_n_left += newpins;
++		if (f->ctx == 0) {
++			pc_n_grow_top++;
++			pc_n_left_top += newpins;
++		}
++		lc = lc ? lc : pc_loc_for(node);
++		loc = lc ? lc->loc : "?:?";
++		printed = (!lc || lc->grow_events++ < (uint64_t) pc_max);
++		if (printed) {
++			pc_head("grow");
++			fprintf(pc_out, "\tloc=");
++			pc_print_clean(loc);
++			fprintf(pc_out, "\tctx=%d\tscope=%s\tnew=%d\tlive=%" PRId64 "\tflow=%s\tmode=%d\n", f->ctx, scope, newpins, pc_live, pc_flow(), ctr_gc_mode);
++		}
++		for (m = context->properties->head; m; m = m->next) {
++			pc_rec* r;
++			if (!pc_is_pin(m)) continue;
++			r = pc_find(m->key);
++			if (!r || r->seq <= f->start_seq || r->reported) continue;
++			r->reported = 1;
++			pc_site_count(scope, r, loc);
++			if (printed) {
++				pc_head("pin");
++				fprintf(pc_out, "\tloc=");
++				pc_print_clean(loc);
++				fprintf(pc_out, "\tctx=%d\tscope=%s\tseq=%" PRIu64 "\ttype=%d\tsel=", f->ctx, scope, r->seq, r->type);
++				pc_print_clean(r->sel);
++				pc_print_site(r);
++				fputc('\n', pc_out);
++			}
++		}
++		fflush(pc_out);
++	}
++}
++
++static void pc_summary(int at_end) {
++	int i;
++	int left = -1;
++	if (pc_done || !pc_ready) return;
++	pc_done = 1;
++	if (at_end && ctr_contexts[0]) {
++		ctr_mapitem* m;
++		left = 0;
++		for (m = ctr_contexts[0]->properties->head; m; m = m->next) if (pc_is_pin(m)) left++;
++	}
++	for (i = 0; i < pc_nsites; i++) {
++		pc_head("summary-site");
++		fprintf(pc_out, "\tscope=%s\tcount=%" PRIu64 "\tsel=", pc_sites[i].scope, pc_sites[i].count);
++		pc_print_clean(pc_sites[i].sel);
++		fprintf(pc_out, "\tfunc=");
++		pc_print_clean(pc_sites[i].site);
++		fprintf(pc_out, "\tfirst_loc=");
++		pc_print_clean(pc_sites[i].loc);
++		fputc('\n', pc_out);
++	}
++	for (i = 0; i < pc_nlocs; i++) {
++		if (pc_locs[i].grow_events == 0 && pc_locs[i].peak_events == 0) continue;
++		pc_head("summary-loc");
++		fprintf(pc_out, "\tloc=");
++		pc_print_clean(pc_locs[i].loc);
++		fprintf(pc_out, "\tgrow=%" PRIu64 "\tpeak=%" PRIu64 "\n", pc_locs[i].grow_events, pc_locs[i].peak_events);
++	}
++	pc_head("summary");
++	fprintf(pc_out, "\tend=%s\tmode=%d\tstatements=%" PRIu64 "\tpins=%" PRIu64 "\tunpins=%" PRIu64 "\tunpin_after=%" PRIu64 "\tremoved_by_unpin_after=%" PRIu64
++		"\tunpin_unknown=%" PRIu64 "\tunpin_after_absent=%" PRIu64 "\tgrow_events=%" PRIu64 "\tgrow_events_top=%" PRIu64 "\tleft_pins=%" PRIu64 "\tleft_pins_top=%" PRIu64
++		"\tpeak_events=%" PRIu64 "\tclosed_with_pins=%" PRIu64 "\tpins_freed_at_close=%" PRIu64 "\tmax_live=%" PRId64 "\tlive=%" PRId64 "\ttoplevel_left=%d\tno_record=%" PRIu64 "\n",
++		at_end ? "normal" : "exit", ctr_gc_mode, pc_n_stmt, pc_n_pin, pc_n_unpin, pc_n_unpin_after, pc_n_after_removed,
++		pc_n_unknown, pc_n_absent, pc_n_grow, pc_n_grow_top, pc_n_left, pc_n_left_top,
++		pc_n_peak, pc_n_close, pc_n_close_pins, pc_max_live, pc_live, left, pc_n_norec);
++	fflush(pc_out);
++}
++
++/* called by main after the program ran, before the heap is freed */
++void pincheck_end(void) {
++	pc_summary(1);
++}
++
++/* exit() from somewhere else: counters only, the heap may be gone */
++static void pc_atexit(void) {
++	pc_summary(0);
++}
++
++#else
++/* without PINCHECK: not an empty translation unit (pedantic warning) */
++typedef int pincheck_disabled;
++#endif
+diff -ruN a/src/system.c b/src/system.c
+--- a/src/system.c	2026-12-23 17:37:09.655849729 +0100
++++ b/src/system.c	2026-12-24 15:57:50.784674510 +0100
+@@ -195,6 +195,9 @@
+ ctr_object* ctr_gc_internal_pin( ctr_object* object ) {
+ 	ctr_object* key = ctr_build_empty_string();
+ 	ctr_internal_object_add_property( ctr_contexts[ctr_context_id], key, object, CTR_CATEGORY_PRIVATE_PROPERTY );
++#ifdef PINCHECK
++	pincheck_pin( key, object );
++#endif
+ 	return key;
+ }
+ 
+@@ -215,10 +218,16 @@
+ 			if ( m->next ) m->next->prev = m->prev;
+ 			context->properties->size--;
+ 			ctr_heap_free( m );
++#ifdef PINCHECK
++			pincheck_unpin( key, 1 );
++#endif
+ 			return;
+ 		}
+ 		m = m->next;
+ 	}
++#ifdef PINCHECK
++	pincheck_unpin( key, 0 );
++#endif
+ }
+ 
+ /**
+@@ -233,6 +242,9 @@
+ 	ctr_mapitem* m = context->properties->head;
+ 	ctr_mapitem* next;
+ 	while( m && m->key != key ) m = m->next;
++#ifdef PINCHECK
++	pincheck_unpin_after( key, m != NULL );
++#endif
+ 	if ( !m ) return;
+ 	m = context->properties->head;
+ 	while( m->key != key ) {
+@@ -241,6 +253,9 @@
+ 			if ( m->prev ) m->prev->next = m->next; else context->properties->head = m->next;
+ 			if ( m->next ) m->next->prev = m->prev;
+ 			context->properties->size--;
++#ifdef PINCHECK
++			pincheck_unpinned( m->key );
++#endif
+ 			ctr_heap_free( m );
+ 		}
+ 		m = next;
+diff -ruN a/src/walker.c b/src/walker.c
+--- a/src/walker.c	2026-12-23 16:28:04.554719212 +0100
++++ b/src/walker.c	2026-12-24 16:03:11.595934547 +0100
+@@ -328,7 +328,13 @@
+ 			exit(1);
+ 		}
+ 		wasReturn = 0;
++#ifdef PINCHECK
++		pincheck_stmt_begin(node);
++#endif
+ 		result = ctr_cwlk_expr(node, &wasReturn);
++#ifdef PINCHECK
++		pincheck_stmt_end(node);
++#endif
+ 		if ( wasReturn ) {
+ 			/* limitation (by choice): no collection after a return, the result is
+ 			 * not protected yet; a block with only a return ({ :x <- x + 1. }) in a
+diff -ruN a/src/world.c b/src/world.c
+--- a/src/world.c	2026-12-21 19:16:54.732970550 +0100
++++ b/src/world.c	2026-12-24 15:57:50.785072558 +0100
+@@ -537,6 +537,9 @@
+ void ctr_close_context(void) {
+ 	ctr_contexts[ctr_context_id]->info.sticky = 0;
+ 	if (ctr_context_id == 0) return;
++#ifdef PINCHECK
++	pincheck_close(ctr_contexts[ctr_context_id]);
++#endif
+ 	ctr_context_id--;
+ }
+ 
+diff -ruN a/src/xo.c b/src/xo.c
+--- a/src/xo.c	2026-12-13 14:22:47.986014196 +0100
++++ b/src/xo.c	2026-12-24 15:57:50.785354870 +0100
+@@ -86,6 +86,9 @@
+ 	uint64_t program_text_size = 0;
+ 	ctr_argc = argc;
+ 	ctr_argv = argv;
++#ifdef PINCHECK
++	pincheck_init();
++#endif
+ 	ctr_init();
+ 	//Command line options
+ 	ctr_cli_read_args(argc, argv);
+@@ -110,6 +113,9 @@
+ 	}
+ 	ctr_initialize_world();
+ 	ctr_cwlk_run(program);
++#ifdef PINCHECK
++	pincheck_end();
++#endif
+ 	ctr_gc_sweep(1);
+ 	ctr_heap_free( prg );
+ 	ctr_heap_free_rest();
+diff -ruN a/src/xo.h b/src/xo.h
+--- a/src/xo.h	2026-12-23 16:27:58.145683300 +0100
++++ b/src/xo.h	2026-12-24 16:03:11.596197534 +0100
+@@ -907,6 +907,18 @@
+ extern ctr_object* ctr_gc_internal_pin( ctr_object* object );
+ extern void ctr_gc_internal_unpin( ctr_object* key );
+ extern void ctr_gc_internal_unpin_after( ctr_object* key );
++#ifdef PINCHECK
++/* pin-leak detector, see src/pincheck.c */
++extern void pincheck_init(void);
++extern void pincheck_pin(ctr_object* key, ctr_object* object);
++extern void pincheck_unpin(ctr_object* key, int found);
++extern void pincheck_unpin_after(ctr_object* key, int found);
++extern void pincheck_unpinned(ctr_object* key);
++extern void pincheck_close(ctr_object* context);
++extern void pincheck_stmt_begin(ctr_tnode* node);
++extern void pincheck_stmt_end(ctr_tnode* node);
++extern void pincheck_end(void);
++#endif
+ extern ctr_object* ctr_gc_memory(ctr_object* myself, ctr_argument* argumentList);
+ 
+ extern void* ctr_heap_allocate( size_t size );
