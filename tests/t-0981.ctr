@@ -1,0 +1,15 @@
+# Maria-DB: a failed query (too few parameters), collected during the fetch: of another query, took a row from that query
+Server init.
+>> db := Maria-DB new host: ['localhost'], username: ['xo'], password: ['pass123'], dbname: ['xobase'], connect.
+>> failed := db query: ['SELECT ? AS n'].
+{ failed fetch: { :row 1. }. } except: { :e Out write: e, stop. }, start.
+>> rows := [''].
+(db query: ['SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5']) fetch: { :row
+	rows append: (row at: ['n']) string.
+	((row at: ['n']) string = ['2']) true: { failed := None. Program clean-up. }.
+}.
+Out write: rows, stop.
+# the same query works with its parameter
+>> again := db query: ['SELECT ? AS n'].
+{ again fetch: { :row 1. }. } except: { :e Out write: e, stop. }, start.
+again parameters: (List new ; ['ok']), fetch: { :row Out write: (row at: ['n']), stop. }.

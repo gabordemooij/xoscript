@@ -2605,6 +2605,10 @@ ctr_object* ctr_int64_from_string(ctr_object* myself, ctr_argument* argumentList
 	return i64;
 }
 
+/* note for developers: by choice an Int64 has no number message of its own (a
+ * Number is exact up to 2^53 only), like any other object it counts as 1:
+ * 5 + x gives 6 for every Int64 x. This includes BIGINT columns of Maria-DB,
+ * like COUNT(*). To calculate with it as a Number use: x string number */
 ctr_object* ctr_int64_to_string(ctr_object* myself, ctr_argument* argumentList) {
 	char* buf = ctr_heap_allocate(21);
 	/* 21: the minimum value has 19 digits and a minus sign, with 20 it lost its last digit */

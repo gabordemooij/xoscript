@@ -214,6 +214,10 @@ ctr_object* ctr_mariadb_connect(ctr_object* myself, ctr_argument* argumentList) 
 		myself->value.rvalue->ptr = NULL;
 	}
 	conn = mysql_init(NULL);
+	/* a database that does not answer must not keep the process waiting for
+	 * minutes, same limit as Net */
+	unsigned int connect_timeout = 10;
+	mysql_options(conn, MYSQL_OPT_CONNECT_TIMEOUT, &connect_timeout);
 	/* no TLS options (by choice): the connection to the database is meant to
 	 * run within a trusted, secure network (like localhost or a private LAN) */
 	if (mysql_real_connect(conn,
@@ -650,6 +654,12 @@ ctr_object* ctr_internal_mariadb_execute(ctr_object* myself, ctr_argument* argum
 		} //fetch mode
 	}
 	free_query:
+	/* close a failed statement now: closing it later (GC) during the fetch: of
+	 * another query took a row from that query */
+	if (CtrStdFlow && myself->value.rvalue->ptr) {
+		mysql_stmt_close((MYSQL_STMT*) myself->value.rvalue->ptr);
+		myself->value.rvalue->ptr = NULL;
+	}
 	if (parambinds) {
 		for(int i = 0; i<count; i++) {
 			ctr_heap_free(parambinds[i].buffer);
