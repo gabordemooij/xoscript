@@ -1,0 +1,17 @@
+# Maria-DB: DOUBLE columns, an execute that fails, commit and rollback on a connection that is gone
+Server init.
+>> new-db := { <- (Maria-DB new host: ['localhost'], username: ['xo'], password: ['pass123'], dbname: ['xobase'], connect). }.
+>> db := new-db start.
+>> show := { :row Out write: (row at: ['d']), stop. }.
+db query: ['SELECT 1.5e0 AS d UNION ALL SELECT -2.25e0 UNION ALL SELECT NULL UNION ALL SELECT 1e10'], fetch: show.
+db query: ['SELECT CAST(? AS DOUBLE) AS d'], parameters: (List ← 0.1), fetch: show.
+db query: ['CREATE TEMPORARY TABLE t0990 (i INT PRIMARY KEY)'], execute.
+db query: ['INSERT INTO t0990 VALUES (?)'], parameters: (List ← 1), execute.
+{ db query: ['INSERT INTO t0990 VALUES (?)'], parameters: (List ← 1), execute. } except: { :e Out write: ['execute failed'], stop. }, start.
+db query: ['SELECT i AS d FROM t0990'], fetch: show.
+(List ← ['commit'] ; ['rollback']) each: { :i :what
+	>> gone := new-db start.
+	{ gone query: ['KILL CONNECTION_ID()'], execute. } except: { :e 1. }, start.
+	{ (what = ['commit']) true: { gone commit. }, else: { gone rollback. }. Out write: what + [' done'], stop. } except: { :e Out write: e, stop. }, start.
+}.
+db query: ['SELECT 2e0 AS d'], fetch: show.

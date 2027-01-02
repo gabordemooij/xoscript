@@ -1,0 +1,22 @@
+# Pattern match: do: with results much larger than the text, and a callback that stops halfway (break keeps the rest of the text)
+Server init.
+>> big := ['-'] copy.
+{ big append: ['-']. } × 999.
+>> text := ['a b c'].
+>> out := (Pattern new: ['[a-z]']) match: text do: { :m <- big. }.
+Out write: out length, stop.
+Out write: ((out split: [' ']) at: 2) = big, stop.
+# the piece between two matches does not fit either
+>> wide := ['1'] + big + ['2'] + big + ['3'].
+out := (Pattern new: ['[0-9]']) match: wide do: { :m <- big. }.
+Out write: out length, stop.
+# empty matches: every character is copied between the results
+out := (Pattern new: ['x*']) match: ['äbc'] do: { :m <- big. }.
+Out write: out length, stop.
+>> n := 0.
+out := (Pattern new: ['[0-9]']) match: wide do: { :m n add: 1. (n = 2) break. <- big. }.
+Out write: out length + [' '] + (out = (big + big + ['2'] + big + ['3'])), stop.
+# an error in the callback, the pattern can be used again
+>> p := Pattern new: ['b'].
+{ p match: text do: { :m 1 / 0. }. } except: { :e Out write: e, stop. }, start.
+Out write: (p match: text do: { :m <- ['B']. }), stop.

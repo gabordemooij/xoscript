@@ -1,0 +1,22 @@
+# every kind of syntax error can be caught, the program goes on and gives the right line number afterwards
+>> file := File new: ['/tmp/t0988.ctr'].
+>> word := ['w'] copy.
+{ word append: ['w']. } × 199.
+>> codes := List new
+	; ['Out write: 1, .']
+	; ['>> f := { :a } .']
+	; ['>> f := { <- }.']
+	; ['Out write: .']
+	; ['Out xx: 1 yy 2.']
+	; ['<- .']
+	; [') foo.']
+	; ['(1 + 2.']
+	; (['Out '] + word + [': 1 '] + word + [': 2.'])
+	; ['>> := 3.']
+	; ['{ Out write: 1 }.'].
+codes each: { :i :code
+	file write: code.
+	{ Program use: ['/tmp/t0988.ctr']. Out write: i + [' no error'], stop. } except: { :e Out write: i + [': '] + e, stop. }, start.
+}.
+file write: ['Out write: [\'next\'], stop.\n>> x := 1 + y.'].
+Program use: ['/tmp/t0988.ctr'].

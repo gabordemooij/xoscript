@@ -1,0 +1,22 @@
+# the code of a value can be written to a file and read back: quotes and backslashes survive, a string does not end early
+>> file := File new: ['/tmp/t0986.ctr'].
+>> values := List new
+	; ['C:\\new']
+	; ['ends with backslash \\']
+	; ['\\\\']
+	; ['abc\[']
+	; ['\[\[']
+	; ['x\\\[']
+	; ['x\\\'] at: 9, put: 1 at: 2).'].
+>> back := None.
+values each: { :i :value
+	>> d := Dict new.
+	d put: value at: ['k'].
+	d put: (List ← value ; i ; None ; True) at: ['j'].
+	file write: ['back := '] + d code + ['.'].
+	Program use: ['/tmp/t0986.ctr'].
+	Out write: back count, stop.
+	Out write: ((back at: ['k']) = value), stop.
+	Out write: (((back at: ['j']) at: 0) = value), stop.
+}.
+file delete.
