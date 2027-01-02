@@ -844,6 +844,7 @@ extern ctr_object* ctr_clock_equals( ctr_object* myself, ctr_argument* argumentL
 extern ctr_object* ctr_clock_neq( ctr_object* myself, ctr_argument* argumentList );
 extern ctr_object* ctr_clock_from_iso( ctr_object* myself, ctr_argument* argumentList );
 extern ctr_object* ctr_clock_to_iso_string( ctr_object* myself, ctr_argument* argumentList );
+extern ctr_object* ctr_clock_to_code( ctr_object* myself, ctr_argument* argumentList );
 extern void ctr_clock_init( ctr_object* clock );
 
 extern ctr_object* ctr_format_new(ctr_object* myself, ctr_argument* argumentList);

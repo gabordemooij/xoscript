@@ -1610,6 +1610,18 @@ ctr_object* ctr_clock_to_iso_string( ctr_object* myself, ctr_argument* argumentL
 
 /**
  * @def
+ * [ Moment ] code
+ *
+ * @test992
+ */
+/* as text: without quotes the date was not valid code, a List or Dict with a
+ * Moment (like a session) could not be read back */
+ctr_object* ctr_clock_to_code( ctr_object* myself, ctr_argument* argumentList ) {
+	return ctr_string_to_code( ctr_internal_cast2string( ctr_clock_to_iso_string( myself, NULL ) ), NULL );
+}
+
+/**
+ * @def
  * [ Moment ] number
  *
  * @test592

@@ -1112,6 +1112,7 @@ void ctr_initialize_world(void) {
 	ctr_internal_create_func(CtrStdClock, CTR_STRINGOBJ( CTR_DICT_UNEQUALS_SYMBOL ), &ctr_clock_neq );
 	ctr_internal_create_func(CtrStdClock, CTR_STRINGOBJ( CTR_DICT_FROM_SET ), &ctr_clock_from_iso );
 	ctr_internal_create_func(CtrStdClock, CTR_STRINGOBJ( CTR_DICT_ISODATETIME ), &ctr_clock_to_iso_string );
+	ctr_internal_create_func(CtrStdClock, CTR_STRINGOBJ( CTR_DICT_CODE ), &ctr_clock_to_code );
 	ctr_internal_object_add_property(CtrStdWorld, CTR_STRINGOBJ( CTR_DICT_MOMENT_OBJECT ), CtrStdClock, 0 );
 	CtrStdClock->link = CtrStdObject;
 	CtrStdFile->info.sticky = 1;
