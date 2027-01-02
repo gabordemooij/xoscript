@@ -436,6 +436,7 @@ extern char ctr_clex_param_prefix_char;
 extern ctr_size ctr_clex_len;
 extern ctr_size ctr_program_length;
 extern int ctr_clex_line_number;
+extern char* ctr_code;
 extern char* ctr_eofcode;
 
 /**
@@ -639,6 +640,7 @@ extern ctr_object* ctr_string_fromto(ctr_object* myself, ctr_argument* argumentL
 extern ctr_object* ctr_string_from_length(ctr_object* myself, ctr_argument* argumentList);
 extern ctr_object* ctr_string_concat(ctr_object* myself, ctr_argument* argumentList);
 extern ctr_object* ctr_string_append(ctr_object* myself, ctr_argument* argumentList);
+extern ctr_object* ctr_string_eval( ctr_object* myself, ctr_argument* argumentList );
 extern ctr_object* ctr_string_eq(ctr_object* myself, ctr_argument* argumentList);
 extern ctr_object* ctr_string_neq(ctr_object* myself, ctr_argument* argumentList);
 extern ctr_object* ctr_string_trim(ctr_object* myself, ctr_argument* argumentList);
@@ -659,7 +661,6 @@ extern ctr_object* ctr_string_contains_pattern(ctr_object* myself, ctr_argument*
 extern ctr_object* ctr_string_contains(ctr_object* myself, ctr_argument* argumentList);
 extern ctr_object* ctr_string_hash_with_key(ctr_object* myself, ctr_argument* argumentList);
 extern ctr_object* ctr_string_to_string( ctr_object* myself, ctr_argument* argumentList );
-extern ctr_object* ctr_string_eval( ctr_object* myself, ctr_argument* argumentList );
 extern ctr_object* ctr_string_quotes_escape( ctr_object* myself, ctr_argument* argumentList );
 extern ctr_object* ctr_string_characters( ctr_object* myself, ctr_argument* argumentList );
 extern ctr_object* ctr_string_to_byte_array( ctr_object* myself, ctr_argument* argumentList );
@@ -926,13 +927,9 @@ extern ctr_object* ctr_error( const char* error_string, int error_code );
 
 extern ctr_object* ctr_error_text( const char* error_string );
 
-extern char ctr_deserialize_mode;
-
 extern char ctr_program_log_type;
 extern void ctr_print_error(char* error, int code);
 
-size_t ctr_heap_tracker_memoryblocknumber(void);
-size_t ctr_heap_tracker_rewind( size_t memoryBlockNumber );
 int ctr_init(void);
 
 extern ctr_object* ctr_int64_new(ctr_object* myself, ctr_argument* argumentList);

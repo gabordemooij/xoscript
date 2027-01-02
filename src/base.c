@@ -1412,58 +1412,139 @@ ctr_object* ctr_build_empty_string(void) {
  *
  * @test460
  */
-/* note: evaluating untrusted input is the responsibility of the developer (by
- * choice). The deserialization mode only blocks native methods (except a few
- * like push and put:at:), it does not block:
- * - assignments: input like  x := 1  overwrites variables and objects;
- * - methods defined in the script (blocks): input like  Bank transfer  runs them;
- * - very deeply nested input (like 100000 parentheses): the parser is recursive
- *   without a depth limit, the stack overflows and the process crashes;
- * - a lexer error (like a token longer than 255 bytes) ends the process
- *   (exit), it is not an error that can be caught.
- * This is meant for trusted data only, for untrusted data use JSON.
- * History: String object used to be the general way to (de)serialize data,
- * it has been superseded by JSON (server plugin). */
+/* Reads data written by the code message: a number (with a qualifier), a
+ * string, True, False, None, a List or a Dict. The text is only read, never
+ * executed: no variables, assignments, blocks or other messages, and no method
+ * of the script runs (also not a new version of List new). Anything else gives
+ * an error that can be caught. This makes it safe for untrusted input. */
+#define CTR_STRING_DATA_MAX_DEPTH 1000
+
+static void ctr_string_data_space(void) {
+	while (ctr_code < ctr_eofcode && isspace((unsigned char)*ctr_code)) ctr_code++;
+}
+
+/* is this symbol next? then skip it */
+static int ctr_string_data_symbol(const char* symbol) {
+	ctr_string_data_space();
+	size_t len = strlen(symbol);
+	if ((size_t)(ctr_eofcode - ctr_code) < len || memcmp(ctr_code, symbol, len) != 0) return 0;
+	ctr_code += len;
+	return 1;
+}
+
+/* length of the next word */
+static size_t ctr_string_data_word(void) {
+	ctr_string_data_space();
+	char* c = ctr_code;
+	while (c < ctr_eofcode && !isspace((unsigned char)*c)
+		&& strncmp(c, CTR_DICT_PAREN_OPEN, strlen(CTR_DICT_PAREN_OPEN)) != 0
+		&& strncmp(c, CTR_DICT_PAREN_CLOSE, strlen(CTR_DICT_PAREN_CLOSE)) != 0
+		&& strncmp(c, CTR_DICT_QUOT_OPEN, strlen(CTR_DICT_QUOT_OPEN)) != 0
+		&& strncmp(c, CTR_DICT_MESSAGE_CHAIN, strlen(CTR_DICT_MESSAGE_CHAIN)) != 0
+		&& *c != ctr_clex_param_prefix_char) c++;
+	return c - ctr_code;
+}
+
+/* is this word next? then skip it */
+static int ctr_string_data_is(const char* word) {
+	size_t len = ctr_string_data_word();
+	if (len != strlen(word) || memcmp(ctr_code, word, len) != 0) return 0;
+	ctr_code += len;
+	return 1;
+}
+
+static ctr_object* ctr_string_data_error(char* message) {
+	if (!CtrStdFlow) ctr_error(message, 0);
+	return CtrStdNil;
+}
+
+/* reads one value, answers None and sets an error if it is not valid */
+static ctr_object* ctr_string_data_value(int depth) {
+	ctr_object* value;
+	ctr_argument item;
+	ctr_argument key;
+	size_t len;
+	if (depth >= CTR_STRING_DATA_MAX_DEPTH) return ctr_string_data_error(CTR_ERR_NESTING);
+	item.next = &key;
+	key.next = NULL;
+	key.object = CtrStdNil;
+	if (ctr_string_data_symbol(CTR_DICT_PAREN_OPEN)) {
+		value = ctr_string_data_value(depth + 1);
+		if (CtrStdFlow) return CtrStdNil;
+		if (!ctr_string_data_symbol(CTR_DICT_PAREN_CLOSE)) return ctr_string_data_error(CTR_ERR_CONVERSION_FAILED);
+	} else if (ctr_string_data_symbol(CTR_DICT_QUOT_OPEN)) {
+		char* str = ctr_clex_readstr();
+		value = ctr_build_string(str, ctr_clex_tok_value_length());
+		ctr_heap_free(str);
+		/* without a closing quote the lexer reads to the end */
+		len = strlen(CTR_DICT_QUOT_CLOSE);
+		if (ctr_code > ctr_eofcode || memcmp(ctr_code - len, CTR_DICT_QUOT_CLOSE, len) != 0) return ctr_string_data_error(CTR_ERR_CONVERSION_FAILED);
+	} else if (ctr_code < ctr_eofcode && (isdigit((unsigned char)*ctr_code) || (*ctr_code == '-' && isdigit((unsigned char)ctr_code[1])))) {
+		char* start = ctr_code++;
+		while (isdigit((unsigned char)*ctr_code)) ctr_code++;
+		if (*ctr_code == '.' && isdigit((unsigned char)ctr_code[1])) {
+			ctr_code++;
+			while (isdigit((unsigned char)*ctr_code)) ctr_code++;
+		}
+		value = ctr_build_number_from_string(start, ctr_code - start);
+		/* a qualifier (3 km), not the next part of put:at: or a symbol like ; */
+		len = ctr_string_data_word();
+		if (ctr_getutf8len(ctr_code, len) > 1 && ctr_code[len] != ctr_clex_param_prefix_char) {
+			item.object = ctr_build_string(ctr_code, len);
+			ctr_number_qualify(value, &item);
+			ctr_code += len;
+		}
+	} else if (ctr_string_data_is(CTR_DICT_NIL_OBJECT)) {
+		value = CtrStdNil;
+	} else if (ctr_string_data_is(CTR_DICT_TRUE_OBJECT)) {
+		value = CtrStdBoolTrue;
+	} else if (ctr_string_data_is(CTR_DICT_FALSE_OBJECT)) {
+		value = CtrStdBoolFalse;
+	} else if (ctr_string_data_is(CTR_DICT_ARRAY_OBJECT)) {
+		value = ctr_array_new(CtrStdArray, NULL);
+		int more = ctr_string_data_symbol(CTR_DICT_NEW_ARRAY_AND_PUSH_SYMBOL);
+		if (!more) {
+			if (!ctr_string_data_is(CTR_DICT_NEW)) return ctr_string_data_error(CTR_ERR_CONVERSION_FAILED);
+			more = ctr_string_data_symbol(CTR_DICT_PUSH_SYMBOL);
+		}
+		while (more) {
+			item.object = ctr_string_data_value(depth + 1);
+			if (CtrStdFlow) return CtrStdNil;
+			ctr_array_push(value, &item);
+			more = ctr_string_data_symbol(CTR_DICT_PUSH_SYMBOL);
+		}
+	} else if (ctr_string_data_is(CTR_DICT_MAP_OBJECT) && ctr_string_data_is(CTR_DICT_NEW)) {
+		value = ctr_map_new(CtrStdMap, NULL);
+	} else {
+		return ctr_string_data_error(CTR_ERR_CONVERSION_FAILED);
+	}
+	/* (Dict new) put: 1 at: ['a'], put: 2 at: ['b'] */
+	if (value->link != CtrStdMap || !ctr_string_data_symbol(CTR_DICT_CODEGEN_MAP_PUT)) return value;
+	while (1) {
+		item.object = ctr_string_data_value(depth + 1);
+		if (CtrStdFlow) return CtrStdNil;
+		/* + 1: it starts with a space */
+		if (!ctr_string_data_symbol(CTR_DICT_CODEGEN_MAP_PUT_AT + 1)) return ctr_string_data_error(CTR_ERR_CONVERSION_FAILED);
+		key.object = ctr_string_data_value(depth + 1);
+		if (CtrStdFlow) return CtrStdNil;
+		if (key.object->info.type == CTR_OBJECT_TYPE_OTNUMBER) key.object = ctr_number_to_string_flat(key.object, NULL);
+		if (key.object->info.type != CTR_OBJECT_TYPE_OTSTRING) return ctr_string_data_error(CTR_ERR_CONVERSION_FAILED);
+		ctr_map_put(value, &item);
+		if (!ctr_string_data_symbol(CTR_DICT_MESSAGE_CHAIN)) break;
+		if (!ctr_string_data_symbol(CTR_DICT_CODEGEN_MAP_PUT)) return ctr_string_data_error(CTR_ERR_CONVERSION_FAILED);
+	}
+	return value;
+}
+
 ctr_object* ctr_string_eval(ctr_object* myself, ctr_argument* argumentList) {
-	ctr_tnode* parsedCode;
-	ctr_object* result;
-	char* prg;
-	int ctr_callstack_index_old = ctr_callstack_index;
-	/* errstack too: frames inside the eval count on their way out of an error,
-	 * left behind the catch subtracted too much and the callstack index wrapped */
-	int errstack_old = errstack;
-	/* the callstack index is 8 bits: nesting deeper than 255 inside the eval
-	 * wraps it and overwrites the entries of the caller with nodes of the
-	 * eval, these are freed below and an error trace read freed memory */
-	ctr_tnode* callstack_old[256];
-	memcpy(callstack_old, ctr_callstack, sizeof(ctr_tnode*) * ctr_callstack_index_old);
-	prg = ctr_heap_allocate_cstring(myself);
-	ctr_program_length = strlen(prg);
-	size_t memblock = ctr_heap_tracker_memoryblocknumber();
-	ctr_clex_load(prg);
-	ctr_source_mapping = 0;
-	parsedCode = ctr_cparse_expr(0);
-	if (parsedCode == NULL) {
-		ctr_heap_free( prg );
-		ctr_source_mapping = 1; /* otherwise later parsed code has no line numbers */
-		return CtrStdNil;
-	}
-	ctr_heap_free( prg );
-	ctr_cwlk_subprogram++;
-	char r;
-	ctr_deserialize_mode = 1;
-	result = ctr_cwlk_expr(parsedCode,&r);
-	ctr_deserialize_mode = 0;
-	ctr_source_mapping = 1;
-	ctr_callstack_index = ctr_callstack_index_old;
-	memcpy(ctr_callstack, callstack_old, sizeof(ctr_tnode*) * ctr_callstack_index_old);
-	errstack = errstack_old;
-	ctr_cwlk_subprogram--;
-	ctr_heap_tracker_rewind(memblock);
-	if (result == NULL) {
-		return CtrStdNil;
-	}
-	return result;
+	char* text = ctr_heap_allocate_cstring(myself);
+	ctr_code = text;
+	ctr_eofcode = text + strlen(text);
+	ctr_object* result = ctr_string_data_value(0);
+	ctr_string_data_space();
+	if (ctr_code < ctr_eofcode) result = ctr_string_data_error(CTR_ERR_CONVERSION_FAILED);
+	ctr_heap_free(text);
+	return CtrStdFlow ? CtrStdNil : result;
 }
 
 /**

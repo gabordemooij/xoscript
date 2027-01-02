@@ -91,7 +91,7 @@ ctr_object* ctr_cwlk_message(ctr_tnode* paramNode) {
 		case CTR_AST_NODE_CODEBLOCK:
 			/* no blocks from String object: its syntax tree is freed after the
 			 * eval, a block from it pointed to freed memory (crash on start) */
-			r = ctr_deserialize_mode ? CtrStdNil : ctr_build_block(receiverNode);
+			r = ctr_build_block(receiverNode);
 			break;
 		default:
 			fprintf(stderr, CTR_ERR_SEND, receiverNode->type);
@@ -245,7 +245,7 @@ ctr_object* ctr_cwlk_expr(ctr_tnode* node, char* wasReturn) {
 		case CTR_AST_NODE_CODEBLOCK:
 			/* no blocks from String object: its syntax tree is freed after the
 			 * eval, a block from it pointed to freed memory (crash on start) */
-			result = ctr_deserialize_mode ? CtrStdNil : ctr_build_block(node);
+			result = ctr_build_block(node);
 			break;
 		case CTR_AST_NODE_REFERENCE:
 			if (CtrStdFlow == NULL || CtrStdFlow == CtrStdContinue || CtrStdFlow == CtrStdBreak) {

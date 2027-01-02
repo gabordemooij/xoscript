@@ -1,0 +1,22 @@
+# String object only reads data (what code writes), it never executes the text: safe for untrusted input
+>> secret := ['my secret'].
+>> Bank := Object new.
+Bank on: ['transfer'] do: { Out write: ['HACKED transfer'], stop. }.
+>> wipe := { Out write: ['HACKED wipe'], stop. }.
+>> parens := [''] copy.
+>> lists := [''] copy.
+{ parens append: ['(']. lists append: ['List ← ']. } × 2000.
+>> word := ['x'] copy.
+{ word append: ['xxxxxxxxxx']. } × 100.
+>> attacks := List ← ['secret := 1'] ; ['>> secret := 1'] ; ['own secret := 1'] ; ['secret'] ; ['List ← secret'] ; ['(Dict new) put: secret at: [\'x\']'] ; ['Bank transfer'] ; ['List ← (Bank transfer)'] ; ['wipe start'] ; ['{ <- 1. }'] ; ['Program os: [\'id\']'] ; ['1 + 2'] ; ['Object'] ; ['List'] ; ['Dict'] ; ['List new ; 1. Bank transfer'] ; ['1 2'] ; ['(1'] ; ['1)'] ; ['List ← 1 ;'] ; ['(Dict new) put: 1'] ; ['(Dict new) put: 1 at: [\'a\'],'] ; ['(Dict new) put: 1 at: (List new)'] ; ['\[\'no end'] ; [''] ; parens ; lists ; word.
+>> valid := List ← ['1'] ; [' ( -2.5 ) '] ; ['3 km'] ; ['True'] ; ['False'] ; ['None'] ; ['\[\'a\\\'b\\\\c é\'\]'] ; ['List new'] ; ['List new ; 1 ; 2'] ; ['List ← 1 ; (List ← 3 km ; (List new))'] ; ['Dict new'] ; ['(Dict new) put: 1 at: [\'a\'], put:(List ← None) at:[\'b\']'] ; ['(Dict new) put: 1 at: 2'].
+# also methods of the script are not called
+List on: ['new'] do: { Out write: ['HACKED new'], stop. }.
+Dict on: ['put:at:'] do: { :x :y Out write: ['HACKED put'], stop. }.
+attacks each: { :i :text
+	{ text object. Out write: i + [': accepted'], stop. } except: { :e Out write: i + [': '] + e, stop. }, start.
+}.
+Out write: secret, stop.
+valid each: { :i :text
+	Out write: text object code, stop.
+}.

@@ -44,7 +44,6 @@ char CtrHashKey[16];
 ctr_object* ctr_contexts[301];
 int ctr_context_id;
 
-char ctr_deserialize_mode;
 ctr_object* ctr_internal_recursion;
 
 int ctr_accept(ctr_object* obj, ctr_object* x) {
@@ -1257,21 +1256,7 @@ ctr_object* ctr_send_message(ctr_object* receiverObject, char* message, long vle
 	receiverObject->info.sticky = 1;
 	if (methodObject->info.type == CTR_OBJECT_TYPE_OTNATFUNC) {
 		funct = methodObject->value.fvalue;
-		if (ctr_deserialize_mode
-				&& funct != ctr_array_push
-				&& funct != ctr_array_new_and_push
-				&& funct != ctr_map_new
-				&& funct != ctr_map_put
-				&& funct != ctr_array_new
-				&& funct != ctr_nil_to_string
-				&& funct != ctr_bool_to_string
-				&& funct != ctr_number_to_string
-				&& funct != ctr_object_myself
-			) {
-			result = CtrStdNil;
-		} else {
-			result = funct(receiverObject, argumentList);
-		}
+		result = funct(receiverObject, argumentList);
 	}
 	if (methodObject->info.type == CTR_OBJECT_TYPE_OTBLOCK && methodObject->info.selfbind == 1) {
 		ctr_message_stack[ctr_message_stack_index++] = methodObject;

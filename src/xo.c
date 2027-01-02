@@ -51,7 +51,6 @@ int ctr_init(void) {
 	ctr_source_mapping = 0;
 	CtrStdFlow = NULL;
 	ctr_source_mapping = 1;
-	ctr_deserialize_mode = 0;
 	ctr_clex_keyword_me_icon = CTR_DICT_SELF;
 	ctr_clex_keyword_my_icon = CTR_DICT_OWN;
 	ctr_clex_keyword_var_icon = CTR_DICT_VAR;
