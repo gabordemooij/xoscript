@@ -5,6 +5,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <io.h>
+#include <sys/stat.h>
 #include <tls.h>
 #define WINXOCAT_GROUPS "X25519MLKEM768"
 static void xocat_helper_errexit(const char *m) { fprintf(stderr, "winxocat: %s\n", m); exit(1); }
@@ -58,9 +62,77 @@ static int winxocat_helpers_send_all(SOCKET s, const char *p, size_t n) {
  * thread asks for the path (the console is in line mode meanwhile) and
  * sends the file as base64 lines, followed by XOCAT-UPLOAD-END, as if it
  * were typed. Only keystrokes start it, the output of the server is never read.
+ * "@>" receives a file: it asks where to save it (a new file, it never
+ * overwrites), sends the line XOCAT-DOWNLOAD and then the main thread looks
+ * in the output for XOCAT-DOWNLOAD-BEGIN, the file as base64 and a dot. The
+ * server cannot start this or choose the name.
  */
+static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+static CRITICAL_SECTION dn_lock; /* dn_ is used by both threads */
+static FILE *dn_file = NULL;
+static wchar_t dn_path[4096];
+static size_t dn_match;
+static unsigned dn_acc, dn_bits;
+
+static void winxocat_download_end(int ok) {
+	if (ferror(dn_file)) ok = 0;
+	if (fclose(dn_file) != 0) ok = 0;
+	dn_file = NULL;
+	if (!ok) _wremove(dn_path);
+	fprintf(stderr, "\r\nwinxocat: %s\r\n", ok ? "file received" : "download failed, file removed");
+}
+
+/* takes the file out of the output of the program, answers what is left for the screen */
+static size_t winxocat_download_consume(unsigned char *b, size_t n) {
+	static const char m[] = "XOCAT-DOWNLOAD-BEGIN";
+	size_t i, o = 0;
+	const char *p;
+	for (i = 0; i < n; i++) {
+		if (!dn_file) b[o++] = b[i];
+		else if (dn_match < sizeof m - 1) {
+			dn_match = b[i] == m[dn_match] ? dn_match + 1 : b[i] == m[0];
+			b[o++] = b[i];
+		}
+		else if (b[i] == '\r' || b[i] == '\n' || b[i] == '=') continue;
+		else if (b[i] && (p = strchr(b64, b[i]))) {
+			dn_acc = dn_acc << 6 | (unsigned)(p - b64);
+			if ((dn_bits += 6) >= 8) putc(dn_acc >> (dn_bits -= 8) & 255, dn_file);
+		}
+		else { /* a dot ends the file, anything else is an error */
+			winxocat_download_end(b[i] == '.');
+			if (b[i] != '.') b[o++] = b[i];
+		}
+	}
+	return o;
+}
+
+static int winxocat_download(SOCKET s) {
+	DWORD n = 0, mode;
+	int fd, ok = 0;
+	EnterCriticalSection(&dn_lock);
+	if (dn_file) winxocat_download_end(0);
+	GetConsoleMode(hin, &mode);
+	SetConsoleMode(hin, saved_in | ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT);
+	SetConsoleCtrlHandler(NULL, TRUE); /* see winxocat_upload */
+	fputs("\r\nwinxocat save as (empty: cancel): ", stderr);
+	if (ReadConsoleW(hin, dn_path, 4095, &n, NULL)) {
+		dn_path[n] = 0;
+		dn_path[wcscspn(dn_path, L"\r\n")] = 0;
+		if (dn_path[0]) {
+			if ((fd = _wopen(dn_path, _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY, _S_IREAD | _S_IWRITE)) < 0 || !(dn_file = _fdopen(fd, "wb")))
+				fprintf(stderr, "winxocat: cannot create the file: %s\r\n", strerror(errno));
+		}
+	}
+	SetConsoleCtrlHandler(NULL, FALSE);
+	SetConsoleMode(hin, mode);
+	dn_match = dn_acc = dn_bits = 0;
+	ok = dn_file != NULL;
+	LeaveCriticalSection(&dn_lock);
+	return ok ? winxocat_helpers_send_all(s, "XOCAT-DOWNLOAD\n", 15) : 0;
+}
+
+/* "@@" (see above) */
 static int winxocat_upload(SOCKET s) {
-	static const char t[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 	wchar_t path[4096];
 	unsigned char raw[57];
 	char line[80];
@@ -83,10 +155,10 @@ static int winxocat_upload(SOCKET s) {
 	while (!failed && (r = fread(raw, 1, sizeof raw, f)) > 0) {
 		for (i = o = 0; i < r; i += 3) {
 			unsigned long v = (unsigned long)raw[i] << 16 | (i + 1 < r ? raw[i + 1] << 8 : 0) | (i + 2 < r ? raw[i + 2] : 0);
-			line[o++] = t[v >> 18 & 63];
-			line[o++] = t[v >> 12 & 63];
-			line[o++] = i + 1 < r ? t[v >> 6 & 63] : '=';
-			line[o++] = i + 2 < r ? t[v & 63] : '=';
+			line[o++] = b64[v >> 18 & 63];
+			line[o++] = b64[v >> 12 & 63];
+			line[o++] = i + 1 < r ? b64[v >> 6 & 63] : '=';
+			line[o++] = i + 2 < r ? b64[v & 63] : '=';
 		}
 		line[o++] = '\n';
 		failed = winxocat_helpers_send_all(s, line, o);
@@ -106,12 +178,12 @@ static DWORD WINAPI winxocat_helpers_stdin_reader(LPVOID arg) { /* stdin cannot 
 	size_t o;
 	int at_bol = 1, held_at = 0;
 	while (ReadFile(hin, b, sizeof b, &n, NULL) && n > 0) {
-		/* holds an "@" at the start of a line, a second one asks for a file */
+		/* holds an "@" at the start of a line, a second one asks for a file, ">" receives one */
 		for (i = o = 0; i < n; i++) {
 			if (held_at) {
 				held_at = 0;
-				if (b[i] == '@') {
-					if (winxocat_helpers_send_all(s, out, o) < 0 || winxocat_upload(s) < 0) goto done;
+				if (b[i] == '@' || b[i] == '>') {
+					if (winxocat_helpers_send_all(s, out, o) < 0 || (b[i] == '@' ? winxocat_upload(s) : winxocat_download(s)) < 0) goto done;
 					o = 0;
 					at_bol = 1;
 					break; /* the rest of this read is dropped */
@@ -156,6 +228,7 @@ static void winxocat_helpers_setup_console(void) {
 	SetConsoleMode(hout, saved_out | ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
 	console = 1;
 	atexit(winxocat_helpers_restore_console);
+	InitializeCriticalSection(&dn_lock);
 	winxocat_helpers_start_stdin_reader();
 }
 
@@ -227,6 +300,9 @@ static int winxocat_pump(void) {
 		ssize_t r;
 		r = tls_read(conn, ibuf, sizeof ibuf);
 		if (r > 0) {
+			EnterCriticalSection(&dn_lock);
+			r = winxocat_download_consume(ibuf, r);
+			LeaveCriticalSection(&dn_lock);
 			if (winxocat_helpers_out_write(ibuf, r) < 0) return -1;
 			progress = 1;
 		}
@@ -312,6 +388,9 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	err = winxocat_pump();
+	EnterCriticalSection(&dn_lock);
+	if (dn_file) winxocat_download_end(0);
+	LeaveCriticalSection(&dn_lock);
 	winxocat_helpers_restore_console();
 	if (err < 0 && tls_error(conn)) {
 		fprintf(stderr, "winxocat: %s\n", tls_error(conn));

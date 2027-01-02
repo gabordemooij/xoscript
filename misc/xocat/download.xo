@@ -1,0 +1,23 @@
+# Sends a small picture (a smiley of 8 x 8 pixels) to the xocat client: type
+# @> at the start of a line and then the name of a new local file, like
+# smiley.png. The client sends the line XOCAT-DOWNLOAD and saves what comes
+# between XOCAT-DOWNLOAD-BEGIN and the dot.
+#
+#   XOCAT_PORT=4433 XOCAT_CERT=cert.pem XOCAT_KEY=key.pem \
+#       xocat server xo download.xo
+Server init.
+
+>> send-download := { :blob
+	Out write: ['XOCAT-DOWNLOAD-BEGIN'], stop.
+	Out write: blob base64-encode + ['.'], stop.
+	blob free.
+}.
+
+# to send a file, use: >> picture := (File new: ['picture.png']) blob.
+>> picture := Blob base64-decode: ['iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX/3AAAAAANpoBbAAAAFUlEQVR42mOwYXBiWMrQCMQzgSwbABsQA2HCc3KMAAAAAElFTkSuQmCC'].
+
+Out write: ['Type @> to receive a picture.'], stop.
+(Program ask = ['XOCAT-DOWNLOAD']) true: {
+	send-download apply: picture.
+	Out write: ['Enjoy your picture!'], stop.
+}.

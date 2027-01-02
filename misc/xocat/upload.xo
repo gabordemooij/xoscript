@@ -9,7 +9,10 @@
 Server init.
 Program memory: 200 MB.
 
->> receive-upload := { :path
+# max is the largest file in bytes (base64 is 4 characters for 3 bytes), the
+# rest of a larger file is read and thrown away
+>> receive-upload := { :path :max
+	>> size := 0.
 	>> parts := List new.
 	>> part := List new.
 	>> line := [''].
@@ -20,7 +23,8 @@ Program memory: 200 MB.
 		((line = ['XOCAT-UPLOAD-END']) or: (line = [''])) true: {
 			busy := False.
 		}, false: {
-			part append: line.
+			size add: line length × 0.75.
+			(size > max) false: { part append: line. }.
 		}.
 		(part count = 1000) true: {
 			parts append: (part combine: ['']).
@@ -29,6 +33,7 @@ Program memory: 200 MB.
 	} while: { <- busy. }.
 	Program echo: True.
 	(line = ['']) true: { this-task error: ['Incomplete upload.']. }.
+	(size > max) true: { this-task error: ['File is too large.']. }.
 	parts append: (part combine: ['']).
 	>> blob := Blob base64-decode: (parts combine: ['']).
 	(File new: path) blob: blob.
@@ -37,7 +42,7 @@ Program memory: 200 MB.
 
 Out write: ['Type @@ and the path of a file to upload it.'], stop.
 {
-	receive-upload apply: ['upload.bin'].
+	receive-upload apply: ['upload.bin'] and: 5000000.
 	Out write: ['Received: upload.bin'], stop.
 } except: { :e
 	Out write: e, stop.

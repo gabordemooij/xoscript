@@ -1,0 +1,165 @@
+xocat: how to use it
+====================
+
+xocat runs a program (like an xoscript file) on a server and shows it in the
+terminal of a client, over an encrypted connection. The client can also send
+files to the program and receive files from it. README.md has the details of
+the protocol.
+
+
+1. Build
+--------
+
+    make                 xocat (LibreSSL in /opt/libressl)
+    make LIBRESSL=/usr   xocat on OpenBSD
+    make windows         winxocat.exe, the client for Windows
+
+The server also needs xo with the server plugin, in the package:
+
+    make
+    PACKAGE=server NAME=server make plugin
+
+(OpenBSD: make -f makefile.obsd, NetBSD: makefile.nbsd, OpenIndiana: gmake -f
+makefile.oi.)
+
+
+2. Try it on one computer
+-------------------------
+
+Terminal 1:
+
+    sh server.sh
+
+Terminal 2:
+
+    sh client.sh
+
+This uses the demo certificate. The program is download.xo: type @> and a file
+name, and you get a small picture. Ctrl-C in terminal 1 stops the
+server.
+
+Another program:
+
+    sh server.sh hello.xo
+    sh server.sh upload.xo
+
+
+3. Use it with two computers
+----------------------------
+
+On the server, with the host name that the clients use:
+
+    sh server.sh myprogram.xo example.com
+
+The first start makes a certificate for this name.
+Copy certs/example.com.pem to the directory certs on the client, then:
+
+    sh client.sh example.com
+
+Use a host name, an IP address does not work: the client checks the name. On
+localhost the server only listens to the computer itself, with another name
+it listens to the network.
+
+Windows (in the directory with winxocat.exe and the .pem file):
+
+    set XOCAT_PORT=4433
+    set XOCAT_CA=example.com.pem
+    winxocat example.com
+
+Settings (environment): XOCAT_PORT is the port (4433), XO_DIR the directory
+with xo and mods.
+
+
+4. Send and receive files
+-------------------------
+
+Type these at the start of a line. You do not see them on the screen.
+
+    @@   upload: type the path of your file and Enter
+    @>   download: type the name of a new file and Enter
+
+Only Enter cancels. A download never overwrites a file, and a failed download
+is removed. The program must support it: see upload.xo and download.xo.
+
+Keep lines that you send to a program short. The terminal of the server has a
+limit: Linux keeps 4095 characters of a line and drops the rest without an
+error, OpenBSD took 8000 but hangs on 20000, other systems can have a lower
+limit. The client sends files in lines of 76 characters, an agent that sends a
+file itself should do the same. Output of the program, like a download, has no
+limit.
+
+
+5. If one side does not want it
+-------------------------------
+
+The user always starts, and the program decides. Nobody gets a question like
+"accept this file?". There is no message for "no": what happens is this.
+
+Upload (@@):
+
+- The user cancels (only Enter) or the file cannot be read: nothing is sent.
+  The program does not know this and waits for the next line. With upload.xo:
+  type @@ to try again, or Enter to stop ("Incomplete upload.").
+- The program does not expect a file: it cannot stop the client, the base64
+  lines arrive as if the user typed them. hello.xo greets the first line. The
+  client still says "upload sent": that means sent, not accepted. Wait for the
+  answer of the program.
+- The program does not want this file (too big, wrong type): it reads the lines
+  up to XOCAT-UPLOAD-END, does not save them and says so. Count while reading
+  and throw away what is too much, otherwise a big file fills the memory.
+  upload.xo does this, its limit is 5 MB (the number after and:).
+- The program stops or the connection is closed during the upload: the program
+  never sees XOCAT-UPLOAD-END and must not save the file.
+
+Download (@>):
+
+- The user cancels, or the file exists already: nothing is sent, the program
+  waits for the next line.
+- The program does not want to send: it gets the line XOCAT-DOWNLOAD and
+  answers with normal text, like "Not allowed.". The user sees that text and
+  the session goes on. The client keeps waiting for a file, until the
+  connection closes or the user types @> again. Then it says "download failed,
+  file removed" and removes the empty file.
+- The program does not know downloads: XOCAT-DOWNLOAD is normal input for it.
+  hello.xo says "Hello XOCAT-DOWNLOAD!".
+- The program cannot finish (error, connection closed): the client removes the
+  half file.
+- The program sends a file that nobody asked for: the client does not save it,
+  it shows the text on the screen.
+
+
+6. Certificates
+---------------
+
+demo/cert.pem and demo/key.pem are for trying xocat on your own computer
+(localhost). Everybody has this key, it protects nothing: never use it on a
+real server.
+
+For another host name server.sh makes two files, if they do not exist:
+
+    certs/<host>.pem   certificate, every client needs it
+    certs/<host>.key   private key, never leaves the server
+
+The certificates do not expire (the year is after 9900). That also means:
+if somebody has stolen the key, the certificate stays valid. Remove both files
+then, start the server again and give all clients the new .pem file.
+
+Do not put the directory certs in git, .gitignore skips it. The demo files are
+in git.
+
+
+7. Problems
+-----------
+
+    no xocat: build it first          do step 1
+    no xo in ...: build it first      do step 1, or set XO_DIR
+    cannot connect                    server is not running, other port, firewall
+    certificate verification failed   the .pem file is not the one of this server
+    certificate is not yet valid      the clock of a computer is wrong
+    name ... not present in server    use the host name that server.sh got
+      certificate
+
+
+Who can connect, can use the program: xocat has no passwords. Ask for one in
+the program if you need it, and read the notes about limits in README.md
+before you put a server on the internet.

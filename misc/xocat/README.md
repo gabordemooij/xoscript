@@ -60,3 +60,21 @@ UTF-8), a Blob can. The whole file is in memory: the memory limit of the
 program should be about 10 times the largest upload (default 64 MB:
 about 5 MB; upload.xo sets 200 MB). An empty line (end of input) means
 an incomplete upload.
+
+Receiving a file from the server (@>)
+-------------------------------------
+
+Type @> at the start of a line. The client asks for the path of a new
+local file (an existing file is never overwritten, an empty path cancels)
+and sends the line XOCAT-DOWNLOAD. The program answers with the line
+XOCAT-DOWNLOAD-BEGIN, the file as base64 and a dot. The client saves it
+and does not show it. Anything else than base64 before the dot, or a
+closed connection, is an error: the file is removed.
+
+Only keys typed by the user start a download and choose the name: a
+server cannot send a file by itself. Without a download in progress the
+client never looks at the output. An agent (stdin is no terminal) can
+send the line XOCAT-DOWNLOAD and decode the output itself.
+
+download.xo is an example, it sends a small picture (a smiley). Like an
+upload, the whole file is in the memory of the program.

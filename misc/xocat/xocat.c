@@ -138,8 +138,17 @@ static void xocat_helper_put_frame(unsigned char *b, int type, size_t len) {
  * client asks for the path (the terminal is in normal mode meanwhile)
  * and sends the file as base64 lines, followed by XOCAT-UPLOAD-END.
  * Only keystrokes start it, the output of the server is never read.
+ * "@>" receives a file: the client asks where to save it (a new file, it
+ * never overwrites), sends the line XOCAT-DOWNLOAD and then looks in the
+ * output for XOCAT-DOWNLOAD-BEGIN, the file as base64 and a dot. The server
+ * cannot start this or choose the name.
  */
+static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 static FILE *up_file = NULL;
+static FILE *dn_file = NULL;
+static char dn_path[4096];
+static size_t dn_match;
+static unsigned dn_acc, dn_bits;
 static int at_bol = 1, held_at = 0;
 static struct termios raw_tio;
 static unsigned char kbuf[8192];
@@ -157,13 +166,65 @@ static void xocat_upload_ask(void) {
 	at_bol = 1;
 }
 
-/* filters the keys: holds an "@" at the start of a line, a second one asks for a file */
+static void xocat_download_end(int ok) {
+	if (ferror(dn_file)) ok = 0;
+	if (fclose(dn_file) != 0) ok = 0;
+	dn_file = NULL;
+	if (!ok) remove(dn_path);
+	fprintf(stderr, "\r\nxocat: %s\r\n", ok ? "file received" : "download failed, file removed");
+}
+
+static int xocat_download_ask(void) {
+	int fd;
+	if (dn_file) xocat_download_end(0);
+	tcsetattr(0, TCSANOW, &saved_tio);
+	fprintf(stderr, "\nxocat save as (empty: cancel): ");
+	if (fgets(dn_path, sizeof dn_path, stdin) && (dn_path[strcspn(dn_path, "\r\n")] = 0, dn_path[0])) {
+		if ((fd = open(dn_path, O_WRONLY | O_CREAT | O_EXCL, 0666)) < 0 || !(dn_file = fdopen(fd, "wb")))
+			fprintf(stderr, "xocat: %s: %s\n", dn_path, strerror(errno));
+	}
+	tcsetattr(0, TCSANOW, &raw_tio);
+	at_bol = 1;
+	dn_match = dn_acc = dn_bits = 0;
+	return dn_file != NULL;
+}
+
+/* takes the file out of the output of the program, answers what is left for the screen */
+static size_t xocat_download_consume(unsigned char *b, size_t n) {
+	static const char m[] = "XOCAT-DOWNLOAD-BEGIN";
+	size_t i, o = 0;
+	const char *p;
+	for (i = 0; i < n; i++) {
+		if (!dn_file) b[o++] = b[i];
+		else if (dn_match < sizeof m - 1) {
+			dn_match = b[i] == m[dn_match] ? dn_match + 1 : b[i] == m[0];
+			b[o++] = b[i];
+		}
+		else if (b[i] == '\r' || b[i] == '\n' || b[i] == '=') continue;
+		else if (b[i] && (p = strchr(b64, b[i]))) {
+			dn_acc = dn_acc << 6 | (unsigned)(p - b64);
+			if ((dn_bits += 6) >= 8) putc(dn_acc >> (dn_bits -= 8) & 255, dn_file);
+		}
+		else { /* a dot ends the file, anything else is an error */
+			xocat_download_end(b[i] == '.');
+			if (b[i] != '.') b[o++] = b[i];
+		}
+	}
+	return o;
+}
+
+/* filters the keys: holds an "@" at the start of a line, a second one asks for a file, ">" receives one */
 static size_t xocat_client_keys(const unsigned char *k, size_t n, unsigned char *out) {
 	size_t i, o = 0;
 	for (i = 0; i < n; i++) {
 		if (held_at) {
 			held_at = 0;
 			if (k[i] == '@') { xocat_upload_ask(); return o; } /* the rest of this read is dropped */
+			if (k[i] == '>') {
+				if (!xocat_download_ask()) return o;
+				memcpy(out + o, "XOCAT-DOWNLOAD\n", 15);
+				return o + 15;
+			}
 			out[o++] = '@';
 		}
 		if (k[i] == '@' && at_bol) { held_at = 1; at_bol = 0; continue; }
@@ -174,16 +235,15 @@ static size_t xocat_client_keys(const unsigned char *k, size_t n, unsigned char 
 }
 
 static size_t xocat_upload_produce(unsigned char *b, size_t len) {
-	static const char t[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 	unsigned char raw[57];
 	size_t o = 3, n = 0, i;
 	while (o + 80 < len && (n = fread(raw, 1, sizeof raw, up_file)) > 0) {
 		for (i = 0; i < n; i += 3) {
 			unsigned long v = (unsigned long)raw[i] << 16 | (i + 1 < n ? raw[i + 1] << 8 : 0) | (i + 2 < n ? raw[i + 2] : 0);
-			b[o++] = t[v >> 18 & 63];
-			b[o++] = t[v >> 12 & 63];
-			b[o++] = i + 1 < n ? t[v >> 6 & 63] : '=';
-			b[o++] = i + 2 < n ? t[v & 63] : '=';
+			b[o++] = b64[v >> 18 & 63];
+			b[o++] = b64[v >> 12 & 63];
+			b[o++] = i + 1 < n ? b64[v >> 6 & 63] : '=';
+			b[o++] = i + 2 < n ? b64[v & 63] : '=';
 		}
 		b[o++] = '\n';
 	}
@@ -262,7 +322,7 @@ static int xocat_pump(int server) {
 		ssize_t n;
 		if (ioff < ilen) {
 			if (server) n = xocat_server_deliver(ibuf + ioff, ilen - ioff);
-			else if (xocat_helper_write_all(1, ibuf + ioff, ilen - ioff) < 0) return -1;
+			else if (xocat_helper_write_all(1, ibuf, xocat_download_consume(ibuf, ilen)) < 0) return -1;
 			else n = ilen - ioff;
 			if (n > 0) { ioff += n; progress = 1; }
 		}
@@ -438,6 +498,7 @@ static int xocat_client_main(const char *host) {
 		sigaction(SIGWINCH, &sa, NULL);
 	}
 	err = xocat_pump(0);
+	if (dn_file) xocat_download_end(0);
 	xocat_helper_restore_tty();
 	raw_tty = 0;
 	if (err < 0 && tls_error(conn)) {
